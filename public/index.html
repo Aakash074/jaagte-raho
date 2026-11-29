@@ -3,35 +3,42 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1012">
+<meta name="theme-color" content="#0B0F14">
 <meta name="description" content="Jaagte Raho: a voice check-in app for solo night drivers.">
 <title>Jaagte Raho</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<canvas id="road" class="road" aria-hidden="true"></canvas>
+<div class="cab" aria-hidden="true"></div>
+<div id="edgeGlow" class="edge-glow" aria-hidden="true"></div>
 <a class="skip" href="#log">Trip log</a>
 
 <header class="bar">
   <div class="brand" aria-label="Jaagte Raho">
-    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="3" stroke-dasharray="6 4"/><circle cx="16" cy="16" r="5" class="brand-dot"/></svg>
-    <span>JAAGTE RAHO</span>
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="16" cy="16" r="4.5" class="brand-dot"/></svg>
+    <span class="brand-name">JAAGTE RAHO</span>
+    <span id="brandTag" class="brand-tag"></span>
   </div>
   <div class="bar-meta">
     <span id="tripClock" class="trip-clock" hidden aria-label="Trip time">0:00</span>
     <span id="demoBadge" class="badge" hidden>DEMO</span>
   </div>
   <div class="bar-actions">
-    <select id="langSelect" class="lang-select" aria-label="Language">
+    <select id="langSelect" class="ctl lang-select" aria-label="Language">
       <option value="en">EN</option><option value="hi">हि</option><option value="pa">ਪੰ</option><option value="ta">த</option>
     </select>
-    <button id="themeBtn" class="icon-btn" type="button" aria-label="Day / night screen">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
+    <button id="sceneryBtn" class="ctl icon-btn scenery-btn" type="button" aria-label="Scenery: on">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 20M15 4l5 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 6v2M12 11v2M12 16v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
-    <button id="logBtn" class="icon-btn" type="button" aria-label="Trip log" aria-controls="log" aria-expanded="false">
+    <button id="themeBtn" class="ctl icon-btn" type="button" aria-label="Screen: night">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+    </button>
+    <button id="logBtn" class="ctl icon-btn" type="button" aria-label="Trip log" aria-controls="log" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </button>
   </div>
@@ -42,7 +49,6 @@
 <main id="app">
   <!-- Start / resume / error states: one primary action each -->
   <section id="screenStart" class="screen screen-start" hidden>
-    <div class="lanes" aria-hidden="true"><i></i><i></i></div>
     <div id="langPick" class="lang-pick" role="radiogroup" aria-label="Language">
       <button type="button" role="radio" data-lang="en" lang="en">English</button>
       <button type="button" role="radio" data-lang="hi" lang="hi">हिन्दी</button>
@@ -60,42 +66,39 @@
   </section>
 
   <section id="screenError" class="screen screen-error" hidden>
-    <h1 id="errTitle" class="err-title"></h1>
-    <p id="errBody" class="err-body"></p>
-    <button id="retryBtn" class="primary" type="button">Try again</button>
+    <div class="card err-card">
+      <h1 id="errTitle" class="err-title"></h1>
+      <p id="errBody" class="err-body"></p>
+      <button id="retryBtn" class="primary" type="button">Try again</button>
+    </div>
   </section>
 
-  <!-- Live: setup + driving. The screen only confirms what was said. -->
+  <!-- Live: one hero (the dial), one place (the next stop), one state (the orb) -->
   <section id="screenLive" class="screen screen-live" hidden>
-    <div class="lanes" aria-hidden="true"><i></i><i></i></div>
-    <div class="live-main">
-      <div class="cluster" id="gauge" data-level="setup" data-state="idle">
-        <svg class="dial" viewBox="0 0 240 240" aria-hidden="true">
-          <circle class="halo" cx="120" cy="124" r="113"/>
-          <g id="dialZones"></g>
-          <g id="dialTicks"></g>
-          <path id="arcFill" class="arc-fill" pathLength="100"/>
-          <g class="think-sweep"><path id="sweepArc" class="sweep"/></g>
-          <g class="speak-waves">
-            <path d="M101 88 A 27 27 0 0 1 139 88"/><path d="M93 77 A 40 40 0 0 1 147 77"/><path d="M85 66 A 53 53 0 0 1 155 66"/>
-          </g>
-          <circle id="micRing" class="mic-ring" cx="120" cy="124" r="24"/>
-          <g id="needle" class="needle"><path d="M120 124 L116.5 120 L120 44 L123.5 120 Z"/></g>
-          <circle class="hub" cx="120" cy="124" r="10"/>
-        </svg>
-        <div class="readout"><span id="scoreNum" class="odo" aria-label="last score">---</span></div>
+    <aside class="col-left">
+      <div id="nextSign" class="nh-sign" hidden>
+        <p class="nh-top"><span id="signRoad" class="nh-road">NH 44</span><span aria-hidden="true">▸</span><span id="signLabel" class="nh-label">Next stop</span></p>
+        <p class="nh-main"><span id="signName" class="nh-name"></span><span id="signKm" class="nh-km"></span></p>
+        <small id="signNote" class="nh-note" lang="en">sample stop</small>
       </div>
-      <p id="levelWord" class="level-plate" aria-live="polite"></p>
-      <p id="statePill" class="state-pill" data-state="idle" aria-live="polite">
-        <span class="state-icon" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span id="stateWord">—</span>
-      </p>
+      <div id="routeCard" class="card route-card" hidden>
+        <p class="card-label" lang="en">Route</p>
+        <ol id="routeStops" class="route-stops"></ol>
+      </div>
+    </aside>
 
-      <div id="nextSign" class="hw-sign" hidden>
-        <span class="hw-arrow" aria-hidden="true"></span>
-        <span id="signName" class="hw-name"></span>
-        <span id="signKm" class="hw-km"></span>
-        <small lang="en">sample stop</small>
+    <div class="col-main">
+      <div class="dial" id="gauge" data-level="setup" data-state="idle">
+        <canvas id="dialCanvas" class="dial-canvas" aria-hidden="true"></canvas>
+        <div class="odo-wrap">
+          <span id="scoreNum" class="odo" aria-live="polite" aria-label="last score"></span>
+        </div>
+      </div>
+      <p class="level-line"><span id="alertLabel" class="label">ALERT</span><span class="dot-sep" aria-hidden="true">·</span><span id="levelWord" class="level-word"></span></p>
+      <div class="next" id="nextRow" hidden>
+        <span id="nextLabel" class="next-label">Next question</span>
+        <span id="nextCountdown" class="next-count">—</span>
+        <div class="lane-progress" aria-hidden="true"><b id="laneFill"></b></div>
       </div>
 
       <p id="caption" class="caption" aria-live="assertive" aria-atomic="true"></p>
@@ -103,7 +106,24 @@
       <p id="confirmValue" class="confirm-value" hidden></p>
       <p id="consentEn" class="consent-en" lang="en" hidden></p>
 
-      <div id="scoreCard" class="score-card" hidden aria-live="polite">
+      <button id="checkRow" class="card check-row" type="button" aria-controls="checkPanel" aria-expanded="false" hidden>
+        <span id="checkScore" class="check-score"></span>
+        <span class="check-text"><span id="checkReason" class="check-reason"></span><span id="checkMeta" class="check-meta" lang="en"></span></span>
+        <span class="check-more" aria-hidden="true">▸</span>
+      </button>
+
+      <div class="orb-zone">
+        <button id="orbBtn" class="orb-btn" type="button" aria-label="Talk now">
+          <canvas id="orbCanvas" class="orb-canvas" aria-hidden="true"></canvas>
+        </button>
+        <p id="stateWord" class="orb-label" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <aside id="checkPanel" class="col-right sheet" aria-label="Check-ins">
+      <div class="sheet-grip" aria-hidden="true"></div>
+      <div class="sheet-head"><h2 lang="en">Check-ins</h2><button id="sheetClose" class="ctl text-ctl sheet-close" type="button" lang="en">Close</button></div>
+      <div id="scoreCard" class="card score-card" hidden aria-live="polite">
         <p id="scoreReason" class="score-reason"></p>
         <div id="scoreBars" class="score-bars">
           <div class="sbar" data-k="latency"><span>latency</span><i><b></b></i><em></em></div>
@@ -114,30 +134,28 @@
         </div>
         <p id="scoreText" class="score-text" lang="en"></p>
       </div>
-
-      <footer class="next" id="nextRow" hidden>
-        <span id="nextLabel" class="next-label">Next question</span>
-        <span id="nextCountdown" class="next-count">—</span>
-        <div class="lane-progress" aria-hidden="true"><b id="laneFill"></b></div>
-      </footer>
-    </div>
-
-    <aside class="live-side" aria-label="Live check-ins" lang="en">
-      <h2>Check-ins</h2>
-      <svg id="spark" class="spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"></svg>
-      <ol id="liveList" class="live-list"><li class="empty">Scores appear here as he answers.</li></ol>
-      <p id="liveBase" class="live-base"></p>
+      <div class="card live-card" lang="en">
+        <svg id="spark" class="spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <ol id="liveList" class="live-list"><li class="empty">Scores appear here as he answers.</li></ol>
+        <p id="liveBase" class="live-base"></p>
+      </div>
     </aside>
+    <div id="scrim" class="scrim" hidden></div>
   </section>
 </main>
 
-<!-- Alarm: full screen, pulse intensity rises with time -->
+<!-- Alarm: breathing 1 Hz pulse (never a strobe); sound and haptics carry the urgency -->
 <div id="alarm" class="alarm" hidden role="alertdialog" aria-labelledby="alarmTitle">
-  <div class="alarm-pulse" aria-hidden="true"></div>
+  <div class="alarm-core" aria-hidden="true"></div>
+  <div class="alarm-ring" aria-hidden="true"></div>
   <h2 id="alarmTitle" class="alarm-title">Stop at the next dhaba</h2>
   <p id="alarmSay" class="alarm-say">Say: I'm fine</p>
   <div class="alarm-mic" aria-hidden="true"><b id="alarmMicRing"></b><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
-  <button id="alarmOkBtn" class="alarm-ok" type="button">I'm fine</button>
+  <div class="alarm-actions">
+    <button id="alarmOkBtn" class="alarm-ok" type="button">I'm fine</button>
+    <button id="alarmStopBtn" class="alarm-stop" type="button">Nearest dhaba</button>
+  </div>
+  <p id="alarmStopInfo" class="alarm-stop-info" hidden></p>
   <p id="alarmEscalate" class="alarm-escalate"><span id="alarmEscHi"></span><small id="alarmEscEn" lang="en"></small></p>
   <div id="alarmContact" class="alarm-contact" hidden>
     <p id="alarmSmsStatus" class="sms-status" lang="en"></p>

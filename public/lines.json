@@ -601,7 +601,11 @@
    "copyLink": "Copy link",
    "copied": "Copied",
    "demoDriver": "Demo driver: Raju · Nagpur → Hyderabad",
-   "langLabel": "Language"
+   "langLabel": "Language",
+   "idleState": "Standing by",
+   "nextStop": "Next stop",
+   "alertLabel": "Alert",
+   "nearestStop": "Nearest dhaba"
   },
   "hi": {
    "start": "शुरू करो",
@@ -631,7 +635,11 @@
    "copyLink": "लिंक कॉपी करो",
    "copied": "कॉपी हो गया",
    "demoDriver": "डेमो ड्राइवर: राजू · नागपुर → हैदराबाद",
-   "langLabel": "भाषा"
+   "langLabel": "भाषा",
+   "idleState": "तैयार",
+   "nextStop": "अगला पड़ाव",
+   "alertLabel": "सतर्कता",
+   "nearestStop": "सबसे पास ढाबा"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -661,7 +669,11 @@
    "copyLink": "ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
    "copied": "ਕਾਪੀ ਹੋ ਗਿਆ",
    "demoDriver": "ਡੈਮੋ ਡਰਾਈਵਰ: ਰਾਜੂ · ਨਾਗਪੁਰ → ਹੈਦਰਾਬਾਦ",
-   "langLabel": "ਬੋਲੀ"
+   "langLabel": "ਬੋਲੀ",
+   "idleState": "ਤਿਆਰ",
+   "nextStop": "ਅਗਲਾ ਪੜਾਅ",
+   "alertLabel": "ਚੌਕਸੀ",
+   "nearestStop": "ਨੇੜਲਾ ਢਾਬਾ"
   },
   "ta": {
    "start": "தொடங்கு",
@@ -691,7 +703,11 @@
    "copyLink": "லிங்க் காப்பி",
    "copied": "காப்பி ஆச்சு",
    "demoDriver": "டெமோ டிரைவர்: ராஜு · நாக்பூர் → ஹைதராபாத்",
-   "langLabel": "மொழி"
+   "langLabel": "மொழி",
+   "idleState": "தயார்",
+   "nextStop": "அடுத்த நிறுத்தம்",
+   "alertLabel": "விழிப்பு",
+   "nearestStop": "அருகிலுள்ள ஹோட்டல்"
   }
  },
  "questions": {

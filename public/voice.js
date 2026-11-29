@@ -37,6 +37,8 @@ export const voicesReadyNow = () => voices.length > 0;
 
 let speaking = false;
 let pendingRead = null;
+const boundaryHandlers = [];
+export const onBoundary = (fn) => boundaryHandlers.push(fn);
 export const isSpeaking = () => speaking;
 
 // Resolves when the line has been spoken (or, with no voice for that language,
@@ -64,6 +66,7 @@ export async function speak(text, langCode, { volume = 1, rate = 0.95 } = {}) {
       resolve({ spoken, endAt: performance.now() });
     };
     u.onend = () => finish(true);
+    u.onboundary = () => boundaryHandlers.forEach((fn) => fn());
     u.onerror = (e) => finish(e.error === 'interrupted' || e.error === 'canceled');
     // Chrome sometimes never fires onend; never let the app hang on it.
     const guard = setTimeout(() => finish(true), readMs * 2 + 4000);
@@ -223,6 +226,7 @@ function rawRms() {
 }
 // For the listening ring (0..1, boosted for visibility).
 export const micLevel = () => Math.min(1, rawRms() * 4);
+export const micRms = () => rawRms();
 
 // Rolling 30 s of RMS frames for the timing signals (lib/signals.js).
 const frames = [];
@@ -240,7 +244,7 @@ export const meterRunning = () => Boolean(meterTimer && analyser);
 
 // ---------- Alarm: rising, pulsed (never a sudden full blast) ----------
 let alarmTimer = null;
-export function startAlarm({ rampSec = 10 } = {}) {
+export function startAlarm({ rampSec = 10, hz = 1 } = {}) {
   stopAlarm();
   const ctx = audioContext();
   const t0 = ctx.currentTime;
@@ -257,7 +261,7 @@ export function startAlarm({ rampSec = 10 } = {}) {
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
     osc.connect(g).connect(ctx.destination);
     osc.start(now); osc.stop(now + 0.35);
-  }, 700); // gaps between beeps so a reply can still be heard
+  }, Math.round(1000 / Math.min(1.5, hz))); // 1 Hz in sync with the visual pulse; gaps let a reply be heard
 }
 export function stopAlarm() { if (alarmTimer) clearInterval(alarmTimer); alarmTimer = null; }
 export const alarmOn = () => Boolean(alarmTimer);
