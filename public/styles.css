@@ -590,3 +590,16 @@ main { flex: 1; display: flex; }
 .odo[data-mode="text"] .odo-text { display: block; margin: 0 auto; max-width: 8.5em; }
 /* the sticky orb is for phones only; on tablets/laptops it sits after the text and never covers the question */
 @media (min-width: 701px) { .orb-zone { position: static; background: none; } }
+
+/* r4b */
+.trend-card { margin-top: var(--s4); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+.trend-card .live-base { margin: 0; }
+.live-list li.base-row { display: block; color: var(--text-3); font-size: var(--t-label); border-bottom: none; }
+@media (min-width: 1100px) { .screen-live .col-right { max-height: calc(100dvh - 120px); overflow: auto; } }
+@media (max-width: 700px) and (min-height: 701px) {
+  .alarm { justify-content: center; gap: var(--s4); }
+  .alarm-mic { width: 148px; height: 148px; margin: var(--s3) 0; }
+  .alarm-mic svg { width: 44px; height: 44px; }
+  .alarm-mic::after { inset: 14px; }
+  .alarm-mic b { inset: 14px; }
+}

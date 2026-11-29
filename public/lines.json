@@ -837,7 +837,8 @@
    "redTwice": "Slow twice in a row — stop",
    "sampleReading": "sample",
    "backIn": "Back in",
-   "minLeft": "{n} min left"
+   "minLeft": "{n} min left",
+   "baseSummary": "Start-of-trip: {n} answers · first word in {lat} s"
   },
   "hi": {
    "start": "शुरू करो",
@@ -923,7 +924,8 @@
    "redTwice": "दो बार लगातार धीमे — रुको",
    "sampleReading": "नमूना",
    "backIn": "वापसी",
-   "minLeft": "{n} मिनट बाकी"
+   "minLeft": "{n} मिनट बाकी",
+   "baseSummary": "सफ़र की शुरुआत: {n} जवाब · पहला शब्द {lat} सेकंड में"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1009,7 +1011,8 @@
    "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
    "sampleReading": "ਨਮੂਨਾ",
    "backIn": "ਵਾਪਸੀ",
-   "minLeft": "{n} ਮਿੰਟ ਬਾਕੀ"
+   "minLeft": "{n} ਮਿੰਟ ਬਾਕੀ",
+   "baseSummary": "ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: {n} ਜਵਾਬ · ਪਹਿਲਾ ਸ਼ਬਦ {lat} ਸਕਿੰਟ ਵਿੱਚ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1095,7 +1098,8 @@
    "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
    "sampleReading": "மாதிரி",
    "backIn": "திரும்ப",
-   "minLeft": "இன்னும் {n} நிமிஷம்"
+   "minLeft": "இன்னும் {n} நிமிஷம்",
+   "baseSummary": "பயண ஆரம்பம்: {n} பதில் · முதல் வார்த்தை {lat} விநாடியில"
   }
  },
  "questions": {

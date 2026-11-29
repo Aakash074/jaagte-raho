@@ -80,7 +80,6 @@ function setLevel(level) {
   if (g.dataset.level !== shown) { g.dataset.level = shown; S.dialColor = levelColor(shown); orb?.setTint(shown === 'amber' || shown === 'red' ? 'warn' : 'ok'); }
   $('levelWord').textContent = level === 'red' && S.trip?.redTwice ? U().redTwice : U()[level] || '';
   // steady and amber are already named by the bright zone word on the dial: keep the level word for screen readers only
-  $('levelWord').classList.toggle('sr-only', level === 'steady' || level === 'amber');
   dial?.setActiveZone(level === 'red' ? 0 : level === 'amber' ? 1 : level === 'steady' ? 2 : -1);
   if (level === 'paused') $('levelWord').textContent = '';
   $('dialWord').textContent = U().alertLabel;
@@ -813,6 +812,15 @@ function tapOrb() {
 
 // ---------------------------------------------------------------- scenery, theme, motion
 const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
+// desktop: the trend chart and baseline note sit under the route card (left column); phone: in the sheet
+const deskMQ = matchMedia('(min-width: 1100px)');
+function placeTrend() {
+  const host = deskMQ.matches ? $('trendCard') : $('liveCard');
+  if ($('spark').parentElement !== host) host.prepend($('spark'));
+  if ($('liveBase').parentElement !== host) host.append($('liveBase'));
+  $('trendCard').hidden = !deskMQ.matches;
+}
+deskMQ.addEventListener?.('change', placeTrend);
 function syncSceneMode() {
   if (!scene) return;
   const theme = document.documentElement.dataset.theme;
@@ -939,7 +947,9 @@ function renderProfileMeta() {
 
 function renderLive(tr) {
   const list = $('liveList');
-  const entries = tr ? [...tr.log].reverse().slice(0, 6) : [];
+  // real check-ins only; the baseline answers collapse into one summary line at the end
+  const entries = tr ? [...tr.log].filter((e) => e.kind !== 'calibration' || e.missed).reverse().slice(0, 6) : [];
+  const baseN = tr ? tr.log.filter((e) => e.kind === 'calibration' && !e.missed).length : 0;
   if (!entries.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = U().emptyList; list.replaceChildren(li); }
   else list.replaceChildren(...entries.map((e) => {
     const li = document.createElement('li');
@@ -954,6 +964,13 @@ function renderLive(tr) {
     li.append(lv, sc, q, t);
     return li;
   }));
+  if (baseN) {
+    const li = document.createElement('li');
+    li.className = 'base-row';
+    const b = tr.baseline;
+    li.textContent = fill(U().baseSummary, { n: baseN, lat: b ? (b.latencyMs / 1000).toFixed(1) : '—' });
+    if (!entries.length) list.replaceChildren(li); else list.append(li);
+  }
   // trend of the last 12 scored check-ins over the three bands
   const pts = tr ? tr.log.filter((e) => e.kind !== 'calibration' || e.missed).slice(-12) : [];
   const X0 = 34, X1 = 312, Y0 = 8, Y1 = 104;
@@ -1216,7 +1233,7 @@ function applyTexts() {
   $('dialWord').lang = S.lang;
   $('dialWord').textContent = u.alertLabel;
   $('odoUnit').textContent = u.outOf;
-  dial?.setLabels([u.zoneBreak, u.zoneSlower, u.zoneNormal]);
+  dial?.setLabels(['', '', '']); // live dial: no zone words inside the arc; the number, ALERTNESS and the level line carry the meaning
   $('checkTitle').textContent = u.checkins;
   $('sheetClose').textContent = u.close;
   $('routeTitle').textContent = u.routeTitle;
@@ -1406,10 +1423,11 @@ async function boot() {
   startDial.set(100, levelColor('steady'));
   setTimeout(() => startDial.set(86, levelColor('steady')), rm ? 0 : 750);
   setTimeout(() => { $('startReadout').hidden = false; }, rm ? 0 : 1500); // the sample number shows once the sweep settles
-  dial.setLabels([U().zoneBreak, U().zoneSlower, U().zoneNormal]);
+  dial.setLabels(['', '', '']);
   V.onBoundary(() => orb.kick());
   reduceMQ.addEventListener?.('change', (e) => { scene.setReducedMotion(e.matches); orb.setReducedMotion(e.matches); dial.setReducedMotion(e.matches); });
   setTheme(theme);
+  placeTrend();
   // with no saved choice, dim switches on live at 22:00 and off at 05:00
   setInterval(() => {
     if (store.get('jr.theme')) return;
