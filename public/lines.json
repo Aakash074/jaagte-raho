@@ -244,7 +244,9 @@
    "chal pado",
    "theek hai chalo",
    "chalin",
-   "चलीं"
+   "चलीं",
+   "let's roll",
+   "lets roll"
   ],
   "break": [
    "chai break",
@@ -530,13 +532,13 @@
    "alertSent": "Message sent.",
    "alertNotSent": "The message didn't go. When you can stop, call them yourself.",
    "micDenied": "The microphone is off. Please turn it on.",
-   "network": "No network, bhai. I can't catch what you're saying right now.",
+   "network": "No internet, bhai. I can't catch what you're saying right now.",
    "reask": [
     "Just tell me, what can you see on the road right now?",
     "Just tell me, what did you eat today?",
     "Just tell me, what is your favourite song?"
    ],
-   "consent": "One thing. I check how quickly and how loudly you speak, right here on this device. Your voice goes to Google's speech service to be turned into text. If you don't answer an alarm, or if you ask for help, I send your contact an SMS with your name, your route and roughly where you are on it, guessed from the time, not GPS. Is that okay? Say yes or no.",
+   "consent": "One thing. I check how quickly and how loudly you speak, right here on this device. Your voice goes to Google's speech service to be turned into text. If you don't answer an alarm, or if you ask for help, I send your contact an SMS with your name, your route and roughly where you are on it, guessed from the time, not GPS, and the time. What you say is saved in the trip log on this phone. Is that okay? Say yes or no.",
    "consentRetry": "No problem, listen once more.",
    "consentNo": "No problem. I won't start without your yes.",
    "breakReminder": "Two hours done, bhai. Take a chai break at the next dhaba.",
@@ -559,10 +561,10 @@
    "breakConfirm": "Chai break for {min} minutes, bhai? Yes or no.",
    "breakNotNow": "Okay, we'll keep going.",
    "helpConfirm": "{name} bhai, should I message your contact now? Yes or no.",
-   "helpDeclined": "Okay, no message. I am with you.",
+   "helpDeclined": "Okay, no message. I'm with you.",
    "restOffer": "Sounds like you need rest.",
    "alreadySent": "Message already sent at {time}. Stop the truck, then call them yourself.",
-   "offlinePause": "No network, bhai. No questions till it comes back, but I'll still tell you when it's chai time. If you need help, stop the truck and call home."
+   "offlinePause": "No internet, bhai. No questions till it comes back, but I'll still tell you when it's chai time. If you need help, stop the truck and call home."
   },
   "hi": {
    "askName": "भाई, नाम क्या है आपका?",
@@ -599,13 +601,13 @@
    "alertSent": "खबर भेज दी।",
    "alertNotSent": "मैसेज नहीं गया। गाड़ी रोककर खुद फ़ोन कर लो।",
    "micDenied": "माइक बंद है। माइक चालू करो।",
-   "network": "नेटवर्क नहीं है भाई, अभी आपकी बात समझ नहीं आ रही।",
+   "network": "नेट नहीं चल रहा भाई, अभी आपकी बात समझ नहीं आ रही।",
    "reask": [
     "बस इतना बताओ, अभी सड़क पर क्या दिख रहा है?",
     "बस बताओ, आज खाना क्या खाया?",
     "बस बताओ, आपका फ़ेवरेट गाना कौन सा है?"
    ],
-   "consent": "एक बात बता दूँ। आप कितनी जल्दी जवाब देते हो और कितने ज़ोर से बोलते हो, ये इसी फ़ोन में नापता हूँ। आपकी आवाज़ लिखने के लिए गूगल की सर्विस पे जाती है। अलार्म पे जवाब न आए, या आप मदद माँगो, तो आपका नाम, रूट और रास्ते में आप लगभग कहाँ हो (समय से अंदाज़ा, GPS नहीं), ये SMS से आपके दिए नंबर पे भेजूँगा। चलेगा? हाँ या ना बोलो।",
+   "consent": "एक बात बता दूँ। आप कितनी जल्दी जवाब देते हो और कितने ज़ोर से बोलते हो, ये इसी फ़ोन में नापता हूँ। आपकी आवाज़ लिखने के लिए गूगल की सर्विस पे जाती है। अलार्म पे जवाब न आए, या आप मदद माँगो, तो आपका नाम, रूट और रास्ते में आप लगभग कहाँ हो — ये समय से अंदाज़ा है, GPS से नहीं — और समय, ये SMS से आपके दिए नंबर पे भेजूँगा। आप जो बोलोगे वो इसी फ़ोन में सफ़र के लॉग में सेव रहेगा। चलेगा? हाँ या ना बोलो।",
    "consentNo": "कोई बात नहीं। आपकी हाँ के बिना मैं शुरू नहीं करूँगा।",
    "breakReminder": "दो घंटे हो गए भाई। अगले ढाबे पे चाय ब्रेक ले लो।",
    "breakSuffix": "चलो ब्रेक लेते हैं।",
@@ -633,7 +635,7 @@
    "helpDeclined": "ठीक है, मैसेज नहीं भेजा। मैं साथ हूँ।",
    "restOffer": "लगता है आराम चाहिए।",
    "alreadySent": "मैसेज {time} बजे भेज दिया है। गाड़ी रोको, फिर खुद फ़ोन कर लो।",
-   "offlinePause": "नेटवर्क नहीं है भाई। नेटवर्क आने तक सवाल रोक रहा हूँ। ब्रेक की याद दिलाता रहूँगा। मदद चाहिए तो गाड़ी रोककर फ़ोन करो।"
+   "offlinePause": "नेट नहीं चल रहा भाई। नेटवर्क आने तक सवाल रोक रहा हूँ। ब्रेक की याद दिलाता रहूँगा। मदद चाहिए तो गाड़ी रोककर फ़ोन करो।"
   },
   "pa": {
    "askName": "ਵੀਰੇ, ਨਾਂ ਕੀ ਆ ਤੁਹਾਡਾ?",
@@ -669,13 +671,13 @@
    "alertSent": "ਖ਼ਬਰ ਭੇਜ ਦਿੱਤੀ।",
    "alertNotSent": "ਮੈਸੇਜ ਨਹੀਂ ਗਿਆ। ਗੱਡੀ ਰੋਕ ਕੇ ਆਪ ਫ਼ੋਨ ਕਰ ਲਓ।",
    "micDenied": "ਮਾਈਕ ਬੰਦ ਹੈ। ਮਾਈਕ ਚਾਲੂ ਕਰੋ।",
-   "network": "ਨੈੱਟਵਰਕ ਨਹੀਂ ਆ ਵੀਰੇ, ਹੁਣ ਗੱਲ ਸਮਝ ਨਹੀਂ ਆ ਰਹੀ।",
+   "network": "ਨੈੱਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ ਵੀਰੇ, ਹੁਣ ਗੱਲ ਸਮਝ ਨਹੀਂ ਆ ਰਹੀ।",
    "reask": [
     "ਬੱਸ ਇਹ ਦੱਸੋ, ਹੁਣ ਸੜਕ ਤੇ ਕੀ ਦਿਸਦਾ ਹੈ?",
     "ਬੱਸ ਦੱਸੋ, ਅੱਜ ਕੀ ਖਾਧਾ?",
     "ਤੁਹਾਨੂੰ ਕਿਹੜਾ ਗੀਤ ਸਭ ਤੋਂ ਵੱਧ ਪਸੰਦ ਆ?"
    ],
-   "consent": "ਇੱਕ ਗੱਲ ਦੱਸ ਦਿਆਂ। ਤੁਸੀਂ ਕਿੰਨੀ ਛੇਤੀ ਤੇ ਕਿੰਨੀ ਉੱਚੀ ਬੋਲਦੇ ਹੋ, ਇਹ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਮਾਪਦਾ ਹਾਂ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਲਿਖਣ ਲਈ ਗੂਗਲ ਦੀ ਸਰਵਿਸ ਤੇ ਜਾਂਦੀ ਹੈ। ਅਲਾਰਮ ਤੇ ਜਵਾਬ ਨਾ ਆਇਆ, ਜਾਂ ਤੁਸੀਂ ਮਦਦ ਮੰਗੀ, ਤਾਂ ਤੁਹਾਡਾ ਨਾਂ, ਰੂਟ, ਤੇ ਤੁਸੀਂ ਰਾਹ ਵਿੱਚ ਲਗਭਗ ਕਿੱਥੇ ਹੋ (ਸਮੇਂ ਤੋਂ ਅੰਦਾਜ਼ਾ, GPS ਨਹੀਂ), ਇਹ SMS ਨਾਲ ਤੁਹਾਡੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਭੇਜਾਂਗਾ। ਠੀਕ ਆ? ਹਾਂ ਜਾਂ ਨਾ ਕਹੋ।",
+   "consent": "ਇੱਕ ਗੱਲ ਦੱਸ ਦਿਆਂ। ਤੁਸੀਂ ਕਿੰਨੀ ਛੇਤੀ ਤੇ ਕਿੰਨੀ ਉੱਚੀ ਬੋਲਦੇ ਹੋ, ਇਹ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਮਾਪਦਾ ਹਾਂ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਲਿਖਣ ਲਈ ਗੂਗਲ ਦੀ ਸਰਵਿਸ ਤੇ ਜਾਂਦੀ ਹੈ। ਅਲਾਰਮ ਤੇ ਜਵਾਬ ਨਾ ਆਇਆ, ਜਾਂ ਤੁਸੀਂ ਮਦਦ ਮੰਗੀ, ਤਾਂ ਤੁਹਾਡਾ ਨਾਂ, ਰੂਟ, ਤੇ ਤੁਸੀਂ ਰਾਹ ਵਿੱਚ ਲਗਭਗ ਕਿੱਥੇ ਹੋ — ਇਹ ਸਮੇਂ ਤੋਂ ਅੰਦਾਜ਼ਾ ਹੈ, GPS ਤੋਂ ਨਹੀਂ — ਤੇ ਟਾਈਮ, ਇਹ SMS ਨਾਲ ਤੁਹਾਡੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਭੇਜਾਂਗਾ। ਤੁਸੀਂ ਜੋ ਬੋਲੋਗੇ ਉਹ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਸਫ਼ਰ ਦੇ ਲੌਗ ਵਿੱਚ ਸੇਵ ਰਹੂ। ਠੀਕ ਆ? ਹਾਂ ਜਾਂ ਨਾ ਕਹੋ।",
    "consentNo": "ਕੋਈ ਗੱਲ ਨਹੀਂ। ਤੁਹਾਡੀ ਹਾਂ ਤੋਂ ਬਿਨਾਂ ਸ਼ੁਰੂ ਨਹੀਂ ਕਰਾਂਗਾ।",
    "breakReminder": "ਦੋ ਘੰਟੇ ਹੋ ਗਏ ਵੀਰੇ। ਅਗਲੇ ਢਾਬੇ ਤੇ ਚਾਹ ਬ੍ਰੇਕ ਲੈ ਲਓ।",
    "breakSuffix": "ਚੱਲੋ ਬ੍ਰੇਕ ਲੈਂਦੇ ਹਾਂ।",
@@ -703,7 +705,7 @@
    "helpDeclined": "ਠੀਕ ਆ, ਮੈਸੇਜ ਨਹੀਂ ਭੇਜਿਆ। ਮੈਂ ਨਾਲ ਹਾਂ।",
    "restOffer": "ਲੱਗਦਾ ਆਰਾਮ ਚਾਹੀਦਾ।",
    "alreadySent": "ਮੈਸੇਜ {time} ਵਜੇ ਭੇਜ ਦਿੱਤਾ ਹੈ। ਗੱਡੀ ਰੋਕੋ, ਫਿਰ ਆਪ ਫ਼ੋਨ ਕਰ ਲਓ।",
-   "offlinePause": "ਨੈੱਟਵਰਕ ਨਹੀਂ ਆ ਵੀਰੇ। ਨੈੱਟਵਰਕ ਆਉਣ ਤੱਕ ਸਵਾਲ ਰੋਕ ਰਿਹਾ ਹਾਂ। ਬ੍ਰੇਕ ਦੀ ਯਾਦ ਦਿਵਾਉਂਦਾ ਰਹਾਂਗਾ। ਮਦਦ ਚਾਹੀਦੀ ਹੋਵੇ ਤਾਂ ਗੱਡੀ ਰੋਕ ਕੇ ਫ਼ੋਨ ਕਰੋ।"
+   "offlinePause": "ਨੈੱਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ ਵੀਰੇ। ਨੈੱਟਵਰਕ ਆਉਣ ਤੱਕ ਸਵਾਲ ਰੋਕ ਰਿਹਾ ਹਾਂ। ਬ੍ਰੇਕ ਦੀ ਯਾਦ ਦਿਵਾਉਂਦਾ ਰਹਾਂਗਾ। ਮਦਦ ਚਾਹੀਦੀ ਹੋਵੇ ਤਾਂ ਗੱਡੀ ਰੋਕ ਕੇ ਫ਼ੋਨ ਕਰੋ।"
   },
   "ta": {
    "askName": "அண்ணா, உங்க பேர் என்ன?",
@@ -713,7 +715,7 @@
    "yesNoAgain": "ஆமான்னோ இல்லைன்னோ சொல்லுங்க.",
    "notUnderstood": "புரியல அண்ணா, இன்னொரு தடவை சொல்லுங்க.",
    "badNumber": "நம்பர் முழுசா வரல. பத்து நம்பரையும் மெதுவா ஒவ்வொன்னா சொல்லுங்க.",
-   "savedProfile": "{name} அண்ணா, போன தடவை நம்பர், ரூட்டே வச்சுக்கலாமா?",
+   "savedProfile": "{name} அண்ணா, போன தடவை சொன்ன நம்பரும் ரூட்டுமே வச்சுக்கலாமா?",
    "routeKnown": "{route}. வழியில இருக்கற சில லாரி ஹோட்டல் என்கிட்ட இருக்கு.",
    "routeUnknown": "சரி, {route}.",
    "setupDone": "{name} அண்ணா, எல்லாம் ரெடி. கிளம்பணும்னா சொல்லுங்க: போலாம்.",
@@ -739,13 +741,13 @@
    "alertSent": "தகவல் அனுப்பிட்டேன்.",
    "alertNotSent": "மெசேஜ் போகல. வண்டிய நிறுத்திட்டு நீங்களே போன் பண்ணுங்க.",
    "micDenied": "மைக் ஆஃப்ல இருக்கு. மைக் ஆன் பண்ணுங்க.",
-   "network": "சிக்னல் இல்ல அண்ணா, இப்போ நீங்க பேசறது புரியல.",
+   "network": "நெட் இல்ல அண்ணா, இப்போ நீங்க பேசறது புரியல.",
    "reask": [
     "இத மட்டும் சொல்லுங்க, இப்போ ரோட்டுல என்ன தெரியுது?",
     "இன்னைக்கு என்ன சாப்பிட்டீங்க?",
     "உங்களுக்கு பிடிச்ச பாட்டு எது?"
    ],
-   "consent": "ஒரு விஷயம். நீங்க எவ்வளவு சீக்கிரம், எவ்வளவு சத்தமா பேசறீங்கன்னு இந்த போன்லயே அளக்கறேன். நீங்க பேசறத எழுத்தா மாத்த, உங்க குரல் கூகுள் சர்வீஸுக்கு போகும். அலாரத்துக்கு பதில் வரலைன்னாலும், நீங்க உதவி கேட்டாலும், உங்க பேரு, ரூட்டு, வழியில நீங்க சுமாரா எங்க இருக்கீங்கன்னு (நேரத்த வச்சு கணக்கு, GPS இல்ல) SMS-ல நீங்க குடுத்த நம்பருக்கு அனுப்புவேன். சரியா? ஆமாவா, வேண்டாமா?",
+   "consent": "ஒரு விஷயம். நீங்க எவ்வளவு சீக்கிரம், எவ்வளவு சத்தமா பேசறீங்கன்னு இந்த போன்லயே அளக்கறேன். நீங்க பேசறத எழுத்தா மாத்த, உங்க குரல் கூகுள் சர்வீஸுக்கு போகும். அலாரத்துக்கு பதில் வரலைன்னாலும், நீங்க உதவி கேட்டாலும், உங்க பேரு, ரூட்டு, வழியில நீங்க சுமாரா எங்க இருக்கீங்கன்னு — இது நேரத்த வச்சு கணக்கு, GPS இல்ல — நேரமும் SMS-ல நீங்க குடுத்த நம்பருக்கு அனுப்புவேன். நீங்க பேசறது இந்த போன்லயே பயண லாக்ல சேமிச்சு வைக்கப்படும். சரியா? ஆமாவா, வேண்டாமா?",
    "consentNo": "சரி, உங்க அனுமதி இல்லாம ஆரம்பிக்க மாட்டேன்.",
    "breakReminder": "ரெண்டு மணி நேரம் ஆச்சு அண்ணா. அடுத்த ஹோட்டல்ல டீ பிரேக் எடுங்க.",
    "breakSuffix": "பிரேக் எடுக்கலாம்.",
@@ -773,7 +775,7 @@
    "helpDeclined": "சரி, மெசேஜ் அனுப்பல. நான் கூடவே இருக்கேன்.",
    "restOffer": "ஓய்வு வேணும் போல.",
    "alreadySent": "மெசேஜ் {time}-க்கு அனுப்பியாச்சு. வண்டிய நிறுத்திட்டு, நீங்களே போன் பண்ணுங்க.",
-   "offlinePause": "சிக்னல் இல்ல அண்ணா. சிக்னல் வர்ற வரைக்கும் கேள்வி கேக்க மாட்டேன். டீ பிரேக் நேரம் வந்தா சொல்லுவேன். உதவி வேணும்னா வண்டிய நிறுத்திட்டு போன் பண்ணுங்க."
+   "offlinePause": "நெட் இல்ல அண்ணா. சிக்னல் வர்ற வரைக்கும் கேள்வி கேக்க மாட்டேன். டீ பிரேக் நேரம் வந்தா சொல்லுவேன். உதவி வேணும்னா வண்டிய நிறுத்திட்டு போன் பண்ணுங்க."
   }
  },
  "ui": {
@@ -861,7 +863,7 @@
     "demoOff": "Demo: SMS off — set DEMO_CONTACT",
     "demoWho": "demo contact",
     "offline": "No internet, so the app can't send the SMS — call if you can",
-    "demoPreview": "Demo — this SMS would go to {name}'s contact:"
+    "demoPreview": "Demo — on a real trip, this SMS would go to {name}'s contact:"
    },
    "redTwice": "Slow twice in a row — stop",
    "sampleReading": "sample",
@@ -873,7 +875,7 @@
    "scenery_still": "Scenery: paused",
    "scenery_off": "Scenery: off",
    "tapSound": "Tap anywhere to resume sound",
-   "stepDown": "Eases after {n} good answer",
+   "stepDown": "One quick reply brings this down a step",
    "baselineSet": "Got your normal pace",
    "baseProgress": "Start-of-trip: {n} of 2 answers",
    "now": "Now",
@@ -894,8 +896,56 @@
     "amber": "Slower",
     "red": "Stop"
    },
-   "speechUnreachable": "Can't hear you (speech service unreachable)",
-   "offlinePaused": "Paused"
+   "speechUnreachable": "Can't make out your words — speech service not reachable",
+   "offlinePaused": "Paused",
+   "banners": {
+    "noVoice": [
+     "No voice",
+     "No {lang} voice on this device. Lines are shown on screen."
+    ],
+    "mic": "Microphone",
+    "micUnavailable": "Microphone unavailable (a phone call?). Still timing your answers; retrying…",
+    "micLost": "Microphone disconnected (a phone call?). Still timing your answers; reconnecting…",
+    "micAllow": "Allow the microphone in the browser prompt to continue.",
+    "hidden": [
+     "Tab was hidden",
+     "Keep this tab open and in front. Timers slow down in the background."
+    ],
+    "offline": "Offline",
+    "speech": "Speech",
+    "sound": "Sound",
+    "sms": "SMS"
+   },
+   "errors": {
+    "unsupported": [
+     "Open in Chrome",
+     "This browser has no speech recognition. Open this page in Google Chrome (desktop or Android)."
+    ],
+    "insecure": [
+     "Needs an https link",
+     "The microphone needs https:// or http://localhost. Open the app from localhost:3000."
+    ],
+    "mic-denied": [
+     "Microphone not allowed",
+     "Click the lock icon in the address bar, set Microphone to Allow, then tap retry."
+    ],
+    "no-mic": [
+     "No microphone found",
+     "No microphone found. Connect one, then tap retry."
+    ],
+    "other-tab": [
+     "Trip running in another tab",
+     "A trip is already running in another tab. Use that tab, or close it and tap retry."
+    ],
+    "consent": [
+     "No permission given",
+     "Jaagte Raho needs your OK to measure voice timing. Tap retry to set up again."
+    ],
+    "error": [
+     "Something went wrong",
+     "Something went wrong. Tap retry; your trip is saved."
+    ]
+   }
   },
   "hi": {
    "start": "शुरू करो",
@@ -959,11 +1009,11 @@
    "routeTitle": "रास्ता",
    "sampleStop": "सैंपल पड़ाव",
    "close": "बंद करो",
-   "yourBaseline": "आपकी सफ़र की शुरुआत: पहला शब्द {lat} सेकंड में, {wps} शब्द प्रति सेकंड",
+   "yourBaseline": "आपके सफ़र की शुरुआत: पहला शब्द {lat} सेकंड में, {wps} शब्द प्रति सेकंड",
    "baselinePending": "आपके पहले 2 जवाबों से शुरुआत का अंदाज़ा बनेगा।",
    "emptyList": "जवाब देते ही आपके चेक-इन यहाँ दिखेंगे।",
    "sms": {
-    "sending": "SMS भेज रहे हैं…",
+    "sending": "SMS भेज रहा हूँ…",
     "to": "{who} को",
     "sent": "{who} को {time} पर SMS गया",
     "sentDetail": "Twilio मैसेज …{sid}",
@@ -975,13 +1025,13 @@
     "unknown": "पता नहीं क्या गड़बड़ हुई",
     "call": "फ़ोन",
     "text": "SMS",
-    "limit": "SMS की सीमा पूरी — सीधे फ़ोन करें",
+    "limit": "SMS की लिमिट पूरी — सीधे फ़ोन करें",
     "callDirect": "SMS नहीं गया। फ़ोन करें:",
     "inFlight": "SMS भेजा जा रहा है",
     "demoOff": "डेमो: SMS बंद — DEMO_CONTACT सेट करें",
     "demoWho": "डेमो नंबर",
     "offline": "नेट नहीं है, इसलिए SMS नहीं जाएगा — हो सके तो फ़ोन करो",
-    "demoPreview": "डेमो — यह SMS {name} के संपर्क को जाता:"
+    "demoPreview": "डेमो — असली सफ़र में यह SMS {name} के दिए नंबर पे जाता:"
    },
    "redTwice": "दो बार लगातार धीमे — रुको",
    "sampleReading": "नमूना",
@@ -993,7 +1043,7 @@
    "scenery_still": "नज़ारा: रुका हुआ",
    "scenery_off": "नज़ारा: बंद",
    "tapSound": "आवाज़ चालू करने के लिए स्क्रीन छुओ",
-   "stepDown": "अगला अच्छा जवाब आया तो ये कम होगा",
+   "stepDown": "अगला जवाब टाइम पे आया तो लेवल नीचे आएगा",
    "baselineSet": "आपका अंदाज़ समझ लिया",
    "baseProgress": "सफ़र की शुरुआत: 2 में से {n} जवाब",
    "now": "अभी",
@@ -1014,8 +1064,56 @@
     "amber": "धीमा",
     "red": "रुको"
    },
-   "speechUnreachable": "आवाज़ नहीं पहुँच रही (स्पीच सर्विस नहीं मिल रही)",
-   "offlinePaused": "रुका"
+   "speechUnreachable": "आपकी बात समझ नहीं आ रही — स्पीच सर्विस नहीं मिल रही",
+   "offlinePaused": "सवाल बंद",
+   "banners": {
+    "noVoice": [
+     "आवाज़ नहीं",
+     "इस फ़ोन में {lang} आवाज़ नहीं है। बातें स्क्रीन पे लिखी आएँगी।"
+    ],
+    "mic": "माइक",
+    "micUnavailable": "माइक नहीं मिल रहा (फ़ोन कॉल?)। जवाब का टाइम फिर भी नाप रहा हूँ; दोबारा कोशिश…",
+    "micLost": "माइक कट गया (फ़ोन कॉल?)। जवाब का टाइम फिर भी नाप रहा हूँ; जोड़ रहा हूँ…",
+    "micAllow": "आगे बढ़ने के लिए ब्राउज़र में माइक की इजाज़त दो।",
+    "hidden": [
+     "टैब पीछे चला गया",
+     "ये टैब खुला और सामने रखो। पीछे जाने पर टाइमर धीमे हो जाते हैं।"
+    ],
+    "offline": "ऑफ़लाइन",
+    "speech": "स्पीच",
+    "sound": "आवाज़",
+    "sms": "SMS"
+   },
+   "errors": {
+    "unsupported": [
+     "Chrome में खोलो",
+     "इस ब्राउज़र में आवाज़ पहचानने की सुविधा नहीं है। ये पेज Google Chrome में खोलो (कंप्यूटर या Android)।"
+    ],
+    "insecure": [
+     "https लिंक चाहिए",
+     "माइक के लिए https:// या http://localhost चाहिए। ऐप localhost:3000 से खोलो।"
+    ],
+    "mic-denied": [
+     "माइक की इजाज़त नहीं मिली",
+     "ऊपर पते वाली पट्टी में ताले पे टैप करो, माइक को Allow करो, फिर दोबारा कोशिश दबाओ।"
+    ],
+    "no-mic": [
+     "माइक नहीं मिला",
+     "माइक नहीं मिला। माइक जोड़ो, फिर दोबारा कोशिश दबाओ।"
+    ],
+    "other-tab": [
+     "दूसरे टैब में सफ़र चल रहा है",
+     "सफ़र पहले से दूसरे टैब में चल रहा है। वही टैब इस्तेमाल करो, या उसे बंद करके दोबारा कोशिश दबाओ।"
+    ],
+    "consent": [
+     "इजाज़त नहीं दी",
+     "आवाज़ का टाइम नापने के लिए जागते रहो को आपकी हाँ चाहिए। फिर से सेटअप के लिए दोबारा कोशिश दबाओ।"
+    ],
+    "error": [
+     "कुछ गड़बड़ हुई",
+     "कुछ गड़बड़ हुई। दोबारा कोशिश दबाओ; आपका सफ़र सेव है।"
+    ]
+   }
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1083,7 +1181,7 @@
    "baselinePending": "ਤੁਹਾਡੇ ਪਹਿਲੇ 2 ਜਵਾਬਾਂ ਤੋਂ ਸ਼ੁਰੂਆਤ ਦਾ ਅੰਦਾਜ਼ਾ ਬਣੇਗਾ।",
    "emptyList": "ਜਵਾਬ ਦਿੰਦੇ ਹੀ ਤੁਹਾਡੇ ਚੈੱਕ-ਇਨ ਇੱਥੇ ਦਿਸਣਗੇ।",
    "sms": {
-    "sending": "SMS ਭੇਜ ਰਹੇ ਹਾਂ…",
+    "sending": "SMS ਭੇਜ ਰਿਹਾ ਹਾਂ…",
     "to": "{who} ਨੂੰ",
     "sent": "{who} ਨੂੰ {time} ਤੇ SMS ਗਿਆ",
     "sentDetail": "Twilio ਮੈਸੇਜ …{sid}",
@@ -1101,7 +1199,7 @@
     "demoOff": "ਡੈਮੋ: SMS ਬੰਦ — DEMO_CONTACT ਸੈੱਟ ਕਰੋ",
     "demoWho": "ਡੈਮੋ ਨੰਬਰ",
     "offline": "ਨੈੱਟ ਨਹੀਂ, ਇਸ ਲਈ SMS ਨਹੀਂ ਜਾਊ — ਹੋ ਸਕੇ ਤਾਂ ਫ਼ੋਨ ਕਰੋ",
-    "demoPreview": "ਡੈਮੋ — ਇਹ SMS {name} ਦੇ ਸੰਪਰਕ ਨੂੰ ਜਾਂਦਾ:"
+    "demoPreview": "ਡੈਮੋ — ਅਸਲੀ ਸਫ਼ਰ ਵਿੱਚ ਇਹ SMS {name} ਦੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਜਾਂਦਾ:"
    },
    "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
    "sampleReading": "ਨਮੂਨਾ",
@@ -1113,7 +1211,7 @@
    "scenery_still": "ਨਜ਼ਾਰਾ: ਰੁਕਿਆ",
    "scenery_off": "ਨਜ਼ਾਰਾ: ਬੰਦ",
    "tapSound": "ਆਵਾਜ਼ ਲਈ ਸਕਰੀਨ ਛੂਹੋ",
-   "stepDown": "ਅਗਲਾ ਵਧੀਆ ਜਵਾਬ ਆਇਆ ਤਾਂ ਇਹ ਘਟੂ",
+   "stepDown": "ਅਗਲਾ ਜਵਾਬ ਛੇਤੀ ਆਇਆ ਤਾਂ ਲੈਵਲ ਘਟੂ",
    "baselineSet": "ਤੁਹਾਡਾ ਅੰਦਾਜ਼ ਸਮਝ ਲਿਆ",
    "baseProgress": "ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: 2 ਵਿੱਚੋਂ {n} ਜਵਾਬ",
    "now": "ਹੁਣ",
@@ -1134,8 +1232,56 @@
     "amber": "ਹੌਲੀ",
     "red": "ਰੁਕੋ"
    },
-   "speechUnreachable": "ਆਵਾਜ਼ ਨਹੀਂ ਪਹੁੰਚ ਰਹੀ (ਸਪੀਚ ਸਰਵਿਸ ਨਹੀਂ ਮਿਲ ਰਹੀ)",
-   "offlinePaused": "ਰੁਕਿਆ"
+   "speechUnreachable": "ਤੁਹਾਡੀ ਗੱਲ ਸਮਝ ਨਹੀਂ ਆ ਰਹੀ — ਸਪੀਚ ਸਰਵਿਸ ਨਹੀਂ ਮਿਲ ਰਹੀ",
+   "offlinePaused": "ਸਵਾਲ ਬੰਦ",
+   "banners": {
+    "noVoice": [
+     "ਆਵਾਜ਼ ਨਹੀਂ",
+     "ਇਸ ਫ਼ੋਨ ਵਿੱਚ {lang} ਆਵਾਜ਼ ਨਹੀਂ। ਗੱਲਾਂ ਸਕਰੀਨ ਤੇ ਲਿਖੀਆਂ ਆਉਣਗੀਆਂ।"
+    ],
+    "mic": "ਮਾਈਕ",
+    "micUnavailable": "ਮਾਈਕ ਨਹੀਂ ਮਿਲ ਰਿਹਾ (ਫ਼ੋਨ ਕਾਲ?)। ਜਵਾਬ ਦਾ ਟਾਈਮ ਫਿਰ ਵੀ ਮਾਪ ਰਿਹਾ ਹਾਂ; ਫਿਰ ਕੋਸ਼ਿਸ਼…",
+    "micLost": "ਮਾਈਕ ਕੱਟ ਗਿਆ (ਫ਼ੋਨ ਕਾਲ?)। ਜਵਾਬ ਦਾ ਟਾਈਮ ਫਿਰ ਵੀ ਮਾਪ ਰਿਹਾ ਹਾਂ; ਜੋੜ ਰਿਹਾ ਹਾਂ…",
+    "micAllow": "ਅੱਗੇ ਵਧਣ ਲਈ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।",
+    "hidden": [
+     "ਟੈਬ ਪਿੱਛੇ ਚਲਾ ਗਿਆ",
+     "ਇਹ ਟੈਬ ਖੁੱਲ੍ਹਾ ਤੇ ਸਾਹਮਣੇ ਰੱਖੋ। ਪਿੱਛੇ ਜਾਣ ਤੇ ਟਾਈਮਰ ਹੌਲੀ ਹੋ ਜਾਂਦੇ ਨੇ।"
+    ],
+    "offline": "ਆਫ਼ਲਾਈਨ",
+    "speech": "ਸਪੀਚ",
+    "sound": "ਆਵਾਜ਼",
+    "sms": "SMS"
+   },
+   "errors": {
+    "unsupported": [
+     "Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ",
+     "ਇਸ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਆਵਾਜ਼ ਪਛਾਣ ਨਹੀਂ। ਇਹ ਪੇਜ Google Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ (ਕੰਪਿਊਟਰ ਜਾਂ Android)।"
+    ],
+    "insecure": [
+     "https ਲਿੰਕ ਚਾਹੀਦਾ",
+     "ਮਾਈਕ ਲਈ https:// ਜਾਂ http://localhost ਚਾਹੀਦਾ। ਐਪ localhost:3000 ਤੋਂ ਖੋਲ੍ਹੋ।"
+    ],
+    "mic-denied": [
+     "ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮਿਲੀ",
+     "ਉੱਤੇ ਪਤੇ ਵਾਲੀ ਪੱਟੀ ਵਿੱਚ ਤਾਲੇ ਤੇ ਟੈਪ ਕਰੋ, ਮਾਈਕ ਨੂੰ Allow ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ।"
+    ],
+    "no-mic": [
+     "ਮਾਈਕ ਨਹੀਂ ਮਿਲਿਆ",
+     "ਮਾਈਕ ਨਹੀਂ ਮਿਲਿਆ। ਮਾਈਕ ਜੋੜੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ।"
+    ],
+    "other-tab": [
+     "ਦੂਜੇ ਟੈਬ ਵਿੱਚ ਸਫ਼ਰ ਚੱਲ ਰਿਹਾ",
+     "ਸਫ਼ਰ ਪਹਿਲਾਂ ਹੀ ਦੂਜੇ ਟੈਬ ਵਿੱਚ ਚੱਲ ਰਿਹਾ। ਉਹੀ ਟੈਬ ਵਰਤੋ, ਜਾਂ ਉਹ ਬੰਦ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ।"
+    ],
+    "consent": [
+     "ਇਜਾਜ਼ਤ ਨਹੀਂ ਦਿੱਤੀ",
+     "ਆਵਾਜ਼ ਦਾ ਟਾਈਮ ਮਾਪਣ ਲਈ ਜਾਗਦੇ ਰਹੋ ਨੂੰ ਤੁਹਾਡੀ ਹਾਂ ਚਾਹੀਦੀ। ਫਿਰ ਸੈੱਟਅੱਪ ਲਈ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ।"
+    ],
+    "error": [
+     "ਕੁਝ ਗੜਬੜ ਹੋ ਗਈ",
+     "ਕੁਝ ਗੜਬੜ ਹੋ ਗਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ; ਤੁਹਾਡਾ ਸਫ਼ਰ ਸੇਵ ਹੈ।"
+    ]
+   }
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1169,7 +1315,7 @@
    "idleState": "தயார்",
    "nextStop": "அடுத்த நிறுத்தம்",
    "alertLabel": "விழிப்பு",
-   "nearestStop": "அருகிலுள்ள ஹோட்டல்",
+   "nearestStop": "பக்கத்துல இருக்கற ஹோட்டல்",
    "zoneBreak": "பிரேக் எடுங்க",
    "zoneSlower": "மெதுவா",
    "zoneNormal": "மாற்றம் இல்ல",
@@ -1189,7 +1335,7 @@
    "st_notMeasured": "அளக்கல",
    "st_yes": "ஆமா",
    "st_short": "ரொம்ப சின்னது",
-   "st_offTopic": "விஷயத்துக்கு வெளியே",
+   "st_offTopic": "கேள்விக்கு சம்பந்தம் இல்ல",
    "st_unclear": "தெளிவா இல்ல",
    "st_noAnswer": "பதில் இல்ல",
    "howNormal": "உங்க ஆரம்பத்தோட ஒப்பிட்டா",
@@ -1203,7 +1349,7 @@
    "baselinePending": "உங்க முதல் 2 பதில்களிலிருந்து ஆரம்ப அளவு வரும்.",
    "emptyList": "நீங்க பதில் சொல்லும்போது செக்-இன் இங்க வரும்.",
    "sms": {
-    "sending": "SMS அனுப்பறோம்…",
+    "sending": "SMS அனுப்பறேன்…",
     "to": "{who}-க்கு",
     "sent": "{who}-க்கு {time}-க்கு SMS போச்சு",
     "sentDetail": "Twilio மெசேஜ் …{sid}",
@@ -1221,20 +1367,20 @@
     "demoOff": "டெமோ: SMS ஆஃப் — DEMO_CONTACT செட் பண்ணுங்க",
     "demoWho": "டெமோ நம்பர்",
     "offline": "நெட் இல்லாததால SMS போகாது — முடிஞ்சா போன் பண்ணுங்க",
-    "demoPreview": "டெமோ — இந்த SMS {name}-ஓட தொடர்புக்கு போகும்:"
+    "demoPreview": "டெமோ — உண்மையான பயணத்துல இந்த SMS {name} குடுத்த நம்பருக்கு போயிருக்கும்:"
    },
    "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
    "sampleReading": "மாதிரி",
    "backIn": "திரும்ப",
    "minLeft": "இன்னும் {n} நிமிஷம்",
    "baseSummary": "பயண ஆரம்பம்: {n} பதில் · முதல் வார்த்தை {lat} விநாடியில",
-   "demoConsent": "டெமோ: சம்மதக் கேள்வி தவிர்க்கப்பட்டது",
+   "demoConsent": "டெமோ: சம்மதக் கேள்வி கேக்கல",
    "scenery_on": "காட்சி: ஆன்",
-   "scenery_still": "காட்சி: அசையாது",
+   "scenery_still": "காட்சி: அசையாம",
    "scenery_off": "காட்சி: ஆஃப்",
    "tapSound": "சத்தம் வர ஸ்க்ரீனை தொடுங்க",
-   "stepDown": "அடுத்த நல்ல பதில் வந்தா இது குறையும்",
-   "baselineSet": "உங்க வழக்கமான பேச்சு பதிவாச்சு",
+   "stepDown": "அடுத்த பதில் சீக்கிரம் வந்தா இது குறையும்",
+   "baselineSet": "உங்க வழக்கமான பேச்சு வேகம் தெரிஞ்சுக்கிட்டேன்",
    "baseProgress": "ஆரம்பம்: 2-ல {n} பதில்",
    "now": "இப்போ",
    "breakCaption": "டீ பிரேக் · இன்னும் {t}",
@@ -1244,7 +1390,7 @@
     "கேள்வி",
     "கேட்டது",
     "தாமதம்",
-    "வார்த்தை/நொடி",
+    "வார்த்தை/விநாடி",
     "ஸ்கோர்",
     "நிலை"
    ],
@@ -1254,8 +1400,56 @@
     "amber": "மெதுவா",
     "red": "நிறுத்துங்க"
    },
-   "speechUnreachable": "உங்க குரல் கேக்கல (ஸ்பீச் சர்வீஸ் கிடைக்கல)",
-   "offlinePaused": "இப்போ இல்ல"
+   "speechUnreachable": "நீங்க பேசறது புரியல — ஸ்பீச் சர்வீஸ் கிடைக்கல",
+   "offlinePaused": "கேள்வி இல்ல",
+   "banners": {
+    "noVoice": [
+     "குரல் இல்ல",
+     "இந்த போன்ல {lang} குரல் இல்ல. பேசறது ஸ்க்ரீன்ல எழுத்தா வரும்."
+    ],
+    "mic": "மைக்",
+    "micUnavailable": "மைக் கிடைக்கல (போன் கால்?). பதில் நேரத்த அளந்துட்டே இருக்கேன்; மறுபடி முயற்சி…",
+    "micLost": "மைக் துண்டிச்சுடுச்சு (போன் கால்?). பதில் நேரத்த அளந்துட்டே இருக்கேன்; இணைக்கறேன்…",
+    "micAllow": "தொடர, பிரவுசர்ல மைக்குக்கு அனுமதி குடுங்க.",
+    "hidden": [
+     "டேப் பின்னாடி போயிடுச்சு",
+     "இந்த டேப்ப திறந்து முன்னாடியே வச்சிருங்க. பின்னாடி போனா டைமர் மெதுவாகும்."
+    ],
+    "offline": "ஆஃப்லைன்",
+    "speech": "ஸ்பீச்",
+    "sound": "சத்தம்",
+    "sms": "SMS"
+   },
+   "errors": {
+    "unsupported": [
+     "Chrome-ல திறங்க",
+     "இந்த பிரவுசர்ல குரல் அடையாளம் இல்ல. இந்த பக்கத்த Google Chrome-ல திறங்க (கம்ப்யூட்டர் அல்லது Android)."
+    ],
+    "insecure": [
+     "https லிங்க் வேணும்",
+     "மைக்குக்கு https:// அல்லது http://localhost வேணும். ஆப்ப localhost:3000-ல இருந்து திறங்க."
+    ],
+    "mic-denied": [
+     "மைக்குக்கு அனுமதி இல்ல",
+     "மேல அட்ரஸ் பார்ல பூட்டு ஐகான தொட்டு, மைக்க Allow பண்ணி, மறுபடி முயற்சி அழுத்துங்க."
+    ],
+    "no-mic": [
+     "மைக் கிடைக்கல",
+     "மைக் கிடைக்கல. ஒரு மைக் இணைச்சிட்டு, மறுபடி முயற்சி அழுத்துங்க."
+    ],
+    "other-tab": [
+     "வேற டேப்ல பயணம் ஓடுது",
+     "பயணம் ஏற்கனவே வேற டேப்ல ஓடுது. அந்த டேப்பையே பயன்படுத்துங்க, இல்ல அத மூடிட்டு மறுபடி முயற்சி அழுத்துங்க."
+    ],
+    "consent": [
+     "அனுமதி தரல",
+     "குரல் நேரத்த அளக்க ஜாக்தே ரஹோவுக்கு உங்க சம்மதம் வேணும். மறுபடி செட்அப் பண்ண மறுபடி முயற்சி அழுத்துங்க."
+    ],
+    "error": [
+     "ஏதோ தப்பாயிடுச்சு",
+     "ஏதோ தப்பாயிடுச்சு. மறுபடி முயற்சி அழுத்துங்க; உங்க பயணம் சேமிச்சிருக்கு."
+    ]
+   }
   }
  },
  "questions": {
@@ -1458,7 +1652,7 @@
    "Which stretch of road looks best at sunrise?"
   ]
  },
- "consentEn": "Voice timing and loudness are measured on this device; your audio is sent to the browser's speech service (Google, in Chrome) to be transcribed. If you don't answer an alarm, or you ask for help, an SMS with your name, route and approximate place on the route (estimated from time, not GPS) goes to your contact.",
+ "consentEn": "Voice timing and loudness are measured on this device; your audio is sent to the browser's speech service (Google, in Chrome) to be transcribed. If you don't answer an alarm, or you ask for help, an SMS with your name, route and approximate place on the route (estimated from time, not GPS) and the time goes to your contact. What you say is saved in the trip log on this phone.",
  "demoName": {
   "en": "Raju",
   "hi": "राजू",

@@ -162,7 +162,7 @@ function banner(key, tone, label, text) {
     const el = document.createElement('div');
     el.className = `banner ${b.tone}`;
     const l = document.createElement('b'); l.textContent = b.label;
-    const t = document.createElement('span'); t.textContent = b.text; t.lang = 'en';
+    const t = document.createElement('span'); t.textContent = b.text; t.lang = S.lang;
     el.append(l, t);
     return el;
   }));
@@ -177,12 +177,16 @@ const ERRORS = {
   consent: [{ en: 'No permission given', hi: 'इजाज़त नहीं दी' }, 'Jaagte Raho needs your OK to measure voice timing. Tap retry to set up again.'],
   error: [{ en: 'Something went wrong', hi: 'कुछ गड़बड़ हुई' }, 'Something went wrong. Tap retry; your trip is saved.'],
 };
+// banner labels and texts in the current language (English if lines.json has not loaded yet)
+const UB_EN = { noVoice: ['No voice', 'No {lang} voice on this device. Lines are shown on screen.'], mic: 'Microphone', micUnavailable: 'Microphone unavailable. Retrying…', micLost: 'Microphone disconnected. Reconnecting…', micAllow: 'Allow the microphone in the browser prompt to continue.', hidden: ['Tab was hidden', 'Keep this tab open and in front.'], offline: 'Offline', speech: 'Speech', sound: 'Sound', sms: 'SMS' };
+const UB = () => (S.data && U().banners) || UB_EN;
 function showFatal(kind) {
   S.stopped = true;
   V.stopAlarm(); V.cancelSpeech(); V.stopListening();
   $('alarm').hidden = true;
-  const [title, body] = ERRORS[kind] || ERRORS.error;
-  $('errTitle').textContent = title[S.lang] || title.en;
+  const loc = (S.data && U().errors) || null;
+  const [title, body] = (loc && (loc[kind] || loc.error)) || [(ERRORS[kind] || ERRORS.error)[0].en, (ERRORS[kind] || ERRORS.error)[1]];
+  $('errTitle').textContent = title;
   $('errBody').textContent = body;
   showScreen('screenError');
   const retry = $('retryBtn');
@@ -205,7 +209,7 @@ async function say(text, { loud = false, re = null } = {}) {
   setVoiceState('speaking');
   const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: loud ? 0.9 : 1 });
   if (!r.spoken && V.voicesReadyNow()) {
-    banner('voice', 'warn', 'No voice', `No ${S.data.langs[S.lang].name} voice on this device. Lines are shown on screen.`);
+    banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
     V.chime();
   }
   setVoiceState('idle');
@@ -238,14 +242,14 @@ async function hear({ quiet = false, ...opts } = {}) {
     // only a browser that says it is offline pauses check-ins; a speech-service failure while online is
     // "no answer", so the 8/16/46 s ladder still reaches the alarm and the SMS
     if (!navigator.onLine) goOffline('browser');
-    else banner('net', 'bad', 'Speech', U().speechUnreachable);
+    else banner('net', 'bad', UB().speech, U().speechUnreachable);
     if (!inTrip && !navigator.onLine) {
       if (!S.saidOffline) { S.saidOffline = true; await say(L().network).catch(() => {}); }
       await waitOnline();
       S.saidOffline = false;
     }
   } else if (r.error === 'mic-denied' || r.error === 'no-mic') {
-    banner('mic', 'bad', 'Microphone', 'Microphone unavailable (a phone call?). Still timing your answers; retrying…');
+    banner('mic', 'bad', UB().mic, UB().micUnavailable);
   }
   if (S.trip && backoff === 0) event('listening-error', { error: r.error });
   backoff = Math.min(4000, backoff ? backoff * 2 : 1000);
@@ -327,7 +331,7 @@ async function stepConsent() {
   let nos = 0;
   await say(L().consent);
   for (;;) {
-    const yn = await askConfirm(); // a bare "hmm" is not consent
+    const yn = await askConfirm('consent'); // "fine" / "no problem" are a yes; only a refusal is a no; "hmm" is unsure
     if (yn === 'yes') { $('consentEn').hidden = true; return new Date().toISOString(); }
     if (yn === 'no') {
       if (++nos >= 2) break;
@@ -880,7 +884,7 @@ function renderEsc() {
     if (href && !demo) { a.href = href; a.textContent = `${label} ${maskPhone(S.profile.contact)}`; }
     else { a.removeAttribute('href'); a.textContent = label; } // the demo preset number never reaches the DOM
   }
-  banner('sms', v.tone === 'ok' ? 'info' : v.tone, 'SMS', v.tone === 'bad' ? `${v.title}: ${v.detail}` : v.title);
+  banner('sms', v.tone === 'ok' ? 'info' : v.tone, UB().sms, v.tone === 'bad' ? `${v.title}: ${v.detail}` : v.title);
 }
 
 function showAlarm(on) {
@@ -1363,7 +1367,7 @@ document.addEventListener('visibilitychange', () => {
   } else {
     document.title = 'Jaagte Raho';
     if (S.trip) {
-      banner('hidden', 'warn', 'Tab was hidden', 'Keep this tab open and in front. Timers slow down in the background (production = Android app).');
+      banner('hidden', 'warn', UB().hidden[0], UB().hidden[1]);
       requestWakeLock();
       clearTimeout(S.hiddenTimer);
       S.hiddenTimer = setTimeout(() => { if (!document.hidden) banner('hidden'); }, 10000);
@@ -1374,7 +1378,7 @@ document.addEventListener('visibilitychange', () => {
 // running continues (tap to cancel) and says SMS cannot go. Back online: resume after a short delay.
 function goOffline(why) {
   if (!S.offline) { S.offline = true; S.offlineSince = Date.now(); event('offline', { why }); }
-  banner('net', 'bad', 'Offline', U().offlineBanner);
+  banner('net', 'bad', UB().offline, U().offlineBanner);
   if (S.trip?.alarm && (!S.esc || S.esc.state === 'sending')) { S.esc = { state: 'offline' }; renderEsc(); }
   // the "I'll hold the questions" line is only said when no question is open (an open question finishes its ladder)
   if (S.trip && !S.trip.alarm && !S.inCheckin && !S.saidOfflineTrip) { S.saidOfflineTrip = true; V.cancelSpeech(); say(L().offlinePause).catch(() => {}); }
@@ -1476,7 +1480,7 @@ function setLang(lang) {
   if (S.captionRe) { const re = S.captionRe; try { setCaption(re()); S.captionRe = re; } catch { /* line no longer applies */ } }
   renderLogHeaders();
   banner('voice');
-  if (V.voicesReadyNow() && !V.hasVoice(code())) banner('voice', 'warn', 'No voice', `No ${S.data.langs[S.lang].name} voice on this device. Lines are shown on screen.`);
+  if (V.voicesReadyNow() && !V.hasVoice(code())) banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
 }
 
 function bootStartScreen() {
@@ -1495,7 +1499,7 @@ function bootStartScreen() {
 // The mic track can end mid-trip (phone call, Bluetooth switch). Keep the trip running and
 // reopen the mic with backoff; meanwhile the signals show n/a and silence still alarms.
 V.onMicLost(async () => {
-  banner('mic', 'bad', 'Microphone', 'Microphone disconnected (a phone call?). Still timing your answers; reconnecting…');
+  banner('mic', 'bad', UB().mic, UB().micLost);
   if (S.trip) event('mic-lost');
   for (let wait = 1000; !S.stopped; wait = Math.min(wait * 2, 8000)) {
     await sleep(wait);
@@ -1532,10 +1536,10 @@ async function begin(resume, opts = {}) {
   $('startBtn').disabled = true;
   try {
     V.audioContext();
-    const hint = setTimeout(() => banner('mic', 'warn', 'Microphone', 'Allow the microphone in the browser prompt to continue.'), 1500);
+    const hint = setTimeout(() => banner('mic', 'warn', UB().mic, UB().micAllow), 1500);
     try { await V.openMic(); } finally { clearTimeout(hint); banner('mic'); }
     await V.voicesReady();
-    if (!V.hasVoice(code())) banner('voice', 'warn', 'No voice', `No ${S.data.langs[S.lang].name} voice on this device. Lines are shown on screen.`);
+    if (!V.hasVoice(code())) banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
     requestWakeLock();
     showScreen('screenLive');
     setLevel('setup');
@@ -1574,7 +1578,7 @@ async function boot() {
   if (!sup.recognition) return showFatal('unsupported');
   if (!sup.secure) return showFatal('insecure');
   if (!navigator.onLine) {
-    banner('net', 'bad', 'Offline', 'No internet. Web Speech recognition needs the network.');
+    banner('net', 'bad', UB().offline, U().offlineBanner);
     $('startNote').textContent = 'Setup needs internet: Chrome speech recognition is an online service.';
   }
   bootStartScreen();
@@ -1592,7 +1596,7 @@ async function boot() {
   // a refresh during an alarm resumes the alarm (and its SMS timer) without waiting for a tap
   if (S.resume?.trip?.alarm) {
     begin(S.resume);
-    banner('sound', 'warn', 'Sound', U().tapSound);
+    banner('sound', 'warn', UB().sound, U().tapSound);
     addEventListener('pointerdown', () => { V.audioContext(); banner('sound'); }, { once: true });
   }
   $('retryBtn').onclick = () => location.reload();

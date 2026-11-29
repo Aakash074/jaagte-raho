@@ -103,6 +103,7 @@ const NOT_OK_PHRASES = ['aankh lag', 'ankh lag', 'आंख लग', 'आँख 
   'not well', 'not feeling well', 'eyes closing', 'eyes are closing', 'கண்ணு சொக்கு', 'தலை சுத்து', 'so jaunga', 'so gaya', 'so raha', 'so jata', 'so leta', 'so jaun', 'सोना है', 'sona hai',
   "can't keep my eyes open", 'cannot keep my eyes open', 'can not keep my eyes open', "can't keep eyes open", 'cannot keep eyes open', "eyes won't stay open", 'eyes will not stay open',
   "can't stay awake", 'cannot stay awake', 'aankh khuli nahi reh rahi', 'aankhen khuli nahi reh rahi', 'आंख खुली नहीं रह रही', 'नींद रुक नहीं रही', 'neend ruk nahi rahi',
+  'running on fumes', 'on fumes', 'knackered', 'dead tired', 'आंखें भारी', 'आंख भारी', 'aankhen bhaari', 'aankhein bhari', 'aankh bhaari', 'ਅੱਖਾਂ ਭਾਰੀ',
   'nodding off', 'nod off', 'nodded off', 'eyes are heavy', 'eyes heavy', 'heavy eyes', 'eyes feel heavy', 'eyes are getting heavy',
   'barely keep awake', 'barely stay awake', 'can barely keep awake', 'hardly keep awake', 'not feeling good', 'not feeling great', 'feel weak', 'feeling weak',
   'aankh band ho', 'ankh band ho', 'aankhen band ho', 'आंख बंद हो', 'आंखें बंद हो', 'ਅੱਖ ਬੰਦ ਹੋ', 'கண்ணு மூடுது'];
@@ -202,6 +203,7 @@ export function matchIntent(transcript, commands, allowed = null, { inAnswer = f
       if (p.some((w) => HELP_ROOT.test(w)) && !tt.some((t) => HELP_ROOT.test(t))) return none;
     }
   }
+  if (best.intent === 'start' && tt.some((t) => ['ruko', 'रुको', 'ਰੁਕੋ', 'minute', 'मिनट', 'wait', 'இரு', 'நில்லு'].includes(t))) return none; // "chalo ek minute ruko"
   if (inAnswer && best.intent === 'break') {
     const explicit = tokens(best.phrase).some((t) => ['break', 'ब्रेक', 'ਬ੍ਰੇਕ', 'பிரேக்', 'ப்ரேக்'].map(normalize).includes(t));
     if (!explicit || tt.length > 5) return none;
@@ -219,6 +221,7 @@ const STATE_PHRASES = [
   "i'm awake", 'i am awake', 'awake', 'wide awake', "i'm up", 'i am up', "i'm fine", 'i am fine', 'fine', 'all fine', "i'm okay", 'i am okay', "i'm ok", 'i am ok',
   "i'm good", 'i am good', "i'm here", 'i am here', "i'm listening", 'i am listening', "i'm not sleeping", 'i am not sleeping', 'not sleeping',
   "i'm alright", 'i am alright', 'alright', 'all right', 'i am all right', "i'm awake now", 'i am awake now', 'fully awake', "i'm wide awake", "i'm not sleepy", 'i am not sleepy',
+  'i am alert', 'alert', 'fully alert', 'सोया नहीं था', 'मैं सोया नहीं था', 'ਸੁੱਤਾ ਨਹੀਂ ਸੀ', 'ਮੈਂ ਸੁੱਤਾ ਨਹੀਂ ਸੀ', 'soya nahi tha', 'main soya nahi tha',
   'not tired', 'i am not tired', 'i was not sleeping', 'was not sleeping', 'i do not feel sleepy', 'not feeling sleepy', 'i am not feeling sleepy',
   'not sleepy', 'main fine', 'fine hoon', 'ok hoon', 'all ok', 'all okay', 'all good', "i'm fully awake", 'i am fully awake', 'i am fully awake now',
   'i am awake i am driving', "i'm awake i'm driving",
@@ -281,6 +284,7 @@ function wholeReplyIsState(tt) {
 // is the safe default: the 46 s ladder still sends the SMS.
 const ALARM_HELP_EXTRA = ['ambulance', 'call ambulance', 'call an ambulance', 'ambulance bulao', 'एम्बुलेंस', 'एम्बुलेंस बुलाओ', 'ਐਂਬੂਲੈਂਸ', 'ஆம்புலன்ஸ்',
   'call police', 'police bulao', 'पुलिस बुलाओ', 'पुलिस को बुलाओ', 'ਪੁਲਿਸ ਬੁਲਾਓ', 'போலீஸ் கூப்பிடுங்க', 'ஆம்புலன்ஸ் கூப்பிடுங்க', 'ஆம்புலன்ஸ் கூப்பிடு', 'ambulance koopidunga',
+  'accident ஆயிடுச்சு', 'accident aayiduchu', 'accident ayiduchu', 'accident ho gaya', 'accident ho gya', 'accident hogaya', 'accident ho gaya ji', 'accident ho gia',
   'heart attack', 'हार्ट अटैक', 'ਹਾਰਟ ਅਟੈਕ', 'ஹார்ட் அட்டாக்', 'gaadi palat gayi', 'गाड़ी पलट गई', 'गाडी पलट गई', 'truck palat gaya', 'ट्रक पलट गया', 'call my wife', 'call wife', 'call home', 'call my family', 'call my brother', 'call my son',
   'biwi ko phone karo', 'ghar phone karo', 'ghar pe phone karo', 'बीवी को फोन करो', 'घर फोन करो', 'ਘਰ ਫ਼ੋਨ ਕਰੋ', 'வீட்டுக்கு போன் பண்ணு'];
 // "call my wife": a request verb makes a family member the one to call, not the one talked about
@@ -364,6 +368,21 @@ const SMS_NO_NEED_PHRASES = ['no need', 'never mind', 'jaane do', 'जाने 
   'main theek', 'main thik', 'मैं ठीक', 'ਮੈਂ ਠੀਕ', 'sab theek', 'sab thik', 'सब ठीक', 'ਸਭ ਠੀਕ', 'i am fine', 'i am okay', 'i am ok', 'i am good', 'i am alright',
   'சரியா இருக்கேன்', 'நல்லா இருக்கேன்', 'நான் நல்லா', 'theek ho gaya', 'ठीक हो गया'].map(tokens);
 const hasRun = (tt, p) => tt.some((_, i) => p.every((w, k) => tt[i + k] === w));
+const BREAK_NO = ['later', 'baad', 'बाद', 'ਬਾਅਦ', 'chalte', 'चलते', 'ਚੱਲਦੇ', 'அப்புறம்', 'keep'].map(normalize);
+// Consent: "fine", "it's fine", "alright", "no problem", "koi baat nahi" are a yes; only an explicit refusal is a no.
+// Unsure never ends setup (the app asks again).
+const CONSENT_YES_PHRASES = ['no problem', 'no issue', 'koi baat nahi', 'कोई बात नहीं', 'koi dikkat nahi', 'कोई दिक्कत नहीं', 'ਕੋਈ ਗੱਲ ਨਹੀਂ', 'பரவாயில்ல', 'பரவாயில்லை',
+  'its fine', 'it is fine', 'that is fine', 'all right'].map(tokens);
+let CONSENT_YES_SET = null;
+const consentYes = () => (CONSENT_YES_SET ||= new Set([...SMS_YES, ...['fine', 'alright', 'theek', 'thik', 'ठीक', 'ਠੀਕ', 'chalega', 'चलेगा', 'agree', 'okay', 'sahi', 'सही'].map(normalize)]));
+function parseConsent(tt) {
+  if (UNSURE.some((p) => phraseScore(tt, p) >= 0.9)) return null;
+  const kept = dropPhrases(tt, CONSENT_YES_PHRASES);
+  const said = kept.length < tt.length;
+  if (kept.some((t) => NEGATION.has(t) || CONFIRM_NO.includes(t) || ['वेण्डाम', 'வேண்டாம்', 'வேணாம்', 'mat', 'मत'].includes(t))) return 'no';
+  if (said || kept.some((t) => consentYes().has(t) || t.startsWith(normalize('அனுப்ப')))) return 'yes';
+  return null;
+}
 export const smsNoNeed = (tt) => tt.some((t) => SMS_NO_NEED_WORDS.has(t)) || SMS_NO_NEED_PHRASES.some((p) => hasRun(tt, p));
 function parseSmsConfirm(tt) {
   if (UNSURE.some((p) => phraseScore(tt, p) >= 0.9)) return null;
@@ -382,6 +401,10 @@ export function parseConfirm(transcript, { mode = 'sms' } = {}) {
   const tt = tokens(transcript);
   if (!tt.length) return null;
   if (mode === 'sms') return parseSmsConfirm(tt);
+  if (mode === 'consent') return parseConsent(tt);
+  // break: "main theek hoon" / "I'm good" / "leave it" / "later" is a NO, checked before any yes word
+  // (a yes here pauses check-ins for 20 minutes while he keeps driving)
+  if (mode === 'break' && (smsNoNeed(tt) || tt.some((t) => BREAK_NO.includes(t)))) return 'no';
   if (mode === 'break' && tt.some((t) => BREAK_YES.includes(t)) && !tt.some((t) => NEGATION.has(t))) return 'yes';
   if (UNSURE.some((p) => phraseScore(tt, p) >= 0.9)) return null;
   if (['why not', 'of course', 'no doubt'].some((p) => phraseScore(tt, p) >= 0.9) && tt.length <= 3) return 'yes';

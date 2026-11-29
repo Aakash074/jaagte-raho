@@ -23,10 +23,10 @@ test('P1-1: English "asleep" phrasing is sleepy at check-in, in the alarm and be
 
 test('P1-2: only navigator.onLine === false pauses; a recogniser network error while online runs the ladder', () => {
   const hear = app.slice(app.indexOf("if (r.error === 'network') {"), app.indexOf("if (r.error === 'network') {") + 500);
-  assert.match(hear, /if \(!navigator\.onLine\) goOffline\('browser'\);\s+else banner\('net', 'bad', 'Speech', U\(\)\.speechUnreachable\);/);
+  assert.match(hear, /if \(!navigator\.onLine\) goOffline\('browser'\);\s+else banner\('net', 'bad', UB\(\)\.speech, U\(\)\.speechUnreachable\);/);
   assert.doesNotMatch(app, /goOffline\('recogniser'\)/);
   assert.match(body('function offlineHold'), /return !navigator\.onLine \|\|/);
-  assert.match(data.ui.en.speechUnreachable, /Can't hear you \(speech service unreachable\)/);
+  assert.match(data.ui.en.speechUnreachable, /Can't make out your words — speech service not reachable/);
   // an open question is never held: no early return on offline inside the check-in
   assert.doesNotMatch(body('async function runCheckinInner'), /S\.offline/);
 });
