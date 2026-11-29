@@ -159,7 +159,12 @@ export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs =
 
     const timer = setInterval(() => {
       const now = performance.now();
-      if (firstAt == null) { if (now - startedAt > maxWaitMs) finish('silence'); return; }
+      if (firstAt == null) {
+        // he started speaking right at the deadline: give the words a moment to arrive
+        const speaking = speechStartAt != null && now - speechStartAt < 2500;
+        if (now - startedAt > maxWaitMs && !speaking) finish('silence');
+        return;
+      }
       if (now - lastAt > silenceMs || now - firstAt > maxSpeechMs) finish('speech');
     }, 100);
 
