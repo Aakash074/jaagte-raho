@@ -74,7 +74,8 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 ### Limits — please read
 
-- This is a **wake-up aid, not a medical device**. It never says he is "safe", and it is **never a substitute for rest**. It can miss tiredness, and it can raise false alarms in heavy noise.
+- This is a **wake-up aid, not a medical device**. It does not judge whether anyone is fit to drive, and it is **never a substitute for rest**. It can miss a slowdown, and it can raise false alarms in heavy noise.
+- During the alarm, replies such as "I am sleepy" or "नींद आ रही है" keep the alarm going: the app reacts to what was said, it does not detect anything from it. A chai break is confirmed by voice before check-ins pause for 20 minutes.
 - Web Speech recognition sends audio to the browser vendor's speech service, so it needs internet. Timing and loudness are measured on the device.
 - Latency on the web is approximate, to about ±200 ms. Noise that runs into his first word with no gap (under 300 ms) can still make an answer look up to that much faster. Browser recognition events and speaker echo add jitter. That is why scores compare him with **himself**, not with a fixed norm.
 - "Off-topic" is a light word-overlap heuristic. Pitch is not measured (roadmap).

@@ -9,7 +9,7 @@ import { createDial } from './dial.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
-import { matchIntent, hasNegation, parseYesNo, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
+import { matchIntent, alarmDecision, parseYesNo, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -453,6 +453,10 @@ async function handleCommand(text, allowed, opts = {}) {
   const tr = S.trip;
   event('command', { intent: m.intent, heard: text });
   if (m.intent === 'break') {
+    // confirm first: a break pauses check-ins for 20 minutes
+    await say(fill(L().breakConfirm, { min: 20 }));
+    const yn = await askYesNo();
+    if (yn !== 'yes') { event('break-declined'); await say(L().breakNotNow); persist(); return true; }
     tr.pausedUntil = Date.now() + T().chaiBreak;
     tr.lastBreakAt = Date.now();
     hideScore();
@@ -469,7 +473,7 @@ async function handleCommand(text, allowed, opts = {}) {
   return true;
 }
 
-const STORY = /किस्सा|ਕਿੱਸਾ|கதை|அனுபவம்/;
+const STORY = /किस्सा|ਕਿੱਸਾ|கதை|அனுபவம்|tell me about/i;
 
 function pickQuestion(calibrating = false) {
   const qs = S.data.questions[S.lang];
@@ -651,11 +655,18 @@ async function alarmTick() {
   const r = await hear({ maxWaitMs: 2500, silenceMs: 1200 });
   if (tr.alarm?.manual) return cancelAlarm('(tapped मैं ठीक हूँ)');
   if (!tr.alarm || r.status !== 'speech') return;
-  // Cancel on "मैं ठीक हूँ" / "ठीक है" / "जाग रहा हूँ", or on any real reply of 3+ words,
-  // but never on a negated one ("ठीक नहीं हूँ").
-  const m = matchIntent(r.transcript, S.data.commands, ['ok', 'okAlarm', 'help']);
-  if (m.intent === 'help' && !a.escalated) { a.escalated = true; escalate('help', a.alertId); return; }
-  if (m.intent === 'ok' || m.intent === 'okAlarm' || (wordCount(r.transcript) >= 3 && !hasNegation(r.transcript))) await cancelAlarm(r.transcript);
+  // lib/intent.js alarmDecision: "मैं ठीक हूँ" / "ठीक है" / "I'm not sleeping" cancel; a 3+ word reply
+  // that sounds like him also cancels; "नींद आ रही है" / "I am sleepy" keep the alarm and repeat the warning.
+  const d = alarmDecision(r.transcript, S.data.commands);
+  if (d === 'help' && !a.escalated) { a.escalated = true; escalate('help', a.alertId); return; }
+  if (d === 'cancel') { await cancelAlarm(r.transcript); return; }
+  if (d === 'not-ok') {
+    event('alarm-reply', { heard: r.transcript, kept: true });
+    V.stopAlarm();
+    await say(fill(L().redWarning, { name: name() }), { loud: true });
+    V.startAlarm({ rampSec: 2 });
+    a.nagAt = Date.now() + 12000;
+  }
 }
 
 async function cancelAlarm(heard) {

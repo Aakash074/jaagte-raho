@@ -64,7 +64,7 @@ test('English is the default language and has natural questions', () => {
 
 test('consent line states where audio goes, honestly', () => {
   assert.match(data.consentEn, /measured on this device/);
-  assert.match(data.consentEn, /transcribed by the browser's speech service/);
+  assert.match(data.consentEn, /audio is sent to the browser's speech service/);
 });
 
 test('sample stops are labelled as sample data and sorted by km', () => {
