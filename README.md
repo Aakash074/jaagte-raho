@@ -73,6 +73,14 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 | A reply ends after this much silence | 1.5 s | 1.5 s (same) |
 - **Trip log:** every check-in records the question, transcript, delay in ms, words/sec, pause %, loudness, score, reason and level. Export it as JSON from the log panel.
 
+### Optional live link (Vercel)
+
+`vercel.json` serves `public/` as static files; `api/config.js` and `api/alert.js` are serverless functions that reuse `alerts.js` (same validation, idempotency and limits as `server.js`). Docker compose is unchanged.
+
+- **SMS is always off on a public deployment.** When `VERCEL` is set and `ALLOW_PUBLIC_SMS` is not, `alerts.js` ignores any Twilio keys and `DEMO_CONTACT`, never calls Twilio, and `/api/alert` answers "SMS not set up". The demo shows its SMS preview card. Do not add Twilio variables to the Vercel project.
+- `.vercelignore` keeps `.env`, tests, reviews and `node_modules` out of the upload.
+- Works best in Chrome (desktop or Android): the app uses the Web Speech API.
+
 ### Limits — please read
 
 - This is a **wake-up aid, not a medical device**. It does not judge whether anyone is fit to drive, and it is **never a substitute for rest**. It can miss a slowdown, and it can raise false alarms in heavy noise.

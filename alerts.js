@@ -89,7 +89,18 @@ const trim = (map) => { while (map.size > MAX_TRACKED) map.delete(map.keys().nex
 // The preset number the ?demo=1 driver uses (public/app.js demoDriver). Never sent to.
 export const DEMO_PROFILE_NUMBER = '9876543210';
 
-export function createAlertService({ env = process.env, fetchImpl = globalThis.fetch, now = () => Date.now(), rateMs = RATE_MS } = {}) {
+// Public deployments (Vercel sets VERCEL=1) never send SMS unless ALLOW_PUBLIC_SMS is set: Twilio keys and
+// DEMO_CONTACT are ignored there, so /api/alert answers "not set up" (or the demo preview) and calls nobody.
+export function smsEnv(env = process.env) {
+  if (env.VERCEL && !env.ALLOW_PUBLIC_SMS) {
+    const { TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_FROM, DEMO_CONTACT, ...rest } = env;
+    return { ...rest, PUBLIC_SMS_OFF: '1' };
+  }
+  return env;
+}
+
+export function createAlertService({ env: rawEnv = process.env, fetchImpl = globalThis.fetch, now = () => Date.now(), rateMs = RATE_MS } = {}) {
+  const env = smsEnv(rawEnv);
   const byId = new Map();          // alertId -> Promise<result>
   const lastSent = new Map();      // tripId -> ms of the last SMS (or reservation)
   const helpBypassUsed = new Set(); // tripIds that used their one "madad" bypass

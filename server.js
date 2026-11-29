@@ -6,7 +6,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { createAlertService, twilioConfigured, toE164 } from './alerts.js';
+import { createAlertService, twilioConfigured, toE164, smsEnv } from './alerts.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const TYPES = {
@@ -21,7 +21,12 @@ const TYPES = {
 };
 
 // Reads a JSON body. Over the limit, the rest is drained (not reset) and the caller answers 413.
-function readJson(req, limit = 8192) {
+export function configBody(rawEnv = process.env) {
+  const env = smsEnv(rawEnv);
+  return { sms: twilioConfigured(env) ? 'twilio' : 'key not set', demoContact: Boolean(toE164(env.DEMO_CONTACT || '')) };
+}
+
+export function readJson(req, limit = 8192) {
   return new Promise((resolve) => {
     let size = 0;
     let tooBig = false;
@@ -50,7 +55,7 @@ export function createServer({ env = process.env, fetchImpl, now } = {}) {
     const url = new URL(req.url, 'http://local');
     try {
       if (url.pathname === '/api/health') return send(res, 200, { ok: true });
-      if (url.pathname === '/api/config') return send(res, 200, { sms: twilioConfigured(env) ? 'twilio' : 'key not set', demoContact: Boolean(toE164(env.DEMO_CONTACT || '')) });
+      if (url.pathname === '/api/config') return send(res, 200, configBody(env));
       if (url.pathname === '/api/alert') {
         if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
         const { body, status } = await readJson(req);

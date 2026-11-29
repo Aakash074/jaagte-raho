@@ -754,3 +754,6 @@ body:not(.in-trip) #langSelect { display: none; } /* the start screen has its ow
 .alarm-contact { min-height: 0; }
 @media (max-height: 700px) { .alarm-contact { min-height: 0; } }
 .screen-live .caption:empty + .heard { margin-top: 0; }
+
+/* the Chrome note is visible on every layout (small, one line where it fits) */
+@media (max-width: 420px) { .screen-start #startNote { display: block; font-size: 11px; margin: -4px 0 0; line-height: 1.2; } }

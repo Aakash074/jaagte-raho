@@ -1,0 +1,11 @@
+# never upload secrets, tests or review material
+.env
+.env.*
+!.env.example
+node_modules
+tests
+reviews
+*.log
+Dockerfile
+docker-compose.yml
+.dockerignore

@@ -1444,6 +1444,7 @@ function applyTexts() {
   document.documentElement.lang = S.lang;
   $('heroTitle').textContent = u.tagline;
   $('brandTag').textContent = u.tagline;
+  if (!$('startNote').textContent.startsWith('A trip') && !$('startNote').textContent.startsWith('Setup needs')) $('startNote').textContent = u.chromeNote;
   $('brandTag').lang = S.lang;
   $('heroTitle').lang = S.lang;
   $('stateWord').lang = S.lang;
@@ -1547,7 +1548,7 @@ function renderTabLock() {
   const busy = Boolean(otherTab());
   $('startBtn').disabled = busy;
   if (busy) $('startNote').textContent = 'A trip is running in another tab. Use that tab.';
-  else if ($('startNote').textContent.startsWith('A trip is running')) $('startNote').textContent = 'Chrome · allow microphone · keep this tab open';
+  else $('startNote').textContent = U().chromeNote;
 }
 
 async function begin(resume, opts = {}) {

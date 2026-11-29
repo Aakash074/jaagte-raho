@@ -947,7 +947,8 @@
     ]
    },
    "recovering": "Improving — one more good answer clears this",
-   "baselineLabel": "Baseline"
+   "baselineLabel": "Baseline",
+   "chromeNote": "Works best in Chrome (desktop or Android)"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1117,7 +1118,8 @@
     ]
    },
    "recovering": "सुधर रहा है — एक और अच्छा जवाब, फिर ये हट जाएगा",
-   "baselineLabel": "शुरुआत"
+   "baselineLabel": "शुरुआत",
+   "chromeNote": "Chrome में सबसे अच्छा चलता है (कंप्यूटर या Android)"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1287,7 +1289,8 @@
     ]
    },
    "recovering": "ਸੁਧਰ ਰਿਹਾ ਹੈ — ਇੱਕ ਹੋਰ ਵਧੀਆ ਜਵਾਬ, ਫਿਰ ਇਹ ਹਟ ਜਾਊ",
-   "baselineLabel": "ਸ਼ੁਰੂਆਤ"
+   "baselineLabel": "ਸ਼ੁਰੂਆਤ",
+   "chromeNote": "Chrome ਵਿੱਚ ਸਭ ਤੋਂ ਵਧੀਆ (ਕੰਪਿਊਟਰ ਜਾਂ Android)"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1457,7 +1460,8 @@
     ]
    },
    "recovering": "சரியாகுது — இன்னும் ஒரு நல்ல பதில் வந்தா இது போயிடும்",
-   "baselineLabel": "ஆரம்பம்"
+   "baselineLabel": "ஆரம்பம்",
+   "chromeNote": "Chrome-ல நல்லா ஓடும் (கம்ப்யூட்டர் / Android)"
   }
  },
  "questions": {
