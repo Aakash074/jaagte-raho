@@ -51,7 +51,8 @@ export function alertText(a) {
   const when = a.time ? new Date(a.time).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) + ' IST' : '';
   const route = a.route ? ` Route: ${clean(a.route, 60)}${Number.isFinite(a.km) ? `, approx km ${Math.round(a.km)}` : ''}.` : '';
   const why = REASON_TEXT[a.reason] || REASON_TEXT['no-answer'];
-  return `Jaagte Raho: ${clean(a.name, 30) || 'Driver'} ${why}. ${when}.${route} Please call him now / abhi phone karein.`.replace(/\.\./g, '.').slice(0, 320);
+  const parts = [`Jaagte Raho: ${clean(a.name, 30) || 'Driver'} ${why}.`, when && `${when}.`, route.trim(), 'Please call him now / abhi phone karein.'];
+  return parts.filter(Boolean).join(' ').slice(0, 320);
 }
 
 export function createAlertService({ env = process.env, fetchImpl = globalThis.fetch, now = () => Date.now(), rateMs = RATE_MS } = {}) {
