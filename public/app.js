@@ -562,7 +562,7 @@ function renderEsc() {
     a.hidden = !(v.links && href);
     if (href) { a.href = href; a.textContent = `${label} ${maskPhone(S.profile.contact)}`; }
   }
-  banner('sms', v.tone === 'ok' ? 'info' : v.tone, 'SMS', `${v.title}. ${v.detail}`);
+  banner('sms', v.tone === 'ok' ? 'info' : v.tone, 'SMS', v.tone === 'bad' ? `${v.title}: ${v.detail}` : v.title);
 }
 
 function showAlarm(on) {
