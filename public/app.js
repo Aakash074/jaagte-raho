@@ -567,7 +567,7 @@ function renderEsc() {
   const box = $('alarmContact');
   if (!v) { box.hidden = true; banner('sms'); return; }
   box.hidden = false;
-  $('alarmSmsStatus').textContent = `${v.title}. ${v.detail}`;
+  $('alarmSmsStatus').textContent = `${v.title}${/[.…:]$/.test(v.title) ? '' : '.'} ${v.detail}`;
   const links = contactLinks(S.profile?.contact, S.esc?.text);
   for (const [id, href, label] of [['telLink', links?.tel, 'Call'], ['smsLink', links?.sms, 'SMS']]) {
     const a = $(id);
