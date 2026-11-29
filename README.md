@@ -48,7 +48,18 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 - **Bands:** 75+ = "कोई बदलाव नहीं / no change noticed" (grey-blue). 40–74 = amber. Under 40 = red. A missed answer goes straight to red.
 - **Level rules:** from steady, a middle band goes amber and a low band goes red. In amber, a second middle band in a row goes red. Red steps back up one level per good answer.
-- **Intervals:** 15 min (10 min from 1–5 am) at the neutral level, 5 min at amber or red. **Demo mode** (`?demo=1` or the toggle in the log) only turns minutes into seconds. Every reply is still live voice, and the 8 / 16 / 46 s ladder and the scoring stay the same.
+- **Timers.** **Demo mode** (`?demo=1` or the toggle in the log) only turns minutes into seconds. Every reply is still live voice.
+
+| Timer | Real mode | Demo mode |
+|---|---|---|
+| Calibration questions | 2 and 7 min after "साथी, चलो" | 2 and 7 s |
+| Check-in interval | 15 min (10 min from 1–5 am); 5 min at amber/red | 15 s; 5 s |
+| Break reminder (any score, names the next sample stop) | every 2 h | every 120 s |
+| "चाय ब्रेक" pause | 20 min | 20 s |
+| No answer: louder, simpler re-ask | 8 s after the question | 8 s (same) |
+| No answer: missed, red, rising alarm + spoken "गाड़ी साइड में लगाओ…" | 16 s | 16 s (same) |
+| No answer: SMS to the contact (30 s after the alarm) | 46 s | 46 s (same) |
+| A reply ends after this much silence | 1.5 s | 1.5 s (same) |
 - **Trip log:** every check-in records the question, transcript, delay in ms, words/sec, pause %, loudness, score, reason and level. Export it as JSON from the log panel.
 
 ### Limits — please read

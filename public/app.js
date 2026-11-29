@@ -299,8 +299,9 @@ async function driveLoop() {
     }
     if (tr.calibDone >= 2 && now >= breakDueAt()) {
       tr.lastBreakAt = now;
-      event('break-reminder');
-      await say(L().breakReminder);
+      const stop = nextStop(route(), kmTravelled(now - tr.startedAt, T()));
+      event('break-reminder', { stop: stop ? `${stop.name.en} in ${stop.distanceKm} km (sample)` : null });
+      await say(stop ? fill(L().breakReminderStop, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : L().breakReminder);
       continue;
     }
     const due = dueAt();
@@ -491,7 +492,9 @@ async function raiseAlarm(reason) {
   };
   event('alarm', { reason });
   showAlarm(true);
-  if (reason === 'red-level') await say(fill(L().redWarning, { name: name() }), { loud: true });
+  // Spoken for every alarm: "गाड़ी साइड में लगाओ। अगले ढाबे या ले-बाय पर रोको, बीस मिनट सो लो।"
+  const stop = nextStop(route(), kmTravelled(Date.now() - tr.startedAt, t));
+  await say(fill(L().redWarning, { name: name() }) + (stop ? ' ' + fill(L().redDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : ''), { loud: true });
   V.startAlarm({ rampSec: 10 });
   persist();
 }
