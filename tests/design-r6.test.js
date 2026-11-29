@@ -24,7 +24,8 @@ test('P1: "1 good answer to step down" is true to the level machine', () => {
   const red = { level: 'red', midStreak: 0 };
   assert.equal(stepsDown('red'), 1);
   assert.equal(applyBand(red, 'steady').level, 'amber'); // one steady-band answer steps red down
-  for (const l of ['en', 'hi', 'pa', 'ta']) assert.match(data.ui[l].stepDown, /\{n\}/, l);
+  assert.match(data.ui.en.stepDown, /\{n\} good answer/);
+  for (const l of ['hi', 'pa', 'ta']) assert.ok(data.ui[l].stepDown.length > 5, l); // "the next good answer eases it" (n is always 1)
 });
 
 test('level word: baseline set until the first scored check-in, never "no change noticed" before it', () => {

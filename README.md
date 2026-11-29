@@ -32,7 +32,7 @@ Examples in English, with the Hindi in brackets.
 
 | Step | He says | The app |
 |---|---|---|
-| Consent | "yes" ("हाँ") | Says and shows: *voice timing and loudness are measured on this device; your audio goes to the browser's speech service (Google, in Chrome) to be transcribed; if you don't answer an alarm, or you ask for help, an SMS with your name, route and approximate place on the route goes to your contact.* Only an explicit yes counts |
+| Consent | "yes" ("हाँ") | Says and shows: *voice timing and loudness are measured on this device; your audio goes to the browser's speech service (Google, in Chrome) to be transcribed; if you don't answer an alarm, or you ask for help, an SMS with your name, route and approximate place on the route (estimated from time, not GPS) goes to your contact.* Only an explicit yes counts |
 | Name, contact, route | "I am Raju", "nine eight seven…", "Nagpur to Hyderabad" | Each answer is shown large and read back with "Is that right?" ("सही है?"). "No" repeats that step |
 | Start | "start" / "let's go" ("चलो", "शुरू करो") | "Let's go, Raju bhai, I'm with you." |
 | Calibration | answers 2 casual questions | Sets **his own** baseline (latency, words/sec, pauses, loudness) |
