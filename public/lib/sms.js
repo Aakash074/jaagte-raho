@@ -3,22 +3,34 @@
 
 export const maskPhone = (d) => (d && d.length >= 10 ? `${d.slice(0, 2)}xxxxxx${d.slice(-2)}` : d || '');
 
-export function smsView(esc, contact, { timeZone } = {}) {
+const EN = {
+  sending: 'Sending SMS…', to: 'to {who}', sent: 'SMS sent to {who} at {time}', sentDetail: 'Twilio message …{sid}',
+  keyNotSet: 'SMS key not set: no SMS was sent', callYourself: 'Call or text {who} yourself:',
+  rateLimited: 'SMS already sent in the last 5 min', callInstead: 'Not sent again. Call instead:', limit: 'SMS limit reached — call directly', callDirect: 'No SMS was sent. Call:', failed: 'SMS not sent', unknown: 'Unknown error',
+  call: 'Call', text: 'SMS',
+};
+const fmt = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+
+// strings: optional localised copy (lines.json ui.<lang>.sms); English by default.
+export function smsView(esc, contact, { timeZone, strings } = {}) {
   if (!esc) return null;
+  const s = { ...EN, ...(strings || {}) };
   const who = maskPhone(contact);
   const time = esc.sentAt ? new Date(esc.sentAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone }) : '';
   switch (esc.state) {
     case 'sending':
-      return { tone: 'info', title: 'Sending SMS…', detail: `to ${who}`, links: false };
+      return { tone: 'info', title: s.sending, detail: fmt(s.to, { who }), links: false };
     case 'sent':
-      return { tone: 'ok', title: `SMS sent to ${who} at ${time}`, detail: `Twilio message …${esc.sidLast4 || '????'}`, links: true };
+      return { tone: 'ok', title: fmt(s.sent, { who, time }), detail: fmt(s.sentDetail, { sid: esc.sidLast4 || '????' }), links: true };
     case 'key-not-set':
-      return { tone: 'warn', title: 'SMS key not set: no SMS was sent', detail: `Call or text ${who} yourself:`, links: true };
+      return { tone: 'warn', title: s.keyNotSet, detail: fmt(s.callYourself, { who }), links: true };
+    case 'limit':
+      return { tone: 'warn', title: s.limit, detail: s.callDirect, links: true };
     case 'rate-limited':
-      return { tone: 'warn', title: 'SMS already sent in the last 5 min', detail: 'Not sent again. Call instead:', links: true };
+      return { tone: 'warn', title: s.rateLimited, detail: s.callInstead, links: true };
     case 'failed':
     default:
-      return { tone: 'bad', title: 'SMS not sent', detail: esc.reason || 'Unknown error', links: true };
+      return { tone: 'bad', title: s.failed, detail: esc.reason || s.unknown, links: true };
   }
 }
 

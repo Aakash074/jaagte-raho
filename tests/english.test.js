@@ -43,3 +43,25 @@ test('English setup answers', () => {
   const r = parseRoute('I am going from Nagpur to Hyderabad');
   assert.equal(matchRoute(r, S.routes).id, 'nh44-ngp-hyd');
 });
+
+// Bug bash r2: contractions keep their negation; radio talk never triggers help; "no tea break" never pauses.
+import { alarmDecision, tokens } from '../public/lib/intent.js';
+test('contractions: "can\'t" / "won\'t" are negations and never cancel the alarm', () => {
+  assert.deepEqual(tokens("I can't stay awake"), ['i', 'cannot', 'stay', 'awake']);
+  assert.deepEqual(tokens('I won’t make it'), ['i', 'will', 'not', 'make', 'it']);
+  for (const t of ["I can't stay awake", "I won't make it", "I can’t keep my eyes open", "I'm not okay"]) assert.notEqual(alarmDecision(t, D.commands), 'cancel', t);
+  assert.equal(yn("isn't right"), 'no');
+});
+test('radio and passenger talk between questions never trigger help', () => {
+  for (const t of ['there is no emergency', 'I saw an accident', 'no emergency here', 'accident on the highway, news']) assert.equal(idle(t), null, t);
+});
+test('"no tea break" never pauses', () => {
+  for (const t of ['no tea break', 'nah no break', 'nope, no chai break']) assert.equal(idle(t), null, t);
+});
+test('name and route parsing: trailing yes and reversed routes', () => {
+  assert.equal(parseName('Raju, yes').name, 'Raju');
+  assert.equal(parseName('राजू हाँ').name, 'राजू');
+  const r = parseRoute('to Hyderabad from Nagpur');
+  assert.equal(r.from, 'Nagpur'); assert.equal(r.to, 'Hyderabad');
+  assert.equal(parseRoute('हैदराबाद तक, नागपुर से').from, 'नागपुर');
+});

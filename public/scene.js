@@ -25,6 +25,12 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
   const tail = sprite('255,60,50');
   const lamp = sprite('255,170,70', 0.55);
   const pool = sprite('255,160,60', 0.05);
+  // horizon haze: a soft vertical gradient (distant town sodium glow), not a hard band
+  const haze = document.createElement('canvas');
+  haze.width = 4; haze.height = 80;
+  { const g = haze.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 80);
+    gr.addColorStop(0, 'rgba(255,170,70,0)'); gr.addColorStop(0.6, 'rgba(255,170,70,0.06)'); gr.addColorStop(1, 'rgba(255,170,70,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 80); }
   let W = 0, H = 0, dpr = 1, phone = true;
   let stars = [], bokeh = [];
   let dist = 0, v = 9, vTarget = 9, t = 0;
@@ -71,8 +77,6 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
     const hy = H * HORIZON;
     const driving = mode === 'drive' || mode === 'dim';
     // horizon haze (distant town sodium glow)
-    ctx.fillStyle = 'rgba(255,170,70,0.04)';
-    ctx.fillRect(0, hy - 30, W, 40);
     // stars
     ctx.fillStyle = '#DCD5C8';
     for (const s of stars) {
@@ -92,7 +96,9 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
     for (let z0 = 3 - (dist % 3) + 0.2; z0 < 40; z0 += 3) {
       const z1 = z0 + 1.2;
       const [ax, ay, s] = proj(-0.03, z0), [bx] = proj(0.03, z0), [cx, cy] = proj(0.03, z1), [dx] = proj(-0.03, z1);
-      ctx.globalAlpha = Math.min(0.42, 0.08 + 0.3 * s * 8);
+      // fade the nearest dashes so none draws through the orb at the bottom
+      const near = ay > H * 0.8 ? Math.max(0, 1 - (ay - H * 0.8) / (H * 0.2)) : 1;
+      ctx.globalAlpha = Math.min(0.42, 0.08 + 0.3 * s * 8) * near;
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, ay); ctx.lineTo(cx, cy); ctx.lineTo(dx, cy); ctx.closePath(); ctx.fill();
     }
     ctx.globalAlpha = 1;

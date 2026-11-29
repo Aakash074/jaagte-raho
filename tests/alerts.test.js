@@ -80,10 +80,10 @@ test('server-wide limit of 3 SMS per 10 minutes and 2 per IP', async () => {
   const svc = createAlertService({ env: ENV, fetchImpl: f, now: () => now });
   const states = [];
   for (let i = 0; i < 3; i++) states.push((await svc.send(alert({ alertId: 'ip' + i, tripId: 'tA' + i }), 'same-ip')).state);
-  assert.deepEqual(states, ['sent', 'sent', 'rate-limited']);
+  assert.deepEqual(states, ['sent', 'sent', 'limit']); // device limit, not 'already sent for this trip'
   const g = [];
   for (let i = 0; i < 3; i++) g.push((await svc.send(alert({ alertId: 'g' + i, tripId: 'tB' + i }), 'other' + i)).state);
-  assert.deepEqual(g, ['sent', 'rate-limited', 'rate-limited']);
+  assert.deepEqual(g, ['sent', 'limit', 'limit']);
   assert.equal(f.calls.length, 3);
   now += GLOBAL_WINDOW_MS;
   assert.equal((await svc.send(alert({ alertId: 'later', tripId: 'tC' }), 'new-ip')).state, 'sent');
@@ -202,4 +202,10 @@ test('screen wording per SMS state is honest', () => {
   assert.equal(maskPhone('9876543210'), '98xxxxxx10');
   assert.equal(contactLinks('9876543210', 'hi').tel, 'tel:+919876543210');
   assert.equal(contactLinks('123'), null);
+});
+
+test('server/device limit is told truthfully on screen', () => {
+  const v = smsView({ state: 'limit' }, '9876543210');
+  assert.match(v.title, /SMS limit reached/);
+  assert.equal(v.links, true);
 });

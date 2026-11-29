@@ -13,6 +13,7 @@ export function timings(demo = false) {
     // calibration questions, from trip start (demo: right after the start line)
     calibAt: demo ? [500, 1000] : [2 * unit, 7 * unit],
     steady: 15 * unit,
+    firstSteady: demo ? 2 * unit : 15 * unit, // demo: the first scored check-in comes soon after the baseline
     steadyNight: 10 * unit,         // 1 am - 5 am
     breakEvery: 120 * unit,         // scheduled break reminder every 2 h, whatever the score
     amber: 5 * unit,
@@ -40,8 +41,9 @@ export function intervalFor(level, date, t) {
 // When the next question is due.
 //  calibDone : how many calibration questions are already done
 //  lastEnd   : ms timestamp the previous check-in ended (or trip start)
-export function nextCheckinAt({ startedAt, calibDone, lastEnd, level, now = Date.now() }, t) {
+export function nextCheckinAt({ startedAt, calibDone, lastEnd, level, now = Date.now(), scoredDone = 1 }, t) {
   if (calibDone < t.calibAt.length) return Math.max(startedAt + t.calibAt[calibDone], lastEnd + 1500);
+  if (scoredDone === 0 && level === 'steady') return lastEnd + t.firstSteady;
   return lastEnd + intervalFor(level, new Date(now), t);
 }
 

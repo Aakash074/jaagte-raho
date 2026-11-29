@@ -6,6 +6,10 @@
 export function normalize(s) {
   return String(s || '')
     .toLowerCase()
+    // contractions keep their negation as a separate word: "can't" -> "cannot", "won't" -> "will not"
+    .replace(/[’‘`]/g, "'")
+    .replace(/\bcan't\b/g, 'cannot').replace(/\bwon't\b/g, 'will not').replace(/\bshan't\b/g, 'shall not')
+    .replace(/n't\b/g, ' not')
     .normalize('NFD')
     .replace(/[़਼]/g, '')          // nukta
     .replace(/ँ/g, 'ं')            // chandrabindu -> anusvara
@@ -74,7 +78,7 @@ export function phraseScore(tt, phrase, { fuzzySingle = false } = {}) {
 
 // Negation words. "ठीक नहीं हूँ" / "chai break nahi" / "ਠੀਕ ਨਹੀਂ" is never ok, break, start or help.
 const NEGATION = new Set(['nahi', 'nahin', 'nai', 'nhi', 'नहीं', 'नही', 'नई', 'ਨਹੀਂ', 'ਨਈਂ', 'இல்ல', 'இல்லை',
-  'not', 'dont', 'don', 'cant', 'cannot', 'isn', 'never', 'mat', 'मत'].map(normalize));
+  'not', 'dont', 'don', 'cant', 'cannot', 'isn', 'never', 'mat', 'मत', 'no', 'nope', 'nah', 'wont'].map(normalize));
 // Reassurance tails are not negations: "I'm fine, don't worry" / "मैं ठीक हूँ, चिंता मत करो".
 const REASSURE = [/\b(?:don'?t|do not) worry\b/gi, /चिंता मत करो/g, /fikar mat karo/gi, /tension (?:mat|na) lo/gi, /टेंशन मत लो/g, /ਫ਼ਿਕਰ ਨਾ ਕਰੋ|ਫਿਕਰ ਨਾ ਕਰੋ/g, /கவலைப்படாதீங்க/g];
 export const stripReassurance = (t) => REASSURE.reduce((s, re) => s.replace(re, ' '), String(t || ''));
@@ -303,7 +307,8 @@ const NAME_FILLER = new Set(['mera', 'naam', 'name', 'is', 'my', 'main', 'mai', 
   'i', 'am', "i'm", 'im', 'this', 'speaking', 'here', 'bol', 'raha', 'rha', 'bolta', 'call', 'me', 'it', "it's", 'its', 'myself',
   'मेरा', 'नाम', 'मैं', 'में', 'हूं', 'हूँ', 'हू', 'है', 'जी', 'भाई', 'बोल', 'रहा', 'रही', 'बोलता', 'मै',
   'ਮੇਰਾ', 'ਨਾਮ', 'ਨਾਂ', 'ਮੈਂ', 'ਹਾਂ', 'ਹੈ', 'ਜੀ', 'ਬੋਲ', 'ਰਿਹਾ',
-  'என்', 'பேர்', 'பெயர்', 'நான்', 'என்னோட', 'அண்ணா', 'பேசறேன்'].map(normalize));
+  'என்', 'பேர்', 'பெயர்', 'நான்', 'என்னோட', 'அண்ணா', 'பேசறேன்',
+  'yes', 'no', 'ok', 'okay', 'haan', 'han', 'हाँ', 'हां', 'nahi', 'नहीं', 'sahi', 'सही', 'correct', 'ਹਾਂ', 'ஆமா'].map(normalize));
 
 // "मेरा नाम राजू है" / "I am Raju" / "राजू बोल रहा हूँ" -> name. Up to 3 words; long names are
 // cut to 30 characters instead of being refused.
@@ -325,8 +330,11 @@ const stripTail = (text) => {
 };
 
 export function parseRoute(transcript) {
-  const text = String(transcript || '').replace(/[.,!?।]/g, ' ').replace(/\s+/g, ' ').trim()
-    .replace(/^(?:(?:i am|i'm|im|we are)\s+)?(?:(?:going|driving)\s+)?from\s+/i, '');
+  let text = String(transcript || '').replace(/[.,!?।]/g, ' ').replace(/\s+/g, ' ').trim();
+  // reversed order: "to Hyderabad from Nagpur" / "हैदराबाद तक, नागपुर से"
+  const rev = /^(?:.*?\bto\s+)?(.+?)\s+(?:tak|तक|ਤੱਕ)\s+(.+?)\s+(?:se|से|ਤੋਂ)$/i.exec(text) || /^(?:.*?\s)?to\s+(.+?)\s+from\s+(.+)$/i.exec(text);
+  if (rev) text = `${rev[2]} se ${rev[1]}`;
+  text = text.replace(/^(?:(?:i am|i'm|im|we are)\s+)?(?:(?:going|driving)\s+)?from\s+/i, '');
   const parts = text.split(ROUTE_SPLIT);
   if (parts.length >= 2) {
     const from = parts[0].trim();

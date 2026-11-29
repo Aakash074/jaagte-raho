@@ -9,7 +9,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap">
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -36,7 +36,7 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 20M15 4l5 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 6v2M12 11v2M12 16v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     </button>
     <button id="themeBtn" class="ctl icon-btn" type="button" aria-label="Screen: night">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path id="themeIcon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
     </button>
     <button id="logBtn" class="ctl icon-btn" type="button" aria-label="Trip log" aria-controls="log" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -49,18 +49,25 @@
 <main id="app">
   <!-- Start / resume / error states: one primary action each -->
   <section id="screenStart" class="screen screen-start" hidden>
+    <div class="start-hero" aria-hidden="true">
+      <div class="dial dial-mini" data-level="steady"><canvas id="startDial" class="dial-canvas"></canvas></div>
+      <div class="nh-sign nh-mini">
+        <p class="nh-top"><span class="nh-road">NH 44</span><span>▸</span><span id="previewLabel" class="nh-label">Next stop</span></p>
+        <p class="nh-main"><span id="previewName" class="nh-name">Apna Dhaba</span><span class="nh-km">12 km</span></p>
+        <small id="previewNote" class="nh-note">sample stop</small>
+      </div>
+    </div>
+    <h1 id="heroTitle" class="hero-title">With you to every stop.</h1>
+    <p id="heroSub" class="hero-sub">Everything by voice.</p>
     <div id="langPick" class="lang-pick" role="radiogroup" aria-label="Language">
       <button type="button" role="radio" data-lang="en" lang="en">English</button>
       <button type="button" role="radio" data-lang="hi" lang="hi">हिन्दी</button>
       <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
       <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
     </div>
-    <p id="wordmark" class="wordmark">JAAGTE RAHO</p>
-    <h1 id="heroTitle" class="hero-title">With you to every stop.</h1>
-    <p id="heroSub" class="hero-sub">Everything by voice.</p>
-    <p class="hero-en" lang="en">A voice check-in app for solo night drivers. It chats with you through the night, notices when your answers slow down, and gets you to stop at the next dhaba.</p>
     <button id="startBtn" class="primary" type="button">Start</button>
-    <button id="demoDriverBtn" class="link-btn" type="button" hidden>Demo driver: Raju · Nagpur → Hyderabad</button>
+    <button id="demoDriverBtn" class="link-btn demo-link" type="button">2-minute demo: Raju · Nagpur → Hyderabad</button>
+    <p class="hero-en" lang="en">A voice check-in app for solo night drivers. It chats with you through the night, notices when your answers slow down, and gets you to stop at the next dhaba.</p>
     <button id="newTripBtn" class="link-btn" type="button" hidden>New trip</button>
     <p id="startNote" class="fine" lang="en">Chrome · allow microphone · keep this tab open</p>
   </section>

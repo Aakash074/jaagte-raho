@@ -757,7 +757,7 @@
    "retry": "Try again",
    "copyLink": "Copy link",
    "copied": "Copied",
-   "demoDriver": "Demo driver: Raju · Nagpur → Hyderabad",
+   "demoDriver": "2-minute demo: Raju · Nagpur → Hyderabad",
    "langLabel": "Language",
    "idleState": "Standing by",
    "nextStop": "Next stop",
@@ -794,7 +794,24 @@
    "close": "Close",
    "yourBaseline": "Your start-of-trip baseline: first word in {lat} s, {wps} words per second",
    "baselinePending": "Your baseline is set from your first 2 answers.",
-   "emptyList": "Your check-ins appear here as you answer."
+   "emptyList": "Your check-ins appear here as you answer.",
+   "sms": {
+    "sending": "Sending SMS…",
+    "to": "to {who}",
+    "sent": "SMS sent to {who} at {time}",
+    "sentDetail": "Twilio message …{sid}",
+    "keyNotSet": "SMS key not set: no SMS was sent",
+    "callYourself": "Call or text {who} yourself:",
+    "rateLimited": "SMS already sent in the last 5 min",
+    "callInstead": "Not sent again. Call instead:",
+    "failed": "SMS not sent",
+    "unknown": "Unknown error",
+    "call": "Call",
+    "text": "SMS",
+    "limit": "SMS limit reached — call directly",
+    "callDirect": "No SMS was sent. Call:"
+   },
+   "redTwice": "Slow twice in a row — stop"
   },
   "hi": {
    "start": "शुरू करो",
@@ -823,7 +840,7 @@
    "retry": "फिर कोशिश करो",
    "copyLink": "लिंक कॉपी करो",
    "copied": "कॉपी हो गया",
-   "demoDriver": "डेमो ड्राइवर: राजू · नागपुर → हैदराबाद",
+   "demoDriver": "2 मिनट का डेमो: राजू · नागपुर → हैदराबाद",
    "langLabel": "भाषा",
    "idleState": "तैयार",
    "nextStop": "अगला पड़ाव",
@@ -860,7 +877,24 @@
    "close": "बंद करो",
    "yourBaseline": "आपकी सफ़र की शुरुआत: पहला शब्द {lat} सेकंड में, {wps} शब्द प्रति सेकंड",
    "baselinePending": "आपके पहले 2 जवाबों से शुरुआत का अंदाज़ा बनेगा।",
-   "emptyList": "जवाब देते ही आपके चेक-इन यहाँ दिखेंगे।"
+   "emptyList": "जवाब देते ही आपके चेक-इन यहाँ दिखेंगे।",
+   "sms": {
+    "sending": "SMS भेज रहे हैं…",
+    "to": "{who} को",
+    "sent": "{who} को {time} पर SMS गया",
+    "sentDetail": "Twilio मैसेज …{sid}",
+    "keyNotSet": "SMS की चाबी सेट नहीं: SMS नहीं गया",
+    "callYourself": "{who} को खुद फ़ोन या मैसेज करें:",
+    "rateLimited": "पिछले 5 मिनट में SMS जा चुका है",
+    "callInstead": "दोबारा नहीं भेजा। फ़ोन करें:",
+    "failed": "SMS नहीं गया",
+    "unknown": "पता नहीं क्या गड़बड़ हुई",
+    "call": "फ़ोन",
+    "text": "SMS",
+    "limit": "SMS की सीमा पूरी — सीधे फ़ोन करें",
+    "callDirect": "SMS नहीं गया। फ़ोन करें:"
+   },
+   "redTwice": "दो बार लगातार धीमे — रुको"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -889,7 +923,7 @@
    "retry": "ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
    "copyLink": "ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
    "copied": "ਕਾਪੀ ਹੋ ਗਿਆ",
-   "demoDriver": "ਡੈਮੋ ਡਰਾਈਵਰ: ਰਾਜੂ · ਨਾਗਪੁਰ → ਹੈਦਰਾਬਾਦ",
+   "demoDriver": "2 ਮਿੰਟ ਦਾ ਡੈਮੋ: ਰਾਜੂ · ਨਾਗਪੁਰ → ਹੈਦਰਾਬਾਦ",
    "langLabel": "ਬੋਲੀ",
    "idleState": "ਤਿਆਰ",
    "nextStop": "ਅਗਲਾ ਪੜਾਅ",
@@ -926,7 +960,24 @@
    "close": "ਬੰਦ ਕਰੋ",
    "yourBaseline": "ਤੁਹਾਡੇ ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: ਪਹਿਲਾ ਸ਼ਬਦ {lat} ਸਕਿੰਟ ਵਿੱਚ, {wps} ਸ਼ਬਦ ਪ੍ਰਤੀ ਸਕਿੰਟ",
    "baselinePending": "ਤੁਹਾਡੇ ਪਹਿਲੇ 2 ਜਵਾਬਾਂ ਤੋਂ ਸ਼ੁਰੂਆਤ ਦਾ ਅੰਦਾਜ਼ਾ ਬਣੇਗਾ।",
-   "emptyList": "ਜਵਾਬ ਦਿੰਦੇ ਹੀ ਤੁਹਾਡੇ ਚੈੱਕ-ਇਨ ਇੱਥੇ ਦਿਸਣਗੇ।"
+   "emptyList": "ਜਵਾਬ ਦਿੰਦੇ ਹੀ ਤੁਹਾਡੇ ਚੈੱਕ-ਇਨ ਇੱਥੇ ਦਿਸਣਗੇ।",
+   "sms": {
+    "sending": "SMS ਭੇਜ ਰਹੇ ਹਾਂ…",
+    "to": "{who} ਨੂੰ",
+    "sent": "{who} ਨੂੰ {time} ਤੇ SMS ਗਿਆ",
+    "sentDetail": "Twilio ਮੈਸੇਜ …{sid}",
+    "keyNotSet": "SMS ਦੀ ਚਾਬੀ ਸੈੱਟ ਨਹੀਂ: SMS ਨਹੀਂ ਗਿਆ",
+    "callYourself": "{who} ਨੂੰ ਆਪ ਫ਼ੋਨ ਜਾਂ ਮੈਸੇਜ ਕਰੋ:",
+    "rateLimited": "ਪਿਛਲੇ 5 ਮਿੰਟ ਵਿੱਚ SMS ਜਾ ਚੁੱਕਾ ਹੈ",
+    "callInstead": "ਦੁਬਾਰਾ ਨਹੀਂ ਭੇਜਿਆ। ਫ਼ੋਨ ਕਰੋ:",
+    "failed": "SMS ਨਹੀਂ ਗਿਆ",
+    "unknown": "ਪਤਾ ਨਹੀਂ ਕੀ ਗੜਬੜ ਹੋਈ",
+    "call": "ਫ਼ੋਨ",
+    "text": "SMS",
+    "limit": "SMS ਦੀ ਹੱਦ ਪੂਰੀ — ਸਿੱਧਾ ਫ਼ੋਨ ਕਰੋ",
+    "callDirect": "SMS ਨਹੀਂ ਗਿਆ। ਫ਼ੋਨ ਕਰੋ:"
+   },
+   "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -955,7 +1006,7 @@
    "retry": "மறுபடி முயற்சி",
    "copyLink": "லிங்க் காப்பி",
    "copied": "காப்பி ஆச்சு",
-   "demoDriver": "டெமோ டிரைவர்: ராஜு · நாக்பூர் → ஹைதராபாத்",
+   "demoDriver": "2 நிமிட டெமோ: ராஜு · நாக்பூர் → ஹைதராபாத்",
    "langLabel": "மொழி",
    "idleState": "தயார்",
    "nextStop": "அடுத்த நிறுத்தம்",
@@ -992,7 +1043,24 @@
    "close": "மூடு",
    "yourBaseline": "உங்க பயண ஆரம்பம்: முதல் வார்த்தை {lat} விநாடியில, விநாடிக்கு {wps} வார்த்தை",
    "baselinePending": "உங்க முதல் 2 பதில்களிலிருந்து ஆரம்ப அளவு வரும்.",
-   "emptyList": "நீங்க பதில் சொல்லும்போது செக்-இன் இங்க வரும்."
+   "emptyList": "நீங்க பதில் சொல்லும்போது செக்-இன் இங்க வரும்.",
+   "sms": {
+    "sending": "SMS அனுப்பறோம்…",
+    "to": "{who}-க்கு",
+    "sent": "{who}-க்கு {time}-க்கு SMS போச்சு",
+    "sentDetail": "Twilio மெசேஜ் …{sid}",
+    "keyNotSet": "SMS கீ செட் ஆகல: SMS போகல",
+    "callYourself": "{who}-க்கு நீங்களே போன் இல்லனா மெசேஜ் பண்ணுங்க:",
+    "rateLimited": "கடைசி 5 நிமிஷத்துல SMS போயாச்சு",
+    "callInstead": "மறுபடி அனுப்பல. போன் பண்ணுங்க:",
+    "failed": "SMS போகல",
+    "unknown": "என்ன தப்புன்னு தெரியல",
+    "call": "போன்",
+    "text": "SMS",
+    "limit": "SMS வரம்பு முடிஞ்சது — நேரா போன் பண்ணுங்க",
+    "callDirect": "SMS போகல. போன் பண்ணுங்க:"
+   },
+   "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க"
   }
  },
  "questions": {

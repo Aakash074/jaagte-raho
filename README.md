@@ -16,7 +16,7 @@ Jaagte Raho is **a voice check-in app for solo night drivers**. It chats with a 
 ## Run it (3 steps)
 
 1. `docker compose up --build`
-2. Open **http://localhost:3000** in **Google Chrome**. Add `?demo=1` for demo timers and a **Demo driver** link that skips setup (Raju, Nagpur → Hyderabad); his replies are still live voice.
+2. Open **http://localhost:3000/?demo=1** in **Google Chrome**. Demo timers turn minutes into seconds, and the **2-minute demo** link on the start screen skips setup (Raju, Nagpur → Hyderabad). Every reply is still live voice. Plain http://localhost:3000 uses real timers.
 3. Pick a language (**English** is preselected; हिन्दी / ਪੰਜਾਬੀ / தமிழ்), tap **Start** and allow the microphone. From then on, just talk.
 
 The language is one setting for the screen, the speech recogniser (en-IN / hi-IN / pa-IN / ta-IN) and the spoken voice. It is remembered across refreshes and can be changed mid-trip from the selector in the top bar; the next line is spoken and heard in the new language.

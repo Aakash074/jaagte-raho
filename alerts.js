@@ -113,8 +113,8 @@ export function createAlertService({ env = process.env, fetchImpl = globalThis.f
     const t = now();
     globalSends = globalSends.filter((x) => t - x < GLOBAL_WINDOW_MS);
     const mine = (ipSends.get(ip) || []).filter((x) => t - x < GLOBAL_WINDOW_MS);
-    if (globalSends.length >= GLOBAL_MAX) return { error: 'SMS limit for this server reached (3 per 10 minutes)' };
-    if (mine.length >= IP_MAX) return { error: 'SMS limit for this device reached (2 per 10 minutes)' };
+    if (globalSends.length >= GLOBAL_MAX) return { error: 'SMS limit for this server reached (3 per 10 minutes)', limit: true };
+    if (mine.length >= IP_MAX) return { error: 'SMS limit for this device reached (2 per 10 minutes)', limit: true };
     const last = lastSent.get(a.tripId);
     let usedBypass = false;
     if (last != null && t - last < rateMs) {
@@ -144,7 +144,8 @@ export function createAlertService({ env = process.env, fetchImpl = globalThis.f
     const pinned = tripContact.get(a.tripId);
     if (pinned && pinned !== to) return { state: 'failed', reason: 'Contact does not match the number set for this trip', text };
     const r0 = reserve(a, ip);
-    if (r0.error) return { state: 'rate-limited', reason: r0.error, lastSentAt: r0.lastSentAt, text };
+    // a trip that never sent must not be told "already sent": server/device limits are their own state
+    if (r0.error) return { state: r0.limit ? 'limit' : 'rate-limited', reason: r0.error, lastSentAt: r0.lastSentAt, text };
     if (!pinned) { tripContact.set(a.tripId, to); trim(tripContact); }
     let attempt = 0, r = null;
     while (attempt < 2) {

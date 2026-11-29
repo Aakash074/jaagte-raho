@@ -49,10 +49,10 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     g.globalAlpha = 1;
     // zone words inside the arc: "Take a break" hugs the left end, "No change" the right end,
     // "Slower" sits under the top. Side labels grow toward the centre so they never cross the segments.
-    const fs = Math.max(12, Math.round(size * 0.048));
+    const fs = Math.max(14, Math.round(size * 0.05));
     g.font = `600 ${fs}px ${font}`;
     g.textBaseline = 'middle';
-    const side = size * 0.31;
+    const side = size * 0.28;
     const place = [
       { i: 0, ang: Math.PI * 1.1, r: size * 0.335, align: 'left' },
       { i: 1, ang: Math.PI * 1.5, r: size * 0.25, align: 'center' },
@@ -91,9 +91,10 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     for (let i = 0; i < SEGMENTS; i++) {
       const lit = Math.max(0, Math.min(1, (v - i * per) / per));
       if (lit <= 0) break;
+      const segColor = pal[zoneOf((i + 0.5) * per)]; // each segment keeps its own zone colour
       for (const [grow, a] of [[1.9, 0.10], [1.35, 0.22], [1, 0.95]]) {
         ctx.globalAlpha = a * lit;
-        ctx.fillStyle = color;
+        ctx.fillStyle = segColor;
         segPath(ctx, i, R, w * grow);
         ctx.fill();
       }
@@ -128,8 +129,11 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     // score 0-100, or null to show the unlit meter
     set(score, levelColor) {
       if (levelColor) color = levelColor;
-      shown = score != null;
-      const v = score == null ? 0 : Math.max(0, Math.min(100, score));
+      // NaN or junk clamps to a parked meter instead of an endless redraw
+      const ok = score != null && Number.isFinite(Number(score));
+      shown = ok;
+      const v = ok ? Math.max(0, Math.min(100, Number(score))) : 0;
+      if (!Number.isFinite(x)) { x = 0; vel = 0; }
       k = zoneOf(v) === 'alarm' && zoneOf(target) !== 'alarm' ? 200 : 120;
       target = v;
       if (reducedMotion) { x = v; vel = 0; draw(); return; }

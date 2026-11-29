@@ -18,7 +18,7 @@ function noise2(x, y) {
   return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v - 0.5;
 }
 
-const COLORS = { ok: [143, 176, 200], warn: [240, 165, 60], alarm: [232, 86, 74] };
+const COLORS = { ok: [143, 176, 200], warn: [240, 165, 60], alarm: [232, 86, 74], warmIdle: [196, 178, 150] };
 const STATE = {
   idle: { c: 'tint', alpha: 0.8, amp: 0.025, speed: 0.15 },
   listening: { c: 'ok', alpha: 1, amp: 0.03, speed: 0.4 },
@@ -46,7 +46,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
 
   function target() {
     const s = STATE[state] || STATE.idle;
-    let c = s.c === 'tint' ? COLORS[tint] : COLORS[s.c];
+    let c = s.c === 'tint' ? (tint === 'warn' ? COLORS.warn : COLORS.warmIdle) : COLORS[s.c];
     if (s.c === 'mix') { const k = 0.5 + 0.5 * Math.sin(t * 1.2); c = COLORS.ok.map((x, i) => x + (COLORS.warn[i] - x) * k * 0.6); }
     let a = s.amp, sp = s.speed;
     if (state === 'listening') { a = 0.03 + 0.18 * lv; sp = 0.4 + 1.2 * lv; }
@@ -89,11 +89,14 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     const cx = S / 2, cy = S / 2;
     const scale = state === 'alarm' ? 1.3 : 1;
     let R = 0.24 * S * (state === 'thinking' ? 0.9 : 1) * (state === 'alarm' ? 1.15 : 1);
-    if (state === 'idle') R *= 1 + 0.015 * Math.sin(t * TAU / 5);
+    if (state === 'idle' && !reducedMotion) R *= 1 + 0.015 * Math.sin(t * TAU / 5);
     const rgb = col.map((x) => Math.round(x)).join(',');
     if (reducedMotion) {
+      // no breathing, no deformation: a static disc and a static ring; the label carries the state
       ctx.fillStyle = `rgba(${rgb},${0.85 * alpha})`;
-      ctx.beginPath(); ctx.arc(cx, cy, R * (1 + 0.08 * lv), 0, TAU); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, 0.24 * S, 0, TAU); ctx.fill();
+      ctx.strokeStyle = `rgba(${rgb},${state === 'listening' ? 0.9 : 0.4})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, 0.34 * S, 0, TAU); ctx.stroke();
       return;
     }
     // halo
@@ -118,13 +121,23 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     const hl = ctx.createRadialGradient(cx - 0.25 * R, cy - 0.3 * R, 0, cx - 0.25 * R, cy - 0.3 * R, R * 0.7);
     hl.addColorStop(0, 'rgba(220,213,200,0.10)'); hl.addColorStop(1, 'rgba(220,213,200,0)');
     ctx.fillStyle = hl; ctx.fill();
+    // bezel: 48 ticks and a sodium dot at the top, matching the cluster
+    const rb = S * 0.47;
+    ctx.strokeStyle = 'rgba(169,163,150,0.35)'; ctx.lineWidth = 1;
+    for (let i = 0; i < 48; i++) {
+      const a = (i / 48) * TAU, l = i % 4 === 0 ? 5 : 3;
+      ctx.beginPath(); ctx.moveTo(cx + (rb - l) * Math.cos(a), cy + (rb - l) * Math.sin(a)); ctx.lineTo(cx + rb * Math.cos(a), cy + rb * Math.sin(a)); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(240,165,60,0.9)';
+    ctx.beginPath(); ctx.arc(cx, cy - rb + 7, 2.2, 0, TAU); ctx.fill();
     // state rings
     const ring = R * 1.35;
     ctx.lineCap = 'round';
     if (state === 'listening' || catchA > 0.02) {
-      ctx.strokeStyle = `rgba(${rgb},${Math.max(catchA, 0.25 + 0.5 * lv)})`; ctx.lineWidth = 3;
-      const mid = Math.PI / 2; // toward the mic button below
-      ctx.beginPath(); ctx.arc(cx, cy, ring, mid - 0.35, mid + 0.35); ctx.stroke();
+      ctx.strokeStyle = `rgba(${rgb},${Math.max(catchA, 0.45 + 0.5 * lv)})`; ctx.lineWidth = 4.5;
+      const mid = Math.PI / 2; // toward the mic button below; widens with his voice
+      const span = 0.45 + 0.35 * lv;
+      ctx.beginPath(); ctx.arc(cx, cy, ring, mid - span, mid + span); ctx.stroke();
       ctx.strokeStyle = `rgba(${rgb},0.12)`; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.arc(cx, cy, ring, 0, TAU); ctx.stroke();
     }

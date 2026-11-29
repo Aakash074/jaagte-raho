@@ -40,3 +40,11 @@ test('km estimate from trip time at 45 km/h', () => {
   assert.equal(kmTravelled(60 * 60_000, timings(false)), 45);
   assert.equal(kmTravelled(60_000, timings(true)), 45); // demo: 60 s = 60 "minutes"
 });
+
+test('demo: the first scored check-in comes 2 units after the baseline; later ones every 15', () => {
+  const t = timings(true);
+  const noon = new Date(2026, 10, 30, 12).getTime();
+  assert.equal(nextCheckinAt({ startedAt: 0, calibDone: 2, lastEnd: noon, level: 'steady', now: noon, scoredDone: 0 }, t), noon + 2000);
+  assert.equal(nextCheckinAt({ startedAt: 0, calibDone: 2, lastEnd: noon, level: 'steady', now: noon, scoredDone: 1 }, t), noon + 15000);
+  assert.equal(timings(false).firstSteady, timings(false).steady);
+});

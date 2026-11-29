@@ -54,7 +54,7 @@ function setCaption(text) {
   requestAnimationFrame(() => el.classList.remove('swap')); // 150 ms fade-in
 }
 function setHeard(text) { $('heard').textContent = text || ''; }
-let scene = null, orb = null, dial = null;
+let scene = null, orb = null, dial = null, startDial = null;
 function setVoiceState(state) {
   $('gauge').dataset.state = state;
   S.voiceState = state;
@@ -77,7 +77,7 @@ function setLevel(level) {
   const g = $('gauge');
   const shown = level === 'calibrating' || level === 'paused' ? 'setup' : level;
   if (g.dataset.level !== shown) { g.dataset.level = shown; S.dialColor = levelColor(shown); orb?.setTint(shown === 'amber' || shown === 'red' ? 'warn' : 'ok'); }
-  $('levelWord').textContent = U()[level] || '';
+  $('levelWord').textContent = level === 'red' && S.trip?.redTwice ? U().redTwice : U()[level] || '';
   $('dialWord').textContent = U().alertLabel;
   document.querySelector('meta[name="theme-color"]').content = level === 'red' ? '#1A0705' : '#0B0F14';
 }
@@ -339,7 +339,13 @@ async function demoDriver() {
   $('consentEn').textContent = `Demo driver preset. ${S.data.consentEn}`;
   $('consentEn').hidden = false;
   showConfirm(`${S.profile.name} · ${r.label[S.lang]}`);
-  await waitForStart({ quick: true });
+  // the demo tap counts as "start": straight into the trip so the first question comes in seconds
+  S.phase = 'ready';
+  renderProfileMeta();
+  await sleep(1200);
+  showConfirm(''); $('consentEn').hidden = true;
+  S.phase = 'trip';
+  return startTrip();
 }
 
 async function waitForStart({ quick = false } = {}) {
@@ -347,10 +353,13 @@ async function waitForStart({ quick = false } = {}) {
   renderProfileMeta();
   if (quick) V.chime(); else await say(fill(L().setupDone, { name: name() }));
   for (;;) {
+    if (S.tapStart) { S.tapStart = false; $('caption').classList.remove('ready-cue'); S.phase = 'trip'; return startTrip(); } // tapped while the line was spoken
     setCaption(U().waiting);
+    $('caption').classList.add('ready-cue');
     const r = await hear({ maxWaitMs: 20000 });
     if (S.tapStart || (r.status === 'speech' && matchIntent(r.transcript, S.data.commands, ['start']).intent)) {
       S.tapStart = false;
+      $('caption').classList.remove('ready-cue');
       S.phase = 'trip';
       showConfirm(''); $('consentEn').hidden = true;
       return startTrip();
@@ -371,7 +380,8 @@ function event(type, data = {}) {
 function dueAt() {
   const tr = S.trip;
   if (tr.forceAt) return tr.forceAt;
-  return nextCheckinAt({ startedAt: tr.startedAt, calibDone: tr.calibDone, lastEnd: tr.lastEnd, level: tr.level }, T());
+  const scoredDone = tr.log.filter((e) => e.kind !== 'calibration').length;
+  return nextCheckinAt({ startedAt: tr.startedAt, calibDone: tr.calibDone, lastEnd: tr.lastEnd, level: tr.level, scoredDone }, T());
 }
 const breakDueAt = () => S.trip.lastBreakAt + T().breakEvery;
 
@@ -570,6 +580,7 @@ async function runCheckinInner() {
     if (tr.calibDone === 2) tr.baseline = computeBaseline(tr.samples);
   }
   const lv = applyBand({ level: tr.level, midStreak: tr.midStreak }, res.band, { calibrating });
+  tr.redTwice = lv.level === 'red' && levelBefore === 'amber' && res.band === 'mid';
   tr.level = lv.level; tr.midStreak = lv.midStreak;
   const reasonText = reasonLine(res, m, calibrating);
   const entry = {
@@ -713,13 +724,14 @@ async function escalate(reason, alertId) {
 }
 
 function renderEsc() {
-  const v = smsView(S.esc, S.profile?.contact);
+  const u = U();
+  const v = smsView(S.esc, S.profile?.contact, { strings: u.sms });
   const box = $('alarmContact');
   if (!v) { box.hidden = true; banner('sms'); return; }
   box.hidden = false;
   $('alarmSmsStatus').textContent = `${v.title}${/[.…:]$/.test(v.title) ? '' : '.'} ${v.detail}`;
   const links = contactLinks(S.profile?.contact, S.esc?.text);
-  for (const [id, href, label] of [['telLink', links?.tel, 'Call'], ['smsLink', links?.sms, 'SMS']]) {
+  for (const [id, href, label] of [['telLink', links?.tel, u.sms.call], ['smsLink', links?.sms, u.sms.text]]) {
     const a = $(id);
     a.hidden = !(v.links && href);
     if (href) { a.href = href; a.textContent = `${label} ${maskPhone(S.profile.contact)}`; }
@@ -730,6 +742,8 @@ function renderEsc() {
 function showAlarm(on) {
   $('alarm').hidden = !on;
   if (on) {
+    toggleLog(false);
+    toggleSheet(false);
     $('alarmTitle').textContent = U().stop;
     $('alarmSay').textContent = U().sayOk;
     $('alarmOkBtn').textContent = U().okBtn;
@@ -776,8 +790,14 @@ function setScenery(v) {
   $('sceneryBtn').setAttribute('aria-label', `Scenery: ${S.scenery}`);
 }
 const THEMES = ['night', 'dim', 'day'];
+const THEME_ICON = {
+  night: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
+  dim: 'M12 3a9 9 0 1 0 0 18Zm0 2v14a7 7 0 0 0 0-14Z',
+  day: 'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10ZM11 1h2v3h-2ZM11 20h2v3h-2ZM1 11h3v2H1ZM20 11h3v2h-3ZM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4ZM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4ZM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1ZM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1Z',
+};
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
+  $('themeIcon').setAttribute('d', THEME_ICON[t] || THEME_ICON.night);
   $('themeBtn').setAttribute('aria-label', `Screen: ${t}`);
   $('themeBtn').title = `Screen: ${t}`;
   S.dialColor = levelColor($('gauge').dataset.level);
@@ -798,7 +818,7 @@ function showScore(e) {
   const card = $('scoreCard');
   card.hidden = false;
   card.classList.remove('reveal'); void card.offsetWidth; card.classList.add('reveal');
-  $('scoreReason').textContent = e.reason;
+  $('scoreReason').textContent = entryReason(e);
   $('scoreText').textContent = e.breakdown;
   showCheckRow(e);
   const calibrating = e.kind === 'calibration' && !e.missed;
@@ -810,7 +830,8 @@ function showScore(e) {
     return;
   }
   renderPlain(e);
-  S.dialColor = levelColor(e.levelAfter);
+  // the arc follows the score's band; the level stays in the word below
+  S.dialColor = levelColor(e.score >= 75 ? 'steady' : e.score >= 40 ? 'amber' : 'red');
   setDial(e.score);
 }
 
@@ -836,13 +857,20 @@ function renderPlain(e) {
   }));
 }
 
+// The reason line in the current language (entries keep numbers, not text, so a switch re-renders)
+function entryReason(e) {
+  if (e.missed) return `${L().reasons.missed} — ${L().breakSuffix}`;
+  if (e.kind === 'calibration') return L().reasons.calib;
+  return reasonLine({ band: e.band, parts: e.parts, latencyRatio: e.latencyRatio, paceRatio: e.paceRatio }, e, false);
+}
+
 function showCheckRow(e) {
   const row = $('checkRow');
   row.hidden = false;
   row.style.animation = 'none'; void row.offsetWidth; row.style.animation = '';
   $('checkScore').textContent = e.kind === 'calibration' && !e.missed ? `${Math.min(2, S.trip.calibDone)}/2` : String(e.score);
   const worst = e.kind === 'calibration' && !e.missed ? null : plainBreakdown(e).filter((r) => r.tone === 'alarm' || r.tone === 'warn')[0];
-  $('checkReason').textContent = e.reason;
+  $('checkReason').textContent = entryReason(e);
   $('checkMeta').textContent = worst ? `${U()[`sig_${worst.key}`]}: ${U()[`st_${worst.status}`]}` : U().howNormal + ': ' + U().st_normal;
 }
 
@@ -881,7 +909,7 @@ function renderLive(tr) {
     const isBase = e.kind === 'calibration' && !e.missed;
     sc.textContent = isBase ? fill(U().baselineN, { n: baseIndex(tr, e) }) : String(e.score);
     if (isBase) sc.classList.add('sc-base');
-    const q = document.createElement('span'); q.className = 'q'; q.textContent = e.missed ? '(no answer)' : e.transcript; q.title = e.question;
+    const q = document.createElement('span'); q.className = 'q'; q.textContent = e.missed ? `(${U().st_noAnswer})` : e.transcript; q.title = e.question;
     const t = document.createElement('span'); t.className = 't'; t.textContent = e.latencyMs == null ? '—' : `${(e.latencyMs / 1000).toFixed(1)} s`;
     li.append(lv, sc, q, t);
     return li;
@@ -898,6 +926,7 @@ function renderLive(tr) {
   if (pts.length > 1) svgInner += `<polyline points="${pts.map((e, i) => `${xs(i).toFixed(1)},${y(e.score).toFixed(1)}`).join(' ')}"/>`;
   svgInner += pts.map((e, i) => `<circle cx="${xs(i).toFixed(1)}" cy="${y(e.score).toFixed(1)}" r="5" fill="${col[e.levelAfter] || col.steady}"/>`).join('');
   $('spark').innerHTML = svgInner;
+  $('spark').hidden = pts.length < 2;
   $('spark').setAttribute('aria-label', `Last ${pts.length} scores`);
   const b = tr?.baseline;
   $('liveBase').textContent = b ? fill(U().yourBaseline, { lat: (b.latencyMs / 1000).toFixed(1), wps: b.wps }) : U().baselinePending;
@@ -1020,14 +1049,15 @@ function renderSign(tr) {
   } else if (!sign.classList.contains('leaving')) fillSign(stop, nm, r);
   const list = $('routeStops');
   const ahead = r.stops.filter((x) => x.km > km + 0.5).slice(0, 4);
-  const key = ahead.map((x) => x.km).join(',') + S.lang;
+  const dist = (x) => Math.max(1, Math.round(x.km - km)); // the same formula as nextStop().distanceKm on the sign
+  const key = ahead.map((x) => `${x.km}:${dist(x)}`).join(',') + S.lang;
   if (list.dataset.key !== key) {
     list.dataset.key = key;
     list.replaceChildren(...ahead.map((x, i) => {
       const li = document.createElement('li');
       if (i === 0) li.className = 'next';
       const n = document.createElement('span'); n.textContent = x.name[S.lang] || x.name.en;
-      const k = document.createElement('span'); k.className = 'km'; k.textContent = `${Math.max(1, Math.round(x.km - km))} km`;
+      const k = document.createElement('span'); k.className = 'km'; k.textContent = `${dist(x)} km`;
       li.append(n, k);
       return li;
     }));
@@ -1061,7 +1091,9 @@ function renderTick() {
   $('nextLabel').textContent = label;
   $('nextCountdown').textContent = remaining > 0 ? mmss(remaining) : '—';
   const k = Math.max(0, Math.min(1, 1 - remaining / span));
-  $('laneFill').style.transform = `scaleX(${k})`;
+  $('laneFill').style.clipPath = `inset(0 ${((1 - k) * 100).toFixed(1)}% 0 0)`;
+  $('nextRow').classList.toggle('calib', tr.calibDone < 2 && !tr.pausedUntil);
+  document.body.classList.toggle('in-trip', S.phase === 'trip');
   if (tr.alarm) {
     const a = tr.alarm;
     const age = (now - a.since) / 1000;
@@ -1072,7 +1104,7 @@ function renderTick() {
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
     $('alarmEscalate').classList.toggle('done', a.escalated);
     $('alarmEscHi').textContent = fill(U().escIn, { n: left });
-    $('alarmEscEn').textContent = `SMS to your contact in ${left} s unless you answer`;
+    $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to your contact in ${left} s unless you answer`;
   }
 }
 
@@ -1144,9 +1176,21 @@ function applyTexts() {
   $('howNormal').textContent = u.howNormal;
   $('detailsLabel').textContent = u.details;
   for (const id of ['checkTitle', 'routeTitle', 'signNote', 'howNormal', 'detailsLabel', 'dialWord']) $(id).lang = S.lang;
-  if (S.trip?.log.length) { const last = S.trip.log[S.trip.log.length - 1]; if (!(last.kind === 'calibration' && !last.missed)) renderPlain(last); renderLive(S.trip); }
+  if (S.trip?.log.length) {
+    const last = S.trip.log[S.trip.log.length - 1];
+    if (!(last.kind === 'calibration' && !last.missed)) renderPlain(last);
+    if (!$('checkRow').hidden) showCheckRow(last);
+    if (!$('scoreCard').hidden) $('scoreReason').textContent = entryReason(last);
+    renderLive(S.trip);
+  }
+  if (S.esc) renderEsc();
+  if (S.trip?.alarm) showAlarm(true);
+  refreshLevelSafe();
   $('heroSub').textContent = u.heroSub;
-  $('wordmark').textContent = S.lang === 'hi' ? 'जागते रहो' : 'JAAGTE RAHO';
+  $('previewLabel').textContent = u.nextStop;
+  $('previewNote').textContent = u.sampleStop;
+  if (S.stops) { const st = S.stops.routes[0].stops[0]; $('previewName').textContent = st.name[S.lang] || st.name.en; $('previewName').lang = S.lang; }
+  startDial?.setLabels([u.zoneBreak, u.zoneSlower, u.zoneNormal]);
   $('startBtn').textContent = S.resumable ? u.resume : u.start;
   $('newTripBtn').textContent = u.newTrip;
   $('demoDriverBtn').textContent = u.demoDriver;
@@ -1155,6 +1199,8 @@ function applyTexts() {
   $('langSelect').setAttribute('aria-label', u.langLabel);
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.setAttribute('aria-checked', String(b.dataset.lang === S.lang));
 }
+
+function refreshLevelSafe() { if (S.data && document.getElementById('gauge')) setLevel(displayLevel()); }
 
 // Change language any time, also mid-trip: the next line is spoken and heard in it.
 function setLang(lang) {
@@ -1268,10 +1314,10 @@ async function boot() {
   }
   let resume = bootStartScreen();
   $('startBtn').onclick = () => begin(resume);
-  $('demoDriverBtn').hidden = !S.demo;
+  $('demoDriverBtn').hidden = false; // the 2-minute demo is always one tap away
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);
   $('langSelect').onchange = (e) => setLang(e.target.value);
-  $('demoDriverBtn').onclick = () => { store.del('jr.trip'); begin(null, { demoDriver: true }); };
+  $('demoDriverBtn').onclick = () => { store.del('jr.trip'); setDemo(true); begin(null, { demoDriver: true }); };
   $('newTripBtn').onclick = () => { store.del('jr.trip'); resume = bootStartScreen(); };
   $('retryBtn').onclick = () => location.reload();
   $('logBtn').onclick = () => toggleLog();
@@ -1300,10 +1346,21 @@ async function boot() {
   scene = createScene($('road'), { reducedMotion: rm });
   orb = createOrb($('orbCanvas'), { level: V.micRms, reducedMotion: rm, onEdge: (a) => document.documentElement.style.setProperty('--edge-a', a.toFixed(3)) });
   dial = createDial($('dialCanvas'), { reducedMotion: rm });
+  startDial = createDial($('startDial'), { reducedMotion: rm });
+  startDial.setLabels([U().zoneBreak, U().zoneSlower, U().zoneNormal]);
+  startDial.set(100, levelColor('steady'));
+  setTimeout(() => startDial.set(0, levelColor('steady')), rm ? 0 : 700); // the cluster wake-up sweep, then parked
   dial.setLabels([U().zoneBreak, U().zoneSlower, U().zoneNormal]);
   V.onBoundary(() => orb.kick());
   reduceMQ.addEventListener?.('change', (e) => { scene.setReducedMotion(e.matches); orb.setReducedMotion(e.matches); dial.setReducedMotion(e.matches); });
   setTheme(theme);
+  // with no saved choice, dim switches on live at 22:00 and off at 05:00
+  setInterval(() => {
+    if (store.get('jr.theme')) return;
+    const hr = new Date().getHours();
+    const want = hr >= 22 || hr < 5 ? 'dim' : 'night';
+    if (document.documentElement.dataset.theme !== want) setTheme(want);
+  }, 60_000);
   setScenery(store.get('jr.scenery') || 'on');
   window.__jr = { scene: scene.stats };
   setDial(null, '---');
