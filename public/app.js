@@ -1190,7 +1190,6 @@ function applyTexts() {
   $('previewLabel').textContent = u.nextStop;
   $('previewNote').textContent = u.sampleStop;
   if (S.stops) { const st = S.stops.routes[0].stops[0]; $('previewName').textContent = st.name[S.lang] || st.name.en; $('previewName').lang = S.lang; }
-  startDial?.setLabels([u.zoneBreak, u.zoneSlower, u.zoneNormal]);
   $('startBtn').textContent = S.resumable ? u.resume : u.start;
   $('newTripBtn').textContent = u.newTrip;
   $('demoDriverBtn').textContent = u.demoDriver;
@@ -1347,9 +1346,10 @@ async function boot() {
   orb = createOrb($('orbCanvas'), { level: V.micRms, reducedMotion: rm, onEdge: (a) => document.documentElement.style.setProperty('--edge-a', a.toFixed(3)) });
   dial = createDial($('dialCanvas'), { reducedMotion: rm });
   startDial = createDial($('startDial'), { reducedMotion: rm });
-  startDial.setLabels([U().zoneBreak, U().zoneSlower, U().zoneNormal]);
+  // hero: no zone words, just the cluster wake-up sweep, then it settles on a sample reading
+  startDial.setLabels(['', '', '']);
   startDial.set(100, levelColor('steady'));
-  setTimeout(() => startDial.set(0, levelColor('steady')), rm ? 0 : 700); // the cluster wake-up sweep, then parked
+  setTimeout(() => startDial.set(86, levelColor('steady')), rm ? 0 : 750);
   dial.setLabels([U().zoneBreak, U().zoneSlower, U().zoneNormal]);
   V.onBoundary(() => orb.kick());
   reduceMQ.addEventListener?.('change', (e) => { scene.setReducedMotion(e.matches); orb.setReducedMotion(e.matches); dial.setReducedMotion(e.matches); });

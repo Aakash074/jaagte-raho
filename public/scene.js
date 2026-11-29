@@ -31,7 +31,7 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
   { const g = haze.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 80);
     gr.addColorStop(0, 'rgba(255,170,70,0)'); gr.addColorStop(0.6, 'rgba(255,170,70,0.06)'); gr.addColorStop(1, 'rgba(255,170,70,0)');
     g.fillStyle = gr; g.fillRect(0, 0, 4, 80); }
-  let W = 0, H = 0, dpr = 1, phone = true;
+  let W = 0, H = 0, dpr = 1, phone = true, roadFill = '#0A0D11', edgeFill = 'rgba(220,213,200,0.1)';
   let stars = [], bokeh = [];
   let dist = 0, v = 9, vTarget = 9, t = 0;
   let mode = 'idle', setting = 'on', running = false, last = 0, raf = 0;
@@ -51,6 +51,11 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
     canvas.height = Math.round(h * dpr);
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
+    const hy = H * HORIZON;
+    roadFill = ctx.createLinearGradient(0, hy, 0, H);
+    roadFill.addColorStop(0, '#0B0E13'); roadFill.addColorStop(0.5, '#141A22'); roadFill.addColorStop(1, '#1D242E');
+    edgeFill = ctx.createLinearGradient(0, hy, 0, H);
+    edgeFill.addColorStop(0, 'rgba(220,213,200,0)'); edgeFill.addColorStop(0.35, 'rgba(220,213,200,0.07)'); edgeFill.addColorStop(1, 'rgba(220,213,200,0.16)');
     seed();
     if (!running) frame(performance.now(), true);
   }
@@ -87,9 +92,11 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
     ctx.globalAlpha = 1;
     // road surface
     const [l1, y1] = proj(-1.6, 1), [r1] = proj(1.6, 1), [l2, y2] = proj(-1.6, ZFAR), [r2] = proj(1.6, ZFAR);
-    ctx.fillStyle = '#0A0D11';
+    // asphalt: a trapezoid that lightens toward the driver, so it reads as a road at a glance
+    ctx.fillStyle = roadFill;
     ctx.beginPath(); ctx.moveTo(l2, y2); ctx.lineTo(r2, y2); ctx.lineTo(r1, y1); ctx.lineTo(l1, y1); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = 'rgba(220,213,200,0.10)'; ctx.lineWidth = 1.5;
+    // soft shoulder edges: fade in from the vanishing point, never a hard stray line
+    ctx.strokeStyle = edgeFill; ctx.lineWidth = 2;
     for (const side of [-1.75, 1.75]) { const [xa, ya] = proj(side, ZFAR), [xb, yb] = proj(side, 1); ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke(); }
     // lane dashes (length 1.2, gap 1.8)
     ctx.fillStyle = '#C9C2B4';

@@ -502,3 +502,28 @@ main { flex: 1; display: flex; }
   .alarm-escalate, .alarm-contact, .alarm-stop-info { grid-column: 1 / -1; }
   .contact-links { justify-content: flex-start; }
 }
+
+/* start screen r3b: bigger hero meter; two columns on desktop so everything fits above the fold */
+.dial-mini { width: min(220px, 56vw, 26vh); }
+@media (min-width: 1024px) {
+  .screen-start { display: grid; grid-template-columns: minmax(300px, 380px) minmax(0, 520px); justify-content: center; align-content: center;
+    column-gap: var(--s7); row-gap: var(--s3); padding: var(--s5) var(--s6); text-align: left; }
+  .screen-start .start-hero { grid-column: 1; grid-row: 1 / span 7; align-self: center; margin: 0; }
+  .screen-start > :not(.start-hero) { grid-column: 2; justify-self: start; }
+  .screen-start .dial-mini { width: min(300px, 38vh); }
+  .screen-start .hero-title { font-size: 50px; max-width: 12ch; }
+  .screen-start .lang-pick { margin: var(--s2) 0 0; width: 100%; }
+  .screen-start .primary { margin-top: var(--s2); }
+  .screen-start .hero-en { max-width: 46ch; }
+}
+@media (min-width: 1024px) and (max-height: 800px) {
+  .screen-start .hero-title { font-size: 42px; }
+  .screen-start .dial-mini { width: min(260px, 36vh); }
+  .screen-start { row-gap: var(--s2); }
+}
+@media (max-width: 420px) {
+  .dial-mini { width: min(210px, 54vw, 24vh); }
+}
+@media (max-height: 700px) {
+  .dial-mini { width: min(140px, 21vh); }
+}
