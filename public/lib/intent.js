@@ -39,10 +39,20 @@ export function similarity(a, b) {
 }
 
 // How well a phrase appears (in order) in the transcript tokens, 0..1.
-export function phraseScore(tt, phrase) {
+// Whole words only: a one-word command must equal a spoken word, so "हेल्पर" / "helper" /
+// "madadgaar" never match "help" / "madad". Multi-word phrases allow small spelling drift
+// per word and spacing differences ("theekhoon"), but never inside a longer word.
+// fuzzySingle: allow fuzzy one-word matches (city and language names only).
+export function phraseScore(tt, phrase, { fuzzySingle = false } = {}) {
   const p = tokens(phrase);
   if (!p.length || !tt.length) return 0;
-  if (tt.join('').includes(p.join(''))) return 1; // "theekhoon", spacing differences
+  if (p.length === 1) {
+    if (tt.includes(p[0])) return 1;
+    if (!fuzzySingle || p[0].length <= 3) return 0;
+  } else {
+    const joined = p.join('');
+    if (tt.join('').includes(joined) && !tt.some((t) => t.length > joined.length + 2 && t.includes(joined))) return 1;
+  }
   let from = 0, total = 0;
   for (const w of p) {
     let best = 0, at = -1;
@@ -57,7 +67,18 @@ export function phraseScore(tt, phrase) {
   return total / p.length;
 }
 
-export function matchIntent(transcript, commands, allowed = null, threshold = 0.8) {
+// Negation words. "ठीक नहीं हूँ" / "chai break nahi" / "ਠੀਕ ਨਹੀਂ" is never ok, break or start.
+const NEGATION = new Set(['nahi', 'nahin', 'nai', 'nhi', 'नहीं', 'नही', 'नई', 'ਨਹੀਂ', 'ਨਈਂ', 'இல்ல', 'இல்லை'].map(normalize));
+export const hasNegation = (transcript) => tokens(transcript).some((t) => NEGATION.has(t));
+const GUARDED = new Set(['ok', 'okAlarm', 'break', 'start']);
+
+/**
+ * Best command in a transcript, or { intent: null }.
+ * inAnswer: the words came while a check-in question was open, so a single help word
+ * ("मदद") only counts in a short reply (3 words or fewer) and a break phrase only in a
+ * reply of 5 words or fewer ("चाय ब्रेक पे दाल रोटी खाई" is an answer, not a command).
+ */
+export function matchIntent(transcript, commands, allowed = null, { inAnswer = false, threshold = 0.8 } = {}) {
   const tt = tokens(transcript);
   let best = { intent: null, score: 0, phrase: null };
   for (const [intent, phrases] of Object.entries(commands || {})) {
@@ -67,12 +88,25 @@ export function matchIntent(transcript, commands, allowed = null, threshold = 0.
       if (s > best.score) best = { intent, score: s, phrase: ph };
     }
   }
-  return best.score >= threshold ? best : { intent: null, score: best.score, phrase: null };
+  const none = { intent: null, score: best.score, phrase: null };
+  if (best.score < threshold) return none;
+  if (GUARDED.has(best.intent) && tt.some((t) => NEGATION.has(t))) return none;
+  if (inAnswer && best.intent === 'help' && tt.length > 3 && tokens(best.phrase).length === 1) return none;
+  if (inAnswer && best.intent === 'break' && tt.length > 5) return none;
+  return best;
 }
 
-// "haan sahi hai" -> yes, "nahi galat" / "sahi nahi hai" -> no. A "no" word wins.
+// Phrases that contain a "no" word but mean yes.
+const YES_PHRASES = ['नहीं नहीं ठीक है', 'कोई बात नहीं', 'कोई दिक्कत नहीं', 'no problem', 'koi baat nahi', 'koi dikkat nahi', 'हाँ ना', 'ठीक है ना', 'haan na', 'ਕੋਈ ਗੱਲ ਨਹੀਂ'];
+const TAG_PARTICLES = new Set(['ना', 'na', 'न'].map(normalize));
+
+// "haan sahi hai" -> yes, "nahi galat" / "sahi nahi hai" -> no.
+// Yes-phrases are checked first; then a tag "ना" after the first word is dropped
+// ("हाँ ना" = "yes, right?"); then a "no" word wins over a "yes" word.
 export function parseYesNo(transcript, yesWords, noWords) {
-  const tt = tokens(transcript);
+  let tt = tokens(transcript);
+  if (YES_PHRASES.some((p) => phraseScore(tt, p) >= 0.85)) return 'yes';
+  tt = tt.filter((t, i) => !(i > 0 && TAG_PARTICLES.has(t)));
   const hit = (list) => list.some((w) => {
     const wt = tokens(w);
     if (wt.length > 1) return phraseScore(tt, w) >= 0.85;
@@ -88,7 +122,7 @@ export function parseLanguage(transcript, names) {
   let best = null, bestScore = 0;
   for (const [lang, list] of Object.entries(names)) {
     for (const n of list) {
-      const s = phraseScore(tt, n);
+      const s = phraseScore(tt, n, { fuzzySingle: true });
       if (s > bestScore) { bestScore = s; best = lang; }
     }
   }
@@ -169,8 +203,8 @@ export function parseRoute(transcript) {
 export function matchRoute(parsed, presets) {
   const said = tokens(`${parsed.from || ''} ${parsed.to || ''} ${parsed.text || ''}`);
   for (const r of presets) {
-    const fromHit = r.fromNames.some((n) => phraseScore(said, n) >= 0.75);
-    const toHit = r.toNames.some((n) => phraseScore(said, n) >= 0.75);
+    const fromHit = r.fromNames.some((n) => phraseScore(said, n, { fuzzySingle: true }) >= 0.75);
+    const toHit = r.toNames.some((n) => phraseScore(said, n, { fuzzySingle: true }) >= 0.75);
     if (fromHit && toHit) return r;
   }
   return null;

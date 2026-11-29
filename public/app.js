@@ -6,7 +6,7 @@ import * as V from './voice.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
-import { matchIntent, parseYesNo, parseLanguage, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
+import { matchIntent, hasNegation, parseYesNo, parseLanguage, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, voiceOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 
@@ -68,7 +68,7 @@ function banner(key, tone, label, text) {
 
 const ERRORS = {
   unsupported: ['Chrome में खोलो', 'This browser has no speech recognition. Open this page in Google Chrome (desktop or Android).'],
-  insecure: ['सुरक्षित लिंक चाहिए', 'The microphone needs https:// or http://localhost. Open the app from localhost:3000.'],
+  insecure: ['https लिंक चाहिए', 'The microphone needs https:// or http://localhost. Open the app from localhost:3000.'],
   'mic-denied': ['माइक की इजाज़त नहीं मिली', 'Click the lock icon in the address bar, set Microphone to Allow, then tap retry.'],
   'no-mic': ['माइक नहीं मिला', 'No microphone found. Connect one, then tap retry.'],
   consent: ['इजाज़त नहीं दी', 'Jaagte Raho needs your OK to measure voice timing. Tap retry to set up again.'],
@@ -175,11 +175,14 @@ async function stepLanguage() {
 async function stepConsent() {
   $('consentEn').textContent = S.data.consentEn;
   $('consentEn').hidden = false;
-  for (let i = 0; i < 2; i++) {
+  // One "no" (or silence) gets the explanation once more; a second "no" ends setup.
+  let nos = 0;
+  for (let i = 0; i < 3 && nos < 2; i++) {
     await say(L().consent);
     const yn = await askYesNo();
     if (yn === 'yes') { $('consentEn').hidden = true; return new Date().toISOString(); }
-    if (yn === 'no') break;
+    if (yn === 'no') nos++;
+    if (nos < 2 && i < 2) await say(L().consentRetry);
   }
   await say(L().consentNo);
   throw new Fatal('consent');
@@ -210,6 +213,7 @@ async function runSetup() {
     bad: L().badNumber,
     parse: (t) => { const p = parsePhone(t); return { ok: p.ok, value: p.digits, show: p.digits.replace(/(\d{5})(\d{5})/, '$1 $2'), read: spellDigits(p.digits) }; },
   });
+  await say(L().contactTell);
   const route = await step({
     ask: L().askRoute,
     parse: (t) => {
@@ -318,8 +322,8 @@ async function idle(ms) {
   if (r.status === 'speech') await handleCommand(r.transcript, ['break', 'help', 'ok']);
 }
 
-async function handleCommand(text, allowed) {
-  const m = matchIntent(text, S.data.commands, allowed);
+async function handleCommand(text, allowed, opts = {}) {
+  const m = matchIntent(text, S.data.commands, allowed, opts);
   if (!m.intent) return false;
   const tr = S.trip;
   event('command', { intent: m.intent, heard: text });
@@ -338,11 +342,14 @@ async function handleCommand(text, allowed) {
   return true;
 }
 
-function pickQuestion() {
+const STORY = /किस्सा|ਕਿੱਸਾ|கதை|அனுபவம்/;
+
+function pickQuestion(calibrating = false) {
   const qs = S.data.questions[S.lang];
   const tr = S.trip;
-  if (tr.usedQ.length >= qs.length) tr.usedQ = [];
-  const free = qs.map((_, i) => i).filter((i) => !tr.usedQ.includes(i));
+  if (tr.usedQ.length >= qs.length - 5) tr.usedQ = [];
+  // story prompts invite long answers that would skew the baseline: not for calibration
+  const free = qs.map((_, i) => i).filter((i) => !tr.usedQ.includes(i) && !(calibrating && STORY.test(qs[i])));
   const i = pick(free);
   tr.usedQ.push(i);
   return qs[i];
@@ -357,7 +364,7 @@ async function runCheckin() {
   const km = kmTravelled(Date.now() - tr.startedAt, t);
   const stop = nextStop(route(), km);
   const stopName = stop && (stop.name[S.lang] || stop.name.en);
-  let question = pickQuestion();
+  let question = pickQuestion(calibrating);
   const pre = [];
   if (!calibrating && tr.level === 'red') {
     pre.push(fill(L().redWarning, { name: name() }));
@@ -375,8 +382,8 @@ async function runCheckin() {
 
   // No-answer ladder: 8 s repeat louder in simpler words -> 16 s alarm -> 46 s SMS.
   const r1 = await hear({ maxWaitMs: t.repeatAt });
-  if (r1.status === 'speech' && matchIntent(r1.transcript, S.data.commands, ['help', 'break']).intent) {
-    await handleCommand(r1.transcript, ['help', 'break']);
+  if (r1.status === 'speech' && matchIntent(r1.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
+    await handleCommand(r1.transcript, ['help', 'break'], { inAnswer: true });
     tr.lastEnd = Date.now(); persist();
     return;
   }
@@ -492,7 +499,7 @@ async function raiseAlarm(reason) {
   };
   event('alarm', { reason });
   showAlarm(true);
-  // Spoken for every alarm: "गाड़ी साइड में लगाओ। अगले ढाबे या ले-बाय पर रोको, बीस मिनट सो लो।"
+  // Spoken for every alarm: "अब रुकना है। अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ, बीस मिनट सो लो।"
   const stop = nextStop(route(), kmTravelled(Date.now() - tr.startedAt, t));
   await say(fill(L().redWarning, { name: name() }) + (stop ? ' ' + fill(L().redDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : ''), { loud: true });
   V.startAlarm({ rampSec: 10 });
@@ -515,9 +522,11 @@ async function alarmTick() {
   }
   const r = await hear({ maxWaitMs: 2500, silenceMs: 1200 });
   if (!tr.alarm || r.status !== 'speech') return;
-  const m = matchIntent(r.transcript, S.data.commands, ['ok', 'help']);
+  // Cancel on "मैं ठीक हूँ" / "ठीक है" / "जाग रहा हूँ", or on any real reply of 3+ words,
+  // but never on a negated one ("ठीक नहीं हूँ").
+  const m = matchIntent(r.transcript, S.data.commands, ['ok', 'okAlarm', 'help']);
   if (m.intent === 'help' && !a.escalated) { a.escalated = true; escalate('help', a.alertId); return; }
-  if (m.intent === 'ok' || wordCount(r.transcript) >= 3) await cancelAlarm(r.transcript);
+  if (m.intent === 'ok' || m.intent === 'okAlarm' || (wordCount(r.transcript) >= 3 && !hasNegation(r.transcript))) await cancelAlarm(r.transcript);
 }
 
 async function cancelAlarm(heard) {

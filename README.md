@@ -24,12 +24,12 @@ Without Docker: `node server.js` (Node 20+, no dependencies). Tests: `npm test`.
 | Language | "हिंदी" | Asks in Hindi, Punjabi and Tamil, then continues in his language |
 | Consent | "हाँ" | Says and shows: *voice timing and loudness are measured on this device; words are transcribed by the browser's speech service* |
 | Name, contact, route | "राजू", "नौ आठ सात…", "नागपुर से हैदराबाद" | Each answer is shown large and read back with "सही है?". "नहीं" repeats that step |
-| Start | "साथी, चलो" | "शुभ यात्रा राजू भाई" |
+| Start | "साथी, चलो" (or "शुरू करो", "चलिए") | "चलो राजू भाई, मैं साथ हूँ।" |
 | Calibration | answers 2 casual questions | Sets **his own** baseline (latency, words/sec, pauses, loudness) |
 | Check-ins | answers open questions ("आज खाना कहाँ खाया?") | Scores each reply against his baseline and shows the reason and breakdown |
 | Amber | answers slowly | Asks sooner. The question names the next stop: "9 किलोमीटर आगे … है, वहाँ चाय पियोगे?" |
-| Red / no answer | silence | 8 s: repeats louder in simpler words. 16 s: a rising alarm and "गाड़ी साइड में लगाओ". 46 s: SMS to his contact |
-| Any time | "चाय ब्रेक" · "मैं ठीक हूँ" / "जाग रहा हूँ" · "मदद" | Pauses 20 min · cancels the alarm and asks a fresh question · alerts the contact now |
+| Red / no answer | silence | 8 s: repeats louder in simpler words. 16 s: a rising alarm and "अब रुकना है। अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ, बीस मिनट सो लो". Never the road shoulder. 46 s: SMS to his contact |
+| Any time | "चाय ब्रेक" / "चाय पीनी है" · "मैं ठीक हूँ" / "जाग रहा हूँ" (during the alarm "ठीक है" also works) · "मदद" / "emergency" | Pauses 20 min · cancels the alarm and asks a fresh question · alerts the contact now |
 
 There is also a break reminder every 2 hours, whatever the score.
 
@@ -57,7 +57,7 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 | Break reminder (any score, names the next sample stop) | every 2 h | every 120 s |
 | "चाय ब्रेक" pause | 20 min | 20 s |
 | No answer: louder, simpler re-ask | 8 s after the question | 8 s (same) |
-| No answer: missed, red, rising alarm + spoken "गाड़ी साइड में लगाओ…" | 16 s | 16 s (same) |
+| No answer: missed, red, rising alarm + spoken "अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ…" | 16 s | 16 s (same) |
 | No answer: SMS to the contact (30 s after the alarm) | 46 s | 46 s (same) |
 | A reply ends after this much silence | 1.5 s | 1.5 s (same) |
 - **Trip log:** every check-in records the question, transcript, delay in ms, words/sec, pause %, loudness, score, reason and level. Export it as JSON from the log panel.
@@ -68,6 +68,10 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 - Web Speech recognition sends audio to the browser vendor's speech service, so it needs internet. Timing and loudness are measured on the device.
 - Latency on the web is approximate, to about ±200 ms: browser recognition events and speaker echo add jitter. That is why scores compare him with **himself**, not with a fixed norm.
 - "Off-topic" is a light word-overlap heuristic. Pitch is not measured (roadmap).
+- There is no speaker check. If a passenger answers a check-in, that answer is scored as the driver's.
+- **Command matching:** commands match whole words only, so "हेल्पर" never means "help". Negated phrases ("ठीक नहीं हूँ") never cancel the alarm. There is no bare "ब्रेक", because it also means *brake*. Hinglish, Haryanvi, Bhojpuri, Punjabi and Tamil variants are listed in `lines.json`, with tests in `tests/usage.test.js`.
+- The question bank has 45+ open questions per language. The product spec targets 120; the prototype ships fewer.
+- Setup is meant to be done while parked. The app says so before the first question.
 - There is no GPS in the web prototype. His position on the route is estimated from trip time at 45 km/h. The dhabas in `public/stops.json` are **sample data with generic names**, not real businesses.
 - Desktop Chrome often has no Punjabi or Tamil voice. The line is then shown large on screen with a chime. Hindi works end to end first.
 - The browser tab must stay open and in front: the app uses Wake Lock and warns when the tab is hidden. The production target is an Android app with a foreground service.

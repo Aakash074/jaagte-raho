@@ -37,9 +37,17 @@ test('wording rules: no medical or "safe" claims anywhere in the lines', () => {
   for (const w of [...banned, 'सुरक्षित है']) assert.ok(!all.includes(w), 'banned word found');
 });
 
-test('red warning says to pull over at a dhaba or lay-by, with the spoken phrase', () => {
-  assert.match(data.lines.hi.redWarning, /गाड़ी साइड में लगाओ/);
-  for (const l of LANGS) assert.ok(data.lines[l].redWarning.includes('{name}'));
+test('red warning sends him to the next dhaba or petrol pump, never the shoulder', () => {
+  assert.match(data.lines.hi.redWarning, /अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ/);
+  for (const l of LANGS) {
+    const all = data.lines[l].redWarning + data.ui[l].stop;
+    assert.ok(data.lines[l].redWarning.includes('{name}'));
+    for (const bad of ['साइड में', 'ले-बाय', 'ਸਾਈਡ', 'ਲੇ-ਬਾਏ', 'ஓரமா', 'லே-பை']) assert.ok(!all.includes(bad), `${l}: ${bad}`);
+  }
+});
+
+test('no patronising acks', () => {
+  for (const l of LANGS) for (const a of data.lines[l].ack) for (const bad of ['शाबाश', 'ਸ਼ਾਬਾਸ਼', 'சபாஷ்', 'वाह', 'சரியா சொன்னீங்க']) assert.ok(!a.includes(bad), a);
 });
 
 test('consent line states where audio goes, honestly', () => {
