@@ -1,0 +1,14 @@
+{
+  "name": "jaagte-raho",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Voice-first night co-driver for solo Indian truck drivers (web prototype)",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

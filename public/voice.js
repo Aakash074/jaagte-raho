@@ -1,0 +1,238 @@
+// Voice engine: Web Speech API (recognition + synthesis), mic level meter, alarm tone.
+// Only one recognition session is alive at a time, and it is always stopped
+// before the app speaks, so the app never hears itself.
+
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
+
+export function support() {
+  return { recognition: Boolean(SR), synthesis: Boolean(synth), secure: window.isSecureContext };
+}
+
+// ---------- TTS ----------
+let voices = [];
+function loadVoices() { voices = synth ? synth.getVoices() : []; }
+if (synth) { loadVoices(); synth.addEventListener?.('voiceschanged', loadVoices); }
+
+export function voicesReady(timeoutMs = 1500) {
+  return new Promise((resolve) => {
+    if (!synth || voices.length) return resolve(voices);
+    const t = setTimeout(() => resolve(voices), timeoutMs);
+    synth.addEventListener?.('voiceschanged', () => { clearTimeout(t); loadVoices(); resolve(voices); }, { once: true });
+  });
+}
+
+export function pickVoice(langCode) {
+  const norm = (l) => String(l || '').replace('_', '-').toLowerCase();
+  const want = norm(langCode);
+  const base = want.split('-')[0];
+  return voices.find((v) => norm(v.lang) === want && /google/i.test(v.name))
+    || voices.find((v) => norm(v.lang) === want)
+    || voices.find((v) => norm(v.lang).startsWith(base + '-'))
+    || null;
+}
+
+export const hasVoice = (langCode) => Boolean(synth && pickVoice(langCode));
+
+let speaking = false;
+export const isSpeaking = () => speaking;
+
+// Resolves when the line has been spoken (or, with no voice for that language,
+// after the time it takes to read it on screen). Returns { spoken, endAt }.
+export async function speak(text, langCode, { volume = 1, rate = 0.95 } = {}) {
+  await stopListening();
+  const readMs = Math.min(1500 + text.length * 55, 8000);
+  const voice = synth && pickVoice(langCode);
+  if (!voice) {
+    speaking = true;
+    await new Promise((r) => setTimeout(r, readMs));
+    speaking = false;
+    return { spoken: false, endAt: performance.now() };
+  }
+  return new Promise((resolve) => {
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.voice = voice; u.lang = voice.lang; u.volume = volume; u.rate = rate;
+    let done = false;
+    const finish = (spoken) => {
+      if (done) return;
+      done = true; speaking = false; clearTimeout(guard);
+      resolve({ spoken, endAt: performance.now() });
+    };
+    u.onend = () => finish(true);
+    u.onerror = (e) => finish(e.error === 'interrupted' || e.error === 'canceled');
+    // Chrome sometimes never fires onend; never let the app hang on it.
+    const guard = setTimeout(() => finish(true), readMs * 2 + 4000);
+    speaking = true;
+    synth.speak(u);
+  });
+}
+
+export function cancelSpeech() { if (synth) synth.cancel(); speaking = false; }
+
+// ---------- Recognition ----------
+let active = null; // { rec, finish }
+
+export function stopListening() {
+  if (!active) return Promise.resolve();
+  const a = active;
+  return new Promise((resolve) => { a.finish('cancelled'); setTimeout(resolve, 120); });
+}
+
+const ERRORS = {
+  'not-allowed': 'mic-denied',
+  'service-not-allowed': 'mic-denied',
+  'audio-capture': 'no-mic',
+  network: 'network',
+  'language-not-supported': 'language',
+};
+
+// Listen for one reply.
+//  maxWaitMs : give up if no speech starts by then -> status 'silence'
+//  silenceMs : reply is over after this much quiet once speech started (spec: 1.5 s)
+// Returns { status: 'speech'|'silence'|'error'|'cancelled', transcript, confidence,
+//           startedAt, speechAt, lastAt, error }
+export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs = 15000, onInterim } = {}) {
+  return new Promise(async (resolve) => {
+    await stopListening();
+    if (!SR) return resolve({ status: 'error', error: 'unsupported', transcript: '' });
+    const startedAt = performance.now();
+    let carried = []; // finals from earlier (auto-restarted) sessions
+    let finals = [];
+    let interim = '';
+    const confs = [];
+    let speechStartAt = null, firstAt = null, lastAt = null, settled = false, rec = null, restarts = 0;
+
+    const text = () => [...carried, ...finals, interim].join(' ').replace(/\s+/g, ' ').trim();
+
+    function finish(status, error = null) {
+      if (settled) return;
+      settled = true;
+      clearInterval(timer);
+      if (active && active.rec === rec) active = null;
+      try { rec.onend = null; rec.onresult = null; rec.onerror = null; rec.abort(); } catch { /* already stopped */ }
+      const transcript = text();
+      // speechstart can fire on noise; trust it only if words followed soon after.
+      const speechAt = firstAt == null ? null
+        : (speechStartAt != null && firstAt - speechStartAt < 1500 ? speechStartAt : firstAt);
+      const real = confs.filter((c) => c > 0);
+      resolve({
+        status: transcript && status !== 'error' ? 'speech' : status,
+        transcript, error, startedAt, speechAt, lastAt,
+        confidence: real.length ? real.reduce((a, b) => a + b, 0) / real.length : null,
+      });
+    }
+
+    function start() {
+      rec = new SR();
+      rec.lang = lang; rec.continuous = true; rec.interimResults = true; rec.maxAlternatives = 1;
+      rec.onspeechstart = () => { if (speechStartAt == null) speechStartAt = performance.now(); };
+      rec.onresult = (ev) => {
+        const now = performance.now();
+        if (firstAt == null) firstAt = now;
+        lastAt = now;
+        finals = []; interim = '';
+        for (let i = 0; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          if (r.isFinal) { finals.push(r[0].transcript); if (i >= ev.resultIndex) confs.push(r[0].confidence); }
+          else interim += ' ' + r[0].transcript;
+        }
+        onInterim?.(text());
+      };
+      rec.onerror = (ev) => {
+        const mapped = ERRORS[ev.error];
+        if (mapped) finish('error', mapped); // no-speech / aborted: let onend restart
+      };
+      rec.onend = () => {
+        if (settled) return;
+        // Chrome ends sessions on its own (no-speech after ~8 s, network hiccups). Restart.
+        carried = [...carried, ...finals]; finals = []; interim = '';
+        if (++restarts > 30) return finish('silence');
+        try { start(); } catch { finish('error', 'restart'); }
+      };
+      active = { rec, finish };
+      try { rec.start(); } catch { setTimeout(() => !settled && finish('error', 'busy'), 0); }
+    }
+
+    const timer = setInterval(() => {
+      const now = performance.now();
+      if (firstAt == null) { if (now - startedAt > maxWaitMs) finish('silence'); return; }
+      if (now - lastAt > silenceMs || now - firstAt > maxSpeechMs) finish('speech');
+    }, 100);
+
+    start();
+  });
+}
+
+// ---------- Mic level (drives the listening ring) ----------
+let audioCtx = null, analyser = null, micStream = null;
+
+export function audioContext() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+
+// Ask for the mic once, from the start tap. Throws an Error with .code on failure.
+export async function openMic() {
+  if (micStream) return micStream;
+  if (!navigator.mediaDevices?.getUserMedia) { const e = new Error('no getUserMedia'); e.code = 'unsupported'; throw e; }
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+  } catch (err) {
+    const e = new Error(err.message);
+    e.code = err.name === 'NotAllowedError' || err.name === 'SecurityError' ? 'mic-denied' : 'no-mic';
+    throw e;
+  }
+  const ctx = audioContext();
+  analyser = ctx.createAnalyser();
+  analyser.fftSize = 512;
+  ctx.createMediaStreamSource(micStream).connect(analyser);
+  return micStream;
+}
+
+const buf = new Uint8Array(512);
+export function micLevel() {
+  if (!analyser) return 0;
+  analyser.getByteTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+  return Math.min(1, Math.sqrt(sum / buf.length) * 4);
+}
+
+// ---------- Alarm: rising, pulsed (never a sudden full blast) ----------
+let alarmTimer = null;
+export function startAlarm({ rampSec = 10 } = {}) {
+  stopAlarm();
+  const ctx = audioContext();
+  const t0 = ctx.currentTime;
+  let i = 0;
+  alarmTimer = setInterval(() => {
+    const now = ctx.currentTime;
+    const loud = Math.min(1, 0.15 + (now - t0) / rampSec);
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.value = i++ % 2 ? 660 : 880;
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(0.5 * loud, now + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.35);
+  }, 700); // gaps between beeps so a reply can still be heard
+}
+export function stopAlarm() { if (alarmTimer) clearInterval(alarmTimer); alarmTimer = null; }
+export const alarmOn = () => Boolean(alarmTimer);
+
+export function chime() {
+  const ctx = audioContext();
+  const now = ctx.currentTime;
+  [660, 990].forEach((f, k) => {
+    const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.frequency.value = f; o.type = 'sine';
+    g.gain.setValueAtTime(0.0001, now + k * 0.15);
+    g.gain.exponentialRampToValueAtTime(0.25, now + k * 0.15 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + k * 0.15 + 0.4);
+    o.connect(g).connect(ctx.destination); o.start(now + k * 0.15); o.stop(now + k * 0.15 + 0.45);
+  });
+}
