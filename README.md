@@ -102,10 +102,25 @@ Copy `.env.example` to `.env` to enable real SMS through Twilio. `docker-compose
 - **Limits:** at most one retry. One SMS per alert ID, and at most one per trip every 5 minutes.
 - **Message:** Hindi + English: name, what happened, time, route and approximate km. It never includes audio or transcripts.
 
+## Screen design
+
+The screen is styled like a truck instrument cluster at night. The dial is the one hero, the voice orb is also the mic button, and an NH-style plate shows the next stop. A quiet night-highway scene runs behind it.
+
+- **Top-bar controls:**
+  - **Scenery:** On / Still / Off.
+  - **Screen:** Night / Dim / Day. Dim is the default after 22:00 and swaps colour tokens, so text stays at 4.5:1 or above.
+  - **Language.**
+- **No flashing anywhere.** The alarm breathes at 1 Hz, at most 1.5 Hz once it escalates; sound and vibration carry the urgency.
+- **Reduced motion:** with `prefers-reduced-motion`, the scene is a single still frame, the orb is a static disc and the needle jumps straight to the value.
+- **Performance:** the scene runs at 30 fps with the pixel ratio capped, pauses when the tab is hidden, and lowers its own detail on slow devices.
+
 ## Code map
 
 ```
 server.js            static server + /api/config + /api/alert (no dependencies)
+public/scene.js      ambient night-highway canvas
+public/orb.js        voice orb driven by mic RMS and TTS state
+public/dial.js       alertness dial: cached ticks, glowing arc, spring needle
 alerts.js            Twilio SMS service: idempotent, 1 retry, rate limit, sanitised errors
 public/index.html    one screen: gauge, spoken line, score reveal, alarm, trip log
 public/app.js        the conductor: setup by voice, check-in loop, alarm ladder, persistence

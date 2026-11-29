@@ -96,7 +96,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
       return;
     }
     // halo
-    const halo = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 2.2 * scale);
+    const halo = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, Math.min(R * 2.2 * scale, S / 2)); // stays inside the canvas
     halo.addColorStop(0, `rgba(${rgb},${0.18 * alpha})`); halo.addColorStop(1, `rgba(${rgb},0)`);
     ctx.fillStyle = halo; ctx.fillRect(0, 0, S, S);
     // blob

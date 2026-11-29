@@ -76,11 +76,11 @@ button, a, select { font: inherit; color: inherit; }
   background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(7,9,12,.85) 100%), linear-gradient(0deg, #07090C 0%, transparent 18%); }
 :root[data-theme="day"] .cab { display: none; }
 .edge-glow { position: fixed; inset: 0; z-index: 5; pointer-events: none; box-shadow: inset 0 0 0 2px rgba(var(--glow-ok), var(--edge-a, 0)); transition: box-shadow var(--d-fast) linear; }
-body > *:not(.road):not(.cab):not(.edge-glow) { position: relative; z-index: 1; }
-.alarm, .log { z-index: 40 !important; }
+.bar, .banners, main { position: relative; z-index: 1; }
+.alarm, .log { z-index: 40; }
 
-.skip { position: absolute !important; left: -9999px; }
-.skip:focus { left: var(--s4); top: var(--s4); background: var(--surface-1); padding: var(--s2) var(--s3); z-index: 50 !important; }
+.skip { position: absolute; left: -9999px; z-index: 50; }
+.skip:focus { left: var(--s4); top: var(--s4); background: var(--surface-1); padding: var(--s2) var(--s3); }
 
 /* ---------- surfaces ---------- */
 .card {
