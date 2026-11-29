@@ -100,11 +100,12 @@ const NOT_OK_STEMS = ['neend', 'nind', 'नींद', 'नीद', 'thak', 'थ
   'jhapk', 'झपक', 'oongh', 'ungh', 'ऊंघ', 'उंघ', 'ਝਪਕ', 'मयक', 'மயக்க', 'चक्कर', 'chakkar', 'ਚੱਕਰ', 'tired', 'sick', 'dizz', 'bukhar', 'bukhaar', 'बुखार', 'ਬੁਖ਼ਾਰ', 'ਬੁਖਾਰ', 'fever', 'காய்ச்சல்', 'ulti', 'उल्टी', 'vomit'].map(normalize);
 const NOT_OK_WORDS = new Set(['सो', 'ill', 'unwell', 'thakan', 'ਨੀਂਦਰ', 'சொக்குது', 'சுத்துது'].map(normalize));
 const NOT_OK_PHRASES = ['aankh lag', 'ankh lag', 'आंख लग', 'आँख लग', 'ਅੱਖ ਲੱਗ', 'tabiyat kharab', 'तबीयत खराब', 'तबियत खराब', 'sir ghoom', 'सिर घूम', 'sar ghoom',
-  'not well', 'not feeling well', 'eyes closing', 'eyes are closing', 'கண்ணு சொக்கு', 'தலை சுத்து', 'so jaunga', 'so gaya', 'so raha', 'so jata', 'so leta', 'so jaun', 'सोना है', 'sona hai'];
+  'not well', 'not feeling well', 'eyes closing', 'eyes are closing', 'கண்ணு சொக்கு', 'தலை சுத்து', 'so jaunga', 'so gaya', 'so raha', 'so jata', 'so leta', 'so jaun', 'सोना है', 'sona hai',
+  'aankh band ho', 'ankh band ho', 'aankhen band ho', 'आंख बंद हो', 'आंखें बंद हो', 'ਅੱਖ ਬੰਦ ਹੋ', 'கண்ணு மூடுது'];
 // Only chest pain or breathing trouble asks for help on its own; other aches are not-ok.
-const CHEST = ['seene', 'seena', 'सीने', 'सीना', 'chhati', 'chhaati', 'छाती', 'ਛਾਤੀ', 'நெஞ்சு', 'chest'].map(normalize);
+const CHEST = ['seene', 'seena', 'सीने', 'सीना', 'chhati', 'chhaati', 'छाती', 'ਛਾਤੀ', 'நெஞ்சு', 'chest', 'nenju', 'nenjil', 'நெஞ்சில்'].map(normalize);
 const HEART = ['dil', 'दिल', 'ਦਿਲ', 'heart', 'இதயம்'].map(normalize); // outside the alarm only (songs say "dil mein dard")
-const ACHE = ['dard', 'दर्द', 'ਦਰਦ', 'வலி', 'வலிக்குது', 'pain'].map(normalize);
+const ACHE = ['dard', 'दर्द', 'ਦਰਦ', 'வலி', 'வலிக்குது', 'pain', 'hurt', 'vali'].map(normalize); // startsWith: hurts, hurting, valikkudhu
 const BREATH = ['saans nahi aa rahi', 'saans nahi aa raha', 'सांस नहीं आ रही', 'साँस नहीं आ रही', "can't breathe", 'cannot breathe', 'ਸਾਹ ਨਹੀਂ ਆ ਰਿਹਾ', 'ਸਾਹ ਨਹੀਂ', 'மூச்சு விட முடியல', 'மூச்சு திணறுது'];
 const BODY = ['kamar', 'कमर', 'sir', 'सिर', 'pet', 'पेट', 'back', 'head', 'stomach', 'ਸਿਰ', 'ਕਮਰ', 'தலை', 'முதுகு'].map(normalize);
 // "no chest pain" / "koi dard nahi" is not a request: a negation outside the breathing phrase blocks it
@@ -125,6 +126,27 @@ export const isNotOk = (transcript) => {
   return bodyAche || tt.some((t) => NOT_OK_WORDS.has(t) || NOT_OK_STEMS.some((st) => t.startsWith(st)))
     || NOT_OK_PHRASES.some((p) => phraseScore(tt, p) >= 0.9);
 };
+
+// Talk about sleep that is not "sleepy now": habit, the future, or keeping sleep away
+// ("jab neend aati hai to gaane lagata hoon", "ghar jaake so jaunga", "kambal odh ke so jata hoon",
+// "नींद भगाने के लिए गाने", "பாட்டு போட்டா தூக்கம் போயிடும்").
+const NOT_NOW_SLEEP = ['jab', 'जब', 'ਜਦੋਂ', 'aati', 'आती', 'ghar', 'घर', 'ਘਰ', 'வீட்டுக்கு', 'chutti', 'छुट्टी', 'ਛੁੱਟੀ', 'jaake', 'जाके', 'jaakar', 'जाकर',
+  'kambal', 'कंबल', 'razai', 'रजाई', 'odh', 'ओढ़', 'ओढ', 'roz', 'रोज़', 'रोज', 'usually', 'whenever', 'weekend', 'tomorrow', 'kal', 'कल', 'pehle', 'पहले',
+  'bhagane', 'भगाने', 'bhagata', 'भगाता', 'ਭਜਾਉਣ', 'ਭਜਾਉਂਦਾ', 'போயிடும்', 'போகும்', 'ஓடிடும்', 'away', 'keeps', 'lagata', 'लगाता', 'ਲਾਉਂਦਾ'].map(normalize);
+// Clauses split on commas and "but / bas / lekin / par": a negation only covers its own clause
+// ("kuch khaaya nahi, neend aa rahi hai" is sleepy; "neend nahi aa rahi" is not).
+const CLAUSE_SPLIT = /[,;.!?।]|\b(?:but|bas|lekin|par|magar|though)\b|लेकिन|मगर|\sबस\s|\sपर\s|ਪਰ|ਬੱਸ|ஆனா/i;
+function sleepyClause(tt) {
+  if (!tt.length || !isNotOk(tt) || isThirdPerson(tt)) return false;
+  if (tt.some((t) => NOT_NOW_SLEEP.includes(t))) return false;
+  const negPhrase = NOT_OK_PHRASES.some((p) => tokens(p).some((w) => NEGATION.has(w)) && phraseScore(tt, p) >= 0.9);
+  return negPhrase || !tt.some((t) => NEGATION.has(t));
+}
+export function sleepyNow(transcript) {
+  const raw = Array.isArray(transcript) ? transcript.join(' ') : stripReassurance(transcript);
+  if (isThirdPerson(tokens(raw))) return false;
+  return String(raw).split(CLAUSE_SPLIT).filter(Boolean).some((c) => sleepyClause(tokens(c)));
+}
 
 /**
  * Best command in a transcript, or { intent: null }.
@@ -151,11 +173,13 @@ export function matchIntent(transcript, commands, allowed = null, { inAnswer = f
   if ((!allowed || allowed.includes('help')) && (isMedical(tt) || (tt.some((t) => HEART.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a))) && !tt.some((t) => NEGATION.has(t)))) && !isThirdPerson(tt) && !tt.some((t) => NOT_NOW.has(t))) return { intent: 'help', score: 1, phrase: null, medical: true };
   // about someone else ("my helper is sleeping", "वो सो रहा है") is not about him
   // a negation cancels the offer ("मुझे नींद नहीं आ रही", "not tired at all") unless it is part of the phrase ("not feeling well")
-  const negPhrase = NOT_OK_PHRASES.some((p) => tokens(p).some((w) => NEGATION.has(w)) && phraseScore(tt, p) >= 0.9);
-  const offerBreak = !inAnswer && (!allowed || allowed.includes('break')) && isNotOk(tt) && !isMedical(tt) && (negPhrase || !tt.some((t) => NEGATION.has(t)));
+  const offerBreak = !inAnswer && (!allowed || allowed.includes('break')) && !isMedical(tt) && sleepyNow(text);
+  // "call ambulance", "call my wife": a short explicit request between check-ins (the app confirms before sending)
+  if (!inAnswer && (!allowed || allowed.includes('help')) && explicitHelp(tt, commands)) return { intent: 'help', score: 1, phrase: null };
   if (best.score < threshold) return offerBreak ? { intent: 'break', score: 1, phrase: null, offered: true } : none;
   if (best.intent !== 'help' && offerBreak) return { intent: 'break', score: 1, phrase: null, offered: true };
   if (GUARDED.has(best.intent) && tt.some((t) => NEGATION.has(t))) return none;
+  if (best.intent === 'break' && isThirdPerson(tt)) return none; // "helper ko chai pila do"
   if (best.intent === 'help') {
     const p = tokens(best.phrase);
     if (p.length === 1 && !tt.every((t) => HELP_FILLER.has(t))) return none;
@@ -182,9 +206,10 @@ const STATE_PHRASES = [
   "i'm awake", 'i am awake', 'awake', 'wide awake', "i'm up", 'i am up', "i'm fine", 'i am fine', 'fine', 'all fine', "i'm okay", 'i am okay', "i'm ok", 'i am ok',
   "i'm good", 'i am good', "i'm here", 'i am here', "i'm listening", 'i am listening', "i'm not sleeping", 'i am not sleeping', 'not sleeping',
   "i'm alright", 'i am alright', 'alright', 'all right', 'i am all right', "i'm awake now", 'i am awake now', 'fully awake', "i'm wide awake", "i'm not sleepy", 'i am not sleepy',
-  'not sleepy', 'main fine', 'fine hoon', 'ok hoon', 'all ok', 'all okay',
+  'not sleepy', 'main fine', 'fine hoon', 'ok hoon', 'all ok', 'all okay', 'all good', "i'm fully awake", 'i am fully awake', 'i am fully awake now',
+  'i am awake i am driving', "i'm awake i'm driving",
   // hi (Latin)
-  'jaag raha', 'jag raha', 'main jaag raha', 'jaag gaya', 'jag gaya', 'uth gaya', 'main uth gaya', 'theek', 'thik', 'main theek', 'main thik', 'sun raha', 'main sun raha',
+  'jaag raha', 'jag raha', 'main jaag raha', 'main jag raha', 'mai jaag raha', 'mai jag raha', 'jaag gaya', 'jag gaya', 'uth gaya', 'main uth gaya', 'theek', 'thik', 'main theek', 'main thik', 'sun raha', 'main sun raha',
   'so nahi raha', 'neend nahi aa rahi', 'theek sai', 'jagal bani', 'hum jagal bani', 'jaga hua', 'main jaga hua', 'mai thik', 'mai theek', 'sab theek', 'sab thik',
   'jaag rya', 'main jaag rya', 'jaag rela', 'jagat bani', 'hum theek bani', 'theek bani', 'nahi so raha', 'soya nahi',
   'main jaagda', 'jaagda', 'jaag riha', 'theek aan', 'main theek aan', 'naan muzhichirukken', 'muzhichirukken', 'naan thoongala',
@@ -199,11 +224,11 @@ const STATE_PHRASES = [
   'நல்லா இருக்கேன்', 'நான் நல்லா இருக்கேன்', 'நல்லா தான் இருக்கேன்', 'சரியா இருக்கேன்', 'நான் தூங்கல', 'தூங்கல', 'நான் இருக்கேன்',
   'முழிச்சிட்டு இருக்கேன்', 'நான் முழிச்சிட்டு இருக்கேன்', 'நான் தூங்கலை', 'தூங்கலை', 'நான் ஓகே',
 ].map(tokens);
-const CANCEL_FILLER = new Set(['veere', 'veer', 'anna', 'bro', 'boss', 'haan', 'han', 'haa', 'हाँ', 'हां', 'हा', 'ji', 'जी', 'bhai', 'भाई', 'yaar', 'यार', 'sir', 'umm', 'um', 'uh', 'hmm', 'arre', 'अरे', 'ok', 'okay', 'ओके',
+const CANCEL_FILLER = new Set(['veere', 'veer', 'anna', 'bro', 'boss', 'haan', 'han', 'haa', 'ha', 'हाँ', 'हां', 'हा', 'ji', 'जी', 'bhai', 'भाई', 'yaar', 'यार', 'sir', 'umm', 'um', 'uh', 'hmm', 'arre', 'अरे', 'ok', 'okay', 'ओके',
   'yes', 'yeah', 'ya', 'theek hai', 'ਹਾਂ', 'ਜੀ', 'ਵੀਰੇ', 'அண்ணா', 'சரி', 'ஆமா', 'ஓகே', 'achha', 'acha', 'अच्छा', 'sorry', 'bilkul', 'बिल्कुल', 'ਬਿਲਕੁਲ', 'totally', 'perfectly', 'now', 'abhi', 'अभी'].map(normalize));
 const AUX = new Set(['hoon', 'hun', 'hu', 'hoo', 'हूं', 'हू', 'hai', 'है', 'ho', 'हो', 'ਹਾਂ', 'ਆਂ', 'ਆ', 'ਹੈ', 'su', 'सूं', 'सू', 'haan', 'aan', 'bro'].map(normalize));
 // Only these acknowledgement words can cancel on their own ("ok", "haan haan"); bare "hmm", "bhai", "ji", "ya" never do.
-const AFFIRM = new Set(['ok', 'okay', 'yes', 'yeah', 'haan', 'han', 'हाँ', 'हां', 'ਹਾਂ', 'சரி', 'ஆமா', 'ஓகே', 'ओके'].map(normalize));
+const AFFIRM = new Set(['ok', 'okay', 'yes', 'yeah', 'haan', 'han', 'ha', 'हाँ', 'हां', 'ਹਾਂ', 'சரி', 'ஆமா', 'ஓகே', 'ओके'].map(normalize));
 const REPEAT_LEAD = new Set(['no', 'nahi', 'na', 'नहीं', 'ना', 'ਨਹੀਂ', 'இல்ல'].map(normalize));
 const AMBULANCE = ['ambulance', 'एम्बुलेंस', 'ਐਂਬੂਲੈਂਸ', 'ஆம்புலன்ஸ்'].map(normalize);
 
@@ -238,12 +263,15 @@ function wholeReplyIsState(tt) {
 // third-person or news talk ("help is on the way", "sarkar ne madad ki") never counts. Doing nothing
 // is the safe default: the 46 s ladder still sends the SMS.
 const ALARM_HELP_EXTRA = ['ambulance', 'call ambulance', 'call an ambulance', 'ambulance bulao', 'एम्बुलेंस', 'एम्बुलेंस बुलाओ', 'ਐਂਬੂਲੈਂਸ', 'ஆம்புலன்ஸ்',
-  'call police', 'police bulao', 'call my wife', 'call home'];
+  'call police', 'police bulao', 'call my wife', 'call wife', 'call home', 'call my family', 'call my brother', 'call my son',
+  'biwi ko phone karo', 'ghar phone karo', 'ghar pe phone karo', 'बीवी को फोन करो', 'घर फोन करो', 'ਘਰ ਫ਼ੋਨ ਕਰੋ', 'வீட்டுக்கு போன் பண்ணு'];
+// "call my wife": a request verb makes a family member the one to call, not the one talked about
+const CALL_VERB = new Set(['call', 'phone', 'फोन', 'bulao', 'बुलाओ', 'ਫ਼ੋਨ', 'ਫੋਨ', 'போன்'].map(normalize));
 function explicitHelp(tt, commands) {
   let rest = tt;
   if (rest.length && NEGATION.has(rest[0])) rest = rest.slice(1); // "nahi, madad karo"
   while (rest.length && NEGATION.has(rest[0])) rest = rest.slice(1);
-  if (!rest.length || rest.length > 5 || rest.some((t) => NEGATION.has(t)) || isThirdPerson(rest)) return false;
+  if (!rest.length || rest.length > 5 || rest.some((t) => NEGATION.has(t)) || (isThirdPerson(rest) && !rest.some((t) => CALL_VERB.has(t)))) return false;
   for (const ph of [...(commands.help || []), ...ALARM_HELP_EXTRA]) {
     const p = tokens(ph);
     let i = 0, ok = true;
@@ -278,11 +306,30 @@ const CONFIRM_YES = ['haan', 'han', 'haa', 'haanji', 'hanji', 'हाँ', 'ह�
 const CONFIRM_NO = ['rehne', 'रहने', 'chhodo', 'छोड़ो', 'छोडो', 'ਰਹਿਣ', 'ਛੱਡੋ', 'வேண்டாம்', 'வேணாம்', 'zaroorat', 'ज़रूरत', 'जरूरत', 'wait', 'ruko', 'रुको', 'galat', 'गलत', 'wrong', 'ना', 'na'].map(normalize);
 // mode 'break': at the break confirm, "haan ruko" / "ruk jao" / "stop" mean yes (he wants to stop)
 const BREAK_YES = ['ruko', 'ruk', 'रुको', 'रुक', 'ਰੁਕੋ', 'ਰੁਕ', 'நிறுத்து', 'நிறுத்துங்க', 'stop'].map(normalize);
+const NEG_BUT_YES = ['der mat karo', 'der mat kar', 'der na karo', 'der na kar', 'der mat', 'देर मत करो', 'देर मत कर', 'देर ना करो', 'ਦੇਰ ਨਾ ਕਰੋ', 'ਦੇਰ ਨਾ ਕਰ',
+  "don't wait", 'do not wait', 'dont wait', 'wait mat karo', 'late mat karo', "don't delay", 'do not delay',
+  'no problem', 'koi baat nahi', 'कोई बात नहीं', 'ਕੋਈ ਗੱਲ ਨਹੀਂ', 'koi dikkat nahi', 'कोई दिक्कत नहीं'].map(tokens);
+// only a send / yes word can carry it: "koi baat nahi" alone stays a no
+const SEND_YES = ['haan', 'han', 'हाँ', 'हां', 'yes', 'yeah', 'ok', 'okay', 'bhejo', 'bhej', 'भेजो', 'भेज', 'send', 'ਭੇਜੋ', 'ਭੇਜ', 'ਹਾਂ', 'சரி', 'ஆமா', 'அனுப்பு', 'अनुप्प'].map(normalize);
+function dropPhrases(tt, phrases) {
+  let out = [...tt];
+  for (const p of phrases) {
+    for (let i = 0; i + p.length <= out.length; i++) {
+      if (p.every((w, k) => out[i + k] === w)) { out.splice(i, p.length); i--; }
+    }
+  }
+  return out;
+}
 export function parseConfirm(transcript, { mode = 'sms' } = {}) {
   const tt = tokens(transcript);
   if (mode === 'break' && tt.some((t) => BREAK_YES.includes(t)) && !tt.some((t) => NEGATION.has(t))) return 'yes';
   if (!tt.length) return null;
   if (UNSURE.some((p) => phraseScore(tt, p) >= 0.9)) return null;
+  if (['why not', 'of course', 'no doubt'].some((p) => phraseScore(tt, p) >= 0.9) && tt.length <= 3) return 'yes';
+  // "no problem, bhej do", "haan bhej, der mat kar", "send it, don't wait": drop the negation that only
+  // covers the delay or the "no problem"; what is left must be a plain yes with no negation at all
+  const kept = mode === 'sms' ? dropPhrases(tt, NEG_BUT_YES) : tt; // at the break confirm "ruko mat" means don't stop
+  if (kept.length < tt.length && kept.length && !kept.some((t) => NEGATION.has(t) || CONFIRM_NO.includes(t)) && kept.some((t) => SEND_YES.includes(t) || t.startsWith(normalize('அனுப்ப')))) return 'yes';
   if (tt.some((t) => NEGATION.has(t) || CONFIRM_NO.includes(t))) return 'no';
   if (tt.some((t) => CONFIRM_YES.includes(t) || t.startsWith(normalize('அனுப்ப')))) return 'yes';
   // short imperative yes: "kar do", "jaldi karo", "कर दो" (but not "baad mein karo" / "kal karo")
@@ -453,10 +500,6 @@ export function fill(template, vars) {
   return String(template).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
 }
 
-// He says he is sleepy / tired / unwell about himself (not negated, not someone else): used on a check-in answer.
-export function saysNotOk(transcript) {
-  const tt = tokens(transcript);
-  if (!tt.length || !isNotOk(tt) || isThirdPerson(tt)) return false;
-  const negPhrase = NOT_OK_PHRASES.some((p) => tokens(p).some((w) => NEGATION.has(w)) && phraseScore(tt, p) >= 0.9);
-  return negPhrase || !tt.some((t) => NEGATION.has(t));
-}
+// He says he is sleepy / tired / unwell about himself, now (not negated in that clause, not someone else,
+// not habit / future / keeping sleep away): used on a check-in answer.
+export const saysNotOk = (transcript) => sleepyNow(transcript);
