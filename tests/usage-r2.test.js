@@ -44,7 +44,7 @@ const C = [
   ['idle','tea break','break'],['idle','take a break','break'],['idle','I need a break','break'],['idle',"let's have tea",'break'],
   ['idle','I want to stop for tea','break'],['idle','chai peete hain','break'],['idle','chai pi lete hain','break'],['idle','थोड़ा रुकते हैं','break'],
   ['idle','चाय पीनी है','break'],['idle','break lena hai','break'],['idle','ਚਾਹ ਪੀਣੀ ਆ','break'],['idle','டீ குடிக்கலாம்','break'],['idle','டீ பிரேக்','break'],
-  ['idle','break',null,'bare break = brake risk'],['idle','brake',null],['idle','brake fail ho gaya',null],['idle','brakes are hot',null],['idle','ब्रेक मारो',null],
+  ['idle','break',null,'bare break = brake risk'],['idle','brake',null],['idle','brake fail ho gaya','help','round 5: a brake failure asks to message the contact (confirmed by voice first)'],['idle','brakes are hot',null],['idle','ब्रेक मारो',null],
   ['idle','no break',null],["idle","don't need a break",null],
   ['idle','help','help'],['idle','help me','help'],['idle','I need help','help'],['idle','emergency','help'],['idle','accident ho gaya','help'],
   ['idle','call my wife','help'],['idle','call home','help'],['idle','ambulance bulao','help'],['idle','मदद चाहिए','help'],['idle','बचाओ','help'],
@@ -84,7 +84,7 @@ const EXTRA = [
   ['yn', 'correct not', 'no'], ["yn", "that's not right", 'no'], ['yn', 'sahi nahi hai', 'no'], ['yn', 'ठीक नहीं है', 'no'],
   ['yn', 'na na theek hai', 'yes'], ['yn', 'nahi nahi sahi hai', 'yes'], ['yn', 'ਨਹੀਂ ਨਹੀਂ ਠੀਕ ਆ', 'yes'], ['yn', 'it is ok no', 'yes'],
   ['yn', 'correct no?', 'yes'], ['yn', 'I agree', 'yes'], ['yn', 'alright', 'yes'], ['yn', 'ya ya', 'yes'],
-  ['idle', 'help line number pe call karein', null], ['idle', 'koi bachao', null],
+  ['idle', 'help line number pe call karein', null], ['idle', 'koi bachao', 'help'], // round 5: 'koi' is help filler ('someone save me'); the SMS is still confirmed first
 ];
 
 test('round-2 usage cases: every utterance gets the expected intent', () => {

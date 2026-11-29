@@ -1,0 +1,3188 @@
+[
+ {
+  "id": 1,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm awake",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 2,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "yes I am awake",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 3,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm up I'm up",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 4,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I am fine bhai",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 5,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm okay",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 6,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "okay okay",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 7,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm not sleeping",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 8,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "no no I'm awake",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 9,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm awake, don't worry",
+  "expected": "cancel",
+  "category": "contraction"
+ },
+ {
+  "id": 10,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "yeah I'm here",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 11,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm good boss",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 12,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "Im awake",
+  "expected": "cancel",
+  "category": "contraction"
+ },
+ {
+  "id": 13,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm wide awake",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 14,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm perfectly fine",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 15,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm totally fine",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 16,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm awake now, sorry",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 17,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "not sleepy at all",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 18,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm fine, I'm driving",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 19,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "haan bhai jaag raha hoon",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 20,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "main theek hoon",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 21,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "theek hai theek hai",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 22,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "haan haan",
+  "expected": "cancel",
+  "category": "filler"
+ },
+ {
+  "id": 23,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "jaag raha hu bhai",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 24,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "arre jaag raha hoon yaar",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 25,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "nahi nahi main jaag raha hoon",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 26,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "so nahi raha hoon",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 27,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "neend nahi aa rahi",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 28,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "mujhe bilkul neend nahi aa rahi",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 29,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "jaag gaya bhai jaag gaya",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 30,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "uth gaya uth gaya",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 31,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "main fine hoon",
+  "expected": "cancel",
+  "category": "code-mix"
+ },
+ {
+  "id": 32,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "all ok hai",
+  "expected": "cancel",
+  "category": "code-mix"
+ },
+ {
+  "id": 33,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "awake hoon bhai",
+  "expected": "cancel",
+  "category": "code-mix"
+ },
+ {
+  "id": 34,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "haan I am awake bhai",
+  "expected": "cancel",
+  "category": "code-mix"
+ },
+ {
+  "id": 35,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "ok ok main jaag raha",
+  "expected": "cancel",
+  "category": "code-mix"
+ },
+ {
+  "id": 36,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "haan ji",
+  "expected": "cancel",
+  "category": "filler"
+ },
+ {
+  "id": 37,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "मैं जाग रहा हूँ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 38,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "हाँ भाई ठीक हूँ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 39,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "ठीक है",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 40,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "जाग रहा हूँ भाई",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 41,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "अरे जाग रहा हूँ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 42,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "मैं ठीक हूं चिंता मत करो",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 43,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "हां हां जाग रहा हूं",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 44,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "मैं बिल्कुल ठीक हूँ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 45,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "मैं ओके हूँ",
+  "expected": "cancel",
+  "category": "code-mix"
+ },
+ {
+  "id": 46,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "मैं ठीक हूँ भाई, गाड़ी चला रहा हूँ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 47,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "text": "मैं ठीक सूं",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 48,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "text": "ठीक सूं भाई",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 49,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "text": "जाग रया सूं",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 50,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "text": "मैं सोया कोन्या",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 51,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "text": "हम जागल बानी",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 52,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "text": "हम ठीक बानी हो",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 53,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "text": "हम ठीक बानी, चिंता मत करीं",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 54,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਮੈਂ ਜਾਗਦਾ ਹਾਂ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 55,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਹਾਂ ਜੀ ਮੈਂ ਠੀਕ ਆਂ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 56,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਜਾਗਦਾ ਪਿਆ ਵੀਰੇ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 57,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਠੀਕ ਆ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 58,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਮੈਂ ਸੁੱਤਾ ਨਹੀਂ",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 59,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਮੈਂ ਬਿਲਕੁਲ ਠੀਕ ਹਾਂ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 60,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਜਾਗ ਰਿਹਾ ਹਾਂ ਜੀ",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 61,
+  "ctx": "alarm",
+  "lang": "pa-Latn",
+  "text": "main jaagda haan",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 62,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "நான் முழிச்சிருக்கேன்",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 63,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "சரி சரி",
+  "expected": "cancel",
+  "category": "filler"
+ },
+ {
+  "id": 64,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "நல்லா இருக்கேன்",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 65,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "நான் தூங்கல",
+  "expected": "cancel",
+  "category": "negation"
+ },
+ {
+  "id": 66,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "ஓகே ஓகே",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 67,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "ஆமா முழிச்சிட்டு தான் இருக்கேன்",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 68,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "நான் ஓகே",
+  "expected": "cancel",
+  "category": "code-mix"
+ },
+ {
+  "id": 69,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "I'm fine அண்ணா",
+  "expected": "cancel",
+  "category": "code-mix"
+ },
+ {
+  "id": 70,
+  "ctx": "alarm",
+  "lang": "ta-Latn",
+  "text": "naan muzhichirukken",
+  "expected": "cancel",
+  "category": "awake"
+ },
+ {
+  "id": 71,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "tujhe dekha to ye jaana sanam",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 72,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "ठीक है ठीक है चलो खाना खाते हैं",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 73,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "okay so the news today",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 74,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "theek hai na ab aur bhi sasta",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 75,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "हाँ जी आप सुन रहे हैं रेडियो सिटी",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 76,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "सुन रहा है ना तू",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 77,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "everything is fine in Mumbai today",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 78,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "ड्राइवर साहब सो गए क्या",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 79,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "he's fine",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 80,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "jaagte raho jaagte raho",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 81,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਸੋਹਣੀਏ ਤੂੰ ਠੀਕ ਆਂ",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 82,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "நீ நல்லா இருக்கியா",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "radio"
+ },
+ {
+  "id": 83,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "ठीक हो?",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "passenger"
+ },
+ {
+  "id": 84,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "aap theek ho?",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "passenger"
+ },
+ {
+  "id": 85,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "तू ठीक है?",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "passenger"
+ },
+ {
+  "id": 86,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "you okay?",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "passenger"
+ },
+ {
+  "id": 87,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "haan bolo",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "passenger"
+ },
+ {
+  "id": 88,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "kya tum jaag rahe ho",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "passenger"
+ },
+ {
+  "id": 89,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "haan bas aankh lag gayi thi",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 90,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "neend aa rahi hai",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 91,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "bahut neend aa rahi hai yaar",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 92,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm sleepy",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 93,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm so tired",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 94,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm fine, just a little sleepy",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 95,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "थोड़ा थक गया हूँ",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 96,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "आँख लग गई थी",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 97,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "jhapki aa gayi thi",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 98,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "main theek hoon bas aankh lag gayi thi",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 99,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "text": "मन्नै नींद आ री सै",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 100,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "text": "नींद आवत बा",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 101,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਨੀਂਦ ਆ ਰਹੀ ਹੈ",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 102,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਥੱਕ ਗਿਆ ਹਾਂ",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 103,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "தூக்கம் வருது",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 104,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "கண்ணு சொக்குது",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 105,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "ரொம்ப அசதியா இருக்கு",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 106,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "sir ghoom raha hai",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "unwell"
+ },
+ {
+  "id": 107,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "chakkar aa raha hai",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "unwell"
+ },
+ {
+  "id": 108,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I feel dizzy",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "unwell"
+ },
+ {
+  "id": 109,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "तबीयत ठीक नहीं है",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "unwell"
+ },
+ {
+  "id": 110,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm not okay",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "negation"
+ },
+ {
+  "id": 111,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm not fine",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "negation"
+ },
+ {
+  "id": 112,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm not awake",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "negation"
+ },
+ {
+  "id": 113,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "main theek nahi hoon",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "negation"
+ },
+ {
+  "id": 114,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "ठीक नहीं लग रहा",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "negation"
+ },
+ {
+  "id": 115,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਠੀਕ ਨਹੀਂ ਹਾਂ",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "negation"
+ },
+ {
+  "id": 116,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "நல்லா இல்ல",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "negation"
+ },
+ {
+  "id": 117,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I can't keep my eyes open",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 118,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "so jaunga thodi der",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 119,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "hmm",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "filler"
+ },
+ {
+  "id": 120,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "ji",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "filler"
+ },
+ {
+  "id": 121,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "hello?",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "filler"
+ },
+ {
+  "id": 122,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "क्या हुआ",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "filler"
+ },
+ {
+  "id": 123,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "umm",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "filler"
+ },
+ {
+  "id": 124,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "मेरा हेल्पर सो रहा है",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "help-incidental"
+ },
+ {
+  "id": 125,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "help is on the way",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "help-incidental"
+ },
+ {
+  "id": 126,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "sarkar ne madad ki",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "help-incidental"
+ },
+ {
+  "id": 127,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "God help us all",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "help-incidental"
+ },
+ {
+  "id": 128,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "no chest pain, just sleepy",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "chest"
+ },
+ {
+  "id": 129,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "kamar mein dard hai",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "unwell"
+ },
+ {
+  "id": 130,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "sir dard ho raha hai",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "unwell"
+ },
+ {
+  "id": 131,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "no help needed, I am fine",
+  "expected": [
+   "cancel",
+   null,
+   "not-ok"
+  ],
+  "category": "help-incidental"
+ },
+ {
+  "id": 132,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "madad nahi chahiye",
+  "expected": [
+   "cancel",
+   null,
+   "not-ok"
+  ],
+  "category": "help-incidental"
+ },
+ {
+  "id": 133,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'll call home later",
+  "expected": [
+   null,
+   "not-ok"
+  ],
+  "category": "help-incidental"
+ },
+ {
+  "id": 134,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "help",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 135,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "help me",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 136,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "call ambulance",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 137,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I can't breathe",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 138,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "chest pain",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 139,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "I'm having chest pain",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 140,
+  "ctx": "alarm",
+  "lang": "en",
+  "text": "heart pain",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 141,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "madad karo",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 142,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "ambulance bulao",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 143,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "seene mein dard ho raha hai",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 144,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "chest mein pain ho raha hai",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 145,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "saans nahi aa rahi",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 146,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "accident ho gaya",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 147,
+  "ctx": "alarm",
+  "lang": "hi-Latn",
+  "text": "koi madad karo",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 148,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "मदद करो जल्दी",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 149,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "बचाओ",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 150,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "मेरे सीने में बहुत दर्द है",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 151,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "छाती में दर्द है",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 152,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "दिल में दर्द हो रहा है",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 153,
+  "ctx": "alarm",
+  "lang": "hi",
+  "text": "एक्सीडेंट हो गया है",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 154,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "text": "हमके मदद चाहीं",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 155,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "text": "मदद करो भाई जल्दी",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 156,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਛਾਤੀ ਵਿੱਚ ਦਰਦ ਹੋ ਰਿਹਾ",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 157,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਮਦਦ ਕਰੋ",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 158,
+  "ctx": "alarm",
+  "lang": "pa",
+  "text": "ਦਿਲ ਵਿੱਚ ਦਰਦ ਹੈ",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 159,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "நெஞ்சு வலிக்குது",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 160,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "உதவி வேணும்",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 161,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "காப்பாத்துங்க",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 162,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "யாராவது உதவி பண்ணுங்க",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 163,
+  "ctx": "alarm",
+  "lang": "ta",
+  "text": "மூச்சு விட முடியல",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 164,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "chai break",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 165,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "chai break lete hain",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 166,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "चाय पीनी है",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 167,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "थोड़ा रुकते हैं",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 168,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "I need a break",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 169,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "let's take a break bhai",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 170,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "rest karna hai",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 171,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "neend aa rahi hai",
+  "expected": "break",
+  "category": "sleepy"
+ },
+ {
+  "id": 172,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "bahut thak gaya hoon",
+  "expected": "break",
+  "category": "sleepy"
+ },
+ {
+  "id": 173,
+  "ctx": "idle",
+  "lang": "pa",
+  "text": "ਚਾਹ ਪੀ ਲਈਏ",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 174,
+  "ctx": "idle",
+  "lang": "pa",
+  "text": "ਥੋੜ੍ਹਾ ਆਰਾਮ ਕਰਨਾ ਹੈ",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 175,
+  "ctx": "idle",
+  "lang": "ta",
+  "text": "டீ குடிக்கலாம்",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 176,
+  "ctx": "idle",
+  "lang": "ta",
+  "text": "கொஞ்சம் ரெஸ்ட் எடுக்கலாம்",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 177,
+  "ctx": "idle",
+  "lang": "ta",
+  "text": "தூக்கம் வருது",
+  "expected": "break",
+  "category": "sleepy"
+ },
+ {
+  "id": 178,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "tea break please",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 179,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "can we stop for chai",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 180,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "chai ka time ho gaya",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 181,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "ab ruk jaate hain",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 182,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "ek chai ho jaye",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 183,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "चलो चाय पी लेते हैं",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 184,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "dhabe pe rukte hain",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 185,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "थोड़ा सोना है",
+  "expected": "break",
+  "category": "sleepy"
+ },
+ {
+  "id": 186,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "I want to sleep for a bit",
+  "expected": "break",
+  "category": "sleepy"
+ },
+ {
+  "id": 187,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "I don't feel well",
+  "expected": "break",
+  "category": "unwell"
+ },
+ {
+  "id": 188,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "I feel dizzy",
+  "expected": "break",
+  "category": "unwell"
+ },
+ {
+  "id": 189,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "pet mein dard hai",
+  "expected": "break",
+  "category": "unwell"
+ },
+ {
+  "id": 190,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "bukhaar sa lag raha hai",
+  "expected": "break",
+  "category": "unwell"
+ },
+ {
+  "id": 191,
+  "ctx": "idle",
+  "lang": "hi-har",
+  "text": "मन्नै नींद आ री सै",
+  "expected": "break",
+  "category": "sleepy"
+ },
+ {
+  "id": 192,
+  "ctx": "idle",
+  "lang": "hi-bho",
+  "text": "नींद आवत बा",
+  "expected": "break",
+  "category": "sleepy"
+ },
+ {
+  "id": 193,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "neend nahi aa rahi",
+  "expected": null,
+  "category": "negation"
+ },
+ {
+  "id": 194,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "I'm not tired at all",
+  "expected": null,
+  "category": "negation"
+ },
+ {
+  "id": 195,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "chai break nahi chahiye",
+  "expected": null,
+  "category": "negation"
+ },
+ {
+  "id": 196,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "brake fail ho gaya",
+  "expected": "help",
+  "category": "brake"
+ },
+ {
+  "id": 197,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "brake lagao",
+  "expected": null,
+  "category": "brake"
+ },
+ {
+  "id": 198,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "ब्रेक मारो",
+  "expected": null,
+  "category": "brake"
+ },
+ {
+  "id": 199,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "brake thoda tight hai",
+  "expected": null,
+  "category": "brake"
+ },
+ {
+  "id": 200,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "ब्रेक चेक करना है",
+  "expected": null,
+  "category": "brake"
+ },
+ {
+  "id": 201,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "brake check karna hai",
+  "expected": null,
+  "category": "brake"
+ },
+ {
+  "id": 202,
+  "ctx": "idle",
+  "lang": "pa",
+  "text": "ਬ੍ਰੇਕ ਮਾਰ",
+  "expected": null,
+  "category": "brake"
+ },
+ {
+  "id": 203,
+  "ctx": "idle",
+  "lang": "ta",
+  "text": "பிரேக் புடிங்க",
+  "expected": null,
+  "category": "brake"
+ },
+ {
+  "id": 204,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "hit the brake",
+  "expected": null,
+  "category": "brake"
+ },
+ {
+  "id": 205,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "help",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 206,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "madad chahiye",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 207,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "mujhe help chahiye bhai",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 208,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "ghar phone karo",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 209,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "सेठ को फ़ोन करो",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 210,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "ambulance bulao",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 211,
+  "ctx": "idle",
+  "lang": "pa",
+  "text": "ਮਦਦ ਚਾਹੀਦੀ ਹੈ",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 212,
+  "ctx": "idle",
+  "lang": "ta",
+  "text": "உதவி வேணும்",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 213,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "call my wife",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 214,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "I need help",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 215,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "please help me",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 216,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "emergency hai",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 217,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "koi madad karo",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 218,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "seene mein dard ho raha hai",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 219,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "I have chest pain",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 220,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "छाती में दर्द हो रहा है",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 221,
+  "ctx": "idle",
+  "lang": "ta",
+  "text": "நெஞ்சு வலிக்குது",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 222,
+  "ctx": "idle",
+  "lang": "pa",
+  "text": "ਛਾਤੀ ਵਿੱਚ ਦਰਦ ਹੈ",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 223,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "saans nahi aa rahi",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 224,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "mera helper so raha hai",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 225,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "help line ka number kya hai",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 226,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "kal ek truck wale ki madad ki",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 227,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "आपकी मदद के लिए हम हमेशा तैयार हैं",
+  "expected": null,
+  "category": "radio"
+ },
+ {
+  "id": 228,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "can you help me find a dhaba",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 229,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "emergency lane mein chalo",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 230,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "accident ho gaya tha kal highway pe",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 231,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "aage accident hua hai jaam hai",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 232,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "ambulance ja rahi hai peeche",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 233,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "I don't need help",
+  "expected": null,
+  "category": "negation"
+ },
+ {
+  "id": 234,
+  "ctx": "idle",
+  "lang": "en",
+  "text": "breaking news",
+  "expected": null,
+  "category": "radio"
+ },
+ {
+  "id": 235,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "ab lete hain ek chhota sa break",
+  "expected": null,
+  "category": "radio"
+ },
+ {
+  "id": 236,
+  "ctx": "idle",
+  "lang": "hi",
+  "text": "चलिए लेते हैं एक छोटा सा ब्रेक",
+  "expected": null,
+  "category": "radio"
+ },
+ {
+  "id": 237,
+  "ctx": "idle",
+  "lang": "pa",
+  "text": "ਸੋਹਣੀਏ ਨੀ ਤੇਰੀ ਮਦਦ",
+  "expected": null,
+  "category": "radio"
+ },
+ {
+  "id": 238,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "umm haan",
+  "expected": null,
+  "category": "filler"
+ },
+ {
+  "id": 239,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "arre yaar",
+  "expected": null,
+  "category": "filler"
+ },
+ {
+  "id": 240,
+  "ctx": "idle",
+  "lang": "hi-Latn",
+  "text": "main theek hoon",
+  "expected": "ok",
+  "category": "awake"
+ },
+ {
+  "id": 241,
+  "ctx": "idle",
+  "lang": "hi-bho",
+  "text": "हमके मदद चाहीं",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 242,
+  "ctx": "answer",
+  "lang": "hi-Latn",
+  "text": "dhaba pe dal roti khayi",
+  "expected": null,
+  "category": "answer"
+ },
+ {
+  "id": 243,
+  "ctx": "answer",
+  "lang": "hi-Latn",
+  "text": "chai break mein samosa khaya",
+  "expected": null,
+  "category": "break"
+ },
+ {
+  "id": 244,
+  "ctx": "answer",
+  "lang": "hi-Latn",
+  "text": "rest stop pe chai pi",
+  "expected": null,
+  "category": "break"
+ },
+ {
+  "id": 245,
+  "ctx": "answer",
+  "lang": "hi-Latn",
+  "text": "ghar pe help karta hoon",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 246,
+  "ctx": "answer",
+  "lang": "hi-Latn",
+  "text": "beti ki madad karta hoon padhai mein",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 247,
+  "ctx": "answer",
+  "lang": "en",
+  "text": "Help by the Beatles",
+  "expected": null,
+  "category": "help-incidental"
+ },
+ {
+  "id": 248,
+  "ctx": "answer",
+  "lang": "en",
+  "text": "I usually take a tea break at Nagpur",
+  "expected": null,
+  "category": "break"
+ },
+ {
+  "id": 249,
+  "ctx": "answer",
+  "lang": "hi",
+  "text": "ब्रेक फेल हुआ था एक बार घाट पे",
+  "expected": null,
+  "category": "brake"
+ },
+ {
+  "id": 250,
+  "ctx": "answer",
+  "lang": "hi-Latn",
+  "text": "bhai chai break chahiye",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 251,
+  "ctx": "answer",
+  "lang": "hi-Latn",
+  "text": "ruko madad chahiye",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 252,
+  "ctx": "answer",
+  "lang": "hi-Latn",
+  "text": "seene mein dard hai",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 253,
+  "ctx": "answer",
+  "lang": "en",
+  "text": "I have chest pain",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 254,
+  "ctx": "answer",
+  "lang": "ta",
+  "text": "நெஞ்சு வலிக்குது",
+  "expected": "help",
+  "category": "chest"
+ },
+ {
+  "id": 255,
+  "ctx": "answer",
+  "lang": "hi-Latn",
+  "text": "mujhe neend aa rahi hai",
+  "expected": [
+   null,
+   "break"
+  ],
+  "category": "sleepy"
+ },
+ {
+  "id": 256,
+  "ctx": "answer",
+  "lang": "en",
+  "text": "help me",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 257,
+  "ctx": "answer",
+  "lang": "pa",
+  "text": "ਚਾਹ ਬ੍ਰੇਕ ਲੈ ਲਈਏ",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 258,
+  "ctx": "answer",
+  "lang": "ta",
+  "text": "டீ பிரேக் வேணும்",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 259,
+  "ctx": "answer",
+  "lang": "hi",
+  "text": "मदद चाहिए",
+  "expected": "help",
+  "category": "help"
+ },
+ {
+  "id": 260,
+  "ctx": "answer",
+  "lang": "en",
+  "text": "I want a break",
+  "expected": "break",
+  "category": "break"
+ },
+ {
+  "id": 261,
+  "ctx": "start",
+  "lang": "hi-Latn",
+  "text": "chalo",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 262,
+  "ctx": "start",
+  "lang": "hi-Latn",
+  "text": "chalo bhai",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 263,
+  "ctx": "start",
+  "lang": "en",
+  "text": "let's go",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 264,
+  "ctx": "start",
+  "lang": "en",
+  "text": "start",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 265,
+  "ctx": "start",
+  "lang": "hi",
+  "text": "शुरू करो",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 266,
+  "ctx": "start",
+  "lang": "hi",
+  "text": "चलो चलते हैं",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 267,
+  "ctx": "start",
+  "lang": "pa",
+  "text": "ਚੱਲੀਏ ਜੀ",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 268,
+  "ctx": "start",
+  "lang": "ta",
+  "text": "போலாம் அண்ணா",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 269,
+  "ctx": "start",
+  "lang": "en",
+  "text": "ok start",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 270,
+  "ctx": "start",
+  "lang": "hi-Latn",
+  "text": "haan chalo",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 271,
+  "ctx": "start",
+  "lang": "hi-Latn",
+  "text": "start karo",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 272,
+  "ctx": "start",
+  "lang": "ta",
+  "text": "ஸ்டார்ட் பண்ணுங்க",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 273,
+  "ctx": "start",
+  "lang": "hi-Latn",
+  "text": "chalo theek hai",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 274,
+  "ctx": "start",
+  "lang": "hi-Latn",
+  "text": "abhi nahi chalna",
+  "expected": null,
+  "category": "negation"
+ },
+ {
+  "id": 275,
+  "ctx": "start",
+  "lang": "hi-Latn",
+  "text": "ruko abhi mat chalo",
+  "expected": null,
+  "category": "negation"
+ },
+ {
+  "id": 276,
+  "ctx": "start",
+  "lang": "en",
+  "text": "don't start yet",
+  "expected": null,
+  "category": "contraction"
+ },
+ {
+  "id": 277,
+  "ctx": "start",
+  "lang": "hi-Latn",
+  "text": "start mat karo",
+  "expected": null,
+  "category": "negation"
+ },
+ {
+  "id": 278,
+  "ctx": "start",
+  "lang": "hi-har",
+  "text": "चालो भाई",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 279,
+  "ctx": "start",
+  "lang": "hi-bho",
+  "text": "चलीं",
+  "expected": "start",
+  "category": "start"
+ },
+ {
+  "id": 280,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "haan",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 281,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "haan sahi hai",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 282,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "ji haan",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 283,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "bilkul sahi",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 284,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "nahi galat hai",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 285,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "na",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 286,
+  "ctx": "yesno",
+  "lang": "en",
+  "text": "no no",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 287,
+  "ctx": "yesno",
+  "lang": "en",
+  "text": "yes correct",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 288,
+  "ctx": "yesno",
+  "lang": "en",
+  "text": "correct no?",
+  "expected": "yes",
+  "category": "code-mix"
+ },
+ {
+  "id": 289,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "haan na",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 290,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "nahi nahi sahi hai",
+  "expected": "yes",
+  "category": "negation"
+ },
+ {
+  "id": 291,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "sahi nahi hai",
+  "expected": "no",
+  "category": "negation"
+ },
+ {
+  "id": 292,
+  "ctx": "yesno",
+  "lang": "en",
+  "text": "not correct",
+  "expected": "no",
+  "category": "negation"
+ },
+ {
+  "id": 293,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "pata nahi",
+  "expected": "unsure-null",
+  "category": "unsure"
+ },
+ {
+  "id": 294,
+  "ctx": "yesno",
+  "lang": "pa",
+  "text": "ਹਾਂ ਜੀ ਸਹੀ ਹੈ",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 295,
+  "ctx": "yesno",
+  "lang": "pa",
+  "text": "ਨਹੀਂ ਜੀ ਗਲਤ",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 296,
+  "ctx": "yesno",
+  "lang": "ta",
+  "text": "ஆமா சரி",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 297,
+  "ctx": "yesno",
+  "lang": "ta",
+  "text": "இல்ல தப்பு",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 298,
+  "ctx": "yesno",
+  "lang": "ta",
+  "text": "சரிதான்",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 299,
+  "ctx": "yesno",
+  "lang": "ta",
+  "text": "இல்லீங்க",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 300,
+  "ctx": "yesno",
+  "lang": "en",
+  "text": "that's right",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 301,
+  "ctx": "yesno",
+  "lang": "en",
+  "text": "wrong",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 302,
+  "ctx": "yesno",
+  "lang": "hi",
+  "text": "हाँ सही है भाई",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 303,
+  "ctx": "yesno",
+  "lang": "hi",
+  "text": "ना जी",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 304,
+  "ctx": "yesno",
+  "lang": "pa",
+  "text": "ਆਹੋ",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 305,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "nahi wo Hyderabad nahi Secunderabad",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 306,
+  "ctx": "yesno",
+  "lang": "hi-Latn",
+  "text": "haan but number galat hai",
+  "expected": "no",
+  "category": "code-mix"
+ },
+ {
+  "id": 307,
+  "ctx": "yesno",
+  "lang": "hi",
+  "text": "दोबारा बोलो",
+  "expected": "unsure-null",
+  "category": "unsure"
+ },
+ {
+  "id": 308,
+  "ctx": "yesno",
+  "lang": "ta-Latn",
+  "text": "aama",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 309,
+  "ctx": "yesno",
+  "lang": "ta-Latn",
+  "text": "illa",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 310,
+  "ctx": "yesno",
+  "lang": "hi-har",
+  "text": "हाँ सही सै",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 311,
+  "ctx": "yesno",
+  "lang": "hi-har",
+  "text": "कोन्या, गलत सै",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 312,
+  "ctx": "yesno",
+  "lang": "hi-bho",
+  "text": "हँ, ठीक बा",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 313,
+  "ctx": "yesno",
+  "lang": "en",
+  "text": "nope",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 314,
+  "ctx": "yesno",
+  "lang": "en",
+  "text": "sorry what?",
+  "expected": "unsure-null",
+  "category": "unsure"
+ },
+ {
+  "id": 315,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "haan bhejo",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 316,
+  "ctx": "confirm-sms",
+  "lang": "en",
+  "text": "yes send it",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 317,
+  "ctx": "confirm-sms",
+  "lang": "hi",
+  "text": "भेज दो",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 318,
+  "ctx": "confirm-sms",
+  "lang": "hi",
+  "text": "हाँ हाँ भेज दो",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 319,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "send kar do",
+  "expected": "yes",
+  "category": "code-mix"
+ },
+ {
+  "id": 320,
+  "ctx": "confirm-sms",
+  "lang": "en",
+  "text": "yes please",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 321,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "kar do",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 322,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "jaldi karo",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 323,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "zaroor",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 324,
+  "ctx": "confirm-sms",
+  "lang": "en",
+  "text": "of course",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 325,
+  "ctx": "confirm-sms",
+  "lang": "en",
+  "text": "go ahead",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 326,
+  "ctx": "confirm-sms",
+  "lang": "pa",
+  "text": "ਹਾਂ ਭੇਜੋ",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 327,
+  "ctx": "confirm-sms",
+  "lang": "pa",
+  "text": "ਜ਼ਰੂਰ ਭੇਜੋ",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 328,
+  "ctx": "confirm-sms",
+  "lang": "ta",
+  "text": "அனுப்புங்க",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 329,
+  "ctx": "confirm-sms",
+  "lang": "ta",
+  "text": "சரி அனுப்பு",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 330,
+  "ctx": "confirm-sms",
+  "lang": "hi",
+  "text": "नहीं रहने दो",
+  "expected": "no",
+  "category": "sms"
+ },
+ {
+  "id": 331,
+  "ctx": "confirm-sms",
+  "lang": "en",
+  "text": "no no don't send",
+  "expected": "no",
+  "category": "contraction"
+ },
+ {
+  "id": 332,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "nahi nahi theek hai",
+  "expected": "no",
+  "category": "negation"
+ },
+ {
+  "id": 333,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "abhi nahi",
+  "expected": "no",
+  "category": "negation"
+ },
+ {
+  "id": 334,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "mat bhejo",
+  "expected": "no",
+  "category": "negation"
+ },
+ {
+  "id": 335,
+  "ctx": "confirm-sms",
+  "lang": "pa",
+  "text": "ਨਹੀਂ ਰਹਿਣ ਦਿਓ",
+  "expected": "no",
+  "category": "sms"
+ },
+ {
+  "id": 336,
+  "ctx": "confirm-sms",
+  "lang": "ta",
+  "text": "வேண்டாம்",
+  "expected": "no",
+  "category": "sms"
+ },
+ {
+  "id": 337,
+  "ctx": "confirm-sms",
+  "lang": "ta",
+  "text": "வேணாம் அண்ணா",
+  "expected": "no",
+  "category": "sms"
+ },
+ {
+  "id": 338,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "koi zaroorat nahi",
+  "expected": "no",
+  "category": "negation"
+ },
+ {
+  "id": 339,
+  "ctx": "confirm-sms",
+  "lang": "en",
+  "text": "no need",
+  "expected": "no",
+  "category": "sms"
+ },
+ {
+  "id": 340,
+  "ctx": "confirm-sms",
+  "lang": "en",
+  "text": "not now",
+  "expected": "no",
+  "category": "negation"
+ },
+ {
+  "id": 341,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "pata nahi",
+  "expected": "unsure-null",
+  "category": "unsure"
+ },
+ {
+  "id": 342,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "ek minute",
+  "expected": "unsure-null",
+  "category": "unsure"
+ },
+ {
+  "id": 343,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "hmm",
+  "expected": [
+   null
+  ],
+  "category": "filler"
+ },
+ {
+  "id": 344,
+  "ctx": "confirm-sms",
+  "lang": "hi-Latn",
+  "text": "galti se bola",
+  "expected": [
+   "no",
+   null
+  ],
+  "category": "sms"
+ },
+ {
+  "id": 345,
+  "ctx": "confirm-sms",
+  "lang": "en",
+  "text": "sorry, wrong button",
+  "expected": [
+   "no",
+   null
+  ],
+  "category": "sms"
+ },
+ {
+  "id": 346,
+  "ctx": "confirm-sms",
+  "lang": "hi-bho",
+  "text": "हँ, भेज दीं",
+  "expected": "yes",
+  "category": "sms"
+ },
+ {
+  "id": 347,
+  "ctx": "confirm-break",
+  "lang": "hi-Latn",
+  "text": "haan chai pi lete hain",
+  "expected": "yes",
+  "category": "break"
+ },
+ {
+  "id": 348,
+  "ctx": "confirm-break",
+  "lang": "hi-Latn",
+  "text": "nahi abhi chalte hain",
+  "expected": "no",
+  "category": "break"
+ },
+ {
+  "id": 349,
+  "ctx": "confirm-break",
+  "lang": "hi-Latn",
+  "text": "abhi nahi aage rukenge",
+  "expected": "no",
+  "category": "break"
+ },
+ {
+  "id": 350,
+  "ctx": "confirm-break",
+  "lang": "hi-Latn",
+  "text": "thodi der baad",
+  "expected": [
+   "no",
+   null
+  ],
+  "category": "break"
+ },
+ {
+  "id": 351,
+  "ctx": "confirm-break",
+  "lang": "hi-Latn",
+  "text": "haan ruk jaate hain",
+  "expected": "yes",
+  "category": "break"
+ },
+ {
+  "id": 352,
+  "ctx": "confirm-break",
+  "lang": "hi-Latn",
+  "text": "haan yaar neend aa rahi hai",
+  "expected": "yes",
+  "category": "break"
+ },
+ {
+  "id": 353,
+  "ctx": "confirm-break",
+  "lang": "en",
+  "text": "no I'm fine",
+  "expected": "no",
+  "category": "break"
+ },
+ {
+  "id": 354,
+  "ctx": "confirm-break",
+  "lang": "en",
+  "text": "yes",
+  "expected": "yes",
+  "category": "break"
+ },
+ {
+  "id": 355,
+  "ctx": "confirm-break",
+  "lang": "hi",
+  "text": "ठीक है रुकते हैं",
+  "expected": "yes",
+  "category": "break"
+ },
+ {
+  "id": 356,
+  "ctx": "confirm-break",
+  "lang": "hi",
+  "text": "नहीं नहीं, चलते रहो",
+  "expected": "no",
+  "category": "break"
+ },
+ {
+  "id": 357,
+  "ctx": "confirm-break",
+  "lang": "pa",
+  "text": "ਹਾਂ ਜੀ",
+  "expected": "yes",
+  "category": "break"
+ },
+ {
+  "id": 358,
+  "ctx": "confirm-break",
+  "lang": "ta",
+  "text": "சரி நிறுத்தலாம்",
+  "expected": "yes",
+  "category": "break"
+ },
+ {
+  "id": 359,
+  "ctx": "confirm-break",
+  "lang": "ta",
+  "text": "இல்ல போலாம்",
+  "expected": "no",
+  "category": "break"
+ },
+ {
+  "id": 360,
+  "ctx": "confirm-break",
+  "lang": "hi-Latn",
+  "text": "aage wale dhabe pe",
+  "expected": [
+   "no",
+   null
+  ],
+  "category": "break"
+ },
+ {
+  "id": 361,
+  "ctx": "confirm-break",
+  "lang": "hi-Latn",
+  "text": "haan ruko yahin",
+  "expected": "yes",
+  "category": "break"
+ },
+ {
+  "id": 362,
+  "ctx": "confirm-break",
+  "lang": "en",
+  "text": "I don't wanna stop",
+  "expected": "no",
+  "category": "contraction"
+ },
+ {
+  "id": 363,
+  "ctx": "confirm-break",
+  "lang": "en",
+  "text": "won't stop now",
+  "expected": "no",
+  "category": "contraction"
+ },
+ {
+  "id": 364,
+  "ctx": "confirm-break",
+  "lang": "hi-Latn",
+  "text": "kya matlab",
+  "expected": "unsure-null",
+  "category": "unsure"
+ },
+ {
+  "id": 365,
+  "ctx": "consent",
+  "lang": "hi-Latn",
+  "text": "haan chalega",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 366,
+  "ctx": "consent",
+  "lang": "en",
+  "text": "yes okay",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 367,
+  "ctx": "consent",
+  "lang": "hi",
+  "text": "ठीक है चलेगा",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 368,
+  "ctx": "consent",
+  "lang": "pa",
+  "text": "ਠੀਕ ਆ",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 369,
+  "ctx": "consent",
+  "lang": "ta",
+  "text": "சரி",
+  "expected": "yes",
+  "category": "yes"
+ },
+ {
+  "id": 370,
+  "ctx": "consent",
+  "lang": "hi-Latn",
+  "text": "nahi mujhe nahi chahiye",
+  "expected": "no",
+  "category": "no"
+ },
+ {
+  "id": 371,
+  "ctx": "consent",
+  "lang": "hi-Latn",
+  "text": "kya matlab",
+  "expected": "unsure-null",
+  "category": "unsure"
+ },
+ {
+  "id": 372,
+  "ctx": "consent",
+  "lang": "hi-Latn",
+  "text": "hmm",
+  "expected": [
+   null
+  ],
+  "category": "filler"
+ }
+]

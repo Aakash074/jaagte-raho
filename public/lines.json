@@ -242,7 +242,9 @@
    "போலாமா",
    "kilambalaam",
    "chal pado",
-   "theek hai chalo"
+   "theek hai chalo",
+   "chalin",
+   "चलीं"
   ],
   "break": [
    "chai break",
@@ -318,7 +320,12 @@
    "ਰੁਕ ਜਾਂਦੇ ਹਾਂ",
    "ਥੋੜ੍ਹਾ ਰੁਕ ਜਾਂਦੇ ਹਾਂ",
    "chai ka time",
-   "चाय का टाइम"
+   "चाय का टाइम",
+   "want a break",
+   "i want a break",
+   "एक चाय हो जाए",
+   "chai ho jaye",
+   "ek chai ho jaye"
   ],
   "ok": [
    "main theek hoon",
@@ -446,7 +453,16 @@
    "someone help",
    "please help",
    "can you help me",
-   "ਮਦਦ ਚਾਹੀਦੀ ਹੈ"
+   "ਮਦਦ ਚਾਹੀਦੀ ਹੈ",
+   "madad karo",
+   "मदद चाहीं",
+   "koi madad karo",
+   "ब्रेक फेल हो गया",
+   "brake fail",
+   "brake fail ho gaya",
+   "ब्रेक फेल",
+   "பிரேக் ஃபெயில்",
+   "ਬ੍ਰੇਕ ਫੇਲ"
   ],
   "okAlarm": [
    "ठीक है",
@@ -1196,7 +1212,7 @@
    "ਅੱਜ ਸਵੇਰ ਤੋਂ ਦਿਨ ਕਿਵੇਂ ਲੰਘਿਆ?",
    "ਤੁਹਾਡੇ ਸ਼ਹਿਰ ਦਾ ਕਿਹੜਾ ਖਾਣਾ ਮਸ਼ਹੂਰ ਹੈ?",
    "ਤੁਹਾਨੂੰ ਕਿਹੜਾ ਗਾਇਕ ਸਭ ਤੋਂ ਵੱਧ ਪਸੰਦ ਆ?",
-   "ਠੰਢ ਵਿੱਚ ਰਾਤ ਨੂੰ ਕੈਬਿਨ ਵਿੱਚ ਕੀ ਲੈ ਕੇ ਬੈਠਦੇ ਹੋ?",
+   "ਠੰਢ ਵਿੱਚ ਰਾਤ ਨੂੰ ਕੈਬਿਨ ਵਿੱਚ ਕੀ ਓੜ੍ਹਦੇ ਹੋ?",
    "ਇਹ ਮਾਲ ਉਤਾਰ ਕੇ ਅਗਲਾ ਲੋਡ ਕਿੱਥੋਂ ਦਾ ਹੈ?",
    "ਇਸ ਵਾਰ ਘਰਦਿਆਂ ਲਈ ਕੀ ਲੈ ਕੇ ਜਾਓਗੇ?",
    "ਕਿੱਥੇ ਘੁੰਮਣ ਜਾਣ ਦਾ ਮਨ ਹੈ?",
@@ -1292,7 +1308,7 @@
    "How was your day since morning?",
    "Which food is famous in your town?",
    "Which film did you last enjoy, and what was it about?",
-   "What do you keep in the cabin for cold nights?",
+   "On cold nights, what do you wrap yourself in inside the cabin?",
    "After this drop, where is your next load from?",
    "What will you take home for the family this time?",
    "Where would you like to go on a holiday?",

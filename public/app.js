@@ -250,7 +250,7 @@ async function askYesNo() {
 
 // Action confirm (send SMS, start a break, consent): yes only for an explicit yes/send, any negation is no,
 // anything else is asked once more and then returns null (callers treat it as no; consent waits).
-async function askConfirm() {
+async function askConfirm(mode = 'sms') {
   const end = performance.now() + CONFIRM_DEADLINE_MS; // timeout counts as no and the trip resumes
   for (let i = 0; i < 2; i++) {
     const left = end - performance.now();
@@ -258,7 +258,7 @@ async function askConfirm() {
     const r = await hear({ maxWaitMs: Math.min(7000, left), deadline: end });
     if (r.status === 'error') { i--; continue; }
     if (r.status === 'speech') {
-      const c = parseConfirm(r.transcript);
+      const c = parseConfirm(r.transcript, { mode });
       if (c) return c;
     }
     if (i === 0) await say(L().yesNoAgain);
@@ -502,7 +502,7 @@ async function handleCommand(text, allowed, opts = {}) {
     // "neend aa rahi hai" between check-ins offers a break; every break is confirmed first
     if (m.offered) await say(L().restOffer);
     await say(fill(L().breakConfirm, { min: 20 }));
-    const yn = await askConfirm();
+    const yn = await askConfirm('break');
     if (yn !== 'yes') { event('break-declined'); await say(L().breakNotNow); persist(); return true; }
     tr.pausedUntil = Date.now() + T().chaiBreak;
     tr.lastBreakAt = Date.now();
