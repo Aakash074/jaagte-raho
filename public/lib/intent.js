@@ -1,7 +1,7 @@
 // Intent matching and setup parsing over lines.json phrases.
 // Works on Devanagari, Gurmukhi, Tamil and Latin (Hinglish) transcripts with a
 // small fuzzy match, because Chrome spells the same word many ways
-// ("theek"/"thik", "हूँ"/"हूं", "साथी"/"साथ ही").
+// ("theek"/"thik", "हूँ"/"हूं", "चलो"/"chalo").
 
 export function normalize(s) {
   return String(s || '')
@@ -68,7 +68,8 @@ export function phraseScore(tt, phrase, { fuzzySingle = false } = {}) {
 }
 
 // Negation words. "ठीक नहीं हूँ" / "chai break nahi" / "ਠੀਕ ਨਹੀਂ" is never ok, break or start.
-const NEGATION = new Set(['nahi', 'nahin', 'nai', 'nhi', 'नहीं', 'नही', 'नई', 'ਨਹੀਂ', 'ਨਈਂ', 'இல்ல', 'இல்லை'].map(normalize));
+const NEGATION = new Set(['nahi', 'nahin', 'nai', 'nhi', 'नहीं', 'नही', 'नई', 'ਨਹੀਂ', 'ਨਈਂ', 'இல்ல', 'இல்லை',
+  'not', 'dont', 'don', 'cant', 'cannot', 'isn', 'never'].map(normalize));
 export const hasNegation = (transcript) => tokens(transcript).some((t) => NEGATION.has(t));
 const GUARDED = new Set(['ok', 'okAlarm', 'break', 'start']);
 
@@ -130,7 +131,7 @@ export function parseLanguage(transcript, names) {
 }
 
 const DIGIT_WORDS = {
-  0: ['zero', 'shunya', 'sunya', 'जीरो', 'ज़ीरो', 'ओ', 'ज़ीरो', 'शून्य', 'सुन्ना', 'ਜ਼ੀਰੋ', 'ਸਿਫ਼ਰ', 'ਸਿਫਰ', 'பூஜ்யம்', 'ஜீரோ', 'சைபர்'],
+  0: ['zero', 'oh', 'shunya', 'sunya', 'जीरो', 'ज़ीरो', 'ओ', 'ज़ीरो', 'शून्य', 'सुन्ना', 'ਜ਼ੀਰੋ', 'ਸਿਫ਼ਰ', 'ਸਿਫਰ', 'பூஜ்யம்', 'ஜீரோ', 'சைபர்'],
   1: ['one', 'ek', 'एक', 'वन', 'ਇੱਕ', 'ਇਕ', 'ஒன்று', 'ஒன்னு', 'ஒண்ணு'],
   2: ['two', 'do', 'दो', 'टू', 'ਦੋ', 'இரண்டு', 'ரெண்டு'],
   3: ['three', 'teen', 'तीन', 'थ्री', 'ਤਿੰਨ', 'மூன்று', 'மூணு'],
@@ -174,7 +175,7 @@ export const spellDigits = (d) => `${d.slice(0, 5).split('').join(' ')}, ${d.sli
 
 // filler words, normalised the same way as transcripts
 const NAME_FILLER = new Set(['mera', 'naam', 'name', 'is', 'my', 'main', 'mai', 'hoon', 'hun', 'hu', 'hai', 'he', 'ji', 'jee', 'bhai',
-  'i', 'am', "i'm", 'im', 'this', 'speaking', 'here', 'bol', 'raha', 'rha', 'bolta',
+  'i', 'am', "i'm", 'im', 'this', 'speaking', 'here', 'bol', 'raha', 'rha', 'bolta', 'call', 'me', 'it', "it's", 'its', 'myself',
   'मेरा', 'नाम', 'मैं', 'में', 'हूं', 'हूँ', 'हू', 'है', 'जी', 'भाई', 'बोल', 'रहा', 'रही', 'बोलता', 'मै',
   'ਮੇਰਾ', 'ਨਾਮ', 'ਨਾਂ', 'ਮੈਂ', 'ਹਾਂ', 'ਹੈ', 'ਜੀ', 'ਬੋਲ', 'ਰਿਹਾ',
   'என்', 'பேர்', 'பெயர்', 'நான்', 'என்னோட', 'அண்ணா', 'பேசறேன்'].map(normalize));
@@ -199,7 +200,8 @@ const stripTail = (text) => {
 };
 
 export function parseRoute(transcript) {
-  const text = String(transcript || '').replace(/[.,!?।]/g, ' ').replace(/\s+/g, ' ').trim();
+  const text = String(transcript || '').replace(/[.,!?।]/g, ' ').replace(/\s+/g, ' ').trim()
+    .replace(/^(?:(?:i am|i'm|im|we are)\s+)?(?:(?:going|driving)\s+)?from\s+/i, '');
   const parts = text.split(ROUTE_SPLIT);
   if (parts.length >= 2) {
     const from = parts[0].trim();

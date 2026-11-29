@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="hi" data-theme="night">
+<html lang="en" data-theme="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e1012">
-<meta name="description" content="Jaagte Raho: a voice-first night co-driver for solo truck drivers.">
+<meta name="description" content="Jaagte Raho: a voice check-in app for solo night drivers.">
 <title>Jaagte Raho</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,6 +25,9 @@
     <span id="demoBadge" class="badge" hidden>DEMO</span>
   </div>
   <div class="bar-actions">
+    <select id="langSelect" class="lang-select" aria-label="Language">
+      <option value="en">EN</option><option value="hi">हि</option><option value="pa">ਪੰ</option><option value="ta">த</option>
+    </select>
     <button id="themeBtn" class="icon-btn" type="button" aria-label="Day / night screen">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="4" fill="currentColor"/></svg>
     </button>
@@ -40,20 +43,26 @@
   <!-- Start / resume / error states: one primary action each -->
   <section id="screenStart" class="screen screen-start" hidden>
     <div class="lanes" aria-hidden="true"><i></i><i></i></div>
-    <p class="wordmark" lang="hi">जागते रहो</p>
-    <h1 class="hero-title">रात का साथी</h1>
-    <p class="hero-sub">सब कुछ आवाज़ से।</p>
-    <p class="hero-en" lang="en">A night co-driver for solo truck drivers. It talks to him through the night, notices when his answers slow down, and gets him to stop at the next dhaba.</p>
-    <button id="startBtn" class="primary" type="button">शुरू करो</button>
-    <button id="demoDriverBtn" class="link-btn" type="button" hidden lang="en">Demo driver: राजू · Nagpur → Hyderabad</button>
-    <button id="newTripBtn" class="link-btn" type="button" hidden>नया सफ़र</button>
+    <div id="langPick" class="lang-pick" role="radiogroup" aria-label="Language">
+      <button type="button" role="radio" data-lang="en" lang="en">English</button>
+      <button type="button" role="radio" data-lang="hi" lang="hi">हिन्दी</button>
+      <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
+      <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
+    </div>
+    <p id="wordmark" class="wordmark">JAAGTE RAHO</p>
+    <h1 id="heroTitle" class="hero-title">With you to every stop.</h1>
+    <p id="heroSub" class="hero-sub">Everything by voice.</p>
+    <p class="hero-en" lang="en">A voice check-in app for solo night drivers. It chats with him through the night, notices when his answers slow down, and gets him to stop at the next dhaba.</p>
+    <button id="startBtn" class="primary" type="button">Start</button>
+    <button id="demoDriverBtn" class="link-btn" type="button" hidden>Demo driver: Raju · Nagpur → Hyderabad</button>
+    <button id="newTripBtn" class="link-btn" type="button" hidden>New trip</button>
     <p id="startNote" class="fine" lang="en">Chrome · allow microphone · keep this tab open</p>
   </section>
 
   <section id="screenError" class="screen screen-error" hidden>
     <h1 id="errTitle" class="err-title"></h1>
     <p id="errBody" class="err-body"></p>
-    <button id="retryBtn" class="primary" type="button">फिर कोशिश करो</button>
+    <button id="retryBtn" class="primary" type="button">Try again</button>
   </section>
 
   <!-- Live: setup + driving. The screen only confirms what was said. -->
@@ -107,7 +116,7 @@
       </div>
 
       <footer class="next" id="nextRow" hidden>
-        <span id="nextLabel" class="next-label">अगला सवाल</span>
+        <span id="nextLabel" class="next-label">Next question</span>
         <span id="nextCountdown" class="next-count">—</span>
         <div class="lane-progress" aria-hidden="true"><b id="laneFill"></b></div>
       </footer>
@@ -125,10 +134,10 @@
 <!-- Alarm: full screen, pulse intensity rises with time -->
 <div id="alarm" class="alarm" hidden role="alertdialog" aria-labelledby="alarmTitle">
   <div class="alarm-pulse" aria-hidden="true"></div>
-  <h2 id="alarmTitle" class="alarm-title">अगले ढाबे पे रुको</h2>
-  <p id="alarmSay" class="alarm-say">बोलो: मैं ठीक हूँ</p>
+  <h2 id="alarmTitle" class="alarm-title">Stop at the next dhaba</h2>
+  <p id="alarmSay" class="alarm-say">Say: I'm fine</p>
   <div class="alarm-mic" aria-hidden="true"><b id="alarmMicRing"></b><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
-  <button id="alarmOkBtn" class="alarm-ok" type="button">मैं ठीक हूँ</button>
+  <button id="alarmOkBtn" class="alarm-ok" type="button">I'm fine</button>
   <p id="alarmEscalate" class="alarm-escalate"><span id="alarmEscHi"></span><small id="alarmEscEn" lang="en"></small></p>
   <div id="alarmContact" class="alarm-contact" hidden>
     <p id="alarmSmsStatus" class="sms-status" lang="en"></p>

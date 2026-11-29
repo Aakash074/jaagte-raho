@@ -10,13 +10,12 @@ const C = data.commands;
 test('normalize folds chandrabindu, nukta and punctuation', () => {
   assert.equal(normalize('मैं ठीक हूँ।'), normalize('मैं ठीक हूं'));
   assert.equal(normalize('ज़रा'), normalize('जरा'));
-  assert.equal(normalize('  Saathi,   CHALO! '), 'saathi chalo');
+  assert.equal(normalize('  Bhai,   CHALO! '), 'bhai chalo');
 });
 
 test('commands in Devanagari and Hinglish', () => {
-  assert.equal(matchIntent('साथी चलो', C).intent, 'start');
-  assert.equal(matchIntent('sathi chalo', C).intent, 'start');
-  assert.equal(matchIntent('साथ ही चलो', C).intent, 'start');
+  assert.equal(matchIntent('चलो', C).intent, 'start');
+  assert.equal(matchIntent('chalo bhai', C).intent, 'start');
   assert.equal(matchIntent('chai break', C).intent, 'break');
   assert.equal(matchIntent('चाय ब्रेक लेते हैं', C).intent, 'break');
   assert.equal(matchIntent('मैं ठीक हूँ', C).intent, 'ok');
@@ -27,7 +26,7 @@ test('commands in Devanagari and Hinglish', () => {
 });
 
 test('commands in Punjabi and Tamil', () => {
-  assert.equal(matchIntent('ਸਾਥੀ ਚੱਲੋ', C).intent, 'start');
+  assert.equal(matchIntent('ਚੱਲੋ', C).intent, 'start');
   assert.equal(matchIntent('ਮੈਂ ਠੀਕ ਹਾਂ', C).intent, 'ok');
   assert.equal(matchIntent('நான் நல்லா இருக்கேன்', C).intent, 'ok');
   assert.equal(matchIntent('உதவி', C).intent, 'help');
@@ -40,7 +39,7 @@ test('ordinary answers do not trigger commands', () => {
 });
 
 test('allowed list restricts intents', () => {
-  assert.equal(matchIntent('साथी चलो', C, ['ok']).intent, null);
+  assert.equal(matchIntent('चलो', C, ['ok']).intent, null);
 });
 
 test('yes / no, with "no" winning', () => {

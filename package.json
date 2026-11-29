@@ -2,7 +2,7 @@
   "name": "jaagte-raho",
   "version": "0.1.0",
   "private": true,
-  "description": "Voice-first night co-driver for solo Indian truck drivers (web prototype)",
+  "description": "Jaagte Raho: With you to every stop. A voice check-in app for solo night drivers (web prototype)",
   "type": "module",
   "main": "server.js",
   "scripts": {

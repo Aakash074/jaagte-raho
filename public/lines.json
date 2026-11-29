@@ -1,5 +1,10 @@
 {
  "langs": {
+  "en": {
+   "code": "en-IN",
+   "name": "English",
+   "honorific": "bhai"
+  },
   "hi": {
    "code": "hi-IN",
    "name": "हिंदी",
@@ -15,11 +20,6 @@
    "name": "தமிழ்",
    "honorific": "அண்ணா"
   }
- },
- "askLanguage": {
-  "hi": "राम राम भाई! मैं साथी। गाड़ी खड़ी हो तभी सेटअप करना। किस भाषा में बात करें, हिंदी, पंजाबी या तमिल?",
-  "pa": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਵੀਰੇ! ਗੱਡੀ ਖੜ੍ਹੀ ਹੋਵੇ ਤਾਂ ਹੀ ਸੈੱਟਅੱਪ ਕਰੋ। ਕਿਹੜੀ ਬੋਲੀ ਵਿੱਚ ਗੱਲ ਕਰੀਏ, ਹਿੰਦੀ, ਪੰਜਾਬੀ ਜਾਂ ਤਮਿਲ?",
-  "ta": "வணக்கம் அண்ணா! வண்டி நிக்கும்போது மட்டும் செட்டப் பண்ணுங்க. எந்த மொழியில பேசலாம், இந்தி, பஞ்சாபி, இல்ல தமிழ்?"
  },
  "languageNames": {
   "hi": [
@@ -100,7 +100,12 @@
   "जी भाई",
   "haan ji",
   "ji haan",
-  "ਹਾਂ ਜੀ"
+  "ਹਾਂ ਜੀ",
+  "yep",
+  "yup",
+  "sure",
+  "that is right",
+  "that's right"
  ],
  "no": [
   "nahi",
@@ -133,23 +138,19 @@
   "ਨਈਂ",
   "வேணாம்",
   "இல்லீங்க",
-  "இல்லங்க"
+  "இல்லங்க",
+  "nope",
+  "nah",
+  "not right",
+  "incorrect"
  ],
  "commands": {
   "start": [
-   "saathi chalo",
-   "sathi chalo",
-   "साथी चलो",
-   "साथ ही चलो",
-   "साथी चलें",
    "chalo",
    "चलो",
    "चलें",
-   "ਸਾਥੀ ਚੱਲੋ",
-   "ਸਾਥੀ ਚਲੋ",
    "ਚੱਲੋ",
    "ਚਲੋ",
-   "சாத்தி போலாம்",
    "போலாம்",
    "கிளம்பலாம்",
    "चल",
@@ -165,7 +166,14 @@
    "चल पड़ो",
    "ਚੱਲੀਏ",
    "ਚੱਲ",
-   "ஸ்டார்ட்"
+   "ஸ்டார்ட்",
+   "lets go",
+   "let's go",
+   "start trip",
+   "start the trip",
+   "lets start",
+   "let's start",
+   "go ahead"
   ],
   "break": [
    "chai break",
@@ -192,7 +200,13 @@
    "ब्रेक लेते हैं",
    "break lete hain",
    "ਬ੍ਰੇਕ ਲੈਂਦੇ ਹਾਂ",
-   "பிரேக் எடுக்கலாம்"
+   "பிரேக் எடுக்கலாம்",
+   "take a break",
+   "need a break",
+   "break time",
+   "break please",
+   "let's take a break",
+   "tea time"
   ],
   "ok": [
    "main theek hoon",
@@ -238,7 +252,16 @@
    "ਜਾਗਦਾ ਹਾਂ",
    "ਜਾਗਦਾ ਪਿਆ",
    "சரியா இருக்கேன்",
-   "தூங்கல"
+   "தூங்கல",
+   "i'm fine",
+   "im fine",
+   "i'm awake",
+   "im awake",
+   "i'm okay",
+   "i am okay",
+   "im okay",
+   "i'm alright",
+   "i am alright"
   ],
   "help": [
    "madad",
@@ -263,7 +286,11 @@
    "ਐਮਰਜੈਂਸੀ",
    "ਘਰ ਫ਼ੋਨ ਕਰੋ",
    "எமர்ஜென்சி",
-   "ஆக்சிடென்ட்"
+   "ஆக்சிடென்ட்",
+   "help me",
+   "need help",
+   "call home",
+   "call my family"
   ],
   "okAlarm": [
    "ठीक है",
@@ -278,10 +305,80 @@
    "ਹਾਂ ਠੀਕ ਆ",
    "சரி",
    "சரி சரி",
-   "சரிங்க"
+   "சரிங்க",
+   "fine",
+   "okay",
+   "ok",
+   "all good",
+   "yes i'm fine",
+   "yeah fine"
   ]
  },
  "lines": {
+  "en": {
+   "parkedFirst": "Hello bhai! Please do this setup only while the truck is parked.",
+   "askName": "Bhai, what is your name?",
+   "askContact": "If something goes wrong, whom should I call? Family or the owner. Say the number one digit at a time.",
+   "contactTell": "Please tell them a message may come at night.",
+   "askRoute": "Where are you driving today, from where to where?",
+   "confirm": "{value}. Is that right?",
+   "yesNoAgain": "Just say yes or no, bhai.",
+   "notUnderstood": "Sorry bhai, I didn't catch that. Say it once more.",
+   "badNumber": "The number didn't come through fully. Say all ten digits slowly, one at a time.",
+   "savedProfile": "{name} bhai, shall I keep the same number and route as last time?",
+   "routeKnown": "{route}. I know the dhabas on this route.",
+   "routeUnknown": "Okay, {route}.",
+   "setupDone": "{name} bhai, all set. When you are ready, say: start.",
+   "tripStart": "Let's go, {name} bhai, I'm with you. First, two quick chats so I learn how you normally talk.",
+   "calibDone": "Good. Now we'll keep chatting now and then.",
+   "ack": [
+    "Okay!",
+    "Right, bhai.",
+    "I see.",
+    "Hmm, makes sense.",
+    "Got it."
+   ],
+   "amberIntro": "Bhai, your answers are coming a bit slower today.",
+   "amberDhaba": "{stop} is {km} kilometres ahead. What will you have there with your chai?",
+   "amberNoStop": "When the next dhaba comes, have a chai there.",
+   "redWarning": "{name} bhai, time to stop. Stop at the next dhaba or petrol pump and sleep for twenty minutes.",
+   "redDhaba": "{stop} is {km} kilometres ahead.",
+   "improved": "Your answers are back on time now.",
+   "sayAgain": "What was that, bhai?",
+   "alarmCancelled": "Okay bhai. Tell me one more thing.",
+   "chaiBreak": "Okay, have your chai. We talk again in {min} minutes.",
+   "breakOver": "Chai done? Let us go.",
+   "help": "{name} bhai, I am sending a message to the number you gave.",
+   "alertSent": "Message sent.",
+   "alertNotSent": "The message didn't go. Stop the truck and call them yourself.",
+   "micDenied": "The microphone is off. Please turn it on.",
+   "network": "No network, bhai. I can't understand you right now.",
+   "reask": [
+    "Just tell me, what can you see on the road right now?",
+    "Just tell me, what did you eat today?",
+    "Just tell me, what is your favourite song?"
+   ],
+   "consent": "One thing. I measure how quickly and how loudly you speak, right here on this phone. Your words go to Google's speech service to be written down. Is that okay?",
+   "consentRetry": "No problem, listen once more.",
+   "consentNo": "No problem. I won't start without your yes.",
+   "breakReminder": "Two hours done, bhai. Take a chai break at the next dhaba.",
+   "breakReminderStop": "Two hours done, bhai. {stop} is {km} kilometres ahead, take a chai break there.",
+   "resumed": "I'm back with you, {name} bhai.",
+   "reasons": {
+    "slow": "{x}× slower to answer than at the start",
+    "slowPlain": "Answer came late",
+    "pace": "Talking {x}× slower than at the start",
+    "pacePlain": "Talking slower",
+    "pauses": "Stop-start answers",
+    "quiet": "Voice got quieter",
+    "short": "Very short answer",
+    "unclear": "Answer was not clear",
+    "missed": "No answer",
+    "none": "No change noticed",
+    "calib": "Heard how you start the trip"
+   },
+   "breakSuffix": "let's take a break."
+  },
   "hi": {
    "askName": "भाई, नाम क्या है आपका?",
    "askContact": "कुछ गड़बड़ हो तो किसको फ़ोन करूँ? घरवाले या मालिक का नंबर, एक-एक करके बोलो।",
@@ -293,7 +390,7 @@
    "savedProfile": "{name} भाई, पिछली बार वाला नंबर और रूट ही रखूँ?",
    "routeKnown": "{route}। इस रूट के ढाबे मुझे पता हैं।",
    "routeUnknown": "ठीक है, {route}।",
-   "setupDone": "{name} भाई, सब तैयार। चलना हो तो बोलो: साथी, चलो।",
+   "setupDone": "{name} भाई, सब तैयार। चलना हो तो बोलो: चलो।",
    "tripStart": "चलो {name} भाई, मैं साथ हूँ। पहले दो बातें करते हैं, ताकि आपके बोलने का अंदाज़ समझ लूँ।",
    "calibDone": "बढ़िया। अब बीच-बीच में गपशप चलती रहेगी।",
    "ack": [
@@ -345,7 +442,8 @@
    "resumed": "मैं फिर साथ हूँ, {name} भाई।",
    "breakReminderStop": "दो घंटे हो गए भाई। {km} किलोमीटर आगे {stop} है, वहाँ चाय ब्रेक ले लो।",
    "contactTell": "उनको बता देना, रात में मैसेज आ सकता है।",
-   "consentRetry": "कोई बात नहीं, एक बार फिर सुन लो।"
+   "consentRetry": "कोई बात नहीं, एक बार फिर सुन लो।",
+   "parkedFirst": "राम राम भाई! गाड़ी खड़ी हो तभी सेटअप करना।"
   },
   "pa": {
    "askName": "ਵੀਰੇ, ਨਾਂ ਕੀ ਆ ਤੁਹਾਡਾ?",
@@ -358,7 +456,7 @@
    "savedProfile": "{name} ਵੀਰੇ, ਪਿਛਲੀ ਵਾਰ ਵਾਲਾ ਨੰਬਰ ਤੇ ਰੂਟ ਹੀ ਰੱਖਾਂ?",
    "routeKnown": "{route}। ਰਸਤੇ ਦੇ ਢਾਬੇ ਮੇਰੇ ਕੋਲ ਨੇ।",
    "routeUnknown": "ਠੀਕ ਹੈ, {route}।",
-   "setupDone": "{name} ਵੀਰੇ, ਸਭ ਤਿਆਰ। ਚੱਲਣਾ ਹੋਵੇ ਤਾਂ ਬੋਲੋ: ਸਾਥੀ, ਚੱਲੋ।",
+   "setupDone": "{name} ਵੀਰੇ, ਸਭ ਤਿਆਰ। ਚੱਲਣਾ ਹੋਵੇ ਤਾਂ ਬੋਲੋ: ਚੱਲੋ।",
    "tripStart": "ਚੱਲੋ {name} ਵੀਰੇ, ਮੈਂ ਨਾਲ ਹਾਂ। ਪਹਿਲਾਂ ਦੋ ਗੱਲਾਂ ਕਰਦੇ ਹਾਂ, ਤੁਹਾਡੇ ਬੋਲਣ ਦਾ ਅੰਦਾਜ਼ ਸਮਝਣ ਲਈ।",
    "calibDone": "ਵਧੀਆ। ਹੁਣ ਵਿੱਚ-ਵਿੱਚ ਗੱਲਾਂ ਚੱਲਦੀਆਂ ਰਹਿਣਗੀਆਂ।",
    "ack": [
@@ -407,7 +505,8 @@
    "resumed": "ਮੈਂ ਫਿਰ ਨਾਲ ਹਾਂ, {name} ਵੀਰੇ।",
    "breakReminderStop": "ਦੋ ਘੰਟੇ ਹੋ ਗਏ। {km} ਕਿਲੋਮੀਟਰ ਅੱਗੇ {stop} ਹੈ, ਉੱਥੇ ਚਾਹ ਬ੍ਰੇਕ ਲੈ ਲਓ।",
    "contactTell": "ਉਹਨਾਂ ਨੂੰ ਦੱਸ ਦੇਣਾ, ਰਾਤ ਨੂੰ ਮੈਸੇਜ ਆ ਸਕਦਾ ਹੈ।",
-   "consentRetry": "ਕੋਈ ਗੱਲ ਨਹੀਂ, ਇੱਕ ਵਾਰ ਫਿਰ ਸੁਣ ਲਓ।"
+   "consentRetry": "ਕੋਈ ਗੱਲ ਨਹੀਂ, ਇੱਕ ਵਾਰ ਫਿਰ ਸੁਣ ਲਓ।",
+   "parkedFirst": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਵੀਰੇ! ਗੱਡੀ ਖੜ੍ਹੀ ਹੋਵੇ ਤਾਂ ਹੀ ਸੈੱਟਅੱਪ ਕਰੋ।"
   },
   "ta": {
    "askName": "உங்க பேர் என்ன?",
@@ -420,7 +519,7 @@
    "savedProfile": "{name} அண்ணா, போன தடவை குடுத்த நம்பர், ரூட் தானே?",
    "routeKnown": "{route}. வழியில இருக்கற தாபா எனக்கு தெரியும்.",
    "routeUnknown": "சரி, {route}.",
-   "setupDone": "{name} அண்ணா, எல்லாம் ரெடி. கிளம்பணும்னா சொல்லுங்க: சாத்தி, போலாம்.",
+   "setupDone": "{name} அண்ணா, எல்லாம் ரெடி. கிளம்பணும்னா சொல்லுங்க: போலாம்.",
    "tripStart": "சரி {name} அண்ணா, கிளம்பலாம். நான் கூடவே இருக்கேன். நீங்க எப்படி பேசுவீங்கன்னு தெரிஞ்சுக்க, முதல்ல ரெண்டு பேச்சு.",
    "calibDone": "சூப்பர். இனி அப்பப்போ பேசிட்டே போலாம்.",
    "ack": [
@@ -469,10 +568,41 @@
    "resumed": "நான் திரும்ப கூட இருக்கேன், {name} அண்ணா.",
    "breakReminderStop": "ரெண்டு மணி நேரம் ஆச்சு. இன்னும் {km} கிலோமீட்டர்ல {stop} இருக்கு, அங்க டீ பிரேக் எடுங்க.",
    "contactTell": "அவங்ககிட்ட சொல்லிடுங்க, ராத்திரி மெசேஜ் வரலாம்.",
-   "consentRetry": "பரவாயில்ல, இன்னொரு தடவை கேளுங்க."
+   "consentRetry": "பரவாயில்ல, இன்னொரு தடவை கேளுங்க.",
+   "parkedFirst": "வணக்கம் அண்ணா! வண்டி நிக்கும்போது மட்டும் செட்டப் பண்ணுங்க."
   }
  },
  "ui": {
+  "en": {
+   "start": "Start",
+   "resume": "Continue trip",
+   "steady": "No change noticed",
+   "amber": "Slower answers",
+   "red": "Stop",
+   "next": "Next question",
+   "trip": "Trip",
+   "listening": "Listening",
+   "speaking": "Speaking",
+   "thinking": "Thinking",
+   "waiting": "Say: start",
+   "paused": "Chai break",
+   "stop": "Stop at the next dhaba",
+   "sayOk": "Say: I'm fine",
+   "calib": "Getting to know you",
+   "setup": "Setup",
+   "calibrating": "Getting to know you",
+   "calibShort": "Base",
+   "escIn": "SMS in {n} s",
+   "okBtn": "I'm fine",
+   "tagline": "With you to every stop.",
+   "heroSub": "Everything by voice.",
+   "newTrip": "New trip",
+   "retry": "Try again",
+   "copyLink": "Copy link",
+   "copied": "Copied",
+   "demoDriver": "Demo driver: Raju · Nagpur → Hyderabad",
+   "langLabel": "Language"
+  },
   "hi": {
    "start": "शुरू करो",
    "resume": "सफ़र जारी रखो",
@@ -483,7 +613,7 @@
    "listening": "सुन रहा हूँ",
    "speaking": "बोल रहा हूँ",
    "thinking": "समझ रहा हूँ",
-   "waiting": "बोलो: साथी, चलो",
+   "waiting": "बोलो: चलो",
    "paused": "चाय ब्रेक",
    "stop": "अगले ढाबे पे रुको",
    "sayOk": "बोलो: मैं ठीक हूँ",
@@ -493,7 +623,15 @@
    "calibrating": "शुरू की बात",
    "calibShort": "आधार",
    "escIn": "{n} सेकंड में SMS जाएगा",
-   "okBtn": "मैं ठीक हूँ"
+   "okBtn": "मैं ठीक हूँ",
+   "tagline": "हर पड़ाव तक, आपके साथ",
+   "heroSub": "सब कुछ आवाज़ से।",
+   "newTrip": "नया सफ़र",
+   "retry": "फिर कोशिश करो",
+   "copyLink": "लिंक कॉपी करो",
+   "copied": "कॉपी हो गया",
+   "demoDriver": "डेमो ड्राइवर: राजू · नागपुर → हैदराबाद",
+   "langLabel": "भाषा"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -505,7 +643,7 @@
    "listening": "ਸੁਣ ਰਿਹਾ ਹਾਂ",
    "speaking": "ਬੋਲ ਰਿਹਾ ਹਾਂ",
    "thinking": "ਸਮਝ ਰਿਹਾ ਹਾਂ",
-   "waiting": "ਬੋਲੋ: ਸਾਥੀ, ਚੱਲੋ",
+   "waiting": "ਬੋਲੋ: ਚੱਲੋ",
    "paused": "ਚਾਹ ਬ੍ਰੇਕ",
    "stop": "ਅਗਲੇ ਢਾਬੇ ਤੇ ਰੁਕੋ",
    "sayOk": "ਬੋਲੋ: ਮੈਂ ਠੀਕ ਹਾਂ",
@@ -515,7 +653,15 @@
    "calibrating": "ਸ਼ੁਰੂ ਦੀ ਗੱਲ",
    "calibShort": "ਆਧਾਰ",
    "escIn": "{n} ਸਕਿੰਟ ਵਿੱਚ SMS ਜਾਊ",
-   "okBtn": "ਮੈਂ ਠੀਕ ਹਾਂ"
+   "okBtn": "ਮੈਂ ਠੀਕ ਹਾਂ",
+   "tagline": "ਹਰ ਪੜਾਅ ਤੱਕ, ਤੁਹਾਡੇ ਨਾਲ",
+   "heroSub": "ਸਭ ਕੁਝ ਆਵਾਜ਼ ਨਾਲ।",
+   "newTrip": "ਨਵਾਂ ਸਫ਼ਰ",
+   "retry": "ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
+   "copyLink": "ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
+   "copied": "ਕਾਪੀ ਹੋ ਗਿਆ",
+   "demoDriver": "ਡੈਮੋ ਡਰਾਈਵਰ: ਰਾਜੂ · ਨਾਗਪੁਰ → ਹੈਦਰਾਬਾਦ",
+   "langLabel": "ਬੋਲੀ"
   },
   "ta": {
    "start": "தொடங்கு",
@@ -527,7 +673,7 @@
    "listening": "கேக்கறேன்",
    "speaking": "பேசறேன்",
    "thinking": "யோசிக்கறேன்",
-   "waiting": "சொல்லுங்க: சாத்தி, போலாம்",
+   "waiting": "சொல்லுங்க: போலாம்",
    "paused": "டீ பிரேக்",
    "stop": "அடுத்த ஹோட்டல்ல நிறுத்துங்க",
    "sayOk": "சொல்லுங்க: நான் நல்லா இருக்கேன்",
@@ -537,7 +683,15 @@
    "calibrating": "ஆரம்ப பேச்சு",
    "calibShort": "அடிப்படை",
    "escIn": "{n} விநாடியில SMS போகும்",
-   "okBtn": "நான் நல்லா இருக்கேன்"
+   "okBtn": "நான் நல்லா இருக்கேன்",
+   "tagline": "ஒவ்வொரு நிறுத்தம் வரை உங்களுடன்",
+   "heroSub": "எல்லாமே குரல்லயே.",
+   "newTrip": "புது பயணம்",
+   "retry": "மறுபடி முயற்சி",
+   "copyLink": "லிங்க் காப்பி",
+   "copied": "காப்பி ஆச்சு",
+   "demoDriver": "டெமோ டிரைவர்: ராஜு · நாக்பூர் → ஹைதராபாத்",
+   "langLabel": "மொழி"
   }
  },
  "questions": {
@@ -687,7 +841,62 @@
    "எங்க சுத்திப் பார்க்க ஆசை?",
    "ராத்திரி ஓட்டும்போது எது ரொம்ப கஷ்டம்?",
    "CSK-ல இப்போ யாரு நல்லா ஆடுறாங்க?"
+  ],
+  "en": [
+   "Where did you eat tonight?",
+   "What did you have for dinner?",
+   "What is going on at home these days?",
+   "Which class are the kids in?",
+   "Which is your favourite dhaba on this route?",
+   "What do you usually eat at your favourite dhaba?",
+   "Which village or town are you from?",
+   "What load are you carrying today?",
+   "Where is the worst stretch of road on this route?",
+   "Which song wakes you up when you play it?",
+   "When did you last go home?",
+   "What will you eat first when you reach home?",
+   "Who is playing good cricket these days?",
+   "Who taught you to drive?",
+   "What was the first truck you drove?",
+   "Which home food do you miss the most?",
+   "Where do you get the best chai on this road?",
+   "Which was the last movie you watched?",
+   "What games did you play as a child?",
+   "What can you see on the road ahead right now?",
+   "What is written on the back of your truck?",
+   "What is the longest trip you have done?",
+   "How many years have you been driving this truck?",
+   "Tell me about driving in heavy rain once.",
+   "Who all are there at home?",
+   "Which festival do you like the most?",
+   "What do you always keep with you on a trip?",
+   "Tell me about a ghat road you have driven.",
+   "Which sweet is famous in your village?",
+   "What would you do with one day off?",
+   "Which song plays the most in your truck?",
+   "Apart from dal roti, what do you like at a dhaba?",
+   "Who do you talk to most at home?",
+   "Which city on the way do you like the most?",
+   "Where is the longest queue at a toll?",
+   "What do you do when a tyre gets punctured?",
+   "Which old friend do you still talk to?",
+   "How was your day since morning?",
+   "Which food is famous in your town?",
+   "Who is your favourite film hero?",
+   "What do you cover yourself with in the cabin on cold nights?",
+   "Where is the next load from after this one?",
+   "What will you take home for the family this time?",
+   "Where would you like to go on a holiday?",
+   "What is hardest about driving at night?",
+   "Whom did you call first today?",
+   "What is made at weddings in your area?"
   ]
  },
- "consentEn": "Voice timing and loudness are measured on this device; words are transcribed by the browser's speech service (Google, in Chrome)."
+ "consentEn": "Voice timing and loudness are measured on this device; words are transcribed by the browser's speech service (Google, in Chrome).",
+ "demoName": {
+  "en": "Raju",
+  "hi": "राजू",
+  "pa": "ਰਾਜੂ",
+  "ta": "ராஜு"
+ }
 }

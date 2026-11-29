@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const data = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
 const stops = JSON.parse(readFileSync(new URL('../public/stops.json', import.meta.url)));
-const LANGS = ['hi', 'pa', 'ta'];
+const LANGS = ['en', 'hi', 'pa', 'ta'];
 
 test('every line exists in all three languages', () => {
   const keys = Object.keys(data.lines.hi);
@@ -12,7 +12,10 @@ test('every line exists in all three languages', () => {
     for (const k of keys) assert.ok(data.lines[l][k] != null, `${l}.${k}`);
     for (const k of Object.keys(data.lines.hi.reasons)) assert.ok(data.lines[l].reasons[k], `${l}.reasons.${k}`);
     for (const k of Object.keys(data.ui.hi)) assert.ok(data.ui[l][k], `${l}.ui.${k}`);
-    assert.ok(data.askLanguage[l]);
+    // exact key parity both ways
+    assert.deepEqual(Object.keys(data.lines[l]).sort(), Object.keys(data.lines.hi).sort(), `${l} line keys`);
+    assert.deepEqual(Object.keys(data.ui[l]).sort(), Object.keys(data.ui.hi).sort(), `${l} ui keys`);
+    assert.ok(data.langs[l] && data.demoName[l]);
   }
 });
 
@@ -39,15 +42,24 @@ test('wording rules: no medical or "safe" claims anywhere in the lines', () => {
 
 test('red warning sends him to the next dhaba or petrol pump, never the shoulder', () => {
   assert.match(data.lines.hi.redWarning, /अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ/);
+  assert.match(data.lines.en.redWarning, /Stop at the next dhaba or petrol pump and sleep for twenty minutes/);
   for (const l of LANGS) {
     const all = data.lines[l].redWarning + data.ui[l].stop;
     assert.ok(data.lines[l].redWarning.includes('{name}'));
-    for (const bad of ['साइड में', 'ले-बाय', 'ਸਾਈਡ', 'ਲੇ-ਬਾਏ', 'ஓரமா', 'லே-பை']) assert.ok(!all.includes(bad), `${l}: ${bad}`);
+    for (const bad of ['साइड में', 'ले-बाय', 'ਸਾਈਡ', 'ਲੇ-ਬਾਏ', 'ஓரமா', 'லே-பை', 'side of the road', 'shoulder', 'lay-by']) assert.ok(!all.includes(bad), `${l}: ${bad}`);
   }
 });
 
 test('no patronising acks', () => {
-  for (const l of LANGS) for (const a of data.lines[l].ack) for (const bad of ['शाबाश', 'ਸ਼ਾਬਾਸ਼', 'சபாஷ்', 'वाह', 'சரியா சொன்னீங்க']) assert.ok(!a.includes(bad), a);
+  for (const l of LANGS) for (const a of data.lines[l].ack) for (const bad of ['शाबाश', 'ਸ਼ਾਬਾਸ਼', 'சபாஷ்', 'वाह', 'சரியா சொன்னீங்க', 'Well done', 'Good boy', 'Wow']) assert.ok(!a.includes(bad), a);
+});
+
+test('English is the default language and has natural questions', () => {
+  assert.equal(Object.keys(data.langs)[0], 'en');
+  assert.equal(data.langs.en.code, 'en-IN');
+  for (const q of data.questions.en) assert.ok(!/^(Do|Did|Are|Is|Have|Can|Will) /.test(q), `yes/no question: ${q}`);
+  assert.deepEqual(data.ui.en.tagline, 'With you to every stop.');
+  assert.equal(data.ui.hi.tagline, 'हर पड़ाव तक, आपके साथ');
 });
 
 test('consent line states where audio goes, honestly', () => {

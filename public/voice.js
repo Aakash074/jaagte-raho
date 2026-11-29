@@ -33,6 +33,7 @@ export function pickVoice(langCode) {
 }
 
 export const hasVoice = (langCode) => Boolean(synth && pickVoice(langCode));
+export const voicesReadyNow = () => voices.length > 0;
 
 let speaking = false;
 let pendingRead = null;

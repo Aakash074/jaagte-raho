@@ -107,6 +107,10 @@ main { flex: 1; display: flex; }
 @keyframes lane { to { transform: translateY(84px); } }
 .screen-live .lanes i { animation-duration: 2.4s; opacity: 0.07; }
 
+.lang-pick { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); width: min(100%, 460px); }
+.lang-pick button { min-height: var(--touch); border-radius: var(--r-sm); border: 1.5px solid var(--ink-3); background: var(--bg-2); color: var(--ink); font-size: var(--t-md); font-weight: 600; cursor: pointer; }
+.lang-pick button[aria-checked="true"] { border-color: var(--amber); background: var(--amber); color: var(--on-accent); }
+.lang-select { height: 48px; border-radius: var(--r-pill); border: 1px solid var(--ink-3); background: var(--bg); color: var(--ink); padding: 0 var(--s3); font: inherit; font-weight: 600; cursor: pointer; }
 .wordmark { margin: 0; font-weight: 700; color: var(--amber); font-size: var(--t-lg); }
 .hero-title { font-size: var(--t-xxl); margin: 0; line-height: 1.1; }
 .hero-sub { margin: 0; color: var(--ink-2); font-size: var(--t-lg); }
@@ -302,6 +306,9 @@ main { flex: 1; display: flex; }
   .trip-clock { font-size: var(--t-md); }
   .bar { gap: var(--s2); padding: var(--s2) var(--s3); }
   .icon-btn { width: 44px; height: 44px; }
+  .lang-select { height: 44px; padding: 0 var(--s2); }
+  .brand span { display: none; }
+  .lang-pick button { font-size: var(--t-sm); }
   .lanes i { left: 2%; opacity: 0.06; }
   .lanes i + i { left: auto; right: 2%; }
 }

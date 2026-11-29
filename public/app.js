@@ -6,7 +6,7 @@ import * as V from './voice.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
-import { matchIntent, hasNegation, parseYesNo, parseLanguage, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
+import { matchIntent, hasNegation, parseYesNo, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 
@@ -25,7 +25,9 @@ const params = new URLSearchParams(location.search);
 const S = {
   data: null, stops: null,
   demo: params.get('demo') === '1' || (params.get('demo') !== '0' && store.get('jr.demo') === true),
-  lang: 'hi', profile: null, trip: null,
+  // one setting for the screen language and the voice (STT + TTS); English by default
+  lang: ['en', 'hi', 'pa', 'ta'].includes(store.get('jr.lang')) ? store.get('jr.lang') : 'en',
+  profile: null, trip: null,
   phase: 'boot', running: false, stopped: false,
   sms: 'key not set', esc: null, wakeLock: null, banners: new Map(),
 };
@@ -128,27 +130,27 @@ function banner(key, tone, label, text) {
 }
 
 const ERRORS = {
-  unsupported: ['Chrome में खोलो', 'This browser has no speech recognition. Open this page in Google Chrome (desktop or Android).'],
-  insecure: ['https लिंक चाहिए', 'The microphone needs https:// or http://localhost. Open the app from localhost:3000.'],
-  'mic-denied': ['माइक की इजाज़त नहीं मिली', 'Click the lock icon in the address bar, set Microphone to Allow, then tap retry.'],
-  'no-mic': ['माइक नहीं मिला', 'No microphone found. Connect one, then tap retry.'],
-  'other-tab': ['दूसरे टैब में सफ़र चल रहा है', 'A trip is already running in another tab. Use that tab, or close it and tap retry.'],
-  consent: ['इजाज़त नहीं दी', 'Jaagte Raho needs your OK to measure voice timing. Tap retry to set up again.'],
-  error: ['कुछ गड़बड़ हुई', 'Something went wrong. Tap retry; your trip is saved.'],
+  unsupported: [{ en: 'Open in Chrome', hi: 'Chrome में खोलो' }, 'This browser has no speech recognition. Open this page in Google Chrome (desktop or Android).'],
+  insecure: [{ en: 'Needs an https link', hi: 'https लिंक चाहिए' }, 'The microphone needs https:// or http://localhost. Open the app from localhost:3000.'],
+  'mic-denied': [{ en: 'Microphone not allowed', hi: 'माइक की इजाज़त नहीं मिली' }, 'Click the lock icon in the address bar, set Microphone to Allow, then tap retry.'],
+  'no-mic': [{ en: 'No microphone found', hi: 'माइक नहीं मिला' }, 'No microphone found. Connect one, then tap retry.'],
+  'other-tab': [{ en: 'Trip running in another tab', hi: 'दूसरे टैब में सफ़र चल रहा है' }, 'A trip is already running in another tab. Use that tab, or close it and tap retry.'],
+  consent: [{ en: 'No permission given', hi: 'इजाज़त नहीं दी' }, 'Jaagte Raho needs your OK to measure voice timing. Tap retry to set up again.'],
+  error: [{ en: 'Something went wrong', hi: 'कुछ गड़बड़ हुई' }, 'Something went wrong. Tap retry; your trip is saved.'],
 };
 function showFatal(kind) {
   S.stopped = true;
   V.stopAlarm(); V.cancelSpeech(); V.stopListening();
   $('alarm').hidden = true;
   const [title, body] = ERRORS[kind] || ERRORS.error;
-  $('errTitle').textContent = title;
+  $('errTitle').textContent = title[S.lang] || title.en;
   $('errBody').textContent = body;
   showScreen('screenError');
   const retry = $('retryBtn');
   if (kind === 'unsupported') {
-    retry.textContent = 'लिंक कॉपी करो';
+    retry.textContent = U().copyLink;
     retry.onclick = async () => {
-      try { await navigator.clipboard.writeText(location.href); retry.textContent = 'कॉपी हो गया'; } catch { retry.textContent = location.host; }
+      try { await navigator.clipboard.writeText(location.href); retry.textContent = U().copied; } catch { retry.textContent = location.host; }
     };
   }
   if (kind === 'mic-denied' && S.profile) V.speak(L().micDenied, code()).catch(() => {});
@@ -174,7 +176,7 @@ async function say(text, { loud = false } = {}) {
 const waitOnline = () => new Promise((res) => { if (navigator.onLine) return res(); window.addEventListener('online', res, { once: true }); });
 let backoff = 0;
 
-// One listen. Errors never end a trip: during a trip (or while waiting for "साथी, चलो") a lost
+// One listen. Errors never end a trip: during a trip (or while waiting for "start") a lost
 // mic, a phone call or a network drop shows a banner and retries with backoff, and the
 // caller keeps its no-answer ladder running, so silence still reaches the alarm and the SMS.
 // Before a trip exists, a denied or missing mic is a setup error screen.
@@ -249,32 +251,6 @@ async function step({ ask, parse, bad }) {
   }
 }
 
-async function stepLanguage() {
-  for (;;) {
-    S.lang = 'hi';
-    setCaption(['hi', 'pa', 'ta'].map((l) => S.data.askLanguage[l]).join('\n'));
-    let spoke = false;
-    for (const l of ['hi', 'pa', 'ta']) {
-      if (!V.hasVoice(S.data.langs[l].code)) continue;
-      setVoiceState('speaking');
-      await V.speak(S.data.askLanguage[l], S.data.langs[l].code);
-      spoke = true;
-    }
-    if (!spoke) { V.chime(); await sleep(2500); }
-    const r = await hear({ maxWaitMs: 10000 });
-    if (r.status === 'error') continue;
-    const lang = r.status === 'speech' ? parseLanguage(r.transcript, S.data.languageNames) : null;
-    if (!lang) { await say(L().notUnderstood); continue; }
-    S.lang = lang;
-    document.documentElement.lang = lang;
-    showConfirm(S.data.langs[lang].name);
-    await say(fill(L().confirm, { value: S.data.langs[lang].name }));
-    const yn = await askYesNo();
-    showConfirm('');
-    if (yn === 'yes') return lang;
-  }
-}
-
 async function stepConsent() {
   $('consentEn').textContent = S.data.consentEn;
   $('consentEn').hidden = false;
@@ -301,8 +277,7 @@ async function runSetup() {
   S.phase = 'setup';
   const saved = store.get('jr.profile');
   if (saved?.name && saved?.contact && saved?.consentAt) {
-    S.lang = saved.lang || 'hi';
-    S.profile = saved;
+    S.profile = { ...saved, lang: S.lang };
     showConfirm(`${saved.name} · ${saved.routeLabel || ''}`);
     await say(fill(L().savedProfile, { name: saved.name }));
     let yn = null;
@@ -318,8 +293,7 @@ async function runSetup() {
   let draft = store.get('jr.draft');
   if (!draft || Date.now() - (draft.ts || 0) > 3600_000) draft = {};
   const saveDraft = (patch) => { draft = { ...draft, ...patch, ts: Date.now() }; store.set('jr.draft', draft); };
-  if (draft.lang) { S.lang = draft.lang; document.documentElement.lang = S.lang; }
-  else saveDraft({ lang: await stepLanguage() });
+  if (!draft.consentAt) await say(L().parkedFirst);
   const consentAt = draft.consentAt || await stepConsent();
   saveDraft({ consentAt });
   const driverName = draft.name || await step({
@@ -357,11 +331,10 @@ async function runSetup() {
 // Consent is still shown on screen; every reply after this is still live voice.
 async function demoDriver() {
   const r = S.stops.routes[0];
-  S.lang = 'hi';
-  S.profile = { name: 'राजू', contact: '9876543210', lang: 'hi', routeId: r.id, routeLabel: r.label.hi, routeEn: r.label.en, consentAt: new Date().toISOString(), demoPreset: true };
+  S.profile = { name: S.data.demoName[S.lang], contact: '9876543210', lang: S.lang, routeId: r.id, routeLabel: r.label[S.lang], routeEn: r.label.en, consentAt: new Date().toISOString(), demoPreset: true };
   $('consentEn').textContent = `Demo driver preset. ${S.data.consentEn}`;
   $('consentEn').hidden = false;
-  showConfirm(`${S.profile.name} · ${r.label.hi}`);
+  showConfirm(`${S.profile.name} · ${r.label[S.lang]}`);
   await waitForStart({ quick: true });
 }
 
@@ -416,8 +389,7 @@ async function startTrip() {
 async function resumeTrip(saved) {
   S.profile = saved.profile;
   S.trip = saved.trip;
-  S.lang = S.profile.lang || 'hi';
-  document.documentElement.lang = S.lang;
+  S.profile.lang = S.lang;
   refreshLevel();
   if (S.trip.log.length) showScore(S.trip.log[S.trip.log.length - 1]);
   $('tripClock').hidden = false;
@@ -1013,11 +985,40 @@ function setDemo(on) {
   renderProfileMeta();
 }
 
+// Screen texts for the current language (the voice follows the same setting).
+function applyTexts() {
+  const u = U();
+  document.documentElement.lang = S.lang;
+  $('heroTitle').textContent = u.tagline;
+  $('heroSub').textContent = u.heroSub;
+  $('wordmark').textContent = S.lang === 'hi' ? 'जागते रहो' : 'JAAGTE RAHO';
+  $('startBtn').textContent = S.resumable ? u.resume : u.start;
+  $('newTripBtn').textContent = u.newTrip;
+  $('demoDriverBtn').textContent = u.demoDriver;
+  $('retryBtn').textContent = u.retry;
+  $('langSelect').value = S.lang;
+  $('langSelect').setAttribute('aria-label', u.langLabel);
+  for (const b of document.querySelectorAll('#langPick [data-lang]')) b.setAttribute('aria-checked', String(b.dataset.lang === S.lang));
+}
+
+// Change language any time, also mid-trip: the next line is spoken and heard in it.
+function setLang(lang) {
+  if (!S.data.lines[lang] || lang === S.lang) { applyTexts(); return; }
+  S.lang = lang;
+  store.set('jr.lang', lang);
+  if (S.profile) { S.profile.lang = lang; if (S.profile.consentAt && S.phase !== 'setup') store.set('jr.profile', S.profile); }
+  applyTexts();
+  if (S.trip) { refreshLevel(); event('language', { lang }); persist(); }
+  else if (S.phase === 'setup' || S.phase === 'ready') refreshLevel();
+  banner('voice');
+  if (V.voicesReadyNow() && !V.hasVoice(code())) banner('voice', 'warn', 'No voice', `No ${S.data.langs[S.lang].name} voice on this device. Lines are shown on screen.`);
+}
+
 function bootStartScreen() {
   const saved = store.get('jr.trip');
   const resumable = saved?.trip && saved?.profile && Date.now() - saved.trip.startedAt < 24 * 3600 * 1000;
-  S.lang = (resumable ? saved.profile.lang : store.get('jr.profile')?.lang) || 'hi';
-  $('startBtn').textContent = resumable ? U().resume : U().start;
+  S.resumable = Boolean(resumable);
+  applyTexts();
   $('newTripBtn').hidden = !resumable;
   $('startBtn').disabled = false;
   S.phase = 'start';
@@ -1093,7 +1094,7 @@ async function boot() {
   try {
     [S.data, S.stops] = await Promise.all([fetch('lines.json').then((r) => r.json()), fetch('stops.json').then((r) => r.json())]);
   } catch {
-    $('errTitle').textContent = 'लोड नहीं हुआ';
+    $('errTitle').textContent = 'Could not load';
     $('errBody').textContent = 'Could not load the app files. Check that the server is running, then retry.';
     showScreen('screenError');
     return;
@@ -1110,6 +1111,8 @@ async function boot() {
   let resume = bootStartScreen();
   $('startBtn').onclick = () => begin(resume);
   $('demoDriverBtn').hidden = !S.demo;
+  for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);
+  $('langSelect').onchange = (e) => setLang(e.target.value);
   $('demoDriverBtn').onclick = () => { store.del('jr.trip'); begin(null, { demoDriver: true }); };
   $('newTripBtn').onclick = () => { store.del('jr.trip'); resume = bootStartScreen(); };
   $('retryBtn').onclick = () => location.reload();
