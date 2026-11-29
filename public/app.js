@@ -773,7 +773,8 @@ async function begin(resume) {
   $('startBtn').disabled = true;
   try {
     V.audioContext();
-    await V.openMic();
+    const hint = setTimeout(() => banner('mic', 'warn', 'Microphone', 'Allow the microphone in the browser prompt to continue.'), 1500);
+    try { await V.openMic(); } finally { clearTimeout(hint); banner('mic'); }
     await V.voicesReady();
     if (!V.hasVoice(code())) banner('voice', 'warn', 'No voice', `No ${S.data.langs[S.lang].name} voice on this device. Lines are shown on screen.`);
     requestWakeLock();

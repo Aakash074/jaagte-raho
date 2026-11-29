@@ -8,7 +8,8 @@
 //   loudness  15  mean voiced loudness vs baseline
 //   answered  20  a clear, on-topic reply of 2+ words; short / off-topic / unclear lose points
 //
-// Bands: 70+ = no change noticed, 40-69 = amber, under 40 = red. A missed answer is handled
+// Bands: 75+ = no change noticed, 40-74 = amber, under 40 = red. (75, so that a reply with
+// no latency points at all can never count as "no change".) A missed answer is handled
 // by the level machine (straight to red), not here.
 
 export const DEFAULT_BASELINE = { latencyMs: 1200, wps: 2.0, peaksPerSec: null, pauseRatio: 0.15, loudness: null, samples: 0 };
@@ -82,7 +83,7 @@ export function answeredPoints(m) {
 }
 
 export function band(score) {
-  if (score >= 70) return 'steady';
+  if (score >= 75) return 'steady';
   if (score >= 40) return 'mid';
   return 'bad';
 }
@@ -117,7 +118,7 @@ export const MAX = { latency: 30, pace: 20, pauses: 15, loudness: 15, answered: 
 export function reasons(result, m) {
   const out = [];
   const lost = (k) => MAX[k] - result.parts[k];
-  if (lost('latency') > 0) out.push({ key: 'slow', x: result.latencyRatio && result.latencyRatio >= 1.2 ? result.latencyRatio : null, lost: lost('latency') });
+  if (lost('latency') > 0) out.push({ key: 'slow', x: result.latencyRatio && result.latencyRatio >= 1.2 ? round1(result.latencyRatio) : null, lost: lost('latency') });
   if (lost('pace') > 0) out.push({ key: 'pace', x: result.paceRatio ? round1(1 / result.paceRatio) : null, lost: lost('pace') });
   if (lost('pauses') > 0) out.push({ key: 'pauses', x: null, lost: lost('pauses') });
   if (lost('loudness') > 0) out.push({ key: 'quiet', x: null, lost: lost('loudness') });

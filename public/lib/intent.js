@@ -138,8 +138,8 @@ export function parsePhone(transcript) {
 // "9876543210" -> "9 8 7 6 5, 4 3 2 1 0" so TTS reads it digit by digit.
 export const spellDigits = (d) => `${d.slice(0, 5).split('').join(' ')}, ${d.slice(5).split('').join(' ')}`;
 
-const NAME_FILLER = new Set([
-  // normalised below'mera', 'naam', 'name', 'is', 'my', 'main', 'mai', 'hoon', 'hun', 'hu', 'hai', 'he', 'ji', 'jee', 'bhai',
+// filler words, normalised the same way as transcripts
+const NAME_FILLER = new Set(['mera', 'naam', 'name', 'is', 'my', 'main', 'mai', 'hoon', 'hun', 'hu', 'hai', 'he', 'ji', 'jee', 'bhai',
   'मेरा', 'नाम', 'मैं', 'में', 'हूं', 'हू', 'है', 'जी', 'भाई', 'ਮੇਰਾ', 'ਨਾਮ', 'ਨਾਂ', 'ਮੈਂ', 'ਹਾਂ', 'ਹੈ', 'ਜੀ',
   'என்', 'பேர்', 'பெயர்', 'நான்', 'என்னோட', 'அண்ணா'].map(normalize));
 
