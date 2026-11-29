@@ -129,12 +129,13 @@ export function reasons(result, m) {
 // One line for the screen and log, e.g.
 // "latency 3.9 s (3.2x start) · pace 64% of start · pauses 22% · loudness 80% · answered: yes"
 export function breakdownText(result, m) {
-  const lat = m.latencyMs == null ? 'latency -' : `latency ${(m.latencyMs / 1000).toFixed(1)} s${result.latencyRatio ? ` (${result.latencyRatio}x start)` : ''}`;
-  const pace = result.paceRatio == null ? 'pace - (short reply)' : `pace ${Math.round(result.paceRatio * 100)}% of start`;
-  const pauses = `pauses ${Math.round((m.pauseRatio || 0) * 100)}%`;
-  const loud = result.loudnessRatio == null ? 'loudness -' : `loudness ${Math.round(result.loudnessRatio * 100)}% of start`;
+  const parts = [m.latencyMs == null ? 'latency —' : `latency ${(m.latencyMs / 1000).toFixed(1)} s${result.latencyRatio ? ` (${result.latencyRatio}x start)` : ''}`];
+  if (result.paceRatio != null) parts.push(`pace ${Math.round(result.paceRatio * 100)}% of start`);
+  if (m.pauseRatio != null) parts.push(`pauses ${Math.round(m.pauseRatio * 100)}%`);
+  if (result.loudnessRatio != null) parts.push(`loudness ${Math.round(result.loudnessRatio * 100)}% of start`);
   const ans = result.parts.answered >= 20 ? 'yes' : result.parts.answered >= 10 ? (m.short ? 'short' : 'off-topic') : m.words ? 'unclear' : 'no';
-  return `${lat} · ${pace} · ${pauses} · ${loud} · answered: ${ans}`;
+  parts.push(`answered: ${ans}`);
+  return parts.join(' · ');
 }
 
 // Baseline from calibration measures (mean of each usable signal).

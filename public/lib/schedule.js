@@ -10,7 +10,8 @@ export function timings(demo = false) {
   return {
     demo,
     unit,
-    calibAt: [2 * unit, 7 * unit],  // calibration questions, from trip start
+    // calibration questions, from trip start (demo: right after the start line)
+    calibAt: demo ? [500, 1000] : [2 * unit, 7 * unit],
     steady: 15 * unit,
     steadyNight: 10 * unit,         // 1 am - 5 am
     breakEvery: 120 * unit,         // scheduled break reminder every 2 h, whatever the score

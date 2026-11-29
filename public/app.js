@@ -40,16 +40,77 @@ const name = () => S.profile?.name || '';
 function showScreen(id) {
   for (const s of ['screenStart', 'screenError', 'screenLive']) $(s).hidden = s !== id;
 }
-function setCaption(text) { $('caption').textContent = text; }
+function setCaption(text) {
+  const el = $('caption');
+  if (el.textContent === text) return;
+  el.textContent = text;
+  el.classList.add('swap');
+  requestAnimationFrame(() => el.classList.remove('swap')); // 150 ms fade-in
+}
 function setHeard(text) { $('heard').textContent = text || ''; }
 function setVoiceState(state) {
   $('gauge').dataset.state = state;
-  $('stateWord').textContent = state === 'listening' ? U().listening : state === 'speaking' ? U().speaking : state === 'thinking' ? U().thinking : '';
+  $('statePill').dataset.state = state;
+  $('stateWord').textContent = state === 'listening' ? U().listening : state === 'speaking' ? U().speaking : state === 'thinking' ? U().thinking : '—';
+}
+
+// What the cluster shows. Nothing is claimed before the baseline exists:
+// "setup" during setup and calibration, "paused" during a chai break.
+function displayLevel() {
+  const tr = S.trip;
+  if (!tr) return 'setup';
+  if (tr.alarm) return 'red';
+  if (tr.pausedUntil) return 'paused';
+  if (tr.calibDone < 2 && tr.level === 'steady') return 'calibrating';
+  return tr.level;
 }
 function setLevel(level) {
-  $('gauge').dataset.level = level;
-  $('levelWord').textContent = U()[level];
+  const g = $('gauge');
+  g.dataset.level = level === 'calibrating' || level === 'paused' ? 'setup' : level;
+  $('levelWord').textContent = U()[level] || '';
   document.querySelector('meta[name="theme-color"]').content = level === 'red' ? '#3a0905' : '#0e1012';
+}
+const refreshLevel = () => setLevel(displayLevel());
+
+// ---------------------------------------------------------------- the dial
+const CX = 120, CY = 124;
+const angleOf = (score) => -135 + 2.7 * score; // 0 -> bottom-left, 100 -> bottom-right
+function pointAt(r, score) {
+  const a = (angleOf(score) * Math.PI) / 180;
+  return [CX + r * Math.sin(a), CY - r * Math.cos(a)];
+}
+function arcPath(r, s0, s1) {
+  const [x0, y0] = pointAt(r, s0);
+  const [x1, y1] = pointAt(r, s1);
+  return `M${x0.toFixed(1)} ${y0.toFixed(1)} A ${r} ${r} 0 ${(s1 - s0) * 2.7 > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+}
+function buildDial() {
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, attrs) => { const el = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
+  const ticks = $('dialTicks');
+  for (let v = 0; v <= 100; v += 2) {
+    const major = v % 10 === 0;
+    const [x0, y0] = pointAt(major ? 86 : 91, v);
+    const [x1, y1] = pointAt(99, v);
+    ticks.append(mk('line', { x1: x0, y1: y0, x2: x1, y2: y1, class: major ? 'tick major' : 'tick' }));
+    if (v % 20 === 0) {
+      const [lx, ly] = pointAt(63, v);
+      const t = mk('text', { x: lx, y: ly, class: 'tick-label' });
+      t.textContent = v;
+      ticks.append(t);
+    }
+  }
+  const zones = $('dialZones');
+  for (const [a, b, c] of [[0, 39.5, 'z-red'], [40, 74.5, 'z-amber'], [75, 100, 'z-steady']]) zones.append(mk('path', { d: arcPath(106, a, b), class: `zone ${c}` }));
+  $('arcFill').setAttribute('d', arcPath(80, 0, 100));
+  $('sweepArc').setAttribute('d', arcPath(58, 45, 55));
+}
+// Needle sweeps to the score (transform only); null parks it at rest.
+function setDial(score, readout) {
+  const v = score == null ? 0 : Math.max(0, Math.min(100, score));
+  $('needle').style.transform = `rotate(${angleOf(v)}deg)`;
+  $('arcFill').style.strokeDashoffset = String(100 - (score == null ? 0 : v));
+  if (readout != null) $('scoreNum').textContent = readout;
 }
 function showConfirm(text) { $('confirmValue').textContent = text; $('confirmValue').hidden = !text; }
 
@@ -82,6 +143,13 @@ function showFatal(kind) {
   $('errTitle').textContent = title;
   $('errBody').textContent = body;
   showScreen('screenError');
+  const retry = $('retryBtn');
+  if (kind === 'unsupported') {
+    retry.textContent = 'लिंक कॉपी करो';
+    retry.onclick = async () => {
+      try { await navigator.clipboard.writeText(location.href); retry.textContent = 'कॉपी हो गया'; } catch { retry.textContent = location.host; }
+    };
+  }
   if (kind === 'mic-denied' && S.profile) V.speak(L().micDenied, code()).catch(() => {});
 }
 
@@ -228,14 +296,29 @@ async function runSetup() {
   return waitForStart();
 }
 
-async function waitForStart() {
+// ?demo=1 only: a preset driver so a viewer reaches the first live check-in in seconds.
+// Consent is still shown on screen; every reply after this is still live voice.
+async function demoDriver() {
+  const r = S.stops.routes[0];
+  S.lang = 'hi';
+  S.profile = { name: 'राजू', contact: '9876543210', lang: 'hi', routeId: r.id, routeLabel: r.label.hi, routeEn: r.label.en, consentAt: new Date().toISOString(), demoPreset: true };
+  $('consentEn').textContent = `Demo driver preset. ${S.data.consentEn}`;
+  $('consentEn').hidden = false;
+  showConfirm(`${S.profile.name} · ${r.label.hi}`);
+  await waitForStart({ quick: true });
+}
+
+async function waitForStart({ quick = false } = {}) {
   S.phase = 'ready';
   renderProfileMeta();
-  await say(fill(L().setupDone, { name: name() }));
+  if (quick) V.chime(); else await say(fill(L().setupDone, { name: name() }));
   for (;;) {
     setCaption(U().waiting);
     const r = await hear({ maxWaitMs: 20000 });
-    if (r.status === 'speech' && matchIntent(r.transcript, S.data.commands, ['start']).intent) return startTrip();
+    if (r.status === 'speech' && matchIntent(r.transcript, S.data.commands, ['start']).intent) {
+      showConfirm(''); $('consentEn').hidden = true;
+      return startTrip();
+    }
   }
 }
 
@@ -264,7 +347,7 @@ async function startTrip() {
     pausedUntil: 0, alarm: null, alertSeq: 0,
   };
   event('trip-start', { demo: S.demo, route: S.profile.routeEn || null });
-  setLevel('steady');
+  refreshLevel();
   $('tripClock').hidden = false;
   await say(fill(L().tripStart, { name: name() }));
   S.trip.lastEnd = Date.now();
@@ -277,7 +360,8 @@ async function resumeTrip(saved) {
   S.trip = saved.trip;
   S.lang = S.profile.lang || 'hi';
   document.documentElement.lang = S.lang;
-  setLevel(S.trip.level);
+  refreshLevel();
+  if (S.trip.log.length) showScore(S.trip.log[S.trip.log.length - 1]);
   $('tripClock').hidden = false;
   renderProfileMeta();
   event('trip-resumed');
@@ -301,7 +385,7 @@ async function driveLoop() {
       await say(L().breakOver);
       continue;
     }
-    if (tr.calibDone >= 2 && now >= breakDueAt()) {
+    if (tr.calibDone >= 2 && !tr.forceAt && now >= breakDueAt()) {
       tr.lastBreakAt = now;
       const stop = nextStop(route(), kmTravelled(now - tr.startedAt, T()));
       event('break-reminder', { stop: stop ? `${stop.name.en} in ${stop.distanceKm} km (sample)` : null });
@@ -330,6 +414,8 @@ async function handleCommand(text, allowed, opts = {}) {
   if (m.intent === 'break') {
     tr.pausedUntil = Date.now() + T().chaiBreak;
     tr.lastBreakAt = Date.now();
+    hideScore();
+    refreshLevel();
     await say(fill(L().chaiBreak, { min: 20 }));
   } else if (m.intent === 'help') {
     await say(fill(L().help, { name: name() }));
@@ -360,6 +446,7 @@ async function runCheckin() {
   const t = T();
   const calibrating = tr.calibDone < 2;
   tr.forceAt = 0;
+  hideScore();
   const levelBefore = tr.level;
   const km = kmTravelled(Date.now() - tr.startedAt, t);
   const stop = nextStop(route(), km);
@@ -445,7 +532,7 @@ async function runCheckin() {
     levelBefore, levelAfter: tr.level, missed: false,
   };
   tr.log.push(entry);
-  setLevel(tr.level);
+  refreshLevel();
   showScore(entry);
   persist(); renderLog();
 
@@ -483,7 +570,7 @@ async function onMiss({ question, askedAt, calibrating, levelBefore }) {
     levelBefore, levelAfter: 'red', missed: true,
   };
   tr.log.push(entry);
-  setLevel('red');
+  refreshLevel();
   showScore(entry);
   tr.lastEnd = Date.now();
   await raiseAlarm('no-answer');
@@ -535,6 +622,8 @@ async function cancelAlarm(heard) {
   V.stopAlarm();
   tr.alarm = null;
   showAlarm(false);
+  hideScore();
+  refreshLevel();
   event('alarm-cancelled', { afterMs: Date.now() - a.since, heard });
   await say(L().alarmCancelled);
   tr.forceAt = Date.now() + 1000; // a fresh measured check-in right away
@@ -591,26 +680,41 @@ function showScore(e) {
   card.hidden = false;
   card.classList.remove('reveal'); void card.offsetWidth; card.classList.add('reveal');
   $('scoreReason').textContent = e.reason;
-  $('scoreText').textContent = `${e.kind === 'calibration' ? 'calibration · ' : ''}${e.breakdown}`;
-  const bars = {
-    barLatency: e.parts.latency / MAX.latency, barPace: e.parts.pace / MAX.pace, barPauses: e.parts.pauses / MAX.pauses,
-    barLoudness: e.parts.loudness / MAX.loudness, barAnswered: e.parts.answered / MAX.answered,
+  $('scoreText').textContent = e.breakdown;
+  const calibrating = e.kind === 'calibration' && !e.missed;
+  $('scoreBars').hidden = calibrating;
+  if (calibrating) {
+    // a baseline sample is not a score: no number, no bars, needle stays parked
+    setDial(null, `${U().calibShort} ${Math.min(2, S.trip.calibDone)}/2`);
+    return;
+  }
+  const unmeasured = {
+    pace: e.paceRatio == null, loudness: e.loudnessRatio == null, pauses: e.pauseRatio == null && !e.missed,
   };
-  for (const id of Object.keys(bars)) $(id).style.transform = 'scaleX(0)';
+  for (const row of document.querySelectorAll('#scoreBars .sbar')) {
+    const k = row.dataset.k;
+    const na = Boolean(unmeasured[k]) && !e.missed;
+    row.classList.toggle('na', na);
+    row.querySelector('em').textContent = na ? 'n/a' : `${e.parts[k]}/${MAX[k]}`;
+    row.querySelector('b').style.transform = 'scaleX(0)';
+  }
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    for (const [id, v] of Object.entries(bars)) $(id).style.transform = `scaleX(${v})`;
+    for (const row of document.querySelectorAll('#scoreBars .sbar')) row.querySelector('b').style.transform = `scaleX(${e.parts[row.dataset.k] / MAX[row.dataset.k]})`;
   }));
+  setDial(e.score);
   const target = e.score;
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) { $('scoreNum').textContent = target; return; }
+  const pad = (n) => String(n).padStart(3, '0');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { $('scoreNum').textContent = pad(target); return; }
   const t0 = performance.now();
   const tick = (now) => {
-    const k = Math.min(1, (now - t0) / 700);
-    $('scoreNum').textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+    const k = Math.min(1, (now - t0) / 1000);
+    $('scoreNum').textContent = pad(Math.round(target * (1 - Math.pow(1 - k, 3))));
     if (k < 1) requestAnimationFrame(tick);
   };
   requestAnimationFrame(tick);
 }
+
+const hideScore = () => { $('scoreCard').hidden = true; };
 
 const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
@@ -625,8 +729,49 @@ function renderProfileMeta() {
   ].join('  ·  ');
 }
 
+function renderLive(tr) {
+  const list = $('liveList');
+  const entries = tr ? [...tr.log].reverse().slice(0, 6) : [];
+  if (!entries.length) list.innerHTML = '<li class="empty">Scores appear here as he answers.</li>';
+  else list.replaceChildren(...entries.map((e) => {
+    const li = document.createElement('li');
+    const lv = document.createElement('span'); lv.className = `lv ${e.levelAfter}`;
+    lv.title = e.levelAfter === 'steady' ? 'no change noticed' : e.levelAfter;
+    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = e.kind === 'calibration' && !e.missed ? 'cal' : String(e.score);
+    const q = document.createElement('span'); q.className = 'q'; q.textContent = e.missed ? '(no answer)' : e.transcript; q.title = e.question;
+    const t = document.createElement('span'); t.className = 't'; t.textContent = e.latencyMs == null ? '—' : `${(e.latencyMs / 1000).toFixed(1)} s`;
+    li.append(lv, sc, q, t);
+    return li;
+  }));
+  // sparkline of the last 12 scored check-ins over the three bands
+  const pts = tr ? tr.log.filter((e) => e.kind !== 'calibration' || e.missed).slice(-12) : [];
+  const svg = $('spark');
+  const y = (v) => 72 - (v / 100) * 64;
+  const bands = `<rect class="band" x="0" y="0" width="300" height="${y(75)}" fill="var(--steady)"/><rect class="band" x="0" y="${y(75)}" width="300" height="${y(40) - y(75)}" fill="var(--amber)"/><rect class="band" x="0" y="${y(40)}" width="300" height="${80 - y(40)}" fill="var(--red)"/>`;
+  const xs = (i) => (pts.length < 2 ? 150 : 8 + (i * 284) / (pts.length - 1));
+  const line = pts.length > 1 ? `<polyline points="${pts.map((e, i) => `${xs(i)},${y(e.score)}`).join(' ')}"/>` : '';
+  const dots = pts.map((e, i) => `<circle cx="${xs(i)}" cy="${y(e.score)}" r="4" fill="var(--${e.levelAfter})"/>`).join('');
+  svg.innerHTML = bands + line + dots;
+  const b = tr?.baseline;
+  $('liveBase').textContent = b ? `His baseline: latency ${(b.latencyMs / 1000).toFixed(1)} s · ${b.wps} words/s · pauses ${Math.round((b.pauseRatio || 0) * 100)}%` : 'Baseline: set from his first 2 answers.';
+}
+
+function eventText(ev) {
+  const { at, type, ...r } = ev;
+  switch (type) {
+    case 'alarm-cancelled': return `alarm cancelled after ${Math.round((r.afterMs || 0) / 1000)} s — heard “${r.heard || ''}”`;
+    case 'sms': return `SMS ${r.state}${r.detail ? ` — ${r.detail}` : ''}${r.sidLast4 ? ` (…${r.sidLast4})` : ''}${r.duplicate ? ' (duplicate, not re-sent)' : ''}`;
+    case 'alarm': return `alarm — ${r.reason === 'no-answer' ? 'no answer within 16 s' : 'answers much slower than his start'}`;
+    case 'command': return `command “${r.intent}” — heard “${r.heard}”`;
+    case 'break-reminder': return `2-hour break reminder${r.stop ? ` — ${r.stop}` : ''}`;
+    case 'trip-start': return `trip started${r.route ? ` — ${r.route}` : ''}${r.demo ? ' (demo timers)' : ''}`;
+    default: return type.replace(/-/g, ' ') + (Object.keys(r).length ? ' · ' + Object.entries(r).filter(([, v]) => v != null && v !== '' && v !== false).map(([k, v]) => `${k}: ${v}`).join(', ') : '');
+  }
+}
+
 function renderLog() {
   renderProfileMeta();
+  renderLive(S.trip);
   const tr = S.trip || store.get('jr.lastTrip')?.trip;
   const body = $('logBody');
   if (!tr || !tr.log.length) {
@@ -655,8 +800,7 @@ function renderLog() {
   else list.replaceChildren(...[...tr.events].reverse().slice(0, 60).map((ev) => {
     const li = document.createElement('li');
     const time = document.createElement('time'); time.textContent = fmtTime(ev.at);
-    const { at, type, ...rest } = ev;
-    li.append(time, `${type}${Object.keys(rest).length ? ' · ' + Object.entries(rest).filter(([, v]) => v != null && v !== '').map(([k, v]) => `${k}: ${v}`).join(', ') : ''}`);
+    li.append(time, eventText(ev));
     return li;
   }));
 }
@@ -696,37 +840,65 @@ function endTrip() {
 // ---------------------------------------------------------------- render loop
 const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
+function renderClock(ms) {
+  const sec = Math.floor(ms / 1000);
+  const txt = `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  const el = $('tripClock');
+  if (el.dataset.v === txt) return;
+  el.dataset.v = txt;
+  el.setAttribute('aria-label', `Trip time ${txt}`);
+  el.innerHTML = [...txt].map((c) => (c === ':' ? '<span class="sep">:</span>' : `<span class="d">${c}</span>`)).join('');
+}
+
+function renderSign(tr) {
+  const stop = S.phase === 'trip' ? nextStop(route(), kmTravelled(Date.now() - tr.startedAt, T())) : null;
+  $('nextSign').hidden = !stop;
+  if (stop) {
+    $('signName').textContent = stop.name[S.lang] || stop.name.en;
+    $('signKm').textContent = `${stop.distanceKm} km`;
+  }
+}
+
 function renderTick() {
   const tr = S.trip;
   if (!tr) return;
   const now = Date.now();
-  const el = now - tr.startedAt;
-  const h = Math.floor(el / 3600000);
-  $('tripClock').textContent = `${h}:${String(Math.floor(el / 60000) % 60).padStart(2, '0')}:${String(Math.floor(el / 1000) % 60).padStart(2, '0')}`;
+  renderClock(now - tr.startedAt);
+  refreshLevel();
+  renderSign(tr);
   let label = U().next, remaining = 0, span = 1;
   if (tr.pausedUntil) { label = U().paused; remaining = tr.pausedUntil - now; span = T().chaiBreak; }
   else if (S.phase === 'trip') {
     remaining = dueAt() - now;
-    span = tr.calibDone < 2 ? T().calibAt[0] : intervalFor(tr.level, new Date(), T());
+    span = tr.calibDone < 2 ? Math.max(T().calibAt[0], 1500) : intervalFor(tr.level, new Date(), T());
     if (tr.calibDone < 2) label = U().calib;
   }
   $('nextLabel').textContent = label;
   $('nextCountdown').textContent = remaining > 0 ? mmss(remaining) : '—';
   const k = Math.max(0, Math.min(1, 1 - remaining / span));
   $('laneFill').style.transform = `scaleX(${k})`;
-  $('tickProgress').style.strokeDashoffset = String(578 * (1 - k));
   if (tr.alarm) {
     const a = tr.alarm;
     const age = (now - a.since) / 1000;
     $('alarm').style.setProperty('--alarm-speed', `${Math.max(0.45, 1.3 - age / 30)}s`);
-    $('alarm').style.setProperty('--alarm-peak', String(Math.min(0.95, 0.5 + age / 40)));
-    $('alarmEscalate').textContent = a.escalated ? '' : `SMS to emergency contact in ${Math.ceil(Math.max(0, a.escalateAt - now) / 1000)} s unless he answers`;
+    $('alarm').style.setProperty('--alarm-peak', String(Math.min(0.6, 0.35 + age / 60)));
+    const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
+    $('alarmEscalate').classList.toggle('done', a.escalated);
+    $('alarmEscHi').textContent = fill(U().escIn, { n: left });
+    $('alarmEscEn').textContent = `SMS to his contact in ${left} s unless he answers`;
   }
 }
 
+// Mic level drives the listening rings, smoothed so real-mic jitter does not flicker.
+let micSmooth = 0;
 function micLoop() {
-  const g = $('gauge');
-  if (g.dataset.state === 'listening') $('micRing').style.transform = `scale(${0.88 + V.micLevel() * 0.3})`;
+  const listening = $('gauge').dataset.state === 'listening';
+  const alarmOn = !$('alarm').hidden;
+  if (listening || alarmOn) {
+    micSmooth += (V.micLevel() - micSmooth) * 0.25;
+    if (listening) $('micRing').style.transform = `scale(${0.9 + micSmooth * 0.9})`;
+    if (alarmOn) $('alarmMicRing').style.transform = `scale(${0.8 + micSmooth * 0.6})`;
+  }
   requestAnimationFrame(micLoop);
 }
 
@@ -778,7 +950,7 @@ function bootStartScreen() {
   return resumable ? saved : null;
 }
 
-async function begin(resume) {
+async function begin(resume, opts = {}) {
   if (S.running) return; // rapid taps
   S.running = true;
   S.stopped = false;
@@ -791,8 +963,11 @@ async function begin(resume) {
     if (!V.hasVoice(code())) banner('voice', 'warn', 'No voice', `No ${S.data.langs[S.lang].name} voice on this device. Lines are shown on screen.`);
     requestWakeLock();
     showScreen('screenLive');
-    setLevel(resume?.trip.level || 'steady');
-    if (resume) await resumeTrip(resume); else await runSetup();
+    setLevel('setup');
+    setDial(null, '---');
+    if (resume) await resumeTrip(resume);
+    else if (opts.demoDriver) await demoDriver();
+    else await runSetup();
   } catch (e) {
     if (e !== STOP) {
       console.warn('[jaagte-raho]', e?.kind || e?.code || e?.message);
@@ -820,9 +995,14 @@ async function boot() {
   const sup = V.support();
   if (!sup.recognition) return showFatal('unsupported');
   if (!sup.secure) return showFatal('insecure');
-  if (!navigator.onLine) banner('net', 'bad', 'Offline', 'No internet. Web Speech recognition needs the network.');
+  if (!navigator.onLine) {
+    banner('net', 'bad', 'Offline', 'No internet. Web Speech recognition needs the network.');
+    $('startNote').textContent = 'Setup needs internet: Chrome speech recognition is an online service.';
+  }
   let resume = bootStartScreen();
   $('startBtn').onclick = () => begin(resume);
+  $('demoDriverBtn').hidden = !S.demo;
+  $('demoDriverBtn').onclick = () => { store.del('jr.trip'); begin(null, { demoDriver: true }); };
   $('newTripBtn').onclick = () => { store.del('jr.trip'); resume = bootStartScreen(); };
   $('retryBtn').onclick = () => location.reload();
   $('logBtn').onclick = () => toggleLog();
@@ -836,6 +1016,9 @@ async function boot() {
     store.set('jr.theme', next);
   };
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('log').hidden) toggleLog(false); });
+  buildDial();
+  setDial(null, '---');
+  setLevel('setup');
   setInterval(renderTick, 250);
   requestAnimationFrame(micLoop);
   renderLog();

@@ -9,7 +9,7 @@ Jaagte Raho keeps a solo truck driver talking through the night, in Hindi, Punja
 ## Run it (3 steps)
 
 1. `docker compose up --build`
-2. Open **http://localhost:3000** in **Google Chrome**. Add `?demo=1` for demo timers.
+2. Open **http://localhost:3000** in **Google Chrome**. Add `?demo=1` for demo timers and a **Demo driver** link that skips setup (राजू, Nagpur → Hyderabad); his replies are still live voice.
 3. Tap **शुरू करो** and allow the microphone. From then on, just talk.
 
 It starts with no `.env` and no keys. Without keys, SMS shows **"SMS key not set"** and offers call/SMS links instead.
@@ -52,7 +52,7 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 | Timer | Real mode | Demo mode |
 |---|---|---|
-| Calibration questions | 2 and 7 min after "साथी, चलो" | 2 and 7 s |
+| Calibration questions | 2 and 7 min after "साथी, चलो" | right after the start line, back to back |
 | Check-in interval | 15 min (10 min from 1–5 am); 5 min at amber/red | 15 s; 5 s |
 | Break reminder (any score, names the next sample stop) | every 2 h | every 120 s |
 | "चाय ब्रेक" pause | 20 min | 20 s |

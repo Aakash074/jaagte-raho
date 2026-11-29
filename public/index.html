@@ -39,13 +39,15 @@
 <main id="app">
   <!-- Start / resume / error states: one primary action each -->
   <section id="screenStart" class="screen screen-start" hidden>
-    <div class="lane" aria-hidden="true"></div>
-    <div class="lane lane-r" aria-hidden="true"></div>
+    <div class="lanes" aria-hidden="true"><i></i><i></i></div>
+    <p class="wordmark" lang="hi">जागते रहो</p>
     <h1 class="hero-title">रात का साथी</h1>
-    <p class="hero-sub">सब कुछ आवाज़ से। <span lang="en">Everything by voice.</span></p>
+    <p class="hero-sub">सब कुछ आवाज़ से।</p>
+    <p class="hero-en" lang="en">A night co-driver for solo truck drivers. It talks to him through the night, notices when his answers slow down, and gets him to stop at the next dhaba.</p>
     <button id="startBtn" class="primary" type="button">शुरू करो</button>
+    <button id="demoDriverBtn" class="link-btn" type="button" hidden lang="en">Demo driver: राजू · Nagpur → Hyderabad</button>
     <button id="newTripBtn" class="link-btn" type="button" hidden>नया सफ़र</button>
-    <p class="fine" lang="en">Chrome · allow microphone · keep this tab open</p>
+    <p id="startNote" class="fine" lang="en">Chrome · allow microphone · keep this tab open</p>
   </section>
 
   <section id="screenError" class="screen screen-error" hidden>
@@ -56,42 +58,67 @@
 
   <!-- Live: setup + driving. The screen only confirms what was said. -->
   <section id="screenLive" class="screen screen-live" hidden>
-    <div class="gauge" id="gauge" data-level="steady" data-state="idle">
-      <svg class="gauge-ticks" viewBox="0 0 200 200" aria-hidden="true">
-        <circle cx="100" cy="100" r="92" class="tick-ring"/>
-        <circle cx="100" cy="100" r="92" class="tick-progress" id="tickProgress"/>
-      </svg>
-      <div class="mic-ring" id="micRing" aria-hidden="true"></div>
-      <div class="dot" aria-hidden="true"></div>
-      <div class="gauge-label">
-        <span id="levelWord" class="level-word"></span>
-        <span id="stateWord" class="state-word">—</span>
+    <div class="lanes" aria-hidden="true"><i></i><i></i></div>
+    <div class="live-main">
+      <div class="cluster" id="gauge" data-level="setup" data-state="idle">
+        <svg class="dial" viewBox="0 0 240 240" aria-hidden="true">
+          <circle class="halo" cx="120" cy="124" r="113"/>
+          <g id="dialZones"></g>
+          <g id="dialTicks"></g>
+          <path id="arcFill" class="arc-fill" pathLength="100"/>
+          <g class="think-sweep"><path id="sweepArc" class="sweep"/></g>
+          <g class="speak-waves">
+            <path d="M101 88 A 27 27 0 0 1 139 88"/><path d="M93 77 A 40 40 0 0 1 147 77"/><path d="M85 66 A 53 53 0 0 1 155 66"/>
+          </g>
+          <circle id="micRing" class="mic-ring" cx="120" cy="124" r="24"/>
+          <g id="needle" class="needle"><path d="M120 124 L116.5 120 L120 44 L123.5 120 Z"/></g>
+          <circle class="hub" cx="120" cy="124" r="10"/>
+        </svg>
+        <div class="readout"><span id="scoreNum" class="odo" aria-label="last score">---</span></div>
       </div>
+      <p id="levelWord" class="level-plate" aria-live="polite"></p>
+      <p id="statePill" class="state-pill" data-state="idle" aria-live="polite">
+        <span class="state-icon" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span id="stateWord">—</span>
+      </p>
+
+      <div id="nextSign" class="hw-sign" hidden>
+        <span class="hw-arrow" aria-hidden="true"></span>
+        <span id="signName" class="hw-name"></span>
+        <span id="signKm" class="hw-km"></span>
+        <small lang="en">sample stop</small>
+      </div>
+
+      <p id="caption" class="caption" aria-live="assertive" aria-atomic="true"></p>
+      <p id="heard" class="heard" aria-live="polite"></p>
+      <p id="confirmValue" class="confirm-value" hidden></p>
+      <p id="consentEn" class="consent-en" lang="en" hidden></p>
+
+      <div id="scoreCard" class="score-card" hidden aria-live="polite">
+        <p id="scoreReason" class="score-reason"></p>
+        <div id="scoreBars" class="score-bars">
+          <div class="sbar" data-k="latency"><span>latency</span><i><b></b></i><em></em></div>
+          <div class="sbar" data-k="pace"><span>pace</span><i><b></b></i><em></em></div>
+          <div class="sbar" data-k="pauses"><span>pauses</span><i><b></b></i><em></em></div>
+          <div class="sbar" data-k="loudness"><span>loudness</span><i><b></b></i><em></em></div>
+          <div class="sbar" data-k="answered"><span>answered</span><i><b></b></i><em></em></div>
+        </div>
+        <p id="scoreText" class="score-text" lang="en"></p>
+      </div>
+
+      <footer class="next" id="nextRow" hidden>
+        <span id="nextLabel" class="next-label">अगला सवाल</span>
+        <span id="nextCountdown" class="next-count">—</span>
+        <div class="lane-progress" aria-hidden="true"><b id="laneFill"></b></div>
+      </footer>
     </div>
 
-    <p id="caption" class="caption" aria-live="assertive" aria-atomic="true"></p>
-    <p id="heard" class="heard" aria-live="polite"></p>
-    <p id="confirmValue" class="confirm-value" hidden></p>
-    <p id="consentEn" class="consent-en" lang="en" hidden></p>
-
-    <div id="scoreCard" class="score-card" hidden aria-live="polite">
-      <p id="scoreReason" class="score-reason"></p>
-      <div class="score-num"><span id="scoreNum">0</span><small>/100</small></div>
-      <div class="score-bars">
-        <div class="sbar"><span>latency</span><i><b id="barLatency"></b></i></div>
-        <div class="sbar"><span>pace</span><i><b id="barPace"></b></i></div>
-        <div class="sbar"><span>pauses</span><i><b id="barPauses"></b></i></div>
-        <div class="sbar"><span>loudness</span><i><b id="barLoudness"></b></i></div>
-        <div class="sbar"><span>answered</span><i><b id="barAnswered"></b></i></div>
-      </div>
-      <p id="scoreText" class="score-text" lang="en"></p>
-    </div>
-
-    <footer class="next" id="nextRow" hidden>
-      <span id="nextLabel" class="next-label">अगला सवाल</span>
-      <span id="nextCountdown" class="next-count">—</span>
-      <div class="lane-progress" aria-hidden="true"><b id="laneFill"></b></div>
-    </footer>
+    <aside class="live-side" aria-label="Live check-ins" lang="en">
+      <h2>Check-ins</h2>
+      <svg id="spark" class="spark" viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <ol id="liveList" class="live-list"><li class="empty">Scores appear here as he answers.</li></ol>
+      <p id="liveBase" class="live-base"></p>
+    </aside>
   </section>
 </main>
 
@@ -100,7 +127,8 @@
   <div class="alarm-pulse" aria-hidden="true"></div>
   <h2 id="alarmTitle" class="alarm-title">अगले ढाबे पे रुको</h2>
   <p id="alarmSay" class="alarm-say">बोलो: मैं ठीक हूँ</p>
-  <p id="alarmEscalate" class="alarm-escalate" lang="en"></p>
+  <div class="alarm-mic" aria-hidden="true"><b id="alarmMicRing"></b><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
+  <p id="alarmEscalate" class="alarm-escalate"><span id="alarmEscHi"></span><small id="alarmEscEn" lang="en"></small></p>
   <div id="alarmContact" class="alarm-contact" hidden>
     <p id="alarmSmsStatus" class="sms-status" lang="en"></p>
     <div class="contact-links">

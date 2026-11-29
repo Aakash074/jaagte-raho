@@ -101,6 +101,10 @@ test('breakdown text names every signal', () => {
   assert.match(t, /latency 3\.9 s/);
   assert.match(t, /pace 64% of start/);
   assert.match(t, /answered: yes/);
+  // unmeasured signals are left out, never printed as "-"
+  const short = { ...normal, words: 1, peaksPerSec: null, loudness: null, pauseRatio: null };
+  const t2 = breakdownText(scoreReply(short, base), short);
+  assert.ok(!/pace|loudness|pauses| - /.test(t2), t2);
 });
 
 test('words per second guards tiny durations', () => {
