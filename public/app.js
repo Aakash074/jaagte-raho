@@ -102,14 +102,17 @@ function setLevel(level) {
   $('twiceChip').hidden = true; // the level word already says "slow twice in a row"
   const scoredDone = S.trip ? S.trip.log.filter((e) => e.kind !== 'calibration').length : 0;
   $('levelWord').textContent = U()[levelWordKey(level, { scoredDone, redTwice: S.trip?.redTwice })] || '';
-  $('levelSub').textContent = level === 'red' ? fill(U().stepDown, { n: stepsDown('red') }) : '';
+  const lastScored = S.trip ? [...S.trip.log].reverse().find((e) => e.kind !== 'calibration' || e.missed) : null;
+  // after red, a good answer steps down to amber: say it is improving instead of a bare 100 under an amber word
+  $('levelSub').textContent = level === 'red' ? fill(U().stepDown, { n: stepsDown('red') })
+    : level === 'amber' && lastScored && !lastScored.missed && lastScored.band === 'steady' ? U().recovering : '';
   // at level red the level wins over the band: red digits and a red arc (amber / steady keep the band)
   const tone = dialTone(level, null) || g.dataset.band || null;
   if (tone && tone !== S.arcTone) { S.arcTone = tone; dial?.recolor(levelColor(tone)); }
   // steady and amber are already named by the bright zone word on the dial: keep the level word for screen readers only
   dial?.setActiveZone(level === 'red' ? 0 : level === 'amber' ? 1 : level === 'steady' ? 2 : -1);
   if (level === 'paused') $('levelWord').textContent = '';
-  $('dialWord').textContent = level === 'paused' ? '' : U().alertLabel;
+  $('dialWord').textContent = level === 'paused' ? '' : level === 'calibrating' ? U().baselineLabel : U().alertLabel;
   document.querySelector('meta[name="theme-color"]').content = level === 'red' ? '#1A0705' : '#0B0F14';
 }
 const refreshLevel = () => setLevel(displayLevel());
@@ -406,7 +409,7 @@ async function runSetup() {
 async function demoDriver() {
   const r = S.stops.routes[0];
   S.profile = { name: S.data.demoName[S.lang], contact: '9876543210', lang: S.lang, routeId: r.id, routeLabel: r.label[S.lang], routeEn: r.label.en, consentAt: new Date().toISOString(), demoPreset: true };
-  $('consentEn').textContent = U().demoConsent;
+  $('consentEn').textContent = fill(U().demoConsent, { name: S.profile.name });
   $('consentEn').classList.add('flash-line');
   $('consentEn').hidden = false;
   showConfirm(`${S.profile.name} · ${r.label[S.lang]}`);
@@ -448,6 +451,21 @@ const route = () => {
   if (routeCache?.key !== key) routeCache = { key, r: orientRoute(base, S.profile.routeReversed) };
   return routeCache.r;
 };
+// km along the route: the truck is parked during a chai break, so paused time does not count
+function tripKm(now = Date.now()) {
+  const tr = S.trip;
+  if (!tr) return 0;
+  const paused = (tr.pausedMs || 0) + (tr.pausedUntil && tr.pauseStart ? Math.max(0, Math.min(now, tr.pausedUntil) - tr.pauseStart) : 0);
+  return kmTravelled(Math.max(0, now - tr.startedAt - paused), T());
+}
+// The stop that was spoken stays on every surface (sign, alarm plate, "nearest dhaba") until it is passed
+function currentStop() {
+  const km = tripKm();
+  if (S.heldStop && S.heldStop.km > km + 0.5) return S.heldStop;
+  const s = nextStop(route(), km);
+  if (S.heldStop) { S.heldStop = s; if (S.trip?.alarm) fillAlarmSign(s); }
+  return s;
+}
 const persist = () => { if (S.trip) store.set('jr.trip', { trip: S.trip, profile: S.profile }); };
 
 function event(type, data = {}) {
@@ -511,6 +529,7 @@ async function driveLoop() {
     if (tr.alarm) { await alarmTick(); continue; }
     if (tr.pausedUntil) {
       if (now < tr.pausedUntil) { await idle(Math.min(tr.pausedUntil - now, 8000), ['help']); continue; } // on a break: only help is heard
+      tr.pausedMs = (tr.pausedMs || 0) + Math.max(0, tr.pausedUntil - (tr.pauseStart || tr.pausedUntil)); tr.pauseStart = 0;
       tr.pausedUntil = 0; tr.lastBreakAt = now; tr.forceAt = now + 1500;
       if (tr.level === 'red') { tr.level = 'amber'; tr.midStreak = 0; tr.redTwice = false; } // a confirmed rest steps red down
       { const last = [...tr.log].reverse().find((e) => e.kind !== 'calibration' || e.missed); if (last) { setBand(last.score); setDial(last.score); } else setDial(null, '---'); }
@@ -520,7 +539,7 @@ async function driveLoop() {
     }
     if (tr.calibDone >= 2 && !tr.forceAt && now >= breakDueAt()) {
       tr.lastBreakAt = now;
-      const stop = nextStop(route(), kmTravelled(now - tr.startedAt, T()));
+      const stop = nextStop(route(), tripKm(now));
       event('break-reminder', { stop: stop ? `${stop.name.en} in ${stop.distanceKm} km (sample)` : null });
       await say(stop ? fill(L().breakReminderStop, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : L().breakReminder);
       continue;
@@ -553,6 +572,8 @@ async function handleCommand(text, allowed, opts = {}) {
     const yn = await askConfirm('break');
     if (yn !== 'yes') { event('break-declined'); await say(L().breakNotNow); persist(); return true; }
     tr.pausedUntil = Date.now() + T().chaiBreak;
+    tr.pauseStart = Date.now();
+    setHeard('');
     tr.lastBreakAt = Date.now();
     hideScore();
     refreshLevel();
@@ -597,7 +618,7 @@ async function runCheckinInner() {
   tr.forceAt = 0;
   hideScore();
   const levelBefore = tr.level;
-  const km = kmTravelled(Date.now() - tr.startedAt, t);
+  const km = tripKm();
   const stop = nextStop(route(), km);
   S.heldStop = stop; // the sign holds this exact stop and km while the question is open
   const stopName = stop && (stop.name[S.lang] || stop.name.en);
@@ -757,7 +778,7 @@ async function raiseAlarm(reason) {
   renderEsc();
   showAlarm(true);
   // Spoken for every alarm: "अब रुकना है। अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ, बीस मिनट सो लो।"
-  const stop = S.heldStop || nextStop(route(), kmTravelled(Date.now() - tr.startedAt, t));
+  const stop = S.heldStop ? currentStop() : nextStop(route(), tripKm());
   S.heldStop = stop; // held until the alarm ends
   fillAlarmSign(stop);
   if (!navigator.onLine || S.offline) { S.esc = { state: 'offline' }; renderEsc(); }
@@ -846,7 +867,7 @@ async function escalate(reason, alertId) {
   if (!(S.profile.demoPreset && !S.demoContact)) { S.esc = { state: 'sending' }; renderEsc(); }
   const body = {
     alertId, tripId: tr.id, name: name(), contact: S.profile.contact, reason, demo: Boolean(S.profile.demoPreset),
-    route: clampRoute(S.profile.routeEn || ''), km: Math.round(kmTravelled(Date.now() - tr.startedAt, T())), time: Date.now(),
+    route: clampRoute(S.profile.routeEn || ''), km: Math.round(tripKm()), time: Date.now(),
   };
   let out;
   try {
@@ -911,7 +932,7 @@ function showAlarm(on) {
 function showNearest() {
   const tr = S.trip;
   if (!tr) return;
-  const stop = nextStop(route(), kmTravelled(Date.now() - tr.startedAt, T()));
+  const stop = currentStop(); // the same stop and km as the alarm plate
   const info = $('alarmStopInfo');
   info.textContent = stop ? fill(L().redDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : L().amberNoStop;
   info.hidden = false;
@@ -939,7 +960,7 @@ deskMQ.addEventListener?.('change', placeTrend);
 function syncSceneMode() {
   if (!scene) return;
   const theme = document.documentElement.dataset.theme;
-  const mode = S.trip?.alarm ? 'alarm' : theme === 'dim' ? 'dim' : S.trip && S.phase === 'trip' && S.trip.calibDone >= 2 ? 'drive' : 'idle';
+  const mode = S.trip?.alarm ? 'alarm' : theme === 'dim' ? 'dim' : S.trip && S.phase === 'trip' && S.trip.calibDone >= 2 && !S.trip.pausedUntil ? 'drive' : 'idle';
   if (mode !== S.sceneMode) { S.sceneMode = mode; scene.setMode(mode); }
 }
 const SCENERY = ['on', 'still', 'off'];
@@ -962,7 +983,7 @@ function toast(text) {
 const THEMES = ['night', 'dim', 'day'];
 const THEME_ICON = {
   night: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
-  dim: 'M12 3a9 9 0 1 0 0 18Zm0 2v14a7 7 0 0 0 0-14Z',
+  dim: 'M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20Zm0 2a8 8 0 0 1 0 16Z',
   day: 'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10ZM11 1h2v3h-2ZM11 20h2v3h-2ZM1 11h3v2H1ZM20 11h3v2h-3ZM4.2 5.6l1.4-1.4 2.1 2.1-1.4 1.4ZM16.3 17.7l1.4-1.4 2.1 2.1-1.4 1.4ZM4.2 18.4l2.1-2.1 1.4 1.4-2.1 2.1ZM16.3 6.3l2.1-2.1 1.4 1.4-2.1 2.1Z',
 };
 function setTheme(t) {
@@ -1005,7 +1026,7 @@ function showScore(e) {
   if (calibrating) {
     // a baseline sample is not a score: no number, no bars
     const n = Math.min(2, S.trip.calibDone);
-    dial?.set(n * 50, levelColor('setup'), { reveal: true }); // progress, not a score: neutral colour, half then full
+    dial?.set(n * 50, getComputedStyle(document.documentElement).getPropertyValue('--text-3').trim(), { reveal: true }); // progress, not a score: neutral grey
     renderOdo(fill(U().baselineN, { n }));
     return;
   }
@@ -1250,8 +1271,8 @@ function renderLogHeaders() {
 }
 function renderSign(tr) {
   const r = route();
-  const km = kmTravelled(Date.now() - tr.startedAt, T());
-  const stop = S.phase === 'trip' ? (S.heldStop || nextStop(r, km)) : null;
+  const km = tripKm();
+  const stop = S.phase === 'trip' ? (S.heldStop ? currentStop() : nextStop(r, km)) : null;
   const sign = $('nextSign');
   sign.hidden = !stop;
   $('routeCard').hidden = !stop;
@@ -1325,6 +1346,7 @@ function renderTick() {
   if (live) remaining = 0;
   if (tr.pausedUntil && S.voiceState !== 'speaking' && S.voiceState !== 'listening' && remaining > 0) $('caption').textContent = fill(U().breakCaption, { t: mmss(remaining) });
   $('nextRow').classList.toggle('paused', Boolean(tr.pausedUntil));
+  $('nextRow').classList.toggle('asking', Boolean(S.inCheckin && !tr.pausedUntil));
   const k = Math.max(0, Math.min(1, 1 - remaining / span));
   $('laneFill').style.clipPath = `inset(0 ${((1 - k) * 100).toFixed(1)}% 0 0)`;
   $('nextRow').classList.toggle('calib', tr.calibDone < 2 && !tr.pausedUntil);
@@ -1477,6 +1499,7 @@ function setLang(lang) {
   if (S.trip) { refreshLevel(); event('language', { lang }); persist(); }
   else if (S.phase === 'setup' || S.phase === 'ready') refreshLevel();
   setVoiceState(S.voiceState || 'idle'); // orb state word in the new language
+  setHeard('');
   if (S.captionRe) { const re = S.captionRe; try { setCaption(re()); S.captionRe = re; } catch { /* line no longer applies */ } }
   renderLogHeaders();
   banner('voice');

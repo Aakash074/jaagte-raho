@@ -53,7 +53,8 @@ const REASON_TEXT = {
   help: 'ne madad maangi / asked for help',
 };
 
-const clean = (s, n) => String(s || '').replace(/[^\p{L}\p{N} ()→\-.,]/gu, '').slice(0, n);
+// \p{M} keeps Indic vowel signs and viramas (राजू, ਰਾਜੂ, ராஜு); ZWJ/ZWNJ keep conjunct shaping
+const clean = (s, n) => [...String(s || '').replace(/[^\p{L}\p{M}\p{N}\u200C\u200D ()→\-.,]/gu, '')].slice(0, n).join('');
 
 // at most 60 characters of route, cut at a word boundary with an ellipsis
 const cutRoute = (r) => { const cp = [...r]; if (cp.length <= 60) return r; const cut = cp.slice(0, 59).join(''); return (cut.replace(/\s+\S*$/, '') || cut) + '…'; };

@@ -50,7 +50,7 @@ test('P1: desktop caption gets 36ch and 3 lines', () => {
 
 test('sign km uses the same rounding as the spoken km, frozen during a check-in', () => {
   assert.match(app, /const txt = `\$\{stop\.distanceKm\} km`;/);
-  assert.match(app, /S\.heldStop \|\| nextStop\(r, km\)/); // r7: the sign holds the exact spoken stop
+  assert.match(app, /S\.heldStop \? currentStop\(\) : nextStop\(r, km\)/); // the sign holds the exact spoken stop
   assert.doesNotMatch(app, /\* 2\) \/ 2/);
   const r = { stops: [{ km: 40 }] };
   assert.equal(nextStop(r, 21.6).distanceKm, 18); // what both the sign and the voice say
@@ -72,7 +72,7 @@ test('r7 P1-2: the sign holds the exact stop that was spoken (check-in and alarm
   const inner = app.slice(app.indexOf('async function runCheckinInner'), app.indexOf('async function runCheckinInner') + 900);
   assert.ok(inner.indexOf('S.heldStop = stop;') > 0 && inner.indexOf('S.heldStop = stop;') < inner.indexOf('pickQuestion'), 'held before anything is spoken');
   const alarm = app.slice(app.indexOf('async function raiseAlarm'), app.indexOf('async function alarmTick'));
-  assert.match(alarm, /const stop = S\.heldStop \|\| nextStop/); // the alarm speaks the same stop the sign shows
+  assert.match(alarm, /const stop = S\.heldStop \? currentStop\(\) : nextStop/); // the alarm speaks the same stop the sign shows
   assert.match(alarm, /fillAlarmSign\(stop\)/);
   assert.match(app, /if \(!S\.trip\?\.alarm\) S\.heldStop = null;/);
   // the spoken km and the sign km are the same number for the same held stop

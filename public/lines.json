@@ -509,7 +509,7 @@
    "routeKnown": "{route}. I've got some dhabas on this route.",
    "routeUnknown": "Okay, {route}.",
    "setupDone": "{name} bhai, all set. When you are ready, say: start.",
-   "tripStart": "Let's go, {name} bhai, I'm with you. First, two quick chats, so I get used to how you talk.",
+   "tripStart": "Let's go, {name} bhai. Two quick chats first.",
    "calibDone": "Good. We'll keep chatting now and then.",
    "ack": [
     "Okay.",
@@ -578,7 +578,7 @@
    "routeKnown": "{route}। इस रूट के कुछ ढाबे मेरे पास हैं।",
    "routeUnknown": "ठीक है, {route}।",
    "setupDone": "{name} भाई, सब तैयार। चलना हो तो बोलो: चलो।",
-   "tripStart": "चलो {name} भाई, मैं साथ हूँ। पहले दो बातें करते हैं, ताकि आपके बोलने का अंदाज़ समझ लूँ।",
+   "tripStart": "चलो {name} भाई। पहले दो छोटी बातें।",
    "calibDone": "बढ़िया। अब बीच-बीच में गपशप चलती रहेगी।",
    "ack": [
     "अच्छा।",
@@ -649,7 +649,7 @@
    "routeKnown": "{route}। ਇਸ ਰੂਟ ਦੇ ਕੁਝ ਢਾਬੇ ਮੇਰੇ ਕੋਲ ਨੇ।",
    "routeUnknown": "ਠੀਕ ਹੈ, {route}।",
    "setupDone": "{name} ਵੀਰੇ, ਸਭ ਤਿਆਰ। ਚੱਲਣਾ ਹੋਵੇ ਤਾਂ ਬੋਲੋ: ਚੱਲੋ।",
-   "tripStart": "ਚੱਲੋ {name} ਵੀਰੇ, ਮੈਂ ਨਾਲ ਹਾਂ। ਪਹਿਲਾਂ ਦੋ ਗੱਲਾਂ ਕਰਦੇ ਹਾਂ, ਤੁਹਾਡੇ ਬੋਲਣ ਦਾ ਅੰਦਾਜ਼ ਸਮਝਣ ਲਈ।",
+   "tripStart": "ਚੱਲੋ {name} ਵੀਰੇ। ਪਹਿਲਾਂ ਦੋ ਛੋਟੀਆਂ ਗੱਲਾਂ।",
    "calibDone": "ਵਧੀਆ। ਹੁਣ ਵਿੱਚ-ਵਿੱਚ ਗੱਲਾਂ ਚੱਲਦੀਆਂ ਰਹਿਣਗੀਆਂ।",
    "ack": [
     "ਅੱਛਾ ਜੀ।",
@@ -719,7 +719,7 @@
    "routeKnown": "{route}. வழியில இருக்கற சில லாரி ஹோட்டல் என்கிட்ட இருக்கு.",
    "routeUnknown": "சரி, {route}.",
    "setupDone": "{name} அண்ணா, எல்லாம் ரெடி. கிளம்பணும்னா சொல்லுங்க: போலாம்.",
-   "tripStart": "சரி {name} அண்ணா, கிளம்பலாம். நான் கூடவே இருக்கேன். நீங்க எப்படி பேசுவீங்கன்னு தெரிஞ்சுக்க, முதல்ல கொஞ்சம் பேசலாம்.",
+   "tripStart": "போலாம் {name} அண்ணா. முதல்ல ரெண்டு சின்ன பேச்சு.",
    "calibDone": "சூப்பர். இனி அப்பப்போ பேசிட்டே போலாம்.",
    "ack": [
     "ஓ, அப்படியா.",
@@ -870,7 +870,7 @@
    "backIn": "Back in",
    "minLeft": "{n} min left",
    "baseSummary": "Start-of-trip: {n} answers · first word in {lat} s",
-   "demoConsent": "Demo: consent skipped",
+   "demoConsent": "Demo driver: {name} · sample route",
    "scenery_on": "Scenery: on",
    "scenery_still": "Scenery: paused",
    "scenery_off": "Scenery: off",
@@ -945,7 +945,9 @@
      "Something went wrong",
      "Something went wrong. Tap retry; your trip is saved."
     ]
-   }
+   },
+   "recovering": "Improving — one more good answer clears this",
+   "baselineLabel": "Baseline"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1038,7 +1040,7 @@
    "backIn": "वापसी",
    "minLeft": "{n} मिनट बाकी",
    "baseSummary": "सफ़र की शुरुआत: {n} जवाब · पहला शब्द {lat} सेकंड में",
-   "demoConsent": "डेमो: सहमति वाला सवाल छोड़ा",
+   "demoConsent": "डेमो ड्राइवर: {name} · नमूना रूट",
    "scenery_on": "नज़ारा: चालू",
    "scenery_still": "नज़ारा: रुका हुआ",
    "scenery_off": "नज़ारा: बंद",
@@ -1113,7 +1115,9 @@
      "कुछ गड़बड़ हुई",
      "कुछ गड़बड़ हुई। दोबारा कोशिश दबाओ; आपका सफ़र सेव है।"
     ]
-   }
+   },
+   "recovering": "सुधर रहा है — एक और अच्छा जवाब, फिर ये हट जाएगा",
+   "baselineLabel": "शुरुआत"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1206,7 +1210,7 @@
    "backIn": "ਵਾਪਸੀ",
    "minLeft": "{n} ਮਿੰਟ ਬਾਕੀ",
    "baseSummary": "ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: {n} ਜਵਾਬ · ਪਹਿਲਾ ਸ਼ਬਦ {lat} ਸਕਿੰਟ ਵਿੱਚ",
-   "demoConsent": "ਡੈਮੋ: ਸਹਿਮਤੀ ਵਾਲਾ ਸਵਾਲ ਛੱਡਿਆ",
+   "demoConsent": "ਡੈਮੋ ਡਰਾਈਵਰ: {name} · ਨਮੂਨਾ ਰੂਟ",
    "scenery_on": "ਨਜ਼ਾਰਾ: ਚਾਲੂ",
    "scenery_still": "ਨਜ਼ਾਰਾ: ਰੁਕਿਆ",
    "scenery_off": "ਨਜ਼ਾਰਾ: ਬੰਦ",
@@ -1281,7 +1285,9 @@
      "ਕੁਝ ਗੜਬੜ ਹੋ ਗਈ",
      "ਕੁਝ ਗੜਬੜ ਹੋ ਗਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ; ਤੁਹਾਡਾ ਸਫ਼ਰ ਸੇਵ ਹੈ।"
     ]
-   }
+   },
+   "recovering": "ਸੁਧਰ ਰਿਹਾ ਹੈ — ਇੱਕ ਹੋਰ ਵਧੀਆ ਜਵਾਬ, ਫਿਰ ਇਹ ਹਟ ਜਾਊ",
+   "baselineLabel": "ਸ਼ੁਰੂਆਤ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1374,7 +1380,7 @@
    "backIn": "திரும்ப",
    "minLeft": "இன்னும் {n} நிமிஷம்",
    "baseSummary": "பயண ஆரம்பம்: {n} பதில் · முதல் வார்த்தை {lat} விநாடியில",
-   "demoConsent": "டெமோ: சம்மதக் கேள்வி கேக்கல",
+   "demoConsent": "டெமோ டிரைவர்: {name} · மாதிரி ரூட்",
    "scenery_on": "காட்சி: ஆன்",
    "scenery_still": "காட்சி: அசையாம",
    "scenery_off": "காட்சி: ஆஃப்",
@@ -1449,7 +1455,9 @@
      "ஏதோ தப்பாயிடுச்சு",
      "ஏதோ தப்பாயிடுச்சு. மறுபடி முயற்சி அழுத்துங்க; உங்க பயணம் சேமிச்சிருக்கு."
     ]
-   }
+   },
+   "recovering": "சரியாகுது — இன்னும் ஒரு நல்ல பதில் வந்தா இது போயிடும்",
+   "baselineLabel": "ஆரம்பம்"
   }
  },
  "questions": {

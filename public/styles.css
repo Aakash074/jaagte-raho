@@ -746,3 +746,11 @@ body:not(.in-trip) .brand-tag { display: none !important; }
 }
 /* 320 start: keep the brand whole; scenery is a trip control */
 @media (max-width: 340px) { body:not(.in-trip) #sceneryBtn { display: none; } }
+
+/* r8 design */
+.next.asking { visibility: hidden; } /* no "Next question · Now" while the question is open */
+body:not(.in-trip) #langSelect { display: none; } /* the start screen has its own language picker */
+.lang-pick button[aria-checked="true"] { background: var(--surface-3); border-color: var(--lvl-warn); color: var(--text-1); } /* amber stays for Start */
+.alarm-contact { min-height: 0; }
+@media (max-height: 700px) { .alarm-contact { min-height: 0; } }
+.screen-live .caption:empty + .heard { margin-top: 0; }
