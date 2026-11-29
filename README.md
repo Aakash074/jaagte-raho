@@ -1,5 +1,16 @@
 # Jaagte Raho — With you to every stop.
 
+A voice check-in app for solo night truck drivers, in English, Hindi, Punjabi or Tamil. It chats through the night, notices when answers slow down compared with the start of the trip, and gets the driver to stop at the next dhaba. Voice only: no camera, no wearables.
+
+![Jaagte Raho demo](docs/demo.gif)
+
+**Video:** <YouTube link> · **Live (Chrome, SMS off):** <vercel URL> · **Theme:** Livelihoods & small business
+
+**Quickstart (one command):** `docker compose up --build`, then open **http://localhost:3000** in **Google Chrome** and tap **2-minute demo**.
+No keys or `.env` needed. **Status:** prototype; not yet tested with drivers.
+
+---
+
 **Theme: Livelihoods & small business** · Wispr Voice Bharat, Round 2
 
 Jaagte Raho is **a voice check-in app for solo night drivers**. It chats with a truck driver through the night in English, Hindi, Punjabi or Tamil, notices when his answers slow down compared with how he talked at the start of the trip, and gets him to stop at the next dhaba. After picking a language and one tap, everything is by voice. He never has to look at or touch the screen.
@@ -16,12 +27,12 @@ Jaagte Raho is **a voice check-in app for solo night drivers**. It chats with a 
 ## Run it (3 steps)
 
 1. `docker compose up --build`
-2. Open **http://localhost:3000/?demo=1** in **Google Chrome**. Demo timers turn minutes into seconds, and the **2-minute demo** link on the start screen skips setup (Raju, Nagpur → Hyderabad). Every reply is still live voice. Plain http://localhost:3000 uses real timers.
+2. Open **http://localhost:3000/?demo=1** in **Google Chrome**. Demo timers turn minutes into seconds, and the **2-minute demo** link on the start screen skips setup (Raju, Nagpur → Hyderabad). Every reply is processed live by the speech recogniser; nothing is scripted. Plain http://localhost:3000 uses real timers (the 2-minute demo button switches to demo timers for that visit).
 3. Pick a language (**English** is preselected; हिन्दी / ਪੰਜਾਬੀ / தமிழ்), tap **Start** and allow the microphone. From then on, just talk.
 
 The language is one setting for the screen, the speech recogniser (en-IN / hi-IN / pa-IN / ta-IN) and the spoken voice. It is remembered across refreshes and can be changed mid-trip from the selector in the top bar; the next line is spoken and heard in the new language.
 
-It starts with no `.env` and no keys. Without keys, SMS shows **"SMS key not set"** and offers call/SMS links instead.
+It starts with no `.env` and no keys (`docker-compose.yml` passes empty values, which mean "not set", and works on any Compose v2). Without keys, SMS shows **"SMS not set up"** and offers call/SMS links instead; the demo shows a preview of the SMS it would send.
 Chrome's speech recognition needs an internet connection. Without one, the app shows an offline banner.
 
 Without Docker: `node server.js` (Node 20+, no dependencies). Tests: `npm test`.
@@ -58,7 +69,7 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 - **Bands:** 75+ = "कोई बदलाव नहीं / no change noticed" (grey-blue). 40–74 = amber. Under 40 = red. A missed answer goes straight to red.
 - **Level rules:** from steady, a middle band goes amber and a low band goes red. In amber, a second middle band in a row goes red. Red steps back up one level per good answer.
-- **Timers.** **Demo mode** (`?demo=1` or the toggle in the log) turns minutes into seconds and tightens three timers so the whole story fits about 2 minutes (marked below). Real-mode values are unchanged. Every reply is still live voice.
+- **Timers.** **Demo mode** (`?demo=1` or the toggle in the log) turns minutes into seconds and tightens three timers so the whole story fits about 2 minutes (marked below). Real-mode values are unchanged. Every reply is processed live by the speech recogniser.
 
 | Timer | Real mode | Demo mode |
 |---|---|---|
@@ -99,7 +110,7 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 ## Environment variables (all optional)
 
-Copy `.env.example` to `.env` to enable real SMS through Twilio. `docker-compose.yml` loads `.env` only if it exists.
+Copy `.env.example` to `.env` to enable real SMS through Twilio. Compose reads `.env` automatically for variable interpolation; without it every value is empty, which means "not set".
 
 | Variable | Purpose |
 |---|---|

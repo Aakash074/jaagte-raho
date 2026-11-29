@@ -103,6 +103,7 @@ const NOT_OK_PHRASES = ['aankh lag', 'ankh lag', 'आंख लग', 'आँख 
   'not well', 'not feeling well', 'eyes closing', 'eyes are closing', 'கண்ணு சொக்கு', 'தலை சுத்து', 'so jaunga', 'so gaya', 'so raha', 'so jata', 'so leta', 'so jaun', 'सोना है', 'sona hai',
   "can't keep my eyes open", 'cannot keep my eyes open', 'can not keep my eyes open', "can't keep eyes open", 'cannot keep eyes open', "eyes won't stay open", 'eyes will not stay open',
   "can't stay awake", 'cannot stay awake', 'aankh khuli nahi reh rahi', 'aankhen khuli nahi reh rahi', 'आंख खुली नहीं रह रही', 'नींद रुक नहीं रही', 'neend ruk nahi rahi',
+  'ਅੱਖਾਂ ਬੰਦ ਹੋ', 'ਅੱਖ ਬੰਦ ਹੋ', 'ஓய்வு வேணும்', 'ஓய்வு வேண்டும்',
   'running on fumes', 'on fumes', 'knackered', 'dead tired', 'आंखें भारी', 'आंख भारी', 'aankhen bhaari', 'aankhein bhari', 'aankh bhaari', 'ਅੱਖਾਂ ਭਾਰੀ',
   'nodding off', 'nod off', 'nodded off', 'eyes are heavy', 'eyes heavy', 'heavy eyes', 'eyes feel heavy', 'eyes are getting heavy',
   'barely keep awake', 'barely stay awake', 'can barely keep awake', 'hardly keep awake', 'not feeling good', 'not feeling great', 'feel weak', 'feeling weak',
@@ -545,7 +546,8 @@ export function parseRoute(transcript) {
     const to = stripTail(parts.slice(1).join(' ')).replace(/(?:க்கு|ku)$/i, '').trim();
     if (from && to) return { ok: true, from, to, text: `${from} → ${to}` };
   }
-  return { ok: text.length >= 3, from: null, to: null, text: stripTail(text) };
+  // emoji or symbols only is not a route
+  return { ok: text.length >= 3 && /[\p{L}\p{N}]/u.test(text), from: null, to: null, text: stripTail(text) };
 }
 
 // Find a bundled route preset whose cities both appear in what he said.

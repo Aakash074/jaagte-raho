@@ -78,7 +78,8 @@ export function validateAlert(body, now = Date.now()) {
 export function alertText(a) {
   const d = new Date(a.time);
   const when = Number.isFinite(d.getTime()) ? d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) + ' IST' : '';
-  const route = a.route ? ` Route: ${cutRoute(clean(a.route, 200))}${Number.isFinite(a.km) ? `, approx km ${Math.round(a.km)}` : ''}.` : '';
+  const routeClean = cutRoute(clean(a.route, 200)).trim();
+  const route = /[\p{L}\p{N}]/u.test(routeClean) ? ` Route: ${routeClean}${Number.isFinite(a.km) ? `, approx km ${Math.round(a.km)}` : ''}.` : '';
   const why = REASON_TEXT[a.reason] || REASON_TEXT['no-answer'];
   const parts = [`Jaagte Raho: ${clean(typeof a.name === 'string' ? a.name : '', 30) || 'Driver'} ${why}.`, when && `${when}.`, route.trim(), `Please call ${clean(typeof a.name === 'string' ? a.name : '', 30) || 'the driver'} now / abhi phone karein.`];
   return parts.filter(Boolean).join(' ').slice(0, 320);

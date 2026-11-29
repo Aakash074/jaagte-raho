@@ -210,10 +210,12 @@ async function say(text, { loud = false, re = null } = {}) {
   setCaption(text);
   S.captionRe = re; // rebuilds this line in the current language on a switch
   setVoiceState('speaking');
+  const voiced = V.hasVoice(code());
+  if (!voiced && V.voicesReadyNow()) V.chime(); // no voice (pa/ta on desktop): a chime at the start of the line, not after it
   const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: loud ? 0.9 : 1 });
   if (!r.spoken && V.voicesReadyNow()) {
     banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
-    V.chime();
+    if (voiced) V.chime(); // a voice existed but failed: chime now
   }
   setVoiceState('idle');
   if (S.stopped) throw STOP;
@@ -513,6 +515,7 @@ async function resumeTrip(saved) {
     showAlarm(true);
     renderEsc();
     if (S.trip.alarm.escalated && (!S.esc || S.esc.state === 'sending')) escalate(S.trip.alarm.reason, S.trip.alarm.alertId);
+    else if (S.trip.alarm.escalated && (S.esc.pending || S.esc.state === 'offline')) retryPendingSms(); // queued offline before the refresh
     V.startAlarm({ rampSec: 4 });
   }
   else await say(fill(L().resumed, { name: name() }));
@@ -764,6 +767,8 @@ async function onMiss({ question, askedAt, calibrating, levelBefore }) {
 
 // ---------------------------------------------------------------- alarm + escalation
 // Beeps resume only while the alarm is still up and he has not tapped "I'm awake".
+// beeps pause under a real spoken line only; with no voice for the language they keep going
+const duck = () => { if (V.hasVoice(code())) V.stopAlarm(); };
 const alarmLive = () => Boolean(S.trip?.alarm && !S.trip.alarm.manual);
 function resumeBeeps(opts) { if (alarmLive()) V.startAlarm(opts); }
 async function raiseAlarm(reason) {
@@ -782,9 +787,10 @@ async function raiseAlarm(reason) {
   S.heldStop = stop; // held until the alarm ends
   fillAlarmSign(stop);
   if (!navigator.onLine || S.offline) { S.esc = { state: 'offline' }; renderEsc(); }
+  resumeBeeps({ rampSec: 10 }); // the first beep comes with the overlay, before the spoken warning (and without a voice)
   const warn = () => fill(L().redWarning, { name: name() }) + (stop ? ' ' + fill(L().redDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : '');
   await say(warn(), { loud: true, re: warn });
-  resumeBeeps({ rampSec: 10 });
+  if (!V.alarmOn()) resumeBeeps({ rampSec: 10 });
   persist();
 }
 
@@ -798,7 +804,7 @@ async function alarmTick() {
     escalate(a.reason, a.alertId); // UI only; the alarm keeps going
   }
   if (Date.now() >= a.nagAt) {
-    V.stopAlarm();
+    duck();
     await say(`${name()} ${hon()}! ${U().sayOk}`, { loud: true, re: () => `${name()} ${hon()}! ${U().sayOk}` }).catch((e) => { if (e !== STOP) throw e; });
     if (tr.alarm?.manual) return cancelAlarm('(tapped)');
     resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
@@ -813,7 +819,7 @@ async function alarmTick() {
   // that sounds like him also cancels; "नींद आ रही है" / "I am sleepy" keep the alarm and repeat the warning.
   const d = alarmDecision(r.transcript, S.data.commands);
   if (d === 'help') {
-    V.stopAlarm();
+    duck();
     if (!a.escalated) {
       a.escalated = true;
       if (alarmLive()) await say(fill(L().help, { name: name() }), { loud: true });
@@ -829,7 +835,7 @@ async function alarmTick() {
   if (d === 'cancel') { await cancelAlarm(r.transcript); return; }
   if (d === 'not-ok') {
     event('alarm-reply', { heard: r.transcript, kept: true });
-    V.stopAlarm();
+    duck();
     await say(fill(L().redWarning, { name: name() }), { loud: true, re: () => fill(L().redWarning, { name: name() }) }); // beeps ducked while speaking
     if (tr.alarm?.manual) return cancelAlarm('(tapped)');
     resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
@@ -876,6 +882,8 @@ async function escalate(reason, alertId) {
   } catch {
     out = !navigator.onLine || S.offline ? { state: 'offline', reason: 'No internet' } : { state: 'failed', reason: 'Could not reach the app server' };
   }
+  // a send that failed for a network reason (app server or Twilio unreachable) stays pending: retried with the same id
+  if (out.state === 'offline' || (out.state === 'failed' && /network|reach/i.test(out.reason || ''))) out.pending = true;
   S.esc = { ...out, at: Date.now() };
   if (tr.alarm) { tr.alarm.esc = S.esc; persist(); }
   event('sms', { reason, state: out.state, detail: out.reason || null, sidLast4: out.sidLast4 || null, duplicate: Boolean(out.duplicate) });
@@ -1093,7 +1101,7 @@ function renderProfileMeta() {
   const p = S.profile;
   const b = S.trip?.baseline;
   $('logMeta').textContent = [
-    p ? `${p.name} · ${p.routeEn || p.routeLabel || 'route not set'} · contact ${maskPhone(p.contact)}` : 'Not set up yet',
+    p ? `${p.name} · ${p.routeEn || p.routeLabel || 'route not set'} · contact ${p.demoPreset ? 'demo contact' : maskPhone(p.contact)}` : 'Not set up yet',
     b ? `baseline: latency ${(b.latencyMs / 1000).toFixed(1)} s, ${b.wps} words/s` : 'baseline: after 2 calibration answers',
     `SMS: ${S.sms}`,
     S.demo ? 'demo timers (1 min = 1 s)' : 'real timers',
@@ -1206,7 +1214,7 @@ function exportJson() {
     app: 'Jaagte Raho', exportedAt: new Date().toISOString(),
     measures: 'how quickly and fluently the driver answers vs their own start-of-trip baseline',
     demo: S.demo, timings: T(),
-    driver: p ? { name: p.name, lang: p.lang, route: p.routeEn || p.routeLabel, contact: maskPhone(p.contact), consentAt: p.consentAt } : null,
+    driver: p ? { name: p.name, lang: p.lang, route: p.routeEn || p.routeLabel, contact: p.demoPreset ? 'demo contact' : maskPhone(p.contact), consentAt: p.consentAt } : null,
     trip: tr ? { id: tr.id, startedAt: new Date(tr.startedAt).toISOString(), level: tr.level, baseline: tr.baseline } : null,
     checkins: tr?.log || [], events: tr?.events || [],
   };
@@ -1358,6 +1366,7 @@ function renderTick() {
     if (age > 20 && !a.fast && !a.manual) { a.fast = true; $('alarm').style.setProperty('--alarm-period', '0.667s'); resumeBeeps({ rampSec: 1, hz: 1.5 }); }
     if (!a.fast) $('alarm').style.setProperty('--alarm-period', '1s');
     if (now - (S.lastBuzz || 0) > 1000) { S.lastBuzz = now; navigator.vibrate?.([400, 600]); }
+    if (S.esc?.pending && now - (S.esc.at || 0) > 15000) retryPendingSms();
     // the SMS timer runs on the wall clock, independent of listening or confirms
     if (!a.escalated && now >= a.escalateAt) { a.escalated = true; persist(); escalate(a.reason, a.alertId); }
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
@@ -1405,15 +1414,24 @@ function goOffline(why) {
   // the "I'll hold the questions" line is only said when no question is open (an open question finishes its ladder)
   if (S.trip && !S.trip.alarm && !S.inCheckin && !S.saidOfflineTrip) { S.saidOfflineTrip = true; V.cancelSpeech(); say(L().offlinePause).catch(() => {}); }
 }
+// An SMS that came due offline, or failed for a network reason, goes again (same alert id; the server never
+// double-sends). Called on 'online', on resume after a refresh, and every 15 s from the tick while pending.
+function retryPendingSms() {
+  const a = S.trip?.alarm;
+  if (!a || !a.escalated || !navigator.onLine || S.smsRetrying) return;
+  if (!(S.esc?.pending || S.esc?.state === 'offline')) return;
+  S.smsRetrying = true;
+  escalate(a.reason, a.alertId).finally(() => { S.smsRetrying = false; });
+}
 function goOnline() {
-  if (!S.offline) return banner('net');
+  if (!S.offline) { banner('net'); retryPendingSms(); return; }
   S.offline = false; S.saidOfflineTrip = false; S.onlineAt = Date.now() + 4000;
   banner('net');
   if (S.trip) event('online');
   // an SMS that came due while offline goes now (same alert id: the server never double-sends)
+  retryPendingSms();
   const a = S.trip?.alarm;
-  if (a && a.escalated && S.esc?.state === 'offline') escalate(a.reason, a.alertId);
-  else if (a && !a.escalated && S.esc?.state === 'offline') { S.esc = null; renderEsc(); }
+  if (a && !a.escalated && S.esc?.state === 'offline') { S.esc = null; renderEsc(); }
 }
 function offlineHold(now) {
   if (S.offline && navigator.onLine) goOnline(); // missed 'online' event
@@ -1499,6 +1517,7 @@ function setLang(lang) {
   applyTexts();
   if (S.trip) { refreshLevel(); event('language', { lang }); persist(); }
   else if (S.phase === 'setup' || S.phase === 'ready') refreshLevel();
+  if (S.trip?.alarm && S.heldStop) fillAlarmSign(S.heldStop); // the alarm plate in the new language
   setVoiceState(S.voiceState || 'idle'); // orb state word in the new language
   setHeard('');
   if (S.captionRe) { const re = S.captionRe; try { setCaption(re()); S.captionRe = re; } catch { /* line no longer applies */ } }
@@ -1508,7 +1527,9 @@ function setLang(lang) {
 }
 
 function bootStartScreen() {
-  const saved = store.get('jr.trip');
+  let saved = store.get('jr.trip');
+  // a demo trip that was never ended is not offered on a plain visit (wrong driver, real timers): drop it silently
+  if (saved?.profile?.demoPreset && !S.demo) { store.del('jr.trip'); saved = null; }
   const resumable = saved?.trip && saved?.profile && Date.now() - saved.trip.startedAt < 24 * 3600 * 1000;
   S.resumable = Boolean(resumable);
   applyTexts();

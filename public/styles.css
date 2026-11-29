@@ -757,3 +757,6 @@ body:not(.in-trip) #langSelect { display: none; } /* the start screen has its ow
 
 /* the Chrome note is visible on every layout (small, one line where it fits) */
 @media (max-width: 420px) { .screen-start #startNote { display: block; font-size: 11px; margin: -4px 0 0; line-height: 1.2; } }
+
+/* r8 bug-bash: the alarm plate never collapses (320 px Tamil) */
+.nh-alarm { flex-shrink: 0; }

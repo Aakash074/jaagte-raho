@@ -251,7 +251,7 @@ export function startAlarm({ rampSec = 10, hz = 1 } = {}) {
   const ctx = audioContext();
   const t0 = ctx.currentTime;
   let i = 0;
-  alarmTimer = setInterval(() => {
+  const beep = () => {
     const now = ctx.currentTime;
     const loud = Math.min(1, 0.15 + (now - t0) / rampSec);
     const osc = ctx.createOscillator();
@@ -263,7 +263,9 @@ export function startAlarm({ rampSec = 10, hz = 1 } = {}) {
     g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
     osc.connect(g).connect(ctx.destination);
     osc.start(now); osc.stop(now + 0.35);
-  }, Math.round(1000 / Math.min(1.5, hz))); // 1 Hz in sync with the visual pulse; gaps let a reply be heard
+  };
+  beep(); // the first beep now, not one period later
+  alarmTimer = setInterval(beep, Math.round(1000 / Math.min(1.5, hz))); // 1 Hz in sync with the visual pulse; gaps let a reply be heard
 }
 export function stopAlarm() { if (alarmTimer) clearInterval(alarmTimer); alarmTimer = null; }
 export const alarmOn = () => Boolean(alarmTimer);

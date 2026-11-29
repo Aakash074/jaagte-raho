@@ -3,8 +3,12 @@ services:
     build: .
     ports:
       - "3000:3000"
-    # Optional. Without a .env the app still starts and shows "SMS key not set".
-    env_file:
-      - path: .env
-        required: false
+    # Works on every Compose v2, with or without a .env file: missing values become empty strings,
+    # and empty means "not set" (SMS shows "not set up", the demo shows its SMS preview).
+    environment:
+      - TWILIO_ACCOUNT_SID=${TWILIO_ACCOUNT_SID:-}
+      - TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN:-}
+      - TWILIO_FROM=${TWILIO_FROM:-}
+      - DEMO_CONTACT=${DEMO_CONTACT:-}
+      - PORT=3000
     restart: unless-stopped

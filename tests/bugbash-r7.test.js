@@ -33,8 +33,8 @@ test('P1-2: only navigator.onLine === false pauses; a recogniser network error w
 
 test('P1-3: an SMS that came due offline is sent on reconnect with the same alert id; status is kept', () => {
   const on = body('function goOnline');
-  assert.match(on, /if \(a && a\.escalated && S\.esc\?\.state === 'offline'\) escalate\(a\.reason, a\.alertId\);/);
-  assert.doesNotMatch(on.replace(/else if \(a && !a\.escalated[^\n]*/, ''), /S\.esc = null/);
+  assert.match(on, /retryPendingSms\(\);/); // r8: pending or offline SMS re-sent with the same alert id
+  assert.doesNotMatch(on.replace(/if \(a && !a\.escalated[^\n]*/, ''), /S\.esc = null/); // only a not-yet-due SMS state is cleared
   assert.match(app, /out = !navigator\.onLine \|\| S\.offline \? \{ state: 'offline'/);
 });
 
