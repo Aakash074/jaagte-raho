@@ -12,6 +12,7 @@ import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule
 import { matchIntent, hasNegation, parseYesNo, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
+import { plainBreakdown, ARROW } from './lib/plain.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -75,9 +76,9 @@ const levelColor = (lvl) => getComputedStyle(document.documentElement).getProper
 function setLevel(level) {
   const g = $('gauge');
   const shown = level === 'calibrating' || level === 'paused' ? 'setup' : level;
-  if (g.dataset.level !== shown) { g.dataset.level = shown; S.dialColor = levelColor(shown); }
+  if (g.dataset.level !== shown) { g.dataset.level = shown; S.dialColor = levelColor(shown); orb?.setTint(shown === 'amber' || shown === 'red' ? 'warn' : 'ok'); }
   $('levelWord').textContent = U()[level] || '';
-  $('alertLabel').textContent = U().alertLabel;
+  $('dialWord').textContent = U().alertLabel;
   document.querySelector('meta[name="theme-color"]').content = level === 'red' ? '#1A0705' : '#0B0F14';
 }
 const refreshLevel = () => setLevel(displayLevel());
@@ -93,12 +94,14 @@ function renderOdo(text) {
     span.textContent = text === '---' ? '— —' : text;
     el.append(span);
     el.dataset.mode = 'text';
+    $('odoUnit').hidden = true;
     return;
   }
   if (el.dataset.mode !== 'digits') {
     el.innerHTML = [0, 1, 2].map(() => `<span class="col"><span class="strip">${[...'0123456789'].map((d) => `<span>${d}</span>`).join('')}</span></span>`).join('');
     el.dataset.mode = 'digits';
   }
+  $('odoUnit').hidden = false;
   const digits = text.padStart(3, ' ');
   [...el.querySelectorAll('.col')].forEach((col, i) => {
     const ch = digits[i];
@@ -203,7 +206,7 @@ async function hear({ quiet = false, ...opts } = {}) {
       S.saidOffline = false;
     }
   } else if (r.error === 'mic-denied' || r.error === 'no-mic') {
-    banner('mic', 'bad', 'Microphone', 'Microphone unavailable (a phone call?). Still timing his answers; retrying…');
+    banner('mic', 'bad', 'Microphone', 'Microphone unavailable (a phone call?). Still timing your answers; retrying…');
   }
   if (S.trip && backoff === 0) event('listening-error', { error: r.error });
   backoff = Math.min(4000, backoff ? backoff * 2 : 1000);
@@ -744,7 +747,7 @@ const reduceMQ = matchMedia('(prefers-reduced-motion: reduce)');
 function syncSceneMode() {
   if (!scene) return;
   const theme = document.documentElement.dataset.theme;
-  const mode = S.trip?.alarm ? 'alarm' : theme === 'dim' ? 'dim' : S.trip && S.phase === 'trip' ? 'drive' : 'idle';
+  const mode = S.trip?.alarm ? 'alarm' : theme === 'dim' ? 'dim' : S.trip && S.phase === 'trip' && S.trip.calibDone >= 2 ? 'drive' : 'idle';
   if (mode !== S.sceneMode) { S.sceneMode = mode; scene.setMode(mode); }
 }
 const SCENERY = ['on', 'still', 'off'];
@@ -783,27 +786,38 @@ function showScore(e) {
   $('scoreText').textContent = e.breakdown;
   showCheckRow(e);
   const calibrating = e.kind === 'calibration' && !e.missed;
-  $('scoreBars').hidden = calibrating;
+  $('plainRows').hidden = calibrating;
+  $('howNormal').hidden = calibrating;
   if (calibrating) {
-    // a baseline sample is not a score: no number, no bars, needle stays parked
-    setDial(null, `${U().calibShort} ${Math.min(2, S.trip.calibDone)}/2`);
+    // a baseline sample is not a score: no number, no bars
+    setDial(null, fill(U().baselineN, { n: Math.min(2, S.trip.calibDone) }));
     return;
   }
-  const unmeasured = {
-    pace: e.paceRatio == null, loudness: e.loudnessRatio == null, pauses: e.pauseRatio == null && !e.missed,
-  };
-  for (const row of document.querySelectorAll('#scoreBars .sbar')) {
-    const k = row.dataset.k;
-    const na = Boolean(unmeasured[k]) && !e.missed;
-    row.classList.toggle('na', na);
-    row.querySelector('em').textContent = na ? 'n/a' : `${e.parts[k]}/${MAX[k]}`;
-    row.querySelector('b').style.transform = 'scaleX(0)';
-  }
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    for (const row of document.querySelectorAll('#scoreBars .sbar')) row.querySelector('b').style.transform = `scaleX(${e.parts[row.dataset.k] / MAX[row.dataset.k]})`;
-  }));
+  renderPlain(e);
   S.dialColor = levelColor(e.levelAfter);
   setDial(e.score);
+}
+
+// Each signal in plain words vs the start of the trip, with a "how normal" bar.
+function renderPlain(e) {
+  const u = U();
+  const ul = $('plainRows');
+  ul.replaceChildren(...plainBreakdown(e).map((r) => {
+    const li = document.createElement('li');
+    li.className = `plain tone-${r.tone}`;
+    const name = document.createElement('span'); name.className = 'p-name'; name.textContent = u[`sig_${r.key}`];
+    const st = document.createElement('span'); st.className = 'p-status';
+    const arrow = document.createElement('b'); arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = ARROW[r.dir];
+    st.append(arrow, ' ', u[`st_${r.status}`]);
+    const bar = document.createElement('i'); bar.className = 'p-bar';
+    const fillEl = document.createElement('b');
+    if (r.frac == null) bar.classList.add('na');
+    fillEl.style.transform = 'scaleX(0)';
+    bar.append(fillEl);
+    li.append(name, st, bar);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fillEl.style.transform = `scaleX(${r.frac ?? 0})`; }));
+    return li;
+  }));
 }
 
 function showCheckRow(e) {
@@ -811,8 +825,9 @@ function showCheckRow(e) {
   row.hidden = false;
   row.style.animation = 'none'; void row.offsetWidth; row.style.animation = '';
   $('checkScore').textContent = e.kind === 'calibration' && !e.missed ? `${Math.min(2, S.trip.calibDone)}/2` : String(e.score);
+  const worst = e.kind === 'calibration' && !e.missed ? null : plainBreakdown(e).filter((r) => r.tone === 'alarm' || r.tone === 'warn')[0];
   $('checkReason').textContent = e.reason;
-  $('checkMeta').textContent = e.breakdown;
+  $('checkMeta').textContent = worst ? `${U()[`sig_${worst.key}`]}: ${U()[`st_${worst.status}`]}` : U().howNormal + ': ' + U().st_normal;
 }
 
 const hideScore = () => { $('scoreCard').hidden = true; $('checkRow').hidden = true; };
@@ -841,28 +856,41 @@ function renderProfileMeta() {
 function renderLive(tr) {
   const list = $('liveList');
   const entries = tr ? [...tr.log].reverse().slice(0, 6) : [];
-  if (!entries.length) list.innerHTML = '<li class="empty">Scores appear here as he answers.</li>';
+  if (!entries.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = U().emptyList; list.replaceChildren(li); }
   else list.replaceChildren(...entries.map((e) => {
     const li = document.createElement('li');
     const lv = document.createElement('span'); lv.className = `lv ${e.levelAfter}`;
     lv.title = e.levelAfter === 'steady' ? 'no change noticed' : e.levelAfter;
-    const sc = document.createElement('span'); sc.className = 'sc'; sc.textContent = e.kind === 'calibration' && !e.missed ? 'cal' : String(e.score);
+    const sc = document.createElement('span'); sc.className = 'sc';
+    const isBase = e.kind === 'calibration' && !e.missed;
+    sc.textContent = isBase ? fill(U().baselineN, { n: baseIndex(tr, e) }) : String(e.score);
+    if (isBase) sc.classList.add('sc-base');
     const q = document.createElement('span'); q.className = 'q'; q.textContent = e.missed ? '(no answer)' : e.transcript; q.title = e.question;
     const t = document.createElement('span'); t.className = 't'; t.textContent = e.latencyMs == null ? '—' : `${(e.latencyMs / 1000).toFixed(1)} s`;
     li.append(lv, sc, q, t);
     return li;
   }));
-  // sparkline of the last 12 scored check-ins over the three bands
+  // trend of the last 12 scored check-ins over the three bands
   const pts = tr ? tr.log.filter((e) => e.kind !== 'calibration' || e.missed).slice(-12) : [];
-  const svg = $('spark');
-  const y = (v) => 72 - (v / 100) * 64;
-  const bands = `<rect class="band" x="0" y="0" width="300" height="${y(75)}" fill="var(--steady)"/><rect class="band" x="0" y="${y(75)}" width="300" height="${y(40) - y(75)}" fill="var(--amber)"/><rect class="band" x="0" y="${y(40)}" width="300" height="${80 - y(40)}" fill="var(--red)"/>`;
-  const xs = (i) => (pts.length < 2 ? 150 : 8 + (i * 284) / (pts.length - 1));
-  const line = pts.length > 1 ? `<polyline points="${pts.map((e, i) => `${xs(i)},${y(e.score)}`).join(' ')}"/>` : '';
-  const dots = pts.map((e, i) => `<circle cx="${xs(i)}" cy="${y(e.score)}" r="4" fill="var(--${e.levelAfter})"/>`).join('');
-  svg.innerHTML = bands + line + dots;
+  const X0 = 34, X1 = 312, Y0 = 8, Y1 = 104;
+  const y = (v) => Y1 - (v / 100) * (Y1 - Y0);
+  const xs = (i) => (pts.length < 2 ? (X0 + X1) / 2 : X0 + 6 + (i * (X1 - X0 - 12)) / (pts.length - 1));
+  const col = { steady: 'var(--lvl-ok)', amber: 'var(--lvl-warn)', red: 'var(--lvl-alarm)' };
+  const zone = (from, to, c) => `<rect x="${X0}" y="${y(to)}" width="${X1 - X0}" height="${y(from) - y(to)}" fill="${c}" opacity="0.13"/>`;
+  const rule = (v) => `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--hairline)" stroke-dasharray="3 4"/><text x="${X0 - 6}" y="${y(v) + 4}" text-anchor="end" class="ax">${v}</text>`;
+  let svgInner = zone(75, 100, 'var(--lvl-ok)') + zone(40, 75, 'var(--lvl-warn)') + zone(0, 40, 'var(--lvl-alarm)') + [0, 40, 75, 100].map(rule).join('');
+  if (pts.length > 1) svgInner += `<polyline points="${pts.map((e, i) => `${xs(i).toFixed(1)},${y(e.score).toFixed(1)}`).join(' ')}"/>`;
+  svgInner += pts.map((e, i) => `<circle cx="${xs(i).toFixed(1)}" cy="${y(e.score).toFixed(1)}" r="5" fill="${col[e.levelAfter] || col.steady}"/>`).join('');
+  $('spark').innerHTML = svgInner;
+  $('spark').setAttribute('aria-label', `Last ${pts.length} scores`);
   const b = tr?.baseline;
-  $('liveBase').textContent = b ? `His baseline: latency ${(b.latencyMs / 1000).toFixed(1)} s · ${b.wps} words/s · pauses ${Math.round((b.pauseRatio || 0) * 100)}%` : 'Baseline: set from his first 2 answers.';
+  $('liveBase').textContent = b ? fill(U().yourBaseline, { lat: (b.latencyMs / 1000).toFixed(1), wps: b.wps }) : U().baselinePending;
+}
+
+// "Baseline 1/2" numbering for calibration rows
+function baseIndex(tr, e) {
+  const cal = tr.log.filter((x) => x.kind === 'calibration' && !x.missed);
+  return Math.min(2, cal.indexOf(e) + 1 || cal.length);
 }
 
 function eventText(ev) {
@@ -870,7 +898,7 @@ function eventText(ev) {
   switch (type) {
     case 'alarm-cancelled': return `alarm cancelled after ${Math.round((r.afterMs || 0) / 1000)} s — heard “${r.heard || ''}”`;
     case 'sms': return `SMS ${r.state}${r.detail ? ` — ${r.detail}` : ''}${r.sidLast4 ? ` (…${r.sidLast4})` : ''}${r.duplicate ? ' (duplicate, not re-sent)' : ''}`;
-    case 'alarm': return `alarm — ${r.reason === 'no-answer' ? 'no answer within 16 s' : 'answers much slower than his start'}`;
+    case 'alarm': return `alarm — ${r.reason === 'no-answer' ? 'no answer within 16 s' : 'answers much slower than at the start'}`;
     case 'command': return `command “${r.intent}” — heard “${r.heard}”`;
     case 'break-reminder': return `2-hour break reminder${r.stop ? ` — ${r.stop}` : ''}`;
     case 'trip-start': return `trip started${r.route ? ` — ${r.route}` : ''}${r.demo ? ' (demo timers)' : ''}`;
@@ -884,7 +912,7 @@ function renderLog() {
   const tr = S.trip || store.get('jr.lastTrip')?.trip;
   const body = $('logBody');
   if (!tr || !tr.log.length) {
-    body.innerHTML = '<tr class="empty"><td colspan="8">No check-ins yet. They appear here as he answers.</td></tr>';
+    body.innerHTML = '<tr class="empty"><td colspan="8">No check-ins yet. They appear here as you answer.</td></tr>';
   } else {
     body.replaceChildren(...[...tr.log].reverse().map((e) => {
       const row = document.createElement('tr');
@@ -919,7 +947,7 @@ function exportJson() {
   const p = S.profile || store.get('jr.lastTrip')?.profile;
   const out = {
     app: 'Jaagte Raho', exportedAt: new Date().toISOString(),
-    measures: 'how quickly and fluently he answers vs his own start-of-trip baseline',
+    measures: 'how quickly and fluently the driver answers vs their own start-of-trip baseline',
     demo: S.demo, timings: T(),
     driver: p ? { name: p.name, lang: p.lang, route: p.routeEn || p.routeLabel, contact: maskPhone(p.contact), consentAt: p.consentAt } : null,
     trip: tr ? { id: tr.id, startedAt: new Date(tr.startedAt).toISOString(), level: tr.level, baseline: tr.baseline } : null,
@@ -1028,7 +1056,7 @@ function renderTick() {
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
     $('alarmEscalate').classList.toggle('done', a.escalated);
     $('alarmEscHi').textContent = fill(U().escIn, { n: left });
-    $('alarmEscEn').textContent = `SMS to his contact in ${left} s unless he answers`;
+    $('alarmEscEn').textContent = `SMS to your contact in ${left} s unless you answer`;
   }
 }
 
@@ -1089,8 +1117,18 @@ function applyTexts() {
   $('brandTag').lang = S.lang;
   $('heroTitle').lang = S.lang;
   $('stateWord').lang = S.lang;
-  $('alertLabel').lang = S.lang;
-  $('alertLabel').textContent = u.alertLabel;
+  $('dialWord').lang = S.lang;
+  $('dialWord').textContent = u.alertLabel;
+  $('odoUnit').textContent = u.outOf;
+  dial?.setLabels([u.zoneBreak, u.zoneSlower, u.zoneNormal]);
+  $('checkTitle').textContent = u.checkins;
+  $('sheetClose').textContent = u.close;
+  $('routeTitle').textContent = u.routeTitle;
+  $('signNote').textContent = u.sampleStop;
+  $('howNormal').textContent = u.howNormal;
+  $('detailsLabel').textContent = u.details;
+  for (const id of ['checkTitle', 'routeTitle', 'signNote', 'howNormal', 'detailsLabel', 'dialWord']) $(id).lang = S.lang;
+  if (S.trip?.log.length) { const last = S.trip.log[S.trip.log.length - 1]; if (!(last.kind === 'calibration' && !last.missed)) renderPlain(last); renderLive(S.trip); }
   $('heroSub').textContent = u.heroSub;
   $('wordmark').textContent = S.lang === 'hi' ? 'जागते रहो' : 'JAAGTE RAHO';
   $('startBtn').textContent = S.resumable ? u.resume : u.start;
@@ -1130,7 +1168,7 @@ function bootStartScreen() {
 // The mic track can end mid-trip (phone call, Bluetooth switch). Keep the trip running and
 // reopen the mic with backoff; meanwhile the signals show n/a and silence still alarms.
 V.onMicLost(async () => {
-  banner('mic', 'bad', 'Microphone', 'Microphone disconnected (a phone call?). Still timing his answers; reconnecting…');
+  banner('mic', 'bad', 'Microphone', 'Microphone disconnected (a phone call?). Still timing your answers; reconnecting…');
   if (S.trip) event('mic-lost');
   for (let wait = 1000; !S.stopped; wait = Math.min(wait * 2, 8000)) {
     await sleep(wait);
@@ -1246,6 +1284,7 @@ async function boot() {
   scene = createScene($('road'), { reducedMotion: rm });
   orb = createOrb($('orbCanvas'), { level: V.micRms, reducedMotion: rm, onEdge: (a) => document.documentElement.style.setProperty('--edge-a', a.toFixed(3)) });
   dial = createDial($('dialCanvas'), { reducedMotion: rm });
+  dial.setLabels([U().zoneBreak, U().zoneSlower, U().zoneNormal]);
   V.onBoundary(() => orb.kick());
   reduceMQ.addEventListener?.('change', (e) => { scene.setReducedMotion(e.matches); orb.setReducedMotion(e.matches); dial.setReducedMotion(e.matches); });
   setTheme(theme);

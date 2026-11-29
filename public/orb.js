@@ -20,7 +20,7 @@ function noise2(x, y) {
 
 const COLORS = { ok: [143, 176, 200], warn: [240, 165, 60], alarm: [232, 86, 74] };
 const STATE = {
-  idle: { c: 'ok', alpha: 0.5, amp: 0.02, speed: 0.15 },
+  idle: { c: 'tint', alpha: 0.8, amp: 0.025, speed: 0.15 },
   listening: { c: 'ok', alpha: 1, amp: 0.03, speed: 0.4 },
   thinking: { c: 'mix', alpha: 0.95, amp: 0.04, speed: 0.3 },
   speaking: { c: 'warn', alpha: 1, amp: 0.04, speed: 0.8 },
@@ -31,6 +31,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
   const ctx = canvas.getContext('2d');
   let size = 160, dpr = 1;
   let state = 'idle';
+  let tint = 'ok';
   const col = [...COLORS.ok];
   let alpha = 0.5, amp = 0.02, speed = 0.15;
   let t = 0, last = performance.now(), lv = 0, smooth = 0, env = 0.5, envKick = 0;
@@ -45,7 +46,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
 
   function target() {
     const s = STATE[state] || STATE.idle;
-    let c = COLORS[s.c];
+    let c = s.c === 'tint' ? COLORS[tint] : COLORS[s.c];
     if (s.c === 'mix') { const k = 0.5 + 0.5 * Math.sin(t * 1.2); c = COLORS.ok.map((x, i) => x + (COLORS.warn[i] - x) * k * 0.6); }
     let a = s.amp, sp = s.speed;
     if (state === 'listening') { a = 0.03 + 0.18 * lv; sp = 0.4 + 1.2 * lv; }
@@ -97,7 +98,9 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     }
     // halo
     const halo = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, Math.min(R * 2.2 * scale, S / 2)); // stays inside the canvas
-    halo.addColorStop(0, `rgba(${rgb},${0.18 * alpha})`); halo.addColorStop(1, `rgba(${rgb},0)`);
+    // idle: a slow breathing glow (4 s) so the orb reads as present, still low-key
+    const haloA = state === 'idle' ? 0.12 + 0.16 * (0.5 + 0.5 * Math.sin(t * TAU / 4)) : 0.18;
+    halo.addColorStop(0, `rgba(${rgb},${haloA * alpha})`); halo.addColorStop(1, `rgba(${rgb},0)`);
     ctx.fillStyle = halo; ctx.fillRect(0, 0, S, S);
     // blob
     ctx.beginPath();
@@ -146,6 +149,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
 
   return {
     setState(s) { if (STATE[s]) state = s; },
+    setTint(level) { tint = level === 'warn' ? 'warn' : 'ok'; },
     kick() { envKick = Math.min(0.5, envKick + 0.3); },
     press() { catchA = 0.6; navigator.vibrate?.(8); },
     setReducedMotion(r) { reducedMotion = r; },

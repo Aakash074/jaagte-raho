@@ -92,7 +92,7 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
     for (let z0 = 3 - (dist % 3) + 0.2; z0 < 40; z0 += 3) {
       const z1 = z0 + 1.2;
       const [ax, ay, s] = proj(-0.03, z0), [bx] = proj(0.03, z0), [cx, cy] = proj(0.03, z1), [dx] = proj(-0.03, z1);
-      ctx.globalAlpha = Math.min(0.28, 0.06 + 0.22 * s * 8);
+      ctx.globalAlpha = Math.min(0.42, 0.08 + 0.3 * s * 8);
       ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, ay); ctx.lineTo(cx, cy); ctx.lineTo(dx, cy); ctx.closePath(); ctx.fill();
     }
     ctx.globalAlpha = 1;
@@ -123,7 +123,7 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
       for (const off of [-0.09, 0.09]) {
         const [x, y, s] = proj(lane + off, b.z);
         const r = Math.max(1.5, Math.min(14, 6 * s * 40));
-        ctx.globalAlpha = Math.max(0.08, Math.min(0.35, 0.08 + 0.27 * s * 10));
+        ctx.globalAlpha = Math.max(0.1, Math.min(0.5, 0.1 + 0.35 * s * 10));
         ctx.drawImage(img, x - r, y - r * 1.3, r * 2, r * 2);
       }
     }
@@ -175,7 +175,8 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
 
   function apply() {
     canvas.hidden = setting === 'off';
-    const op = { idle: 0.55, drive: 0.28, alarm: 0.28, dim: 0.15 }[mode] ?? 0.55;
+    // start screen and setup/calibration: clearly visible; driving: dimmed for low peripheral contrast
+    const op = { idle: 0.75, drive: 0.28, alarm: 0.28, dim: 0.15 }[mode] ?? 0.75;
     canvas.style.opacity = String(op);
     if (setting === 'on' && !reducedMotion) start();
     else { stop(); if (setting !== 'off') { last = performance.now(); frame(last, true); } }

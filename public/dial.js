@@ -1,41 +1,70 @@
-// Alertness dial: 240° sweep (gap at the bottom for the odometer), ticks cached to an offscreen
-// canvas, a three-pass glowing arc, a tapered needle on a spring (k 120, c 18), and a one-time
-// wake-up sweep. Zones follow the real score bands in lib/scoring.js: under 40 = red,
-// 40-74 = amber, 75+ = no change noticed.
+// Alertness meter: a 180° ring of 20 segments with the three zones named in words along the arc
+// ("Take a break" / "Slower" / "No change"). Deliberately not a speedometer: no numbered scale,
+// no centre needle. The current value lights the segments (three-pass glow) and a marker rides
+// the outside of the arc on a spring (k 120, c 18; k 200 when dropping into the red zone).
+// Zones follow the real score bands in lib/scoring.js: under 40 / 40-74 / 75+.
 
-const DEG = Math.PI / 180;
-const START = 150, SWEEP = 240; // degrees, canvas convention (0 = +x, clockwise)
-const angle = (v) => (START + (SWEEP * v) / 100) * DEG;
 export const ZONES = [[0, 40, 'alarm'], [40, 75, 'warn'], [75, 100, 'ok']];
-
+const SEGMENTS = 20;
+const GAP = 0.03; // radians between segments
+const angle = (v) => Math.PI + (Math.PI * v) / 100; // 0 = left, 100 = right, through the top
+const zoneOf = (v) => (v < 40 ? 'alarm' : v < 75 ? 'warn' : 'ok');
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 export function createDial(canvas, { reducedMotion = false } = {}) {
   const ctx = canvas.getContext('2d');
-  let size = 300, dpr = 1, ticksDim = null, ticksHi = null;
+  let size = 300, dpr = 1, base = null;
   let x = 0, vel = 0, target = 0, k = 120, raf = 0, last = 0, color = '#8FB0C8', shown = false;
+  let labels = ['Take a break', 'Slower', 'No change'];
+  let font = 'system-ui, sans-serif';
   let pal = {};
 
+  const geo = () => ({ c: size / 2, cy: size * 0.6, R: size * 0.405, w: size * 0.055 });
+
   function readPalette() {
-    pal = { ok: css('--lvl-ok'), warn: css('--lvl-warn'), alarm: css('--lvl-alarm'), t1: css('--text-1'), t2: css('--text-2'), t3: css('--text-3'), s3: css('--surface-3'), hair: css('--hairline') };
+    pal = { ok: css('--lvl-ok'), warn: css('--lvl-warn'), alarm: css('--lvl-alarm'), t1: css('--text-1'), t2: css('--text-2'), t3: css('--text-3'), s3: css('--surface-3') };
+    font = getComputedStyle(canvas).fontFamily || font;
   }
 
-  function tickLayer(col, alpha) {
+  function segPath(g, i, R, w) {
+    const a0 = angle((i * 100) / SEGMENTS) + GAP / 2, a1 = angle(((i + 1) * 100) / SEGMENTS) - GAP / 2;
+    g.beginPath();
+    g.arc(0, 0, R + w / 2, a0, a1);
+    g.arc(0, 0, R - w / 2, a1, a0, true);
+    g.closePath();
+  }
+
+  // static layer: unlit segments tinted by zone + zone words
+  function baseLayer() {
     const off = document.createElement('canvas');
     off.width = off.height = Math.round(size * dpr);
     const g = off.getContext('2d');
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const c = size / 2;
-    g.strokeStyle = col; g.fillStyle = col; g.globalAlpha = alpha;
-    for (let v = 0; v <= 100; v += 2) {
-      const major = v % 10 === 0;
-      const a = angle(v), r1 = size * 0.40, r0 = r1 - size * (major ? 0.07 : 0.035);
-      g.lineWidth = major ? 2 : 1;
-      g.beginPath(); g.moveTo(c + r0 * Math.cos(a), c + r0 * Math.sin(a)); g.lineTo(c + r1 * Math.cos(a), c + r1 * Math.sin(a)); g.stroke();
+    const { c, cy, R, w } = geo();
+    g.setTransform(dpr, 0, 0, dpr, c * dpr, cy * dpr);
+    for (let i = 0; i < SEGMENTS; i++) {
+      const z = zoneOf((i + 0.5) * (100 / SEGMENTS));
+      g.fillStyle = pal[z]; g.globalAlpha = 0.16;
+      segPath(g, i, R, w); g.fill();
     }
-    g.font = `500 ${size > 380 ? 14 : 12}px "Barlow Condensed", "Arial Narrow", system-ui, sans-serif`;
-    g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let v = 0; v <= 100; v += 20) { const a = angle(v), r = size * 0.27; g.fillText(String(v), c + r * Math.cos(a), c + r * Math.sin(a)); }
+    g.globalAlpha = 1;
+    // zone words inside the arc: "Take a break" hugs the left end, "No change" the right end,
+    // "Slower" sits under the top. Side labels grow toward the centre so they never cross the segments.
+    const fs = Math.max(12, Math.round(size * 0.048));
+    g.font = `600 ${fs}px ${font}`;
+    g.textBaseline = 'middle';
+    const side = size * 0.31;
+    const place = [
+      { i: 0, ang: Math.PI * 1.1, r: size * 0.335, align: 'left' },
+      { i: 1, ang: Math.PI * 1.5, r: size * 0.25, align: 'center' },
+      { i: 2, ang: Math.PI * 1.9, r: size * 0.335, align: 'right' },
+    ];
+    for (const p of place) {
+      const z = ZONES[p.i][2];
+      g.fillStyle = pal[z]; g.globalAlpha = 0.9;
+      g.textAlign = p.align;
+      g.fillText(labels[p.i], p.r * Math.cos(p.ang), p.r * Math.sin(p.ang), p.align === 'center' ? size * 0.4 : side);
+    }
+    g.globalAlpha = 1;
     return off;
   }
 
@@ -44,63 +73,41 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     dpr = Math.min(devicePixelRatio || 1, 2);
     canvas.width = canvas.height = Math.round(size * dpr);
     readPalette();
-    ticksDim = tickLayer(pal.t3, 0.5);
-    ticksHi = tickLayer(pal.t2, 0.95);
+    base = baseLayer();
     draw();
   }
 
-  const levelOf = (v) => (v < 40 ? 'alarm' : v < 75 ? 'warn' : 'ok');
-
   function draw() {
-    const S = size, c = S / 2, R = S * 0.42, w = S * 0.035;
+    const { c, cy, R, w } = geo();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, S, S);
-    // zone tints on the track
-    ctx.lineWidth = w; ctx.lineCap = 'butt';
-    for (const [a, b, z] of ZONES) {
-      ctx.strokeStyle = pal[z]; ctx.globalAlpha = 0.10;
-      ctx.beginPath(); ctx.arc(c, c, R, angle(a), angle(b)); ctx.stroke();
+    ctx.clearRect(0, 0, size, size);
+    ctx.drawImage(base, 0, 0, size, size);
+    if (!shown) return;
+    const v = Math.max(0, Math.min(100, x));
+    ctx.save();
+    ctx.translate(c, cy);
+    // lit segments up to the value; the last one partially
+    const per = 100 / SEGMENTS;
+    for (let i = 0; i < SEGMENTS; i++) {
+      const lit = Math.max(0, Math.min(1, (v - i * per) / per));
+      if (lit <= 0) break;
+      for (const [grow, a] of [[1.9, 0.10], [1.35, 0.22], [1, 0.95]]) {
+        ctx.globalAlpha = a * lit;
+        ctx.fillStyle = color;
+        segPath(ctx, i, R, w * grow);
+        ctx.fill();
+      }
     }
     ctx.globalAlpha = 1;
-    ctx.drawImage(ticksDim, 0, 0, S, S);
-    const v = Math.max(0, Math.min(100, x));
-    if (shown && v > 0.3) {
-      // brighter ticks under the active arc
-      ctx.save();
-      ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, S, angle(0), angle(v)); ctx.closePath(); ctx.clip();
-      ctx.drawImage(ticksHi, 0, 0, S, S);
-      ctx.restore();
-      // glowing arc: wide/low alpha, mid, core
-      let stroke = color;
-      if (ctx.createConicGradient) {
-        const g = ctx.createConicGradient(angle(0) - 0.05, c, c);
-        g.addColorStop(0, shade(color, 0.85)); g.addColorStop(Math.min(0.999, (SWEEP * v / 100) / 360 + 0.01), color); g.addColorStop(1, color);
-        stroke = g;
-      }
-      ctx.lineCap = 'round';
-      for (const [mul, a] of [[3, 0.12], [1.6, 0.25], [1, 0.95]]) {
-        ctx.globalAlpha = a; ctx.strokeStyle = stroke; ctx.lineWidth = w * mul;
-        ctx.beginPath(); ctx.arc(c, c, R, angle(0), angle(v)); ctx.stroke();
-      }
-      ctx.globalAlpha = 1;
-      const ta = angle(v);
-      const tx = c + R * Math.cos(ta), ty = c + R * Math.sin(ta);
-      ctx.fillStyle = color; ctx.globalAlpha = 0.25;
-      ctx.beginPath(); ctx.arc(tx, ty, w * 1.6, 0, Math.PI * 2); ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.beginPath(); ctx.arc(tx, ty, w * 0.7, 0, Math.PI * 2); ctx.fill();
-    }
-    // needle: tapered, from 0.10 behind the hub to 0.40
+    // marker riding outside the arc, pointing in
     const a = angle(v);
-    ctx.save();
-    ctx.translate(c, c); ctx.rotate(a);
+    const ro = R + w * 0.5 + size * 0.025;
+    ctx.rotate(a);
     ctx.beginPath();
-    ctx.moveTo(-S * 0.10, -2); ctx.lineTo(S * 0.40, -0.75); ctx.lineTo(S * 0.40, 0.75); ctx.lineTo(-S * 0.10, 2); ctx.closePath();
+    ctx.moveTo(ro, 0); ctx.lineTo(ro + size * 0.045, -size * 0.022); ctx.lineTo(ro + size * 0.045, size * 0.022); ctx.closePath();
     ctx.fillStyle = pal.t1; ctx.fill();
     ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke();
     ctx.restore();
-    ctx.beginPath(); ctx.arc(c, c, 5, 0, Math.PI * 2);
-    ctx.fillStyle = pal.s3; ctx.fill(); ctx.strokeStyle = pal.hair; ctx.lineWidth = 1; ctx.stroke();
   }
 
   function loop(now) {
@@ -118,17 +125,18 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
   addEventListener('resize', resize);
 
   return {
-    // score: number 0-100, or null to park the needle with no arc
+    // score 0-100, or null to show the unlit meter
     set(score, levelColor) {
       if (levelColor) color = levelColor;
       shown = score != null;
       const v = score == null ? 0 : Math.max(0, Math.min(100, score));
-      k = levelOf(v) === 'alarm' && levelOf(target) !== 'alarm' ? 200 : 120;
+      k = zoneOf(v) === 'alarm' && zoneOf(target) !== 'alarm' ? 200 : 120;
       target = v;
       if (reducedMotion) { x = v; vel = 0; draw(); return; }
       kick();
     },
-    // once per session: 0 -> 100 -> value, about 1.1 s
+    setLabels(words) { labels = words; resize(); },
+    // once per session: sweep up and back, about 1.1 s
     wake() {
       if (reducedMotion) return;
       try { if (sessionStorage.getItem('jr.wake')) return; sessionStorage.setItem('jr.wake', '1'); } catch { /* fine */ }
@@ -140,12 +148,4 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     setReducedMotion(r) { reducedMotion = r; },
     get value() { return x; },
   };
-}
-
-function shade(hex, f) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex);
-  if (!m) return hex;
-  const n = parseInt(m[1], 16);
-  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => Math.round(x * f));
-  return `rgb(${c.join(',')})`;
 }
