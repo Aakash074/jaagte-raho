@@ -534,3 +534,15 @@ main { flex: 1; display: flex; }
 .start-sample { font-size: 12px; color: var(--text-3); border: 1px solid var(--hairline); border-radius: 4px; padding: 0 6px; margin-top: 2px; }
 .start-hero { gap: var(--s4); }
 .start-hero .nh-mini { margin-top: var(--s2); } /* 16 px gap + 8 px, minus the 7 px bezel ring = ~17 px clear */
+
+/* phone start page fits without scrolling (390x844, en and hi) */
+@media (max-width: 420px) {
+  .screen-start #startNote { display: none; }
+  .screen-start { gap: 10px; padding-top: var(--s3); padding-bottom: var(--s3); }
+  .start-hero { gap: var(--s3); }
+  .dial-mini { width: min(196px, 52vw, 23vh); }
+  .screen-start .hero-title { font-size: 32px; }
+  .screen-start .hero-title:lang(hi), .screen-start .hero-title:lang(pa) { font-size: 30px; }
+  .screen-start .hero-en { font-size: 14px; }
+  .screen-start .lang-pick button { min-height: 52px; }
+}

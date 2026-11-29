@@ -9,7 +9,7 @@ import { createDial } from './dial.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
-import { matchIntent, alarmDecision, parseYesNo, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
+import { matchIntent, alarmDecision, parseYesNo, parseConfirm, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -238,6 +238,21 @@ async function askYesNo() {
   return null;
 }
 
+// Action confirm (send SMS, start a break, consent): yes only for an explicit yes/send, any negation is no,
+// anything else is asked once more and then returns null (callers treat it as no; consent waits).
+async function askConfirm() {
+  for (let i = 0; i < 2; i++) {
+    const r = await hear({ maxWaitMs: 7000 });
+    if (r.status === 'error') { i--; continue; }
+    if (r.status === 'speech') {
+      const c = parseConfirm(r.transcript);
+      if (c) return c;
+    }
+    if (i === 0) await say(L().yesNoAgain);
+  }
+  return null;
+}
+
 // ---------------------------------------------------------------- setup by voice
 async function step({ ask, parse, bad }) {
   for (;;) {
@@ -262,7 +277,7 @@ async function stepConsent() {
   let nos = 0;
   await say(L().consent);
   for (;;) {
-    const yn = await askYesNo();
+    const yn = await askConfirm(); // a bare "hmm" is not consent
     if (yn === 'yes') { $('consentEn').hidden = true; return new Date().toISOString(); }
     if (yn === 'no') {
       if (++nos >= 2) break;
@@ -466,7 +481,7 @@ async function handleCommand(text, allowed, opts = {}) {
     // "neend aa rahi hai" between check-ins offers a break; every break is confirmed first
     if (m.offered) await say(L().restOffer);
     await say(fill(L().breakConfirm, { min: 20 }));
-    const yn = await askYesNo();
+    const yn = await askConfirm();
     if (yn !== 'yes') { event('break-declined'); await say(L().breakNotNow); persist(); return true; }
     tr.pausedUntil = Date.now() + T().chaiBreak;
     tr.lastBreakAt = Date.now();
@@ -476,7 +491,7 @@ async function handleCommand(text, allowed, opts = {}) {
   } else if (m.intent === 'help') {
     // outside the alarm an SMS always needs a spoken yes (radio, songs, stories cannot send it)
     await say(fill(L().helpConfirm, { name: name() }));
-    const yn = await askYesNo();
+    const yn = await askConfirm();
     if (yn !== 'yes') { event('help-declined', { heard: text }); await say(L().helpDeclined); persist(); return true; }
     await say(fill(L().help, { name: name() }));
     const out = await escalate('help', `${tr.id}-h${++tr.alertSeq}`);

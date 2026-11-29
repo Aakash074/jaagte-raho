@@ -133,7 +133,11 @@
   "chalega bhai",
   "yes boss",
   "correct correct",
-  "ਠੀਕ ਹੈ ਜੀ"
+  "ਠੀਕ ਹੈ ਜੀ",
+  "definitely",
+  "of course",
+  "hau",
+  "bilkul"
  ],
  "no": [
   "nahi",
@@ -231,7 +235,14 @@
    "ஆரம்பிக்கலாம்",
    "கிளம்பு",
    "கிளம்புவோம்",
-   "start kar do"
+   "start kar do",
+   "shuru",
+   "शुरू",
+   "polaam",
+   "போலாமா",
+   "kilambalaam",
+   "chal pado",
+   "theek hai chalo"
   ],
   "break": [
    "chai break",
@@ -293,7 +304,21 @@
    "rest",
    "chai break chahiye",
    "டீ பிரேக் வேணும்",
-   "ਚਾਹ ਬ੍ਰੇਕ ਲੈ ਲਈਏ"
+   "ਚਾਹ ਬ੍ਰੇਕ ਲੈ ਲਈਏ",
+   "ruk jaate hain",
+   "ruk jate hain",
+   "ruk jaata hoon",
+   "ruk jata hoon",
+   "रुक जाते हैं",
+   "थोड़ा रुक जाते हैं",
+   "let's stop for chai",
+   "stop for chai",
+   "கொஞ்சம் நிறுத்தலாம்",
+   "நிறுத்தலாம்",
+   "ਰੁਕ ਜਾਂਦੇ ਹਾਂ",
+   "ਥੋੜ੍ਹਾ ਰੁਕ ਜਾਂਦੇ ਹਾਂ",
+   "chai ka time",
+   "चाय का टाइम"
   ],
   "ok": [
    "main theek hoon",
@@ -455,7 +480,7 @@
   "en": {
    "parkedFirst": "Hello bhai! Please do this setup only while the truck is parked.",
    "askName": "What's your name, bhai?",
-   "askContact": "If something goes wrong, who should I call? Give me a family or owner's number, one digit at a time.",
+   "askContact": "If something goes wrong, who should I message? Give me a family or owner's number, one digit at a time.",
    "contactTell": "Please tell them a message may come at night.",
    "askRoute": "Where are you driving today, from where to where?",
    "confirm": "{value}. Is that right?",
@@ -469,9 +494,9 @@
    "tripStart": "Let's go, {name} bhai, I'm with you. First, two quick chats, so I get used to how you talk.",
    "calibDone": "Good. We'll keep chatting now and then.",
    "ack": [
-    "Okay!",
+    "Okay.",
     "Right, bhai.",
-    "Nice, bhai.",
+    "I see.",
     "Achha, achha.",
     "Hmm, okay."
    ],
@@ -487,7 +512,7 @@
    "breakOver": "Chai done? Let's go.",
    "help": "{name} bhai, I am sending a message to the number you gave.",
    "alertSent": "Message sent.",
-   "alertNotSent": "The message didn't go. Pull over at a safe spot and call them yourself.",
+   "alertNotSent": "The message didn't go. When you can stop, call them yourself.",
    "micDenied": "The microphone is off. Please turn it on.",
    "network": "No network, bhai. I can't catch what you're saying right now.",
    "reask": [
@@ -495,7 +520,7 @@
     "Just tell me, what did you eat today?",
     "Just tell me, what is your favourite song?"
    ],
-   "consent": "One thing. I check how quickly and how loudly you speak, right here on this device. Your voice goes to Google's speech service to be turned into text. If you don't answer, I send your name and route to your contact. Is that okay?",
+   "consent": "One thing. I check how quickly and how loudly you speak, right here on this device. Your voice goes to Google's speech service to be turned into text. If you don't answer, or if you ask for help, I send an SMS with your name and route to your contact. Is that okay? Say yes or no.",
    "consentRetry": "No problem, listen once more.",
    "consentNo": "No problem. I won't start without your yes.",
    "breakReminder": "Two hours done, bhai. Take a chai break at the next dhaba.",
@@ -523,7 +548,7 @@
   },
   "hi": {
    "askName": "भाई, नाम क्या है आपका?",
-   "askContact": "कुछ गड़बड़ हो तो किसको फ़ोन करूँ? घरवाले या मालिक का नंबर, एक-एक करके बोलो।",
+   "askContact": "कुछ गड़बड़ हो तो किसको मैसेज भेजूँ? घरवाले या मालिक का नंबर, एक-एक करके बोलो।",
    "askRoute": "आज कहाँ से कहाँ जा रहे हो?",
    "confirm": "{value}। सही है?",
    "yesNoAgain": "बस हाँ या ना बोल दो, भाई।",
@@ -536,12 +561,10 @@
    "tripStart": "चलो {name} भाई, मैं साथ हूँ। पहले दो बातें करते हैं, ताकि आपके बोलने का अंदाज़ समझ लूँ।",
    "calibDone": "बढ़िया। अब बीच-बीच में गपशप चलती रहेगी।",
    "ack": [
-    "अच्छा!",
+    "अच्छा।",
     "सही है भाई।",
     "अच्छा, अच्छा।",
-    "हम्म, सही।",
-    "अच्छा, बढ़िया।",
-    "अच्छा भाई, सही बात।",
+    "हम्म, ठीक।",
     "हाँ भाई, ठीक है।"
    ],
    "amberIntro": "भाई, आज जवाब थोड़े धीमे आ रहे हैं।",
@@ -564,7 +587,7 @@
     "बस बताओ, आज खाना क्या खाया?",
     "बस बताओ, आपका फ़ेवरेट गाना कौन सा है?"
    ],
-   "consent": "एक बात बता दूँ। आप कितनी जल्दी जवाब देते हो और कितने ज़ोर से बोलते हो, ये इसी फ़ोन में नापता हूँ। आपकी आवाज़ लिखने के लिए गूगल की सर्विस पे जाती है। जवाब न आए तो आपका नाम और रूट आपके दिए नंबर पे भेजूँगा। चलेगा?",
+   "consent": "एक बात बता दूँ। आप कितनी जल्दी जवाब देते हो और कितने ज़ोर से बोलते हो, ये इसी फ़ोन में नापता हूँ। आपकी आवाज़ लिखने के लिए गूगल की सर्विस पे जाती है। जवाब न आए, या आप मदद माँगो, तो आपका नाम और रूट SMS से आपके दिए नंबर पे भेजूँगा। चलेगा? हाँ या ना बोलो।",
    "consentNo": "कोई बात नहीं। आपकी हाँ के बिना मैं शुरू नहीं करूँगा।",
    "breakReminder": "दो घंटे हो गए भाई। अगले ढाबे पे चाय ब्रेक ले लो।",
    "breakSuffix": "चलो ब्रेक लेते हैं।",
@@ -594,7 +617,7 @@
   },
   "pa": {
    "askName": "ਵੀਰੇ, ਨਾਂ ਕੀ ਆ ਤੁਹਾਡਾ?",
-   "askContact": "ਕੋਈ ਗੜਬੜ ਹੋਵੇ ਤਾਂ ਕਿਹਨੂੰ ਫ਼ੋਨ ਕਰਾਂ? ਘਰਦਿਆਂ ਜਾਂ ਮਾਲਕ ਦਾ ਨੰਬਰ, ਇੱਕ-ਇੱਕ ਕਰਕੇ ਬੋਲੋ।",
+   "askContact": "ਕੋਈ ਗੜਬੜ ਹੋਵੇ ਤਾਂ ਕਿਹਨੂੰ ਮੈਸੇਜ ਭੇਜਾਂ? ਘਰਦਿਆਂ ਜਾਂ ਮਾਲਕ ਦਾ ਨੰਬਰ, ਇੱਕ-ਇੱਕ ਕਰਕੇ ਬੋਲੋ।",
    "askRoute": "ਅੱਜ ਕਿੱਥੋਂ ਕਿੱਥੇ ਜਾ ਰਹੇ ਹੋ?",
    "confirm": "{value}। ਸਹੀ ਹੈ?",
    "yesNoAgain": "ਬੱਸ ਹਾਂ ਜਾਂ ਨਾ ਕਹਿ ਦਿਓ, ਵੀਰੇ।",
@@ -607,10 +630,10 @@
    "tripStart": "ਚੱਲੋ {name} ਵੀਰੇ, ਮੈਂ ਨਾਲ ਹਾਂ। ਪਹਿਲਾਂ ਦੋ ਗੱਲਾਂ ਕਰਦੇ ਹਾਂ, ਤੁਹਾਡੇ ਬੋਲਣ ਦਾ ਅੰਦਾਜ਼ ਸਮਝਣ ਲਈ।",
    "calibDone": "ਵਧੀਆ। ਹੁਣ ਵਿੱਚ-ਵਿੱਚ ਗੱਲਾਂ ਚੱਲਦੀਆਂ ਰਹਿਣਗੀਆਂ।",
    "ack": [
-    "ਅੱਛਾ ਜੀ!",
-    "ਅੱਛਾ, ਵਧੀਆ ਗੱਲ।",
+    "ਅੱਛਾ ਜੀ।",
+    "ਅੱਛਾ, ਠੀਕ ਆ।",
     "ਸਹੀ ਗੱਲ ਵੀਰੇ।",
-    "ਅੱਛਾ, ਵਧੀਆ।"
+    "ਹਾਂ ਜੀ।"
    ],
    "amberIntro": "ਵੀਰੇ, ਅੱਜ ਜਵਾਬ ਥੋੜ੍ਹੇ ਹੌਲੀ ਆ ਰਹੇ ਨੇ।",
    "amberDhaba": "{km} ਕਿਲੋਮੀਟਰ ਅੱਗੇ {stop} ਹੈ। ਉੱਥੇ ਚਾਹ ਨਾਲ ਕੀ ਲਓਗੇ?",
@@ -632,7 +655,7 @@
     "ਬੱਸ ਦੱਸੋ, ਅੱਜ ਕੀ ਖਾਧਾ?",
     "ਤੁਹਾਨੂੰ ਕਿਹੜਾ ਗੀਤ ਸਭ ਤੋਂ ਵੱਧ ਪਸੰਦ ਆ?"
    ],
-   "consent": "ਇੱਕ ਗੱਲ ਦੱਸ ਦਿਆਂ। ਤੁਸੀਂ ਕਿੰਨੀ ਛੇਤੀ ਤੇ ਕਿੰਨੀ ਉੱਚੀ ਬੋਲਦੇ ਹੋ, ਇਹ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਮਾਪਦਾ ਹਾਂ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਲਿਖਣ ਲਈ ਗੂਗਲ ਦੀ ਸਰਵਿਸ ਤੇ ਜਾਂਦੀ ਹੈ। ਜਵਾਬ ਨਾ ਆਇਆ ਤਾਂ ਤੁਹਾਡਾ ਨਾਂ ਤੇ ਰੂਟ ਤੁਹਾਡੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਭੇਜਾਂਗਾ। ਠੀਕ ਆ?",
+   "consent": "ਇੱਕ ਗੱਲ ਦੱਸ ਦਿਆਂ। ਤੁਸੀਂ ਕਿੰਨੀ ਛੇਤੀ ਤੇ ਕਿੰਨੀ ਉੱਚੀ ਬੋਲਦੇ ਹੋ, ਇਹ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਮਾਪਦਾ ਹਾਂ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਲਿਖਣ ਲਈ ਗੂਗਲ ਦੀ ਸਰਵਿਸ ਤੇ ਜਾਂਦੀ ਹੈ। ਜਵਾਬ ਨਾ ਆਇਆ, ਜਾਂ ਤੁਸੀਂ ਮਦਦ ਮੰਗੀ, ਤਾਂ ਤੁਹਾਡਾ ਨਾਂ ਤੇ ਰੂਟ SMS ਨਾਲ ਤੁਹਾਡੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਭੇਜਾਂਗਾ। ਠੀਕ ਆ? ਹਾਂ ਜਾਂ ਨਾ ਕਹੋ।",
    "consentNo": "ਕੋਈ ਗੱਲ ਨਹੀਂ। ਤੁਹਾਡੀ ਹਾਂ ਤੋਂ ਬਿਨਾਂ ਸ਼ੁਰੂ ਨਹੀਂ ਕਰਾਂਗਾ।",
    "breakReminder": "ਦੋ ਘੰਟੇ ਹੋ ਗਏ ਵੀਰੇ। ਅਗਲੇ ਢਾਬੇ ਤੇ ਚਾਹ ਬ੍ਰੇਕ ਲੈ ਲਓ।",
    "breakSuffix": "ਚੱਲੋ ਬ੍ਰੇਕ ਲੈਂਦੇ ਹਾਂ।",
@@ -662,7 +685,7 @@
   },
   "ta": {
    "askName": "அண்ணா, உங்க பேர் என்ன?",
-   "askContact": "அவசரத்துல யாருக்கு போன் பண்ணணும்? வீட்டு நம்பரோ ஓனர் நம்பரோ, ஒவ்வொரு நம்பரா சொல்லுங்க.",
+   "askContact": "அவசரத்துல யாருக்கு மெசேஜ் அனுப்பணும்? வீட்டு நம்பரோ ஓனர் நம்பரோ, ஒவ்வொரு நம்பரா சொல்லுங்க.",
    "askRoute": "இன்னைக்கு எங்கிருந்து எங்க போறீங்க?",
    "confirm": "{value}. சரியா?",
    "yesNoAgain": "ஆமான்னோ இல்லைன்னோ சொல்லுங்க.",
@@ -675,10 +698,10 @@
    "tripStart": "சரி {name} அண்ணா, கிளம்பலாம். நான் கூடவே இருக்கேன். நீங்க எப்படி பேசுவீங்கன்னு தெரிஞ்சுக்க, முதல்ல கொஞ்சம் பேசலாம்.",
    "calibDone": "சூப்பர். இனி அப்பப்போ பேசிட்டே போலாம்.",
    "ack": [
-    "ஓ, அப்படியா!",
-    "அது சரிதான் அண்ணா.",
+    "ஓ, அப்படியா.",
+    "சரி அண்ணா.",
     "சரி சரி.",
-    "அப்படியா, நல்லது!"
+    "ம்ம், சரி."
    ],
    "amberIntro": "அண்ணா, இன்னைக்கு பதில் கொஞ்சம் மெதுவா வருது.",
    "amberDhaba": "இன்னும் {km} கிலோமீட்டர்ல {stop} இருக்கு. அங்க டீயோட என்ன சாப்பிடுவீங்க?",
@@ -700,7 +723,7 @@
     "இன்னைக்கு என்ன சாப்பிட்டீங்க?",
     "உங்களுக்கு பிடிச்ச பாட்டு எது?"
    ],
-   "consent": "ஒரு விஷயம். நீங்க எவ்வளவு சீக்கிரம், எவ்வளவு சத்தமா பேசறீங்கன்னு இந்த போன்லயே அளக்கறேன். நீங்க பேசறத எழுத்தா மாத்த, உங்க குரல் கூகுள் சர்வீஸுக்கு போகும். பதில் வரலைன்னா உங்க பேரும் ரூட்டும் நீங்க குடுத்த நம்பருக்கு அனுப்புவேன். சரியா?",
+   "consent": "ஒரு விஷயம். நீங்க எவ்வளவு சீக்கிரம், எவ்வளவு சத்தமா பேசறீங்கன்னு இந்த போன்லயே அளக்கறேன். நீங்க பேசறத எழுத்தா மாத்த, உங்க குரல் கூகுள் சர்வீஸுக்கு போகும். பதில் வரலைன்னாலும், நீங்க உதவி கேட்டாலும், உங்க பேரும் ரூட்டும் SMS-ல நீங்க குடுத்த நம்பருக்கு அனுப்புவேன். சரியா? ஆமாவா, வேண்டாமா?",
    "consentNo": "சரி, உங்க அனுமதி இல்லாம ஆரம்பிக்க மாட்டேன்.",
    "breakReminder": "ரெண்டு மணி நேரம் ஆச்சு அண்ணா. அடுத்த ஹோட்டல்ல டீ பிரேக் எடுங்க.",
    "breakSuffix": "பிரேக் எடுக்கலாம்.",
@@ -1082,7 +1105,7 @@
    "पिछली बार घर कब गए थे?",
    "घर जाके सबसे पहले क्या खाओगे?",
    "क्रिकेट में आजकल कौन अच्छा खेल रहा है?",
-   "ड्राइविंग किससे सीखी थी?",
+   "ड्राइविंग कैसे सीखी, कौन सिखाया था?",
    "पहली गाड़ी कौन सी चलाई थी?",
    "घर का कौन सा खाना सबसे ज़्यादा याद आता है?",
    "इस रास्ते पे बढ़िया चाय कहाँ मिलती है?",
@@ -1108,7 +1131,7 @@
    "पुराने दोस्तों में अभी किससे बात होती है?",
    "आज सुबह से क्या-क्या किया?",
    "आपके शहर का कौन सा खाना फ़ेमस है?",
-   "फ़ेवरेट हीरो कौन है?",
+   "आखिरी फ़िल्म कौन सी अच्छी लगी, कहानी क्या थी?",
    "ठंड में रात को केबिन में क्या ओढ़ते हो?",
    "ये माल उतारके अगला लोड कहाँ का है?",
    "इस बार घरवालों के लिए क्या लेके जाओगे?",
@@ -1134,7 +1157,7 @@
    "ਪਿਛਲੀ ਵਾਰ ਘਰ ਕਦੋਂ ਗਏ ਸੀ?",
    "ਘਰ ਜਾ ਕੇ ਸਭ ਤੋਂ ਪਹਿਲਾਂ ਕੀ ਖਾਓਗੇ?",
    "ਕ੍ਰਿਕਟ ਵਿੱਚ ਅੱਜਕੱਲ੍ਹ ਕੌਣ ਵਧੀਆ ਖੇਡ ਰਿਹਾ ਹੈ?",
-   "ਗੱਡੀ ਚਲਾਉਣੀ ਕਿਸ ਤੋਂ ਸਿੱਖੀ ਸੀ?",
+   "ਗੱਡੀ ਚਲਾਉਣੀ ਕਿਵੇਂ ਸਿੱਖੀ, ਕਿਸ ਨੇ ਸਿਖਾਈ?",
    "ਪਹਿਲੀ ਗੱਡੀ ਕਿਹੜੀ ਚਲਾਈ ਸੀ?",
    "ਘਰ ਦੀ ਕਿਹੜੀ ਚੀਜ਼ ਸਭ ਤੋਂ ਵੱਧ ਯਾਦ ਆਉਂਦੀ ਹੈ?",
    "ਇਸ ਰਸਤੇ ਤੇ ਵਧੀਆ ਚਾਹ ਕਿੱਥੇ ਮਿਲਦੀ ਹੈ?",
@@ -1182,7 +1205,7 @@
    "கடைசியா எப்போ வீட்டுக்கு போனீங்க?",
    "வீட்டுக்கு போனதும் முதல்ல என்ன சாப்பிடுவீங்க?",
    "கிரிக்கெட்ல இப்போ யாரு நல்லா ஆடுறாங்க?",
-   "வண்டி ஓட்ட யார்கிட்ட கத்துக்கிட்டீங்க?",
+   "வண்டி ஓட்ட எப்படி கத்துக்கிட்டீங்க, யார் சொல்லிக்குடுத்தாங்க?",
    "முதல்ல ஓட்டின வண்டி எது?",
    "வீட்டு சாப்பாட்டுல எது ரொம்ப ஞாபகம் வரும்?",
    "இந்த வழியில நல்ல டீ எங்க கிடைக்கும்?",
@@ -1208,7 +1231,7 @@
    "பழைய ஃப்ரெண்ட்ஸ்ல இப்போ யார்கிட்ட பேசுறீங்க?",
    "இன்னைக்கு காலையில இருந்து நாள் எப்படி போச்சு?",
    "உங்க ஊரோட ஃபேமஸ் சாப்பாடு எது?",
-   "உங்களுக்கு பிடிச்ச ஹீரோ யாரு?",
+   "கடைசியா பிடிச்ச படம் எது, கதை என்ன?",
    "குளிர்ல ராத்திரி ஓட்டும்போது என்ன பண்ணுவீங்க?",
    "இந்த லோடு இறக்கினதும் அடுத்த லோடு எங்க?",
    "இந்த தடவை வீட்டுக்கு என்ன வாங்கிட்டு போவீங்க?",
@@ -1229,8 +1252,8 @@
    "Which song wakes you up when you play it?",
    "When did you last go home?",
    "What will you eat first when you reach home?",
-   "Who is playing good cricket these days?",
-   "Who taught you to drive?",
+   "What's the best cricket match you remember?",
+   "How did you learn to drive, and who taught you?",
    "What was the first truck you drove?",
    "Which home food do you miss the most?",
    "Where do you get the best chai on this road?",
@@ -1256,7 +1279,7 @@
    "Which old friend do you still talk to?",
    "How was your day since morning?",
    "Which food is famous in your town?",
-   "Who is your favourite film hero?",
+   "Which film did you last enjoy, and what was it about?",
    "What do you keep in the cabin for cold nights?",
    "After this drop, where is your next load from?",
    "What will you take home for the family this time?",
@@ -1267,7 +1290,7 @@
    "Which stretch of road looks best at sunrise?"
   ]
  },
- "consentEn": "Voice timing and loudness are measured on this device; your audio is sent to the browser's speech service (Google, in Chrome) to be transcribed. If you don't answer an alarm, your name and route are sent by SMS to your contact.",
+ "consentEn": "Voice timing and loudness are measured on this device; your audio is sent to the browser's speech service (Google, in Chrome) to be transcribed. If you don't answer an alarm, or you ask for help, an SMS with your name and route goes to your contact.",
  "demoName": {
   "en": "Raju",
   "hi": "राजू",
