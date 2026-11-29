@@ -67,6 +67,8 @@ test('phone numbers: digits, words, double, +91', () => {
   assert.equal(parsePhone('+91 98765 43210').digits, '9876543210');
   assert.equal(parsePhone('०९८७६५४३२१०').digits, '9876543210');
   assert.equal(parsePhone('12345').ok, false);
+  // Regression (bug bash P2-3): English digits heard in Devanagari
+  assert.equal(parsePhone('नाइन एट सेवन सिक्स फाइव फोर थ्री टू वन ज़ीरो').digits, '9876543210');
   assert.equal(parsePhone('1234567890').ok, false);
   assert.equal(spellDigits('9876543210'), '9 8 7 6 5, 4 3 2 1 0');
 });
@@ -76,6 +78,13 @@ test('names strip filler words', () => {
   assert.equal(parseName('main raju hoon').name, 'Raju');
   assert.equal(parseName('Raju').name, 'Raju');
   assert.equal(parseName('है').ok, false);
+  // Regression (bug bash P2-1)
+  assert.equal(parseName('I am Raju').name, 'Raju');
+  assert.equal(parseName('राजू बोल रहा हूँ').name, 'राजू');
+  assert.equal(parseName('राम प्रसाद यादव').name, 'राम प्रसाद यादव');
+  const long = parseName('Chandrasekharan Venkataraghavan');
+  assert.ok(long.ok);
+  assert.ok(long.name.length <= 30);
 });
 
 test('routes in Hindi, Hinglish and Tamil, matched to presets', () => {
@@ -87,6 +96,8 @@ test('routes in Hindi, Hinglish and Tamil, matched to presets', () => {
   const ta = parseRoute('சென்னையிலிருந்து பெங்களூர்');
   assert.ok(ta.from && ta.to, JSON.stringify(ta));
   assert.equal(matchRoute(ta, stops.routes)?.id, 'nh48-che-blr');
+  // Regression (bug bash P2-2): chandrabindu tail word stripped
+  assert.equal(parseRoute('पुणे से बेंगलुरु जा रहा हूँ').to, 'बेंगलुरु');
   const unknown = parseRoute('पुणे से नासिक');
   assert.equal(matchRoute(unknown, stops.routes), null);
   assert.ok(unknown.ok);

@@ -15,8 +15,10 @@ export function noiseFloor(frames) {
   return percentile(frames.map((f) => f.rms), 20);
 }
 
-export function voiceThreshold(floor) {
-  return Math.max(floor * 2.2, floor + 0.015, 0.02);
+// ambient: optional recent cabin frames; a revving engine raises the threshold above its own peaks.
+export function voiceThreshold(floor, ambient = null) {
+  const peak = ambient && ambient.length >= 10 ? percentile(ambient.map((f) => f.rms), 95) * 1.2 : 0;
+  return Math.max(floor * 2.2, floor + 0.015, 0.02, peak);
 }
 
 // First moment the signal stays above threshold for minRunMs (a cough/click is shorter).
@@ -32,12 +34,33 @@ export function voiceOnset(frames, threshold, { from = -Infinity, minRunMs = 150
   return null;
 }
 
-// Latency from end of our question to his first voice. Energy onset is only trusted when the
-// speech recogniser also heard words soon after it (a passenger or a horn is not an answer).
-export function answerLatency({ questionEnd, energyOnset, sttFirstWord, maxLeadMs = 2500 }) {
+// Start of the voiced stretch that runs straight into the recogniser's first word.
+// Earlier energy (a passenger, a horn, an engine burst) separated from it by a gap of more
+// than maxGapMs is ignored, so it can never make a slow answer look fast. Returns null when
+// no sustained stretch (minRunMs) leads into the words; the caller then uses the STT time.
+export function answerOnset(frames, threshold, { sttFirstWord, from = -Infinity, minRunMs = 250, maxGapMs = 300, maxLeadMs = 1500 } = {}) {
   if (sttFirstWord == null) return null;
-  if (energyOnset != null && energyOnset >= questionEnd && energyOnset <= sttFirstWord && sttFirstWord - energyOnset <= maxLeadMs) {
-    return Math.round(energyOnset - questionEnd);
+  const segs = [];
+  let cur = null;
+  for (const f of frames) {
+    if (f.t < from || f.t > sttFirstWord + 400) continue;
+    if (f.rms <= threshold) continue;
+    if (cur && f.t - cur.end <= maxGapMs) cur.end = f.t;
+    else { cur = { start: f.t, end: f.t }; segs.push(cur); }
+  }
+  const seg = segs.reverse().find((x) => x.end >= sttFirstWord - maxGapMs);
+  if (!seg) return null;
+  if (seg.end - seg.start < minRunMs) return null;
+  if (sttFirstWord - seg.start > maxLeadMs) return null;
+  return seg.start;
+}
+
+// Latency from end of our question to his first voice. Energy onset is only trusted when the
+// recogniser also heard words right after it; otherwise the recogniser's own timing is used.
+export function answerLatency({ questionEnd, energyOnset, sttFirstWord, maxLeadMs = 1500 }) {
+  if (sttFirstWord == null) return null;
+  if (energyOnset != null && energyOnset >= questionEnd && energyOnset <= sttFirstWord + 150 && sttFirstWord - energyOnset <= maxLeadMs) {
+    return Math.round(Math.min(energyOnset, sttFirstWord) - questionEnd);
   }
   return Math.max(0, Math.round(sttFirstWord - questionEnd));
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAlertService, alertText, toE164, twilioReason, RATE_MS } from '../alerts.js';
+import { createAlertService, alertText, toE164, twilioReason, validateAlert, RATE_MS, GLOBAL_WINDOW_MS } from '../alerts.js';
 import { smsView, contactLinks, maskPhone } from '../public/lib/sms.js';
 
 const ENV = { TWILIO_ACCOUNT_SID: 'ACfake000', TWILIO_AUTH_TOKEN: 'fake-token-never-shown', TWILIO_FROM: '+15550000000' };
@@ -53,15 +53,87 @@ test('rate limit: one SMS per trip per 5 minutes', async () => {
   let now = 1_000_000;
   const f = mockFetch([{ status: 201, body: { sid: 'SM1' } }]);
   const svc = createAlertService({ env: ENV, fetchImpl: f, now: () => now });
-  assert.equal((await svc.send(alert({ alertId: 'x1' }))).state, 'sent');
+  assert.equal((await svc.send(alert({ alertId: 'x1' }), 'ip1')).state, 'sent');
   now += 60_000;
-  const second = await svc.send(alert({ alertId: 'x2' }));
+  const second = await svc.send(alert({ alertId: 'x2' }), 'ip2');
   assert.equal(second.state, 'rate-limited');
   assert.equal(f.calls.length, 1);
   now += RATE_MS;
-  assert.equal((await svc.send(alert({ alertId: 'x3' }))).state, 'sent');
+  assert.equal((await svc.send(alert({ alertId: 'x3' }), 'ip3')).state, 'sent');
   // a different trip is not limited by this one
-  assert.equal((await svc.send(alert({ alertId: 'y1', tripId: 't2' }))).state, 'sent');
+  assert.equal((await svc.send(alert({ alertId: 'y1', tripId: 't2' }), 'ip4')).state, 'sent');
+});
+
+// Regression (bug bash P2-17): 4 concurrent posts for the same trip send exactly 1 SMS.
+test('concurrent alerts for one trip are reserved before the send', async () => {
+  const f = mockFetch([{ status: 201, body: { sid: 'SMc' } }]);
+  const svc = createAlertService({ env: ENV, fetchImpl: f });
+  const outs = await Promise.all([1, 2, 3, 4].map((i) => svc.send(alert({ alertId: 'c' + i }), 'ip' + i)));
+  assert.equal(f.calls.length, 1);
+  assert.equal(outs.filter((o) => o.state === 'sent').length, 1);
+});
+
+// Regression (bug bash P2-17): a fresh tripId per request does not bypass the limits.
+test('server-wide limit of 3 SMS per 10 minutes and 2 per IP', async () => {
+  let now = 5_000_000;
+  const f = mockFetch([{ status: 201, body: { sid: 'SMg' } }]);
+  const svc = createAlertService({ env: ENV, fetchImpl: f, now: () => now });
+  const states = [];
+  for (let i = 0; i < 3; i++) states.push((await svc.send(alert({ alertId: 'ip' + i, tripId: 'tA' + i }), 'same-ip')).state);
+  assert.deepEqual(states, ['sent', 'sent', 'rate-limited']);
+  const g = [];
+  for (let i = 0; i < 3; i++) g.push((await svc.send(alert({ alertId: 'g' + i, tripId: 'tB' + i }), 'other' + i)).state);
+  assert.deepEqual(g, ['sent', 'rate-limited', 'rate-limited']);
+  assert.equal(f.calls.length, 3);
+  now += GLOBAL_WINDOW_MS;
+  assert.equal((await svc.send(alert({ alertId: 'later', tripId: 'tC' }), 'new-ip')).state, 'sent');
+});
+
+test('a failed send releases its reservation', async () => {
+  const f = mockFetch([{ status: 400, body: { code: 21608 } }, { status: 201, body: { sid: 'SMok' } }]);
+  const svc = createAlertService({ env: ENV, fetchImpl: f });
+  assert.equal((await svc.send(alert({ alertId: 'f1' }), 'ip')).state, 'failed');
+  assert.equal((await svc.send(alert({ alertId: 'f2' }), 'ip')).state, 'sent');
+});
+
+// Regression (bug bash P2-17): the number is pinned to the trip.
+test('contact is pinned to the trip on first use', async () => {
+  const f = mockFetch([{ status: 201, body: { sid: 'SMp' } }]);
+  const svc = createAlertService({ env: ENV, fetchImpl: f, rateMs: 0 });
+  assert.equal((await svc.send(alert({ alertId: 'p1' }), 'a')).state, 'sent');
+  const other = await svc.send(alert({ alertId: 'p2', contact: '9123456789' }), 'b');
+  assert.equal(other.state, 'failed');
+  assert.match(other.reason, /does not match/);
+});
+
+// Regression (bug bash P2-18): "madad" right after an automatic alert may send once more.
+test('help bypasses the per-trip limit once', async () => {
+  let now = 9_000_000;
+  const f = mockFetch([{ status: 201, body: { sid: 'SMh' } }]);
+  const svc = createAlertService({ env: ENV, fetchImpl: f, now: () => now });
+  assert.equal((await svc.send(alert({ alertId: 'h0' }), 'a')).state, 'sent');
+  now += 1000;
+  assert.equal((await svc.send(alert({ alertId: 'h1', reason: 'help' }), 'b')).state, 'sent');
+  now += 1000;
+  assert.equal((await svc.send(alert({ alertId: 'h2', reason: 'help' }), 'c')).state, 'rate-limited');
+});
+
+// Regression (bug bash P2-14/16): malformed bodies are rejected; bad dates never reach the text.
+test('strict validation of the alert body', () => {
+  for (const bad of [null, [], 'x', 5, { alertId: { toString: 1 } }, alert({ alertId: 'a b' }), alert({ tripId: undefined }),
+    alert({ name: { x: 1 } }), alert({ reason: 'party' }), alert({ km: 'far' }), alert({ contact: 98765 })]) {
+    assert.equal(validateAlert(bad), null, JSON.stringify(bad));
+  }
+  const v = validateAlert(alert({ time: 1e20 }), Date.UTC(2026, 10, 29, 21, 0));
+  assert.equal(v.time, Date.UTC(2026, 10, 29, 21, 0));
+  assert.ok(!alertText(validateAlert(alert({ time: '2026-13-45' }))).includes('Invalid'));
+});
+
+test('invalid alerts never reach Twilio', async () => {
+  const f = mockFetch([{ status: 201, body: { sid: 'SMx' } }]);
+  const out = await createAlertService({ env: ENV, fetchImpl: f }).send(null);
+  assert.equal(out.state, 'invalid');
+  assert.equal(f.calls.length, 0);
 });
 
 test('one retry on network error / 5xx, then success', async () => {

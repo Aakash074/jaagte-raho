@@ -7,7 +7,7 @@ import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCou
 import { initialState, applyBand, applyMiss } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
 import { matchIntent, hasNegation, parseYesNo, parseLanguage, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
-import { noiseFloor, voiceThreshold, voiceOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
+import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 
 const $ = (id) => document.getElementById(id);
@@ -132,6 +132,7 @@ const ERRORS = {
   insecure: ['https लिंक चाहिए', 'The microphone needs https:// or http://localhost. Open the app from localhost:3000.'],
   'mic-denied': ['माइक की इजाज़त नहीं मिली', 'Click the lock icon in the address bar, set Microphone to Allow, then tap retry.'],
   'no-mic': ['माइक नहीं मिला', 'No microphone found. Connect one, then tap retry.'],
+  'other-tab': ['दूसरे टैब में सफ़र चल रहा है', 'A trip is already running in another tab. Use that tab, or close it and tap retry.'],
   consent: ['इजाज़त नहीं दी', 'Jaagte Raho needs your OK to measure voice timing. Tap retry to set up again.'],
   error: ['कुछ गड़बड़ हुई', 'Something went wrong. Tap retry; your trip is saved.'],
 };
@@ -170,6 +171,13 @@ async function say(text, { loud = false } = {}) {
   return r;
 }
 
+const waitOnline = () => new Promise((res) => { if (navigator.onLine) return res(); window.addEventListener('online', res, { once: true }); });
+let backoff = 0;
+
+// One listen. Errors never end a trip: during a trip (or while waiting for "साथी, चलो") a lost
+// mic, a phone call or a network drop shows a banner and retries with backoff, and the
+// caller keeps its no-answer ladder running, so silence still reaches the alarm and the SMS.
+// Before a trip exists, a denied or missing mic is a setup error screen.
 async function hear({ quiet = false, ...opts } = {}) {
   if (S.stopped) throw STOP;
   setVoiceState(quiet ? 'idle' : 'listening');
@@ -177,19 +185,44 @@ async function hear({ quiet = false, ...opts } = {}) {
   const r = await V.listen({ lang: code(), silenceMs: T().silenceMs, ...opts, onInterim: quiet ? null : setHeard });
   if (S.stopped) throw STOP;
   setVoiceState(quiet ? 'idle' : 'thinking');
-  if (r.status === 'error') {
-    if (r.error === 'mic-denied' || r.error === 'unsupported' || r.error === 'no-mic') throw new Fatal(r.error);
-    if (r.error === 'network') {
-      banner('net', 'bad', 'Offline', 'Speech service unreachable. Web Speech needs internet. Retrying…');
-      await sleep(2500);
-    } else await sleep(400);
-  } else if (r.status === 'speech') banner('net');
+  if (r.status !== 'error') {
+    if (backoff) { backoff = 0; banner('mic'); banner('net'); if (S.trip) event('listening-restored'); }
+    return r;
+  }
+  if (r.error === 'unsupported') throw new Fatal('unsupported');
+  const inTrip = Boolean(S.trip) || S.phase === 'ready';
+  if (!inTrip && (r.error === 'mic-denied' || r.error === 'no-mic')) throw new Fatal(r.error);
+  if (r.error === 'network') {
+    banner('net', 'bad', 'Offline', 'Speech service unreachable. Web Speech needs internet. Retrying…');
+    if (!inTrip && !navigator.onLine) {
+      if (!S.saidOffline) { S.saidOffline = true; await say(L().network).catch(() => {}); }
+      await waitOnline();
+      S.saidOffline = false;
+    }
+  } else if (r.error === 'mic-denied' || r.error === 'no-mic') {
+    banner('mic', 'bad', 'Microphone', 'Microphone unavailable (a phone call?). Still timing his answers; retrying…');
+  }
+  if (S.trip && backoff === 0) event('listening-error', { error: r.error });
+  backoff = Math.min(4000, backoff ? backoff * 2 : 1000);
+  await sleep(backoff);
+  if (S.stopped) throw STOP;
   return r;
+}
+
+// Listen until a deadline, retrying through errors. Silence (or a dead mic) returns 'silence'.
+async function hearUntil(deadline, opts = {}) {
+  for (;;) {
+    const left = deadline - performance.now();
+    if (left < 300) return { status: 'silence', transcript: '' };
+    const r = await hear({ maxWaitMs: left, ...opts });
+    if (r.status !== 'error') return r;
+  }
 }
 
 async function askYesNo() {
   for (let i = 0; i < 2; i++) {
     const r = await hear({ maxWaitMs: 7000 });
+    if (r.status === 'error') { i--; continue; }
     if (r.status === 'speech') {
       const yn = parseYesNo(r.transcript, S.data.yes, S.data.no);
       if (yn) return yn;
@@ -204,6 +237,7 @@ async function step({ ask, parse, bad }) {
   for (;;) {
     await say(ask);
     const r = await hear({ maxWaitMs: 10000 });
+    if (r.status === 'error') continue; // offline / mic: hear() already waited, just ask again
     if (r.status !== 'speech') { await say(L().notUnderstood); continue; }
     const p = parse(r.transcript);
     if (!p.ok) { await say(bad || L().notUnderstood); continue; }
@@ -228,6 +262,7 @@ async function stepLanguage() {
     }
     if (!spoke) { V.chime(); await sleep(2500); }
     const r = await hear({ maxWaitMs: 10000 });
+    if (r.status === 'error') continue;
     const lang = r.status === 'speech' ? parseLanguage(r.transcript, S.data.languageNames) : null;
     if (!lang) { await say(L().notUnderstood); continue; }
     S.lang = lang;
@@ -243,14 +278,20 @@ async function stepLanguage() {
 async function stepConsent() {
   $('consentEn').textContent = S.data.consentEn;
   $('consentEn').hidden = false;
-  // One "no" (or silence) gets the explanation once more; a second "no" ends setup.
+  // Silence is never a "no": keep asking, gently. Only two explicit "no" answers end setup.
   let nos = 0;
-  for (let i = 0; i < 3 && nos < 2; i++) {
-    await say(L().consent);
+  await say(L().consent);
+  for (;;) {
     const yn = await askYesNo();
     if (yn === 'yes') { $('consentEn').hidden = true; return new Date().toISOString(); }
-    if (yn === 'no') nos++;
-    if (nos < 2 && i < 2) await say(L().consentRetry);
+    if (yn === 'no') {
+      if (++nos >= 2) break;
+      await say(L().consentRetry);
+      await say(L().consent);
+    } else {
+      await sleep(3000);
+      await say(L().consent);
+    }
   }
   await say(L().consentNo);
   throw new Fatal('consent');
@@ -264,24 +305,39 @@ async function runSetup() {
     S.profile = saved;
     showConfirm(`${saved.name} · ${saved.routeLabel || ''}`);
     await say(fill(L().savedProfile, { name: saved.name }));
-    const yn = await askYesNo();
+    let yn = null;
+    while (!yn) { // silence asks again; only an explicit "no" starts a fresh setup
+      yn = await askYesNo();
+      if (!yn) { await sleep(2000); await say(fill(L().savedProfile, { name: saved.name })); }
+    }
     showConfirm('');
     if (yn === 'yes') return waitForStart();
     S.profile = null;
   }
-  await stepLanguage();
-  const consentAt = await stepConsent();
-  const driverName = await step({
+  // A refresh mid-setup resumes from the last confirmed step (draft kept for 1 hour).
+  let draft = store.get('jr.draft');
+  if (!draft || Date.now() - (draft.ts || 0) > 3600_000) draft = {};
+  const saveDraft = (patch) => { draft = { ...draft, ...patch, ts: Date.now() }; store.set('jr.draft', draft); };
+  if (draft.lang) { S.lang = draft.lang; document.documentElement.lang = S.lang; }
+  else saveDraft({ lang: await stepLanguage() });
+  const consentAt = draft.consentAt || await stepConsent();
+  saveDraft({ consentAt });
+  const driverName = draft.name || await step({
     ask: L().askName,
     parse: (t) => { const p = parseName(t); return { ok: p.ok, value: p.name, show: p.name, read: p.name }; },
   });
+  saveDraft({ name: driverName });
   S.profile = { name: driverName, lang: S.lang, consentAt };
-  const contact = await step({
-    ask: L().askContact,
-    bad: L().badNumber,
-    parse: (t) => { const p = parsePhone(t); return { ok: p.ok, value: p.digits, show: p.digits.replace(/(\d{5})(\d{5})/, '$1 $2'), read: spellDigits(p.digits) }; },
-  });
-  await say(L().contactTell);
+  let contact = draft.contact;
+  if (!contact) {
+    contact = await step({
+      ask: L().askContact,
+      bad: L().badNumber,
+      parse: (t) => { const p = parsePhone(t); return { ok: p.ok, value: p.digits, show: p.digits.replace(/(\d{5})(\d{5})/, '$1 $2'), read: spellDigits(p.digits) }; },
+    });
+    saveDraft({ contact });
+    await say(L().contactTell);
+  }
   const route = await step({
     ask: L().askRoute,
     parse: (t) => {
@@ -293,6 +349,7 @@ async function runSetup() {
   });
   S.profile = { name: driverName, contact, lang: S.lang, routeId: route.id, routeLabel: route.label, routeEn: route.en, consentAt };
   store.set('jr.profile', S.profile);
+  store.del('jr.draft');
   return waitForStart();
 }
 
@@ -316,6 +373,7 @@ async function waitForStart({ quick = false } = {}) {
     setCaption(U().waiting);
     const r = await hear({ maxWaitMs: 20000 });
     if (r.status === 'speech' && matchIntent(r.transcript, S.data.commands, ['start']).intent) {
+      S.phase = 'trip';
       showConfirm(''); $('consentEn').hidden = true;
       return startTrip();
     }
@@ -365,7 +423,13 @@ async function resumeTrip(saved) {
   $('tripClock').hidden = false;
   renderProfileMeta();
   event('trip-resumed');
-  if (S.trip.alarm) { showAlarm(true); V.startAlarm({ rampSec: 4 }); }
+  if (S.trip.alarm) {
+    S.esc = S.trip.alarm.esc || null;
+    S.trip.alarm.manual = false;
+    showAlarm(true);
+    renderEsc();
+    V.startAlarm({ rampSec: 4 });
+  }
   else await say(fill(L().resumed, { name: name() }));
   return driveLoop();
 }
@@ -468,15 +532,10 @@ async function runCheckin() {
   const askedAt = Date.now();
 
   // No-answer ladder: 8 s repeat louder in simpler words -> 16 s alarm -> 46 s SMS.
-  const r1 = await hear({ maxWaitMs: t.repeatAt });
+  const r1 = await hearUntil(t0 + t.repeatAt);
   if (r1.status === 'speech' && matchIntent(r1.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
     await handleCommand(r1.transcript, ['help', 'break'], { inAnswer: true });
     tr.lastEnd = Date.now(); persist();
-    return;
-  }
-  if (r1.status === 'error' && r1.error === 'network') {
-    event('speech-service-offline');
-    tr.forceAt = Date.now() + (t.demo ? 5000 : 60000);
     return;
   }
   let reply = isUnclear(r1) ? null : r1;
@@ -485,8 +544,7 @@ async function runCheckin() {
   if (!reply) {
     const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + pick(L().reask);
     await say(simple, { loud: true });
-    const left = t.alarmAt - (performance.now() - t0);
-    r2 = await hear({ maxWaitMs: Math.max(left, 2500) });
+    r2 = await hearUntil(Math.max(t0 + t.alarmAt, performance.now() + 2500));
     if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
@@ -498,9 +556,9 @@ async function runCheckin() {
   const frames = V.framesBetween(qStart - 3500, reply.lastAt + 300);
   const ambient = frames.filter((f) => f.t < qStart);
   const floor = noiseFloor(ambient.length >= 10 ? ambient : frames.filter((f) => f.t >= t0));
-  const thr = voiceThreshold(floor);
+  const thr = voiceThreshold(floor, ambient);
   const onsetFrom = firstHeard === r1 ? t0 : r2.startedAt;
-  const energyOnset = V.meterRunning() ? voiceOnset(frames, thr, { from: onsetFrom }) : null;
+  const energyOnset = V.meterRunning() ? answerOnset(frames, thr, { sttFirstWord: firstHeard.speechAt, from: onsetFrom }) : null;
   const latencyMs = answerLatency({ questionEnd: t0, energyOnset, sttFirstWord: firstHeard.speechAt });
   const speechStart = t0 + latencyMs;
   const durationMs = Math.max(0, reply.lastAt - (reply.speechAt ?? speechStart));
@@ -585,6 +643,8 @@ async function raiseAlarm(reason) {
     escalateAt: Date.now() + (t.escalateAt - t.alarmAt), escalated: false, nagAt: Date.now() + 12000,
   };
   event('alarm', { reason });
+  S.esc = null;
+  renderEsc();
   showAlarm(true);
   // Spoken for every alarm: "अब रुकना है। अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ, बीस मिनट सो लो।"
   const stop = nextStop(route(), kmTravelled(Date.now() - tr.startedAt, t));
@@ -608,6 +668,7 @@ async function alarmTick() {
     a.nagAt = Date.now() + 12000;
   }
   const r = await hear({ maxWaitMs: 2500, silenceMs: 1200 });
+  if (tr.alarm?.manual) return cancelAlarm('(tapped मैं ठीक हूँ)');
   if (!tr.alarm || r.status !== 'speech') return;
   // Cancel on "मैं ठीक हूँ" / "ठीक है" / "जाग रहा हूँ", or on any real reply of 3+ words,
   // but never on a negated one ("ठीक नहीं हूँ").
@@ -622,6 +683,8 @@ async function cancelAlarm(heard) {
   V.stopAlarm();
   tr.alarm = null;
   showAlarm(false);
+  S.esc = null;
+  renderEsc();
   hideScore();
   refreshLevel();
   event('alarm-cancelled', { afterMs: Date.now() - a.since, heard });
@@ -646,6 +709,7 @@ async function escalate(reason, alertId) {
     out = { state: 'failed', reason: 'Could not reach the app server' };
   }
   S.esc = { ...out, at: Date.now() };
+  if (tr.alarm) { tr.alarm.esc = S.esc; persist(); }
   event('sms', { reason, state: out.state, detail: out.reason || null, sidLast4: out.sidLast4 || null, duplicate: Boolean(out.duplicate) });
   renderEsc();
   return out;
@@ -671,7 +735,16 @@ function showAlarm(on) {
   if (on) {
     $('alarmTitle').textContent = U().stop;
     $('alarmSay').textContent = U().sayOk;
+    $('alarmOkBtn').textContent = U().okBtn;
   }
+}
+
+// Manual way out if voice fails: the conductor loop picks this up after its current listen.
+function tapOk() {
+  const a = S.trip?.alarm;
+  if (!a || a.manual) return;
+  a.manual = true;
+  V.stopListening();
 }
 
 // ---------------------------------------------------------------- score reveal + log
@@ -915,8 +988,10 @@ document.addEventListener('visibilitychange', () => {
   } else {
     document.title = 'Jaagte Raho';
     if (S.trip) {
-      banner('hidden', 'warn', 'Tab hidden', 'Keep this tab open and in front. Timers slow down in the background (production = Android app).');
+      banner('hidden', 'warn', 'Tab was hidden', 'Keep this tab open and in front. Timers slow down in the background (production = Android app).');
       requestWakeLock();
+      clearTimeout(S.hiddenTimer);
+      S.hiddenTimer = setTimeout(() => { if (!document.hidden) banner('hidden'); }, 10000);
     }
   }
 });
@@ -950,10 +1025,43 @@ function bootStartScreen() {
   return resumable ? saved : null;
 }
 
+// The mic track can end mid-trip (phone call, Bluetooth switch). Keep the trip running and
+// reopen the mic with backoff; meanwhile the signals show n/a and silence still alarms.
+V.onMicLost(async () => {
+  banner('mic', 'bad', 'Microphone', 'Microphone disconnected (a phone call?). Still timing his answers; reconnecting…');
+  if (S.trip) event('mic-lost');
+  for (let wait = 1000; !S.stopped; wait = Math.min(wait * 2, 8000)) {
+    await sleep(wait);
+    try { await V.openMic(); banner('mic'); if (S.trip) event('mic-back'); return; } catch { /* keep trying */ }
+  }
+});
+
+// ---------------------------------------------------------------- one tab only
+const TAB = Math.random().toString(36).slice(2);
+const otherTab = () => { const l = store.get('jr.lock'); return l && l.tab !== TAB && Date.now() - l.ts < 6000 ? l : null; };
+const holdLock = () => store.set('jr.lock', { tab: TAB, ts: Date.now(), since: S.lockSince });
+setInterval(() => {
+  if (!S.running) { if (!S.trip) renderTabLock(); return; }
+  const other = otherTab();
+  // two running tabs: the one that started later steps down
+  if (other && (other.since || 0) < S.lockSince) { showFatal('other-tab'); return; }
+  holdLock();
+}, 2000);
+window.addEventListener('pagehide', () => { const l = store.get('jr.lock'); if (l?.tab === TAB) store.del('jr.lock'); });
+function renderTabLock() {
+  if (S.phase !== 'start') return;
+  const busy = Boolean(otherTab());
+  $('startBtn').disabled = busy;
+  if (busy) $('startNote').textContent = 'A trip is running in another tab. Use that tab.';
+  else if ($('startNote').textContent.startsWith('A trip is running')) $('startNote').textContent = 'Chrome · allow microphone · keep this tab open';
+}
+
 async function begin(resume, opts = {}) {
+  if (!S.running && otherTab()) { showFatal('other-tab'); return; }
   if (S.running) return; // rapid taps
   S.running = true;
   S.stopped = false;
+  S.lockSince = Date.now(); holdLock();
   $('startBtn').disabled = true;
   try {
     V.audioContext();
@@ -1009,6 +1117,7 @@ async function boot() {
   $('closeLogBtn').onclick = () => toggleLog(false);
   $('exportBtn').onclick = exportJson;
   $('endTripBtn').onclick = endTrip;
+  $('alarmOkBtn').onclick = tapOk;
   $('demoToggle').onchange = (e) => setDemo(e.target.checked);
   $('themeBtn').onclick = () => {
     const next = document.documentElement.dataset.theme === 'day' ? 'night' : 'day';

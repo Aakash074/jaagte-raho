@@ -265,6 +265,8 @@ main { flex: 1; display: flex; }
 .alarm-escalate:empty, .alarm-escalate.done { visibility: hidden; }
 .alarm-escalate span { font-size: var(--t-lg); font-weight: 700; }
 .alarm-escalate small { font-size: var(--t-sm); opacity: 0.9; }
+.alarm-ok { min-height: var(--touch); min-width: 220px; padding: 0 var(--s6); border-radius: var(--r-pill); border: 3px solid #fff; background: transparent; color: #fff; font-size: var(--t-lg); font-weight: 700; cursor: pointer; }
+.alarm-ok:active { transform: scale(0.97); }
 .alarm-contact { display: flex; flex-direction: column; gap: var(--s3); align-items: center; }
 .sms-status { margin: 0; font-size: var(--t-sm); background: rgba(0,0,0,.55); padding: var(--s2) var(--s3); border-radius: var(--r-sm); }
 .contact-links { display: flex; gap: var(--s3); flex-wrap: wrap; justify-content: center; }

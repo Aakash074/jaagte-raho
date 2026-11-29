@@ -20,19 +20,22 @@ const TYPES = {
   '.wav': 'audio/wav',
 };
 
+// Reads a JSON body. Over the limit, the rest is drained (not reset) and the caller answers 413.
 function readJson(req, limit = 8192) {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     let size = 0;
+    let tooBig = false;
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > limit) { reject(new Error('too large')); req.destroy(); return; }
+      if (size > limit) { tooBig = true; if (size > 50 * 1024 * 1024) req.destroy(); return; }
       chunks.push(c);
     });
     req.on('end', () => {
-      try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')); } catch { reject(new Error('bad json')); }
+      if (tooBig) return resolve({ status: 413 });
+      try { resolve({ body: JSON.parse(Buffer.concat(chunks).toString('utf8')) }); } catch { resolve({ status: 400 }); }
     });
-    req.on('error', reject);
+    req.on('error', () => resolve({ status: 400 }));
   });
 }
 
@@ -50,8 +53,11 @@ export function createServer({ env = process.env, fetchImpl, now } = {}) {
       if (url.pathname === '/api/config') return send(res, 200, { sms: twilioConfigured(env) ? 'twilio' : 'key not set' });
       if (url.pathname === '/api/alert') {
         if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
-        const a = await readJson(req);
-        const out = await alerts.send(a);
+        const { body, status } = await readJson(req);
+        if (status === 413) return send(res, 413, { error: 'body too large' });
+        if (status) return send(res, 400, { error: 'invalid json' });
+        const out = await alerts.send(body, req.socket.remoteAddress || 'unknown');
+        if (out.state === 'invalid') return send(res, 400, { error: 'invalid alert' });
         console.log(`[alert] ${new Date().toISOString()} ${out.state}${out.duplicate ? ' (duplicate)' : ''}: ${out.reason || 'sms ' + out.sidLast4}`);
         return send(res, 200, out);
       }
@@ -62,8 +68,8 @@ export function createServer({ env = process.env, fetchImpl, now } = {}) {
       const data = await fs.readFile(file).catch(() => null);
       if (!data) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
       return send(res, 200, data, TYPES[path.extname(file)] || 'application/octet-stream');
-    } catch (e) {
-      return send(res, 400, { error: e.message });
+    } catch {
+      return send(res, 400, { error: 'bad request' });
     }
   });
 }

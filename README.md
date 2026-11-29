@@ -40,7 +40,7 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 | Signal | Points | How it is measured |
 |---|---|---|
-| Latency | 30 | From the end of our spoken question to his first voice: RMS above an **adaptive noise floor**, which is the 20th percentile of cabin noise before the question. Energy onset only counts if the recogniser then hears words, so a horn or a passenger is not an answer |
+| Latency | 30 | From the end of our spoken question to his first voice. Voice is RMS above an **adaptive noise floor**: the 20th percentile of cabin noise before the question, raised above the engine's own peaks when it revs. The onset is the start of the sustained stretch (≥250 ms) that runs straight into the first recognised word. Earlier energy separated by a gap of more than 300 ms, such as a passenger, a horn or an engine burst, is ignored. If no such stretch exists, or it starts more than 1.5 s before the words, the recogniser's own timing is used |
 | Pace | 20 | Words per second vs his baseline. Short replies fall back to energy peaks per second |
 | Pauses | 15 | Share of the answer spent below the noise threshold, vs his baseline |
 | Loudness | 15 | Mean voiced RMS vs his baseline |
@@ -66,7 +66,7 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 - This is a **wake-up aid, not a medical device**. It never says he is "safe", and it is **never a substitute for rest**. It can miss tiredness, and it can raise false alarms in heavy noise.
 - Web Speech recognition sends audio to the browser vendor's speech service, so it needs internet. Timing and loudness are measured on the device.
-- Latency on the web is approximate, to about ±200 ms: browser recognition events and speaker echo add jitter. That is why scores compare him with **himself**, not with a fixed norm.
+- Latency on the web is approximate, to about ±200 ms. Noise that runs into his first word with no gap (under 300 ms) can still make an answer look up to that much faster. Browser recognition events and speaker echo add jitter. That is why scores compare him with **himself**, not with a fixed norm.
 - "Off-topic" is a light word-overlap heuristic. Pitch is not measured (roadmap).
 - There is no speaker check. If a passenger answers a check-in, that answer is scored as the driver's.
 - **Command matching:** commands match whole words only, so "हेल्पर" never means "help". Negated phrases ("ठीक नहीं हूँ") never cancel the alarm. There is no bare "ब्रेक", because it also means *brake*. Hinglish, Haryanvi, Bhojpuri, Punjabi and Tamil variants are listed in `lines.json`, with tests in `tests/usage.test.js`.

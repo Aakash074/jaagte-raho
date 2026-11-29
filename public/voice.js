@@ -35,6 +35,7 @@ export function pickVoice(langCode) {
 export const hasVoice = (langCode) => Boolean(synth && pickVoice(langCode));
 
 let speaking = false;
+let pendingRead = null;
 export const isSpeaking = () => speaking;
 
 // Resolves when the line has been spoken (or, with no voice for that language,
@@ -44,8 +45,10 @@ export async function speak(text, langCode, { volume = 1, rate = 0.95 } = {}) {
   const readMs = Math.min(1500 + text.length * 55, 8000);
   const voice = synth && pickVoice(langCode);
   if (!voice) {
+    // no voice for this language: the line stays on screen for its reading time (cancellable)
     speaking = true;
-    await new Promise((r) => setTimeout(r, readMs));
+    await new Promise((r) => { const t = setTimeout(r, readMs); pendingRead = () => { clearTimeout(t); r(); }; });
+    pendingRead = null;
     speaking = false;
     return { spoken: false, endAt: performance.now() };
   }
@@ -68,7 +71,7 @@ export async function speak(text, langCode, { volume = 1, rate = 0.95 } = {}) {
   });
 }
 
-export function cancelSpeech() { if (synth) synth.cancel(); speaking = false; }
+export function cancelSpeech() { if (synth) synth.cancel(); pendingRead?.(); speaking = false; }
 
 // ---------- Recognition ----------
 let active = null; // { rec, finish }
@@ -174,8 +177,12 @@ export function audioContext() {
 }
 
 // Ask for the mic once, from the start tap. Throws an Error with .code on failure.
+const lostHandlers = [];
+export const onMicLost = (fn) => lostHandlers.push(fn);
+
 export async function openMic() {
-  if (micStream) return micStream;
+  if (micStream && micStream.getAudioTracks().some((t) => t.readyState === 'live')) return micStream;
+  micStream = null;
   if (!navigator.mediaDevices?.getUserMedia) { const e = new Error('no getUserMedia'); e.code = 'unsupported'; throw e; }
   try {
     micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
@@ -183,6 +190,14 @@ export async function openMic() {
     const e = new Error(err.message);
     e.code = err.name === 'NotAllowedError' || err.name === 'SecurityError' ? 'mic-denied' : 'no-mic';
     throw e;
+  }
+  for (const track of micStream.getAudioTracks()) {
+    track.addEventListener('ended', () => {
+      if (micStream && !micStream.getAudioTracks().some((t) => t.readyState === 'live')) {
+        micStream = null; analyser = null;
+        lostHandlers.forEach((fn) => fn());
+      }
+    }, { once: true });
   }
   const ctx = audioContext();
   analyser = ctx.createAnalyser();

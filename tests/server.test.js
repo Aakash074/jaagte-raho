@@ -23,9 +23,21 @@ test('serves the app (not a default page) with no keys', () => withServer({ env:
 }));
 
 test('alert endpoint answers "SMS key not set" without keys', () => withServer({ env: {} }, async (base) => {
-  const out = await (await fetch(base + '/api/alert', { method: 'POST', body: JSON.stringify({ alertId: 'a', name: 'Raju', contact: '9876543210' }) })).json();
+  const out = await (await fetch(base + '/api/alert', { method: 'POST', body: JSON.stringify({ alertId: 'a', tripId: 't1', name: 'Raju', contact: '9876543210' }) })).json();
   assert.equal(out.state, 'key-not-set');
   assert.equal(out.reason, 'SMS key not set');
+}));
+
+// Regression (bug bash P2-14/15): null body -> 400 without error text; > 8 KB -> 413, not a reset.
+test('alert endpoint: 400 for null / malformed, 413 for oversized bodies', () => withServer({ env: {} }, async (base) => {
+  for (const body of ['null', '{"alertId":{"toString":1}}', 'not json', '[]']) {
+    const res = await fetch(base + '/api/alert', { method: 'POST', body });
+    assert.equal(res.status, 400, body);
+    const txt = await res.text();
+    assert.ok(!/Cannot|TypeError|properties/.test(txt), txt);
+  }
+  const big = await fetch(base + '/api/alert', { method: 'POST', body: 'x'.repeat(200_000) });
+  assert.equal(big.status, 413);
 }));
 
 test('config reports Twilio when keys exist, without exposing them', () => withServer({ env: { TWILIO_ACCOUNT_SID: 'ACx', TWILIO_AUTH_TOKEN: 'secret', TWILIO_FROM: '+1555' } }, async (base) => {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { percentile, noiseFloor, voiceThreshold, voiceOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from '../public/lib/signals.js';
+import { percentile, noiseFloor, voiceThreshold, voiceOnset, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from '../public/lib/signals.js';
 
 // Synthetic frames every 30 ms: engine hum at 0.03 with voice bursts at 0.15.
 function frames(spec, step = 30) {
@@ -44,6 +44,8 @@ test('latency uses energy onset only when the recogniser confirms words soon aft
   assert.equal(answerLatency({ questionEnd: 1000, energyOnset: 1800, sttFirstWord: 2300 }), 800);
   // passenger spoke at 1200 but the answer words came 4 s later: use STT time
   assert.equal(answerLatency({ questionEnd: 1000, energyOnset: 1200, sttFirstWord: 5200 }), 4200);
+  // energy more than 1.5 s before the words is not trusted
+  assert.equal(answerLatency({ questionEnd: 0, energyOnset: 400, sttFirstWord: 2600 }), 2600);
   // no words at all: not an answer
   assert.equal(answerLatency({ questionEnd: 1000, energyOnset: 1200, sttFirstWord: null }), null);
   assert.equal(answerLatency({ questionEnd: 1000, energyOnset: null, sttFirstWord: 1900 }), 900);
@@ -77,4 +79,33 @@ test('answer shape: short, on-topic, off-topic', () => {
   assert.equal(answerShape('बड़ा आठ में', 'बच्चे किस क्लास में हैं?', ['क्लास', 'आठ']).onTopic, true);
   assert.equal(answerShape('ठीक है भाई', 'ट्रक के पीछे क्या लिखवाया है?').onTopic, false);
   assert.equal(answerShape('हम तो रात भर चलते हैं भाई', 'ट्रक के पीछे क्या लिखवाया है?').onTopic, true);
+});
+
+// Regression (bug bash P1-3): passenger energy 1.0-2.2 s, driver answers at 2.6 s -> 2.6 s, not 1.0 s.
+test('passenger talk just before the answer is not the answer', () => {
+  const f = frames([[1000, 0.01], [1200, 0.2], [400, 0.01], [2000, 0.2]]);
+  const thr = voiceThreshold(0.01);
+  const onset = answerOnset(f, thr, { sttFirstWord: 2600, from: 0 });
+  assert.ok(onset >= 2580 && onset <= 2650, String(onset));
+  assert.equal(answerLatency({ questionEnd: 0, energyOnset: onset, sttFirstWord: 2600 }), 2600);
+});
+
+// Regression (bug bash P1-3): a revving engine (0.4-1.8x every 200 ms) must not register as voice.
+test('revving engine does not pull the onset earlier', () => {
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const engine = (i) => 0.046 * (0.4 + 1.4 * rnd()) * (1 + (i % 2) * 0.02);
+  const ambient = frames([[3000, engine]]);
+  const floor = noiseFloor(ambient);
+  const thr = voiceThreshold(floor, ambient);
+  // question ends at 0; engine only until 1.5 s, then voice (0.21 + engine) with words at 1.5 s
+  const reply = frames([[1500, engine], [2000, (i) => 0.21 + engine(i)]]);
+  const onset = answerOnset(reply, thr, { sttFirstWord: 1500, from: 0 });
+  const lat = answerLatency({ questionEnd: 0, energyOnset: onset, sttFirstWord: 1500 });
+  assert.ok(Math.abs(lat - 1500) <= 60, `latency ${lat}`);
+});
+
+test('a click right before the words is too short to be the onset', () => {
+  const f = frames([[1000, 0.01], [90, 0.2], [600, 0.01]]);
+  assert.equal(answerOnset(f, 0.05, { sttFirstWord: 1500, from: 0 }), null);
 });

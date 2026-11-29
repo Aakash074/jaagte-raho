@@ -130,16 +130,16 @@ export function parseLanguage(transcript, names) {
 }
 
 const DIGIT_WORDS = {
-  0: ['zero', 'shunya', 'sunya', 'जीरो', 'ज़ीरो', 'शून्य', 'सुन्ना', 'ਜ਼ੀਰੋ', 'ਸਿਫ਼ਰ', 'ਸਿਫਰ', 'பூஜ்யம்', 'ஜீரோ', 'சைபர்'],
-  1: ['one', 'ek', 'एक', 'ਇੱਕ', 'ਇਕ', 'ஒன்று', 'ஒன்னு', 'ஒண்ணு'],
-  2: ['two', 'do', 'दो', 'ਦੋ', 'இரண்டு', 'ரெண்டு'],
-  3: ['three', 'teen', 'तीन', 'ਤਿੰਨ', 'மூன்று', 'மூணு'],
-  4: ['four', 'char', 'chaar', 'चार', 'ਚਾਰ', 'நான்கு', 'நாலு'],
-  5: ['five', 'panch', 'paanch', 'पांच', 'पाँच', 'ਪੰਜ', 'ஐந்து', 'அஞ்சு'],
-  6: ['six', 'chhe', 'chhah', 'छह', 'छः', 'छे', 'ਛੇ', 'ஆறு'],
-  7: ['seven', 'saat', 'सात', 'ਸੱਤ', 'ஏழு'],
-  8: ['eight', 'aath', 'आठ', 'ਅੱਠ', 'எட்டு'],
-  9: ['nine', 'nau', 'नौ', 'ਨੌਂ', 'ਨੌ', 'ஒன்பது'],
+  0: ['zero', 'shunya', 'sunya', 'जीरो', 'ज़ीरो', 'ओ', 'ज़ीरो', 'शून्य', 'सुन्ना', 'ਜ਼ੀਰੋ', 'ਸਿਫ਼ਰ', 'ਸਿਫਰ', 'பூஜ்யம்', 'ஜீரோ', 'சைபர்'],
+  1: ['one', 'ek', 'एक', 'वन', 'ਇੱਕ', 'ਇਕ', 'ஒன்று', 'ஒன்னு', 'ஒண்ணு'],
+  2: ['two', 'do', 'दो', 'टू', 'ਦੋ', 'இரண்டு', 'ரெண்டு'],
+  3: ['three', 'teen', 'तीन', 'थ्री', 'ਤਿੰਨ', 'மூன்று', 'மூணு'],
+  4: ['four', 'char', 'chaar', 'चार', 'फोर', 'फ़ोर', 'ਚਾਰ', 'நான்கு', 'நாலு'],
+  5: ['five', 'panch', 'paanch', 'पांच', 'पाँच', 'फाइव', 'फ़ाइव', 'ਪੰਜ', 'ஐந்து', 'அஞ்சு'],
+  6: ['six', 'chhe', 'chhah', 'छह', 'छः', 'छे', 'सिक्स', 'ਛੇ', 'ஆறு'],
+  7: ['seven', 'saat', 'सात', 'सेवन', 'ਸੱਤ', 'ஏழு'],
+  8: ['eight', 'aath', 'आठ', 'एट', 'एइट', 'ਅੱਠ', 'எட்டு'],
+  9: ['nine', 'nau', 'नौ', 'नाइन', 'ਨੌਂ', 'ਨੌ', 'ஒன்பது'],
 };
 const WORD_TO_DIGIT = new Map();
 for (const [d, ws] of Object.entries(DIGIT_WORDS)) for (const w of ws) WORD_TO_DIGIT.set(normalize(w), d);
@@ -174,29 +174,39 @@ export const spellDigits = (d) => `${d.slice(0, 5).split('').join(' ')}, ${d.sli
 
 // filler words, normalised the same way as transcripts
 const NAME_FILLER = new Set(['mera', 'naam', 'name', 'is', 'my', 'main', 'mai', 'hoon', 'hun', 'hu', 'hai', 'he', 'ji', 'jee', 'bhai',
-  'मेरा', 'नाम', 'मैं', 'में', 'हूं', 'हू', 'है', 'जी', 'भाई', 'ਮੇਰਾ', 'ਨਾਮ', 'ਨਾਂ', 'ਮੈਂ', 'ਹਾਂ', 'ਹੈ', 'ਜੀ',
-  'என்', 'பேர்', 'பெயர்', 'நான்', 'என்னோட', 'அண்ணா'].map(normalize));
+  'i', 'am', "i'm", 'im', 'this', 'speaking', 'here', 'bol', 'raha', 'rha', 'bolta',
+  'मेरा', 'नाम', 'मैं', 'में', 'हूं', 'हूँ', 'हू', 'है', 'जी', 'भाई', 'बोल', 'रहा', 'रही', 'बोलता', 'मै',
+  'ਮੇਰਾ', 'ਨਾਮ', 'ਨਾਂ', 'ਮੈਂ', 'ਹਾਂ', 'ਹੈ', 'ਜੀ', 'ਬੋਲ', 'ਰਿਹਾ',
+  'என்', 'பேர்', 'பெயர்', 'நான்', 'என்னோட', 'அண்ணா', 'பேசறேன்'].map(normalize));
 
+// "मेरा नाम राजू है" / "I am Raju" / "राजू बोल रहा हूँ" -> name. Up to 3 words; long names are
+// cut to 30 characters instead of being refused.
 export function parseName(transcript) {
   const original = String(transcript || '').replace(/[.,!?।]/g, ' ').split(/\s+/).filter(Boolean);
   const keep = original.filter((w) => !NAME_FILLER.has(normalize(w)));
-  const picked = keep.slice(0, 2).map((w) => (/^[a-z]/i.test(w) ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w));
-  const name = picked.join(' ');
-  return { ok: name.length >= 2 && name.length <= 30, name };
+  const picked = keep.slice(0, 3).map((w) => (/^[a-z]/i.test(w) ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w));
+  const name = picked.join(' ').slice(0, 30).trim();
+  return { ok: name.length >= 2, name };
 }
 
 const ROUTE_SPLIT = /\s+(?:se|sey|से|ਤੋਂ|ton|to|from)\s+|(?:இலிருந்து|லிருந்து|ல\s*இருந்து|இருந்து)\s*/i;
-const ROUTE_TAIL = /\s+(?:tak|तक|ਤੱਕ|jana|जाना|ja|जा|rahe|रहे|raha|रहा|rha|hoon|हूं|hai|है|hain|हैं|ਜਾਣਾ|ਜਾ|ਰਹੇ|ਰਿਹਾ|ਹਾਂ|ਹੈ|போறேன்|போகணும்|வரை)(?=\s|$)/gi;
+const ROUTE_TAIL = new Set(['tak', 'तक', 'ਤੱਕ', 'jana', 'जाना', 'ja', 'जा', 'rahe', 'रहे', 'raha', 'रहा', 'rha', 'hoon', 'हूं', 'हूँ', 'हू', 'hu', 'hai', 'है', 'hain', 'हैं',
+  'ਜਾਣਾ', 'ਜਾ', 'ਰਹੇ', 'ਰਿਹਾ', 'ਹਾਂ', 'ਹੈ', 'போறேன்', 'போகணும்', 'வரை', 'जाऊंगा', 'जाना है', 'jaunga'].map(normalize));
+const stripTail = (text) => {
+  const w = text.split(/\s+/).filter(Boolean);
+  while (w.length > 1 && ROUTE_TAIL.has(normalize(w[w.length - 1]))) w.pop();
+  return w.join(' ');
+};
 
 export function parseRoute(transcript) {
   const text = String(transcript || '').replace(/[.,!?।]/g, ' ').replace(/\s+/g, ' ').trim();
   const parts = text.split(ROUTE_SPLIT);
   if (parts.length >= 2) {
     const from = parts[0].trim();
-    const to = parts.slice(1).join(' ').replace(ROUTE_TAIL, '').replace(/(?:க்கு|ku)$/i, '').trim();
+    const to = stripTail(parts.slice(1).join(' ')).replace(/(?:க்கு|ku)$/i, '').trim();
     if (from && to) return { ok: true, from, to, text: `${from} → ${to}` };
   }
-  return { ok: text.length >= 3, from: null, to: null, text };
+  return { ok: text.length >= 3, from: null, to: null, text: stripTail(text) };
 }
 
 // Find a bundled route preset whose cities both appear in what he said.
