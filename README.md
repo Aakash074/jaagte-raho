@@ -122,7 +122,7 @@ Copy `.env.example` to `.env` to enable real SMS through Twilio. Compose reads `
 
 **SMS behaviour:**
 - **Relay limits:** `/api/alert` can text any valid Indian mobile with a short fixed message (3 per 10 min server-wide, 2 per address, 1 per trip per 5 min). Fine for a prototype; put it behind auth before any public deployment.
-- **Demo safety:** the `?demo=1` driver's preset number is never texted. Demo alerts go only to `DEMO_CONTACT`; if it is not set, nothing is sent and the alarm shows a preview card of the exact SMS text ("Demo — this SMS would go to Raju's contact:"), with no call/SMS links.
+- **Demo SMS guard:** the `?demo=1` driver's preset number is never texted. Demo alerts go only to `DEMO_CONTACT`; if it is not set, nothing is sent and the alarm shows a preview card of the exact SMS text ("Demo — this SMS would go to Raju's contact:"), with no call/SMS links.
 - **States:** not set up → sending → sent (last 4 characters of the Twilio SID, and the time) / failed (a plain reason taken from the Twilio error code, e.g. 21608 "number not verified" on a trial account) / rate-limited. A call/SMS link to the contact is always offered.
 - **Limits:** at most one retry. One SMS per alert ID, and at most one per trip every 5 minutes.
 - **Message:** Hindi + English: name, what happened, time, route and approximate km. It never includes audio or transcripts.
