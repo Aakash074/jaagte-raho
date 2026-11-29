@@ -90,6 +90,7 @@ export function createAlertService({ env = process.env, fetchImpl = globalThis.f
   const tripContact = new Map();   // tripId -> contact pinned on first alert
   let globalSends = [];            // ms of recent sends / reservations, server-wide
   const ipSends = new Map();       // ip -> [ms]
+  const inFlight = new Set();      // tripIds with a send in progress
 
   async function post(to, text) {
     const sid = env.TWILIO_ACCOUNT_SID;
@@ -111,10 +112,11 @@ export function createAlertService({ env = process.env, fetchImpl = globalThis.f
   // Synchronous check-and-reserve: no await between the check and the reservation.
   function reserve(a, ip) {
     const t = now();
+    if (inFlight.has(a.tripId)) return { error: 'An SMS for this trip is already being sent', inflight: true };
     globalSends = globalSends.filter((x) => t - x < GLOBAL_WINDOW_MS);
     const mine = (ipSends.get(ip) || []).filter((x) => t - x < GLOBAL_WINDOW_MS);
     if (globalSends.length >= GLOBAL_MAX) return { error: 'SMS limit for this server reached (3 per 10 minutes)', limit: true };
-    if (mine.length >= IP_MAX) return { error: 'SMS limit for this device reached (2 per 10 minutes)', limit: true };
+    if (mine.length >= IP_MAX) return { error: 'SMS limit for this server address reached (2 per 10 minutes)', limit: true };
     const last = lastSent.get(a.tripId);
     let usedBypass = false;
     if (last != null && t - last < rateMs) {
@@ -145,8 +147,9 @@ export function createAlertService({ env = process.env, fetchImpl = globalThis.f
     if (pinned && pinned !== to) return { state: 'failed', reason: 'Contact does not match the number set for this trip', text };
     const r0 = reserve(a, ip);
     // a trip that never sent must not be told "already sent": server/device limits are their own state
-    if (r0.error) return { state: r0.limit ? 'limit' : 'rate-limited', reason: r0.error, lastSentAt: r0.lastSentAt, text };
+    if (r0.error) return { state: r0.inflight ? 'in-flight' : r0.limit ? 'limit' : 'rate-limited', reason: r0.error, lastSentAt: r0.lastSentAt, text };
     if (!pinned) { tripContact.set(a.tripId, to); trim(tripContact); }
+    inFlight.add(a.tripId);
     let attempt = 0, r = null;
     while (attempt < 2) {
       attempt++;
@@ -157,8 +160,10 @@ export function createAlertService({ env = process.env, fetchImpl = globalThis.f
         r = { ok: false, network: true };
       }
     }
+    inFlight.delete(a.tripId);
     if (r.ok) return { state: 'sent', sidLast4: String(r.sid || '').slice(-4), sentAt: now(), attempts: attempt, text };
     r0.release();
+    if (!pinned) tripContact.delete(a.tripId); // a failed first send does not lock the number
     return { state: 'failed', reason: r.network ? 'Could not reach Twilio (network)' : twilioReason(r.code, r.status), code: r.code || null, attempts: attempt, text };
   }
 

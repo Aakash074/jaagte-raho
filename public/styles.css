@@ -639,3 +639,14 @@ main { flex: 1; display: flex; }
 .toast { position: fixed; left: 50%; top: 72px; z-index: 35; transform: translate(-50%, -8px); opacity: 0; pointer-events: none; background: var(--surface-2); color: var(--text-1); border: 1px solid var(--hairline); border-radius: var(--r-pill); padding: 6px 14px; font-size: 14px; }
 .toast.show { animation: toast 1.6s var(--ease-out) both; }
 @keyframes toast { 0% { opacity: 0; transform: translate(-50%, -8px); } 15%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, 0); } }
+
+/* tablets 701-1099 px: meter left, text centre, orb right, so the orb is always above the fold */
+@media (min-width: 701px) and (max-width: 1099px) {
+  .screen-live .col-main { display: grid; max-width: none; grid-template-columns: min(40vh, 300px) minmax(0, 1fr) auto; column-gap: var(--s5); row-gap: 8px; align-items: start; text-align: left; }
+  .screen-live .dial { grid-column: 1; grid-row: 1 / span 7; width: min(40vh, 300px); margin: 0; }
+  .screen-live .col-main > :not(.dial):not(.orb-zone) { grid-column: 2; max-width: none; text-align: left; justify-self: stretch; }
+  .screen-live .level-line { justify-content: flex-start; }
+  .screen-live .orb-zone { grid-column: 3; grid-row: 1 / span 7; align-self: center; margin: 0; padding: 0; }
+  .screen-live .orb-btn, .screen-live .orb-canvas { width: 132px; height: 132px; }
+  .screen-live .col-left { max-width: none; margin-bottom: var(--s3); }
+}

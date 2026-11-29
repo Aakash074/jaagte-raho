@@ -82,6 +82,7 @@ const NEGATION = new Set(['nahi', 'nahin', 'nai', 'nhi', 'नहीं', 'नह
 // Reassurance tails are not negations: "I'm fine, don't worry" / "मैं ठीक हूँ, चिंता मत करो".
 const REASSURE = [/\b(?:don'?t|do not) worry\b/gi, /चिंता मत करो/g, /fikar mat karo/gi, /tension (?:mat|na) lo/gi, /टेंशन मत लो/g, /ਫ਼ਿਕਰ ਨਾ ਕਰੋ|ਫਿਕਰ ਨਾ ਕਰੋ/g, /கவலைப்படாதீங்க/g];
 export const stripReassurance = (t) => REASSURE.reduce((s, re) => s.replace(re, ' '), String(t || ''));
+REASSURE.push(/\bthank ?you\b/gi, /\bthanks\b/gi, /\bshukriya\b/gi, /शुक्रिया/g, /धन्यवाद/g, /நன்றி/g, /ਧੰਨਵਾਦ/g);
 export const hasNegation = (transcript) => tokens(stripReassurance(transcript)).some((t) => NEGATION.has(t));
 const GUARDED = new Set(['ok', 'okAlarm', 'break', 'start', 'help']);
 // A one-word help only counts when everything else is filler: "help", "help bhai", "मुझे मदद चाहिए".
@@ -115,7 +116,7 @@ export const isMedical = (tt) => {
 const PAIN = ACHE;
 // About someone else ("my helper is sleeping", "वो सो रहा है", "my son is sleeping") is not about him.
 const THIRD = ['helper', 'हेल्पर', 'ਹੈਲਪਰ', 'ஹெல்பர்', 'he', 'she', 'wo', 'woh', 'वो', 'वह', 'uska', 'उसका', 'baccha', 'बच्चा', 'passenger', 'son', 'daughter',
-  'beta', 'beti', 'बेटा', 'बेटी', 'wife', 'biwi', 'बीवी', 'everyone', 'zamana'].map(normalize);
+  'beta', 'beti', 'बेटा', 'बेटी', 'wife', 'biwi', 'बीवी', 'everyone', 'zamana', 'friend', 'dost', 'दोस्त', 'they', 'cleaner', 'khalasi', 'खलासी'].map(normalize);
 export const isThirdPerson = (tt) => tt.some((t) => THIRD.includes(t));
 export const isNotOk = (transcript) => {
   const tt = Array.isArray(transcript) ? transcript : tokens(transcript);
@@ -180,7 +181,7 @@ const STATE_PHRASES = [
   // en
   "i'm awake", 'i am awake', 'awake', 'wide awake', "i'm up", 'i am up', "i'm fine", 'i am fine', 'fine', 'all fine', "i'm okay", 'i am okay', "i'm ok", 'i am ok',
   "i'm good", 'i am good', "i'm here", 'i am here', "i'm listening", 'i am listening', "i'm not sleeping", 'i am not sleeping', 'not sleeping',
-  "i'm alright", 'i am alright', 'alright', 'fully awake', "i'm wide awake", "i'm not sleepy", 'i am not sleepy',
+  "i'm alright", 'i am alright', 'alright', 'all right', 'i am all right', "i'm awake now", 'i am awake now', 'fully awake', "i'm wide awake", "i'm not sleepy", 'i am not sleepy',
   'not sleepy', 'main fine', 'fine hoon', 'ok hoon', 'all ok', 'all okay',
   // hi (Latin)
   'jaag raha', 'jag raha', 'main jaag raha', 'jaag gaya', 'jag gaya', 'uth gaya', 'main uth gaya', 'theek', 'thik', 'main theek', 'main thik', 'sun raha', 'main sun raha',
@@ -213,6 +214,8 @@ function wholeReplyIsState(tt) {
   let rest = tt;
   // "no no, I'm fine": a repeated leading no is filler; any other negation is not
   if (rest.length >= 3 && REPEAT_LEAD.has(rest[0]) && rest[0] === rest[1]) rest = rest.slice(2);
+  // "no, I'm fine": a single leading no before a state phrase is reassurance (any later negation still blocks)
+  else if (rest.length >= 2 && REPEAT_LEAD.has(rest[0]) && !rest.slice(1).some((t) => NEGATION.has(t))) rest = rest.slice(1);
   // "I'm awake I'm awake": a repeated phrase counts once
   const half = rest.length / 2;
   if (rest.length >= 2 && Number.isInteger(half) && rest.slice(0, half).join(' ') === rest.slice(half).join(' ')) rest = rest.slice(0, half);
@@ -448,4 +451,12 @@ export function nextStop(route, km) {
 
 export function fill(template, vars) {
   return String(template).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+}
+
+// He says he is sleepy / tired / unwell about himself (not negated, not someone else): used on a check-in answer.
+export function saysNotOk(transcript) {
+  const tt = tokens(transcript);
+  if (!tt.length || !isNotOk(tt) || isThirdPerson(tt)) return false;
+  const negPhrase = NOT_OK_PHRASES.some((p) => tokens(p).some((w) => NEGATION.has(w)) && phraseScore(tt, p) >= 0.9);
+  return negPhrase || !tt.some((t) => NEGATION.has(t));
 }

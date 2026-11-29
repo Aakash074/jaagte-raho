@@ -7,7 +7,7 @@ const EN = {
   sending: 'Sending SMS…', to: 'to {who}', sent: 'SMS sent to {who} at {time}', sentDetail: 'Twilio message …{sid}',
   keyNotSet: 'SMS key not set: no SMS was sent', callYourself: 'Call or text {who} yourself:',
   rateLimited: 'SMS already sent in the last 5 min', callInstead: 'Not sent again. Call instead:', limit: 'SMS limit reached — call directly', callDirect: 'No SMS was sent. Call:', failed: 'SMS not sent', unknown: 'Unknown error',
-  call: 'Call', text: 'SMS',
+  call: 'Call', text: 'SMS', inFlight: 'SMS already being sent',
 };
 const fmt = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 
@@ -24,6 +24,8 @@ export function smsView(esc, contact, { timeZone, strings } = {}) {
       return { tone: 'ok', title: fmt(s.sent, { who, time }), detail: fmt(s.sentDetail, { sid: esc.sidLast4 || '????' }), links: true };
     case 'key-not-set':
       return { tone: 'warn', title: s.keyNotSet, detail: fmt(s.callYourself, { who }), links: true };
+    case 'in-flight':
+      return { tone: 'info', title: s.inFlight || 'SMS already being sent', detail: fmt(s.to, { who }), links: true };
     case 'limit':
       return { tone: 'warn', title: s.limit, detail: s.callDirect, links: true };
     case 'rate-limited':

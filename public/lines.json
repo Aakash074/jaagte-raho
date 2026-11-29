@@ -560,7 +560,8 @@
    "breakNotNow": "Okay, we'll keep going.",
    "helpConfirm": "{name} bhai, should I message your contact now? Yes or no.",
    "helpDeclined": "Okay, no message. I am with you.",
-   "restOffer": "Sounds like you need rest, bhai."
+   "restOffer": "Sounds like you need rest, bhai.",
+   "alreadySent": "Message already sent at {time}. You can also call from the screen."
   },
   "hi": {
    "askName": "भाई, नाम क्या है आपका?",
@@ -629,7 +630,8 @@
    "breakNotNow": "ठीक है, चलते रहते हैं।",
    "helpConfirm": "{name} भाई, आपके दिए नंबर पे मैसेज भेजूँ? हाँ या ना।",
    "helpDeclined": "ठीक है, मैसेज नहीं भेजा। मैं साथ हूँ।",
-   "restOffer": "लगता है आराम चाहिए, भाई।"
+   "restOffer": "लगता है आराम चाहिए, भाई।",
+   "alreadySent": "मैसेज {time} बजे भेज दिया है। स्क्रीन से फ़ोन भी कर सकते हो।"
   },
   "pa": {
    "askName": "ਵੀਰੇ, ਨਾਂ ਕੀ ਆ ਤੁਹਾਡਾ?",
@@ -697,7 +699,8 @@
    "breakNotNow": "ਠੀਕ ਆ, ਚੱਲਦੇ ਰਹਿੰਦੇ ਹਾਂ।",
    "helpConfirm": "{name} ਵੀਰੇ, ਤੁਹਾਡੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਮੈਸੇਜ ਭੇਜਾਂ? ਹਾਂ ਜਾਂ ਨਾ।",
    "helpDeclined": "ਠੀਕ ਆ, ਮੈਸੇਜ ਨਹੀਂ ਭੇਜਿਆ। ਮੈਂ ਨਾਲ ਹਾਂ।",
-   "restOffer": "ਲੱਗਦਾ ਆਰਾਮ ਚਾਹੀਦਾ ਵੀਰੇ।"
+   "restOffer": "ਲੱਗਦਾ ਆਰਾਮ ਚਾਹੀਦਾ ਵੀਰੇ।",
+   "alreadySent": "ਮੈਸੇਜ {time} ਵਜੇ ਭੇਜ ਦਿੱਤਾ ਹੈ। ਸਕਰੀਨ ਤੋਂ ਫ਼ੋਨ ਵੀ ਕਰ ਸਕਦੇ ਹੋ।"
   },
   "ta": {
    "askName": "அண்ணா, உங்க பேர் என்ன?",
@@ -765,7 +768,8 @@
    "breakNotNow": "சரி, போயிட்டே இருக்கலாம்.",
    "helpConfirm": "{name} அண்ணா, நீங்க குடுத்த நம்பருக்கு மெசேஜ் அனுப்பவா? ஆமாவா, இல்லையா?",
    "helpDeclined": "சரி, மெசேஜ் அனுப்பல. நான் கூடவே இருக்கேன்.",
-   "restOffer": "ஓய்வு வேணும் போல அண்ணா."
+   "restOffer": "ஓய்வு வேணும் போல அண்ணா.",
+   "alreadySent": "மெசேஜ் {time}-க்கு அனுப்பியாச்சு. ஸ்க்ரீன்ல இருந்து போனும் பண்ணலாம்."
   }
  },
  "ui": {
@@ -848,7 +852,8 @@
     "call": "Call",
     "text": "SMS",
     "limit": "SMS limit reached — call directly",
-    "callDirect": "No SMS was sent. Call:"
+    "callDirect": "No SMS was sent. Call:",
+    "inFlight": "SMS already being sent"
    },
    "redTwice": "Slow twice in a row — stop",
    "sampleReading": "sample",
@@ -858,7 +863,8 @@
    "demoConsent": "Demo preset: consent given for this demo",
    "scenery_on": "Scenery: on",
    "scenery_still": "Scenery: still",
-   "scenery_off": "Scenery: off"
+   "scenery_off": "Scenery: off",
+   "tapSound": "Tap anywhere to resume sound"
   },
   "hi": {
    "start": "शुरू करो",
@@ -939,7 +945,8 @@
     "call": "फ़ोन",
     "text": "SMS",
     "limit": "SMS की सीमा पूरी — सीधे फ़ोन करें",
-    "callDirect": "SMS नहीं गया। फ़ोन करें:"
+    "callDirect": "SMS नहीं गया। फ़ोन करें:",
+    "inFlight": "SMS भेजा जा रहा है"
    },
    "redTwice": "दो बार लगातार धीमे — रुको",
    "sampleReading": "नमूना",
@@ -949,7 +956,8 @@
    "demoConsent": "डेमो: इस डेमो के लिए सहमति दी गई",
    "scenery_on": "नज़ारा: चालू",
    "scenery_still": "नज़ारा: रुका हुआ",
-   "scenery_off": "नज़ारा: बंद"
+   "scenery_off": "नज़ारा: बंद",
+   "tapSound": "आवाज़ चालू करने के लिए स्क्रीन छुओ"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1030,7 +1038,8 @@
     "call": "ਫ਼ੋਨ",
     "text": "SMS",
     "limit": "SMS ਦੀ ਹੱਦ ਪੂਰੀ — ਸਿੱਧਾ ਫ਼ੋਨ ਕਰੋ",
-    "callDirect": "SMS ਨਹੀਂ ਗਿਆ। ਫ਼ੋਨ ਕਰੋ:"
+    "callDirect": "SMS ਨਹੀਂ ਗਿਆ। ਫ਼ੋਨ ਕਰੋ:",
+    "inFlight": "SMS ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ"
    },
    "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
    "sampleReading": "ਨਮੂਨਾ",
@@ -1040,7 +1049,8 @@
    "demoConsent": "ਡੈਮੋ: ਇਸ ਡੈਮੋ ਲਈ ਸਹਿਮਤੀ ਦਿੱਤੀ",
    "scenery_on": "ਨਜ਼ਾਰਾ: ਚਾਲੂ",
    "scenery_still": "ਨਜ਼ਾਰਾ: ਰੁਕਿਆ",
-   "scenery_off": "ਨਜ਼ਾਰਾ: ਬੰਦ"
+   "scenery_off": "ਨਜ਼ਾਰਾ: ਬੰਦ",
+   "tapSound": "ਆਵਾਜ਼ ਲਈ ਸਕਰੀਨ ਛੂਹੋ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1121,7 +1131,8 @@
     "call": "போன்",
     "text": "SMS",
     "limit": "SMS வரம்பு முடிஞ்சது — நேரா போன் பண்ணுங்க",
-    "callDirect": "SMS போகல. போன் பண்ணுங்க:"
+    "callDirect": "SMS போகல. போன் பண்ணுங்க:",
+    "inFlight": "SMS அனுப்பிட்டு இருக்கோம்"
    },
    "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
    "sampleReading": "மாதிரி",
@@ -1131,7 +1142,8 @@
    "demoConsent": "டெமோ: இந்த டெமோவுக்கு சம்மதம் தரப்பட்டது",
    "scenery_on": "காட்சி: ஆன்",
    "scenery_still": "காட்சி: நிலை",
-   "scenery_off": "காட்சி: ஆஃப்"
+   "scenery_off": "காட்சி: ஆஃப்",
+   "tapSound": "சத்தம் வர ஸ்க்ரீனை தொடுங்க"
   }
  },
  "questions": {

@@ -154,8 +154,9 @@ export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs =
         if (settled) return;
         // Chrome ends sessions on its own (no-speech after ~8 s, network hiccups). Restart.
         carried = [...carried, ...finals]; finals = []; interim = '';
-        if (++restarts > 30) return finish('silence');
-        try { start(); } catch { finish('error', 'restart'); }
+        // a silent end (no error) restarts with backoff 250 ms -> 1 s; only the wall-clock timer may say 'silence'
+        const delay = Math.min(1000, 250 * 2 ** Math.min(2, restarts++));
+        setTimeout(() => { if (!settled) { try { start(); } catch { finish('error', 'restart'); } } }, delay);
       };
       active = { rec, finish };
       try { rec.start(); } catch { setTimeout(() => !settled && finish('error', 'busy'), 0); }

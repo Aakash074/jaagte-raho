@@ -9,7 +9,7 @@ import { createDial } from './dial.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
-import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
+import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -182,7 +182,7 @@ async function say(text, { loud = false } = {}) {
   setCaption(text);
   setVoiceState('speaking');
   const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: loud ? 0.9 : 1 });
-  if (!r.spoken) {
+  if (!r.spoken && V.voicesReadyNow()) {
     banner('voice', 'warn', 'No voice', `No ${S.data.langs[S.lang].name} voice on this device. Lines are shown on screen.`);
     V.chime();
   }
@@ -236,6 +236,7 @@ async function hearUntil(deadline, opts = {}) {
     const left = deadline - performance.now();
     if (left < 300) return { status: 'silence', transcript: '' };
     const r = await hear({ maxWaitMs: left, deadline, ...opts });
+    if (r.status === 'silence' && deadline - performance.now() > 300) continue; // a silent early end is not final
     if (r.status !== 'error') return r;
   }
 }
@@ -643,6 +644,10 @@ async function runCheckinInner() {
   showScore(entry);
   persist(); renderLog();
 
+  // he said he is sleepy/tired/unwell: never 'no change noticed' — at least amber, then offer a confirmed break
+  const saidNotOk = !calibrating && saysNotOk(reply.transcript);
+  if (saidNotOk && tr.level === 'steady') { tr.level = 'amber'; tr.midStreak = 1; entry.levelAfter = 'amber'; entry.saidNotOk = true; refreshLevel(); persist(); renderLog(); }
+  if (saidNotOk && tr.level !== 'red') { await handleCommand(reply.transcript, ['break']); tr.lastEnd = Date.now(); persist(); return; }
   if (!calibrating && tr.level === 'red' && res.band !== 'steady') await raiseAlarm('red-level');
   else if (lv.improved) await say(L().improved);
   else if (calibrating && tr.calibDone === 2) await say(L().calibDone);
@@ -713,7 +718,8 @@ async function alarmTick() {
   }
   if (Date.now() >= a.nagAt) {
     V.stopAlarm();
-    await say(`${name()} ${hon()}! ${U().sayOk}`, { loud: true });
+    await say(`${name()} ${hon()}! ${U().sayOk}`, { loud: true }).catch((e) => { if (e !== STOP) throw e; });
+    if (tr.alarm?.manual) return cancelAlarm('(tapped)');
     V.startAlarm({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     a.nagAt = Date.now() + 12000;
   }
@@ -723,7 +729,19 @@ async function alarmTick() {
   // lib/intent.js alarmDecision: "मैं ठीक हूँ" / "ठीक है" / "I'm not sleeping" cancel; a 3+ word reply
   // that sounds like him also cancels; "नींद आ रही है" / "I am sleepy" keep the alarm and repeat the warning.
   const d = alarmDecision(r.transcript, S.data.commands);
-  if (d === 'help' && !a.escalated) { a.escalated = true; escalate('help', a.alertId); return; }
+  if (d === 'help') {
+    V.stopAlarm();
+    if (!a.escalated) {
+      a.escalated = true;
+      await say(fill(L().help, { name: name() }), { loud: true });
+      escalate('help', a.alertId);
+    } else if (S.esc?.state === 'sent') {
+      const at = new Date(S.esc.sentAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+      await say(fill(L().alreadySent, { time: at }), { loud: true });
+    } else await say(L().alertNotSent, { loud: true });
+    V.startAlarm({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
+    return;
+  }
   if (d === 'cancel') { await cancelAlarm(r.transcript); return; }
   if (d === 'not-ok') {
     event('alarm-reply', { heard: r.transcript, kept: true });
@@ -798,7 +816,7 @@ function showAlarm(on) {
     $('alarmOkBtn').textContent = U().okBtn;
     $('alarmStopBtn').textContent = U().nearestStop;
     $('alarmStopInfo').hidden = true;
-    $('alarm').style.setProperty('--alarm-period', '1s');
+    $('alarm').style.setProperty('--alarm-period', S.trip?.alarm?.fast ? '0.667s' : '1s');
   }
   orb?.setState(on ? 'alarm' : S.voiceState || 'idle');
   orb?.setPaused(on); // the orb is hidden under the alarm: no frames spent on it
@@ -879,6 +897,8 @@ function tapOk() {
   const a = S.trip?.alarm;
   if (!a || a.manual) return;
   a.manual = true;
+  V.cancelSpeech(); // a nag in progress stops at once
+  V.stopAlarm();
   V.stopListening();
 }
 
@@ -1420,10 +1440,17 @@ async function boot() {
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);
   $('langSelect').onchange = (e) => setLang(e.target.value);
   // the demo link turns demo timers on for this session only
-  $('demoDriverBtn').onclick = () => { store.del('jr.trip'); setDemo(true, { persist: false }); begin(null, { demoDriver: true }); };
-  $('newTripBtn').onclick = () => { store.del('jr.trip'); bootStartScreen(); };
+  $('demoDriverBtn').onclick = () => {
+    if (otherTab()) { showFatal('other-tab'); return; } // never wipe a trip running in another tab
+    store.del('jr.trip'); setDemo(true, { persist: false }); begin(null, { demoDriver: true });
+  };
+  $('newTripBtn').onclick = () => { if (otherTab()) { showFatal('other-tab'); return; } store.del('jr.trip'); bootStartScreen(); };
   // a refresh during an alarm resumes the alarm (and its SMS timer) without waiting for a tap
-  if (S.resume?.trip?.alarm) { begin(S.resume); addEventListener('pointerdown', () => V.audioContext(), { once: true }); }
+  if (S.resume?.trip?.alarm) {
+    begin(S.resume);
+    banner('sound', 'warn', 'Sound', U().tapSound);
+    addEventListener('pointerdown', () => { V.audioContext(); banner('sound'); }, { once: true });
+  }
   $('retryBtn').onclick = () => location.reload();
   $('logBtn').onclick = () => toggleLog();
   $('closeLogBtn').onclick = () => toggleLog(false);
