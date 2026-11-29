@@ -58,7 +58,7 @@ test('P2: a second concurrent SMS for the same trip is "in-flight", not "limit"'
   let release;
   const fetch = () => new Promise((r) => { release = () => r({ ok: true, status: 201, json: async () => ({ sid: 'SM1234' }) }); });
   const alerts = createAlertService({ env: { TWILIO_ACCOUNT_SID: 'AC' + 'x'.repeat(32), TWILIO_AUTH_TOKEN: 'placeholder', TWILIO_FROM: '+15005550006' }, fetchImpl: fetch });
-  const body = { alertId: 'a1', tripId: 'trip1', contact: '9876543210', name: 'R', reason: 'no-answer' };
+  const body = { alertId: 'a1', tripId: 'trip1', contact: '9812345610', name: 'R', reason: 'no-answer' };
   const p1 = alerts.send(body, '1.1.1.1');
   const r2 = await alerts.send({ ...body, alertId: 'a2' }, '1.1.1.1');
   assert.equal(r2.state, 'in-flight');

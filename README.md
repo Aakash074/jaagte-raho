@@ -32,7 +32,7 @@ Examples in English, with the Hindi in brackets.
 
 | Step | He says | The app |
 |---|---|---|
-| Consent | "yes" ("हाँ") | Says and shows: *voice timing and loudness are measured on this device; your audio goes to the browser's speech service (Google, in Chrome) to be transcribed; if you don't answer an alarm, or you ask for help, an SMS with your name and route goes to your contact.* Only an explicit yes counts |
+| Consent | "yes" ("हाँ") | Says and shows: *voice timing and loudness are measured on this device; your audio goes to the browser's speech service (Google, in Chrome) to be transcribed; if you don't answer an alarm, or you ask for help, an SMS with your name, route and approximate place on the route goes to your contact.* Only an explicit yes counts |
 | Name, contact, route | "I am Raju", "nine eight seven…", "Nagpur to Hyderabad" | Each answer is shown large and read back with "Is that right?" ("सही है?"). "No" repeats that step |
 | Start | "start" / "let's go" ("चलो", "शुरू करो") | "Let's go, Raju bhai, I'm with you." |
 | Calibration | answers 2 casual questions | Sets **his own** baseline (latency, words/sec, pauses, loudness) |
@@ -97,10 +97,12 @@ Copy `.env.example` to `.env` to enable real SMS through Twilio. `docker-compose
 | `TWILIO_ACCOUNT_SID` | Twilio account SID |
 | `TWILIO_AUTH_TOKEN` | Twilio auth token (never logged or returned by the server) |
 | `TWILIO_FROM` | Your Twilio sender number, in E.164 format |
+| `DEMO_CONTACT` | Optional. Your own verified mobile for the `?demo=1` driver. Without it, demo alerts never send an SMS (state "Demo: SMS off") |
 | `PORT` | Server port (default 3000) |
 
 **SMS behaviour:**
-- **States:** key not set → sending → sent (last 4 characters of the Twilio SID, and the time) / failed (a plain reason taken from the Twilio error code, e.g. 21608 "number not verified" on a trial account) / rate-limited. A call/SMS link to the contact is always offered.
+- **Demo safety:** the `?demo=1` driver's preset number is never texted. Demo alerts go only to `DEMO_CONTACT`; if it is not set the state is "Demo: SMS off — set DEMO_CONTACT" and no call/SMS links are shown.
+- **States:** not set up → sending → sent (last 4 characters of the Twilio SID, and the time) / failed (a plain reason taken from the Twilio error code, e.g. 21608 "number not verified" on a trial account) / rate-limited. A call/SMS link to the contact is always offered.
 - **Limits:** at most one retry. One SMS per alert ID, and at most one per trip every 5 minutes.
 - **Message:** Hindi + English: name, what happened, time, route and approximate km. It never includes audio or transcripts.
 

@@ -4,7 +4,7 @@ import { createAlertService, alertText, toE164, twilioReason, validateAlert, RAT
 import { smsView, contactLinks, maskPhone } from '../public/lib/sms.js';
 
 const ENV = { TWILIO_ACCOUNT_SID: 'ACfake000', TWILIO_AUTH_TOKEN: 'fake-token-never-shown', TWILIO_FROM: '+15550000000' };
-const alert = (o = {}) => ({ alertId: 'a1', tripId: 't1', name: 'Raju', contact: '9876543210', reason: 'no-answer', route: 'Nagpur → Hyderabad (NH44)', km: 48, time: Date.UTC(2026, 10, 29, 21, 14), ...o });
+const alert = (o = {}) => ({ alertId: 'a1', tripId: 't1', name: 'Raju', contact: '9812345610', reason: 'no-answer', route: 'Nagpur → Hyderabad (NH44)', km: 48, time: Date.UTC(2026, 10, 29, 21, 14), ...o });
 
 function mockFetch(responses) {
   const calls = [];
@@ -33,7 +33,7 @@ test('sent: posts to Twilio with basic auth, returns last 4 of the SID only', as
   assert.equal(f.calls.length, 1);
   assert.match(f.calls[0].url, /Accounts\/ACfake000\/Messages\.json$/);
   const body = new URLSearchParams(f.calls[0].opts.body.toString());
-  assert.equal(body.get('To'), '+919876543210');
+  assert.equal(body.get('To'), '+919812345610');
   assert.ok(!JSON.stringify(out).includes('fake-token-never-shown'));
 });
 
@@ -183,29 +183,59 @@ test('SMS text is Hindi + English, carries no transcript, and is short', () => {
 });
 
 test('E.164 for Indian mobiles', () => {
-  assert.equal(toE164('98765 43210'), '+919876543210');
-  assert.equal(toE164('09876543210'), '+919876543210');
-  assert.equal(toE164('919876543210'), '+919876543210');
+  assert.equal(toE164('98123 45610'), '+919812345610');
+  assert.equal(toE164('09812345610'), '+919812345610');
+  assert.equal(toE164('919812345610'), '+919812345610');
   assert.equal(toE164('12345'), null);
 });
 
 test('screen wording per SMS state is honest', () => {
-  assert.match(smsView({ state: 'key-not-set' }, '9876543210').title, /SMS key not set/);
-  assert.equal(smsView({ state: 'sending' }, '9876543210').links, false);
-  const sent = smsView({ state: 'sent', sidLast4: 'cdef', sentAt: Date.UTC(2026, 10, 29, 21, 14) }, '9876543210', { timeZone: 'Asia/Kolkata' });
+  assert.match(smsView({ state: 'key-not-set' }, '9812345610').title, /SMS not set up/);
+  assert.equal(smsView({ state: 'sending' }, '9812345610').links, false);
+  const sent = smsView({ state: 'sent', sidLast4: 'cdef', sentAt: Date.UTC(2026, 10, 29, 21, 14) }, '9812345610', { timeZone: 'Asia/Kolkata' });
   assert.match(sent.title, /SMS sent to 98xxxxxx10 at 02:44/);
   assert.match(sent.detail, /cdef/);
-  const failed = smsView({ state: 'failed', reason: 'Phone number is not valid' }, '9876543210');
+  const failed = smsView({ state: 'failed', reason: 'Phone number is not valid' }, '9812345610');
   assert.equal(failed.links, true);
   assert.equal(failed.detail, 'Phone number is not valid');
   assert.equal(smsView(null), null);
-  assert.equal(maskPhone('9876543210'), '98xxxxxx10');
-  assert.equal(contactLinks('9876543210', 'hi').tel, 'tel:+919876543210');
+  assert.equal(maskPhone('9812345610'), '98xxxxxx10');
+  assert.equal(contactLinks('9812345610', 'hi').tel, 'tel:+919812345610');
   assert.equal(contactLinks('123'), null);
 });
 
 test('server/device limit is told truthfully on screen', () => {
-  const v = smsView({ state: 'limit' }, '9876543210');
+  const v = smsView({ state: 'limit' }, '9812345610');
   assert.match(v.title, /SMS limit reached/);
   assert.equal(v.links, true);
+});
+
+test('P0 demo: the demo profile never texts its preset number', async () => {
+  const calls = [];
+  const fetchImpl = async (url, opts) => { calls.push({ url, opts }); return { ok: true, status: 201, json: async () => ({ sid: 'SMdemo0001' }) }; };
+  const svc = createAlertService({ env: ENV, fetchImpl });
+  const off = await svc.send(alert({ alertId: 'd1', tripId: 'td', contact: '9876543210', demo: true }));
+  assert.equal(off.state, 'demo-off');
+  assert.match(off.reason, /DEMO_CONTACT/);
+  // the preset number without the flag is refused too
+  assert.equal((await svc.send(alert({ alertId: 'd2', tripId: 'td2', contact: '9876543210' }))).state, 'demo-off');
+  assert.equal(calls.length, 0);
+});
+
+test('P0 demo: with DEMO_CONTACT set, a demo alert goes only to DEMO_CONTACT', async () => {
+  const calls = [];
+  const fetchImpl = async (url, opts) => { calls.push({ url, opts }); return { ok: true, status: 201, json: async () => ({ sid: 'SMdemo0002' }) }; };
+  const svc = createAlertService({ env: { ...ENV, DEMO_CONTACT: '9123456789' }, fetchImpl });
+  const out = await svc.send(alert({ alertId: 'd3', tripId: 'td3', contact: '9876543210', demo: true }));
+  assert.equal(out.state, 'sent');
+  assert.equal(calls.length, 1);
+  const body = new URLSearchParams(calls[0].opts.body.toString());
+  assert.equal(body.get('To'), '+919123456789');
+  assert.doesNotMatch(calls[0].opts.body.toString(), /9876543210/);
+});
+
+test('P0 demo: the screen says SMS is off and offers no links', () => {
+  const v = smsView({ state: 'demo-off' }, null);
+  assert.match(v.title, /Demo: SMS off — set DEMO_CONTACT/);
+  assert.equal(v.links, false);
 });

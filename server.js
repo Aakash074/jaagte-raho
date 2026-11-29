@@ -1,5 +1,5 @@
 // Jaagte Raho - small static server + one escalation endpoint.
-// Runs with no .env and no keys: /api/alert then answers "SMS key not set"
+// Runs with no .env and no keys: /api/alert then answers "SMS not set up"
 // and the browser shows tel:/sms: links instead. No dependencies.
 // Credentials are read from the environment only and never logged or returned.
 import http from 'node:http';

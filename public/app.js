@@ -74,6 +74,14 @@ function displayLevel() {
   return tr.level;
 }
 const levelColor = (lvl) => getComputedStyle(document.documentElement).getPropertyValue(lvl === 'red' ? '--lvl-alarm' : lvl === 'amber' ? '--lvl-warn' : '--lvl-ok').trim();
+// "रात 2:14", "2:14 at night": 12-hour time with the part of day, for speech
+const DAYPART = { en: ['at night', 'in the morning', 'in the afternoon', 'in the evening'], hi: ['रात', 'सुबह', 'दोपहर', 'शाम'], pa: ['ਰਾਤ', 'ਸਵੇਰ', 'ਦੁਪਹਿਰ', 'ਸ਼ਾਮ'], ta: ['இரவு', 'காலை', 'மதியம்', 'மாலை'] };
+function spokenTime(ms, lang) {
+  const d = new Date(ms); const h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0');
+  const part = (DAYPART[lang] || DAYPART.en)[h < 5 || h >= 20 ? 0 : h < 12 ? 1 : h < 17 ? 2 : 3];
+  const hm = `${h % 12 || 12}:${m}`;
+  return lang === 'en' ? `${hm} ${part}` : `${part} ${hm}`;
+}
 function setBand(score) {
   $('gauge').dataset.band = score == null ? '' : score >= 75 ? 'steady' : score >= 40 ? 'amber' : 'red';
 }
@@ -734,10 +742,11 @@ async function alarmTick() {
     if (!a.escalated) {
       a.escalated = true;
       await say(fill(L().help, { name: name() }), { loud: true });
-      escalate('help', a.alertId);
+      const out = await escalate('help', a.alertId);
+      if (!tr.alarm) return;
+      await say(out.state === 'sent' ? L().alertSent : L().alertNotSent, { loud: true });
     } else if (S.esc?.state === 'sent') {
-      const at = new Date(S.esc.sentAt).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
-      await say(fill(L().alreadySent, { time: at }), { loud: true });
+      await say(fill(L().alreadySent, { time: spokenTime(S.esc.sentAt, S.lang) }), { loud: true });
     } else await say(L().alertNotSent, { loud: true });
     V.startAlarm({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     return;
@@ -773,7 +782,7 @@ async function escalate(reason, alertId) {
   S.esc = { state: 'sending' };
   renderEsc();
   const body = {
-    alertId, tripId: tr.id, name: name(), contact: S.profile.contact, reason,
+    alertId, tripId: tr.id, name: name(), contact: S.profile.contact, reason, demo: Boolean(S.profile.demoPreset),
     route: S.profile.routeEn || '', km: Math.round(kmTravelled(Date.now() - tr.startedAt, T())), time: Date.now(),
   };
   let out;
@@ -792,7 +801,8 @@ async function escalate(reason, alertId) {
 
 function renderEsc() {
   const u = U();
-  const v = smsView(S.esc, S.profile?.contact, { strings: u.sms });
+  const demo = Boolean(S.profile?.demoPreset); // the preset number is nobody's: never show or link it
+  const v = smsView(S.esc, demo ? null : S.profile?.contact, { strings: u.sms });
   const box = $('alarmContact');
   if (!v) { box.hidden = true; banner('sms'); return; }
   box.hidden = false;
@@ -800,7 +810,7 @@ function renderEsc() {
   const links = contactLinks(S.profile?.contact, S.esc?.text);
   for (const [id, href, label] of [['telLink', links?.tel, u.sms.call], ['smsLink', links?.sms, u.sms.text]]) {
     const a = $(id);
-    a.hidden = !(v.links && href);
+    a.hidden = !(v.links && href && !demo);
     if (href) { a.href = href; a.textContent = `${label} ${maskPhone(S.profile.contact)}`; }
   }
   banner('sms', v.tone === 'ok' ? 'info' : v.tone, 'SMS', v.tone === 'bad' ? `${v.title}: ${v.detail}` : v.title);

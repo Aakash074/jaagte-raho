@@ -61,7 +61,7 @@ const isStr = (v, max) => typeof v === 'string' && v.length <= max;
 // Strict shape check. Returns the cleaned alert, or null when the body is not a valid alert.
 export function validateAlert(body, now = Date.now()) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
-  const { alertId, tripId, name, contact, reason, route, km, time } = body;
+  const { alertId, tripId, name, contact, reason, route, km, time, demo } = body;
   if (!isStr(alertId, 64) || !/^[\w-]{1,64}$/.test(alertId)) return null;
   if (!isStr(tripId, 64) || !/^[\w-]{1,64}$/.test(tripId)) return null;
   if (!isStr(name, 60) || !isStr(contact, 20)) return null;
@@ -69,7 +69,7 @@ export function validateAlert(body, now = Date.now()) {
   if (route != null && !isStr(route, 120)) return null;
   if (km != null && !(typeof km === 'number' && Number.isFinite(km) && km >= 0 && km < 10_000)) return null;
   const t = typeof time === 'number' && Number.isFinite(time) && time > Date.UTC(2024, 0, 1) && time < now + 86_400_000 ? time : now;
-  return { alertId, tripId, name, contact, reason: reason || 'no-answer', route: route || '', km: km ?? null, time: t };
+  return { alertId, tripId, name, contact, reason: reason || 'no-answer', route: route || '', km: km ?? null, time: t, demo: demo === true };
 }
 
 export function alertText(a) {
@@ -82,6 +82,9 @@ export function alertText(a) {
 }
 
 const trim = (map) => { while (map.size > MAX_TRACKED) map.delete(map.keys().next().value); };
+
+// The preset number the ?demo=1 driver uses (public/app.js demoDriver). Never sent to.
+export const DEMO_PROFILE_NUMBER = '9876543210';
 
 export function createAlertService({ env = process.env, fetchImpl = globalThis.fetch, now = () => Date.now(), rateMs = RATE_MS } = {}) {
   const byId = new Map();          // alertId -> Promise<result>
@@ -140,8 +143,12 @@ export function createAlertService({ env = process.env, fetchImpl = globalThis.f
 
   async function run(a, ip) {
     const text = alertText(a);
-    if (!twilioConfigured(env)) return { state: 'key-not-set', reason: 'SMS key not set', text };
-    const to = toE164(a.contact);
+    // The demo profile's number (9876543210) is a valid-format number that belongs to a stranger.
+    // A demo alert only ever goes to DEMO_CONTACT (the presenter's own verified phone); without it, no SMS.
+    const isDemo = a.demo || toE164(a.contact) === toE164(DEMO_PROFILE_NUMBER);
+    if (isDemo && !toE164(env.DEMO_CONTACT || '')) return { state: 'demo-off', reason: 'Demo: SMS off — set DEMO_CONTACT', text };
+    if (!twilioConfigured(env)) return { state: 'key-not-set', reason: 'SMS not set up', text };
+    const to = isDemo ? toE164(env.DEMO_CONTACT) : toE164(a.contact);
     if (!to) return { state: 'failed', reason: 'Contact number is not a valid Indian mobile', text };
     const pinned = tripContact.get(a.tripId);
     if (pinned && pinned !== to) return { state: 'failed', reason: 'Contact does not match the number set for this trip', text };

@@ -22,10 +22,10 @@ test('serves the app (not a default page) with no keys', () => withServer({ env:
   }
 }));
 
-test('alert endpoint answers "SMS key not set" without keys', () => withServer({ env: {} }, async (base) => {
-  const out = await (await fetch(base + '/api/alert', { method: 'POST', body: JSON.stringify({ alertId: 'a', tripId: 't1', name: 'Raju', contact: '9876543210' }) })).json();
+test('alert endpoint answers "SMS not set up" without keys', () => withServer({ env: {} }, async (base) => {
+  const out = await (await fetch(base + '/api/alert', { method: 'POST', body: JSON.stringify({ alertId: 'a', tripId: 't1', name: 'Raju', contact: '9812345610' }) })).json();
   assert.equal(out.state, 'key-not-set');
-  assert.equal(out.reason, 'SMS key not set');
+  assert.equal(out.reason, 'SMS not set up');
 }));
 
 // Regression (bug bash P2-14/15): null body -> 400 without error text; > 8 KB -> 413, not a reset.

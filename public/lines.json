@@ -526,7 +526,7 @@
    "alarmCancelled": "Okay bhai. Still, stop at the next dhaba. Tell me one thing.",
    "chaiBreak": "Okay, have your chai. We'll talk again in {min} minutes.",
    "breakOver": "Chai done? Let's go.",
-   "help": "{name} bhai, I am sending a message to the number you gave.",
+   "help": "Okay {name} bhai, I'm texting your contact right now.",
    "alertSent": "Message sent.",
    "alertNotSent": "The message didn't go. When you can stop, call them yourself.",
    "micDenied": "The microphone is off. Please turn it on.",
@@ -536,7 +536,7 @@
     "Just tell me, what did you eat today?",
     "Just tell me, what is your favourite song?"
    ],
-   "consent": "One thing. I check how quickly and how loudly you speak, right here on this device. Your voice goes to Google's speech service to be turned into text. If you don't answer, or if you ask for help, I send an SMS with your name and route to your contact. Is that okay? Say yes or no.",
+   "consent": "One thing. I check how quickly and how loudly you speak, right here on this device. Your voice goes to Google's speech service to be turned into text. If you don't answer an alarm, or if you ask for help, I send your contact an SMS with your name, your route and roughly where you are on it. Is that okay? Say yes or no.",
    "consentRetry": "No problem, listen once more.",
    "consentNo": "No problem. I won't start without your yes.",
    "breakReminder": "Two hours done, bhai. Take a chai break at the next dhaba.",
@@ -560,8 +560,8 @@
    "breakNotNow": "Okay, we'll keep going.",
    "helpConfirm": "{name} bhai, should I message your contact now? Yes or no.",
    "helpDeclined": "Okay, no message. I am with you.",
-   "restOffer": "Sounds like you need rest, bhai.",
-   "alreadySent": "Message already sent at {time}. You can also call from the screen."
+   "restOffer": "Sounds like you need rest.",
+   "alreadySent": "Message already sent at {time}. Stop the truck, then call them yourself."
   },
   "hi": {
    "askName": "भाई, नाम क्या है आपका?",
@@ -604,7 +604,7 @@
     "बस बताओ, आज खाना क्या खाया?",
     "बस बताओ, आपका फ़ेवरेट गाना कौन सा है?"
    ],
-   "consent": "एक बात बता दूँ। आप कितनी जल्दी जवाब देते हो और कितने ज़ोर से बोलते हो, ये इसी फ़ोन में नापता हूँ। आपकी आवाज़ लिखने के लिए गूगल की सर्विस पे जाती है। जवाब न आए, या आप मदद माँगो, तो आपका नाम और रूट SMS से आपके दिए नंबर पे भेजूँगा। चलेगा? हाँ या ना बोलो।",
+   "consent": "एक बात बता दूँ। आप कितनी जल्दी जवाब देते हो और कितने ज़ोर से बोलते हो, ये इसी फ़ोन में नापता हूँ। आपकी आवाज़ लिखने के लिए गूगल की सर्विस पे जाती है। अलार्म पे जवाब न आए, या आप मदद माँगो, तो आपका नाम, रूट और रास्ते में आप लगभग कहाँ हो, ये SMS से आपके दिए नंबर पे भेजूँगा। चलेगा? हाँ या ना बोलो।",
    "consentNo": "कोई बात नहीं। आपकी हाँ के बिना मैं शुरू नहीं करूँगा।",
    "breakReminder": "दो घंटे हो गए भाई। अगले ढाबे पे चाय ब्रेक ले लो।",
    "breakSuffix": "चलो ब्रेक लेते हैं।",
@@ -630,8 +630,8 @@
    "breakNotNow": "ठीक है, चलते रहते हैं।",
    "helpConfirm": "{name} भाई, आपके दिए नंबर पे मैसेज भेजूँ? हाँ या ना।",
    "helpDeclined": "ठीक है, मैसेज नहीं भेजा। मैं साथ हूँ।",
-   "restOffer": "लगता है आराम चाहिए, भाई।",
-   "alreadySent": "मैसेज {time} बजे भेज दिया है। स्क्रीन से फ़ोन भी कर सकते हो।"
+   "restOffer": "लगता है आराम चाहिए।",
+   "alreadySent": "मैसेज {time} बजे भेज दिया है। गाड़ी रोको, फिर खुद फ़ोन कर लो।"
   },
   "pa": {
    "askName": "ਵੀਰੇ, ਨਾਂ ਕੀ ਆ ਤੁਹਾਡਾ?",
@@ -673,7 +673,7 @@
     "ਬੱਸ ਦੱਸੋ, ਅੱਜ ਕੀ ਖਾਧਾ?",
     "ਤੁਹਾਨੂੰ ਕਿਹੜਾ ਗੀਤ ਸਭ ਤੋਂ ਵੱਧ ਪਸੰਦ ਆ?"
    ],
-   "consent": "ਇੱਕ ਗੱਲ ਦੱਸ ਦਿਆਂ। ਤੁਸੀਂ ਕਿੰਨੀ ਛੇਤੀ ਤੇ ਕਿੰਨੀ ਉੱਚੀ ਬੋਲਦੇ ਹੋ, ਇਹ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਮਾਪਦਾ ਹਾਂ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਲਿਖਣ ਲਈ ਗੂਗਲ ਦੀ ਸਰਵਿਸ ਤੇ ਜਾਂਦੀ ਹੈ। ਜਵਾਬ ਨਾ ਆਇਆ, ਜਾਂ ਤੁਸੀਂ ਮਦਦ ਮੰਗੀ, ਤਾਂ ਤੁਹਾਡਾ ਨਾਂ ਤੇ ਰੂਟ SMS ਨਾਲ ਤੁਹਾਡੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਭੇਜਾਂਗਾ। ਠੀਕ ਆ? ਹਾਂ ਜਾਂ ਨਾ ਕਹੋ।",
+   "consent": "ਇੱਕ ਗੱਲ ਦੱਸ ਦਿਆਂ। ਤੁਸੀਂ ਕਿੰਨੀ ਛੇਤੀ ਤੇ ਕਿੰਨੀ ਉੱਚੀ ਬੋਲਦੇ ਹੋ, ਇਹ ਇਸੇ ਫ਼ੋਨ ਵਿੱਚ ਮਾਪਦਾ ਹਾਂ। ਤੁਹਾਡੀ ਆਵਾਜ਼ ਲਿਖਣ ਲਈ ਗੂਗਲ ਦੀ ਸਰਵਿਸ ਤੇ ਜਾਂਦੀ ਹੈ। ਅਲਾਰਮ ਤੇ ਜਵਾਬ ਨਾ ਆਇਆ, ਜਾਂ ਤੁਸੀਂ ਮਦਦ ਮੰਗੀ, ਤਾਂ ਤੁਹਾਡਾ ਨਾਂ, ਰੂਟ, ਤੇ ਤੁਸੀਂ ਰਾਹ ਵਿੱਚ ਲਗਭਗ ਕਿੱਥੇ ਹੋ, ਇਹ SMS ਨਾਲ ਤੁਹਾਡੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਭੇਜਾਂਗਾ। ਠੀਕ ਆ? ਹਾਂ ਜਾਂ ਨਾ ਕਹੋ।",
    "consentNo": "ਕੋਈ ਗੱਲ ਨਹੀਂ। ਤੁਹਾਡੀ ਹਾਂ ਤੋਂ ਬਿਨਾਂ ਸ਼ੁਰੂ ਨਹੀਂ ਕਰਾਂਗਾ।",
    "breakReminder": "ਦੋ ਘੰਟੇ ਹੋ ਗਏ ਵੀਰੇ। ਅਗਲੇ ਢਾਬੇ ਤੇ ਚਾਹ ਬ੍ਰੇਕ ਲੈ ਲਓ।",
    "breakSuffix": "ਚੱਲੋ ਬ੍ਰੇਕ ਲੈਂਦੇ ਹਾਂ।",
@@ -699,8 +699,8 @@
    "breakNotNow": "ਠੀਕ ਆ, ਚੱਲਦੇ ਰਹਿੰਦੇ ਹਾਂ।",
    "helpConfirm": "{name} ਵੀਰੇ, ਤੁਹਾਡੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਮੈਸੇਜ ਭੇਜਾਂ? ਹਾਂ ਜਾਂ ਨਾ।",
    "helpDeclined": "ਠੀਕ ਆ, ਮੈਸੇਜ ਨਹੀਂ ਭੇਜਿਆ। ਮੈਂ ਨਾਲ ਹਾਂ।",
-   "restOffer": "ਲੱਗਦਾ ਆਰਾਮ ਚਾਹੀਦਾ ਵੀਰੇ।",
-   "alreadySent": "ਮੈਸੇਜ {time} ਵਜੇ ਭੇਜ ਦਿੱਤਾ ਹੈ। ਸਕਰੀਨ ਤੋਂ ਫ਼ੋਨ ਵੀ ਕਰ ਸਕਦੇ ਹੋ।"
+   "restOffer": "ਲੱਗਦਾ ਆਰਾਮ ਚਾਹੀਦਾ।",
+   "alreadySent": "ਮੈਸੇਜ {time} ਵਜੇ ਭੇਜ ਦਿੱਤਾ ਹੈ। ਗੱਡੀ ਰੋਕੋ, ਫਿਰ ਆਪ ਫ਼ੋਨ ਕਰ ਲਓ।"
   },
   "ta": {
    "askName": "அண்ணா, உங்க பேர் என்ன?",
@@ -742,7 +742,7 @@
     "இன்னைக்கு என்ன சாப்பிட்டீங்க?",
     "உங்களுக்கு பிடிச்ச பாட்டு எது?"
    ],
-   "consent": "ஒரு விஷயம். நீங்க எவ்வளவு சீக்கிரம், எவ்வளவு சத்தமா பேசறீங்கன்னு இந்த போன்லயே அளக்கறேன். நீங்க பேசறத எழுத்தா மாத்த, உங்க குரல் கூகுள் சர்வீஸுக்கு போகும். பதில் வரலைன்னாலும், நீங்க உதவி கேட்டாலும், உங்க பேரும் ரூட்டும் SMS-ல நீங்க குடுத்த நம்பருக்கு அனுப்புவேன். சரியா? ஆமாவா, வேண்டாமா?",
+   "consent": "ஒரு விஷயம். நீங்க எவ்வளவு சீக்கிரம், எவ்வளவு சத்தமா பேசறீங்கன்னு இந்த போன்லயே அளக்கறேன். நீங்க பேசறத எழுத்தா மாத்த, உங்க குரல் கூகுள் சர்வீஸுக்கு போகும். அலாரத்துக்கு பதில் வரலைன்னாலும், நீங்க உதவி கேட்டாலும், உங்க பேரு, ரூட்டு, வழியில நீங்க சுமாரா எங்க இருக்கீங்கன்னு SMS-ல நீங்க குடுத்த நம்பருக்கு அனுப்புவேன். சரியா? ஆமாவா, வேண்டாமா?",
    "consentNo": "சரி, உங்க அனுமதி இல்லாம ஆரம்பிக்க மாட்டேன்.",
    "breakReminder": "ரெண்டு மணி நேரம் ஆச்சு அண்ணா. அடுத்த ஹோட்டல்ல டீ பிரேக் எடுங்க.",
    "breakSuffix": "பிரேக் எடுக்கலாம்.",
@@ -768,8 +768,8 @@
    "breakNotNow": "சரி, போயிட்டே இருக்கலாம்.",
    "helpConfirm": "{name} அண்ணா, நீங்க குடுத்த நம்பருக்கு மெசேஜ் அனுப்பவா? ஆமாவா, இல்லையா?",
    "helpDeclined": "சரி, மெசேஜ் அனுப்பல. நான் கூடவே இருக்கேன்.",
-   "restOffer": "ஓய்வு வேணும் போல அண்ணா.",
-   "alreadySent": "மெசேஜ் {time}-க்கு அனுப்பியாச்சு. ஸ்க்ரீன்ல இருந்து போனும் பண்ணலாம்."
+   "restOffer": "ஓய்வு வேணும் போல.",
+   "alreadySent": "மெசேஜ் {time}-க்கு அனுப்பியாச்சு. வண்டிய நிறுத்திட்டு, நீங்களே போன் பண்ணுங்க."
   }
  },
  "ui": {
@@ -843,7 +843,7 @@
     "to": "to {who}",
     "sent": "SMS sent to {who} at {time}",
     "sentDetail": "Twilio message …{sid}",
-    "keyNotSet": "SMS key not set: no SMS was sent",
+    "keyNotSet": "SMS not set up: no SMS was sent",
     "callYourself": "Call or text {who} yourself:",
     "rateLimited": "SMS already sent in the last 5 min",
     "callInstead": "Not sent again. Call instead:",
@@ -853,16 +853,18 @@
     "text": "SMS",
     "limit": "SMS limit reached — call directly",
     "callDirect": "No SMS was sent. Call:",
-    "inFlight": "SMS already being sent"
+    "inFlight": "SMS already being sent",
+    "demoOff": "Demo: SMS off — set DEMO_CONTACT",
+    "demoWho": "demo contact"
    },
    "redTwice": "Slow twice in a row — stop",
    "sampleReading": "sample",
    "backIn": "Back in",
    "minLeft": "{n} min left",
    "baseSummary": "Start-of-trip: {n} answers · first word in {lat} s",
-   "demoConsent": "Demo preset: consent given for this demo",
+   "demoConsent": "Demo: the consent question is skipped for this demo",
    "scenery_on": "Scenery: on",
-   "scenery_still": "Scenery: still",
+   "scenery_still": "Scenery: paused",
    "scenery_off": "Scenery: off",
    "tapSound": "Tap anywhere to resume sound"
   },
@@ -936,7 +938,7 @@
     "to": "{who} को",
     "sent": "{who} को {time} पर SMS गया",
     "sentDetail": "Twilio मैसेज …{sid}",
-    "keyNotSet": "SMS की चाबी सेट नहीं: SMS नहीं गया",
+    "keyNotSet": "SMS सेटअप नहीं हुआ: SMS नहीं गया",
     "callYourself": "{who} को खुद फ़ोन या मैसेज करें:",
     "rateLimited": "पिछले 5 मिनट में SMS जा चुका है",
     "callInstead": "दोबारा नहीं भेजा। फ़ोन करें:",
@@ -946,14 +948,16 @@
     "text": "SMS",
     "limit": "SMS की सीमा पूरी — सीधे फ़ोन करें",
     "callDirect": "SMS नहीं गया। फ़ोन करें:",
-    "inFlight": "SMS भेजा जा रहा है"
+    "inFlight": "SMS भेजा जा रहा है",
+    "demoOff": "डेमो: SMS बंद — DEMO_CONTACT सेट करें",
+    "demoWho": "डेमो नंबर"
    },
    "redTwice": "दो बार लगातार धीमे — रुको",
    "sampleReading": "नमूना",
    "backIn": "वापसी",
    "minLeft": "{n} मिनट बाकी",
    "baseSummary": "सफ़र की शुरुआत: {n} जवाब · पहला शब्द {lat} सेकंड में",
-   "demoConsent": "डेमो: इस डेमो के लिए सहमति दी गई",
+   "demoConsent": "डेमो: इस डेमो में सहमति वाला सवाल छोड़ा गया है",
    "scenery_on": "नज़ारा: चालू",
    "scenery_still": "नज़ारा: रुका हुआ",
    "scenery_off": "नज़ारा: बंद",
@@ -1029,7 +1033,7 @@
     "to": "{who} ਨੂੰ",
     "sent": "{who} ਨੂੰ {time} ਤੇ SMS ਗਿਆ",
     "sentDetail": "Twilio ਮੈਸੇਜ …{sid}",
-    "keyNotSet": "SMS ਦੀ ਚਾਬੀ ਸੈੱਟ ਨਹੀਂ: SMS ਨਹੀਂ ਗਿਆ",
+    "keyNotSet": "SMS ਸੈੱਟਅੱਪ ਨਹੀਂ ਹੋਇਆ: SMS ਨਹੀਂ ਗਿਆ",
     "callYourself": "{who} ਨੂੰ ਆਪ ਫ਼ੋਨ ਜਾਂ ਮੈਸੇਜ ਕਰੋ:",
     "rateLimited": "ਪਿਛਲੇ 5 ਮਿੰਟ ਵਿੱਚ SMS ਜਾ ਚੁੱਕਾ ਹੈ",
     "callInstead": "ਦੁਬਾਰਾ ਨਹੀਂ ਭੇਜਿਆ। ਫ਼ੋਨ ਕਰੋ:",
@@ -1039,14 +1043,16 @@
     "text": "SMS",
     "limit": "SMS ਦੀ ਹੱਦ ਪੂਰੀ — ਸਿੱਧਾ ਫ਼ੋਨ ਕਰੋ",
     "callDirect": "SMS ਨਹੀਂ ਗਿਆ। ਫ਼ੋਨ ਕਰੋ:",
-    "inFlight": "SMS ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ"
+    "inFlight": "SMS ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ",
+    "demoOff": "ਡੈਮੋ: SMS ਬੰਦ — DEMO_CONTACT ਸੈੱਟ ਕਰੋ",
+    "demoWho": "ਡੈਮੋ ਨੰਬਰ"
    },
    "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
    "sampleReading": "ਨਮੂਨਾ",
    "backIn": "ਵਾਪਸੀ",
    "minLeft": "{n} ਮਿੰਟ ਬਾਕੀ",
    "baseSummary": "ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: {n} ਜਵਾਬ · ਪਹਿਲਾ ਸ਼ਬਦ {lat} ਸਕਿੰਟ ਵਿੱਚ",
-   "demoConsent": "ਡੈਮੋ: ਇਸ ਡੈਮੋ ਲਈ ਸਹਿਮਤੀ ਦਿੱਤੀ",
+   "demoConsent": "ਡੈਮੋ: ਇਸ ਡੈਮੋ ਵਿੱਚ ਸਹਿਮਤੀ ਵਾਲਾ ਸਵਾਲ ਛੱਡਿਆ ਗਿਆ ਹੈ",
    "scenery_on": "ਨਜ਼ਾਰਾ: ਚਾਲੂ",
    "scenery_still": "ਨਜ਼ਾਰਾ: ਰੁਕਿਆ",
    "scenery_off": "ਨਜ਼ਾਰਾ: ਬੰਦ",
@@ -1122,7 +1128,7 @@
     "to": "{who}-க்கு",
     "sent": "{who}-க்கு {time}-க்கு SMS போச்சு",
     "sentDetail": "Twilio மெசேஜ் …{sid}",
-    "keyNotSet": "SMS கீ செட் ஆகல: SMS போகல",
+    "keyNotSet": "SMS செட்அப் ஆகல: SMS போகல",
     "callYourself": "{who}-க்கு நீங்களே போன் இல்லனா மெசேஜ் பண்ணுங்க:",
     "rateLimited": "கடைசி 5 நிமிஷத்துல SMS போயாச்சு",
     "callInstead": "மறுபடி அனுப்பல. போன் பண்ணுங்க:",
@@ -1132,16 +1138,18 @@
     "text": "SMS",
     "limit": "SMS வரம்பு முடிஞ்சது — நேரா போன் பண்ணுங்க",
     "callDirect": "SMS போகல. போன் பண்ணுங்க:",
-    "inFlight": "SMS அனுப்பிட்டு இருக்கோம்"
+    "inFlight": "SMS அனுப்பிட்டு இருக்கோம்",
+    "demoOff": "டெமோ: SMS ஆஃப் — DEMO_CONTACT செட் பண்ணுங்க",
+    "demoWho": "டெமோ நம்பர்"
    },
    "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
    "sampleReading": "மாதிரி",
    "backIn": "திரும்ப",
    "minLeft": "இன்னும் {n} நிமிஷம்",
    "baseSummary": "பயண ஆரம்பம்: {n} பதில் · முதல் வார்த்தை {lat} விநாடியில",
-   "demoConsent": "டெமோ: இந்த டெமோவுக்கு சம்மதம் தரப்பட்டது",
+   "demoConsent": "டெமோ: இந்த டெமோவுல சம்மதக் கேள்வி தவிர்க்கப்பட்டது",
    "scenery_on": "காட்சி: ஆன்",
-   "scenery_still": "காட்சி: நிலை",
+   "scenery_still": "காட்சி: அசையாது",
    "scenery_off": "காட்சி: ஆஃப்",
    "tapSound": "சத்தம் வர ஸ்க்ரீனை தொடுங்க"
   }
@@ -1346,7 +1354,7 @@
    "Which stretch of road looks best at sunrise?"
   ]
  },
- "consentEn": "Voice timing and loudness are measured on this device; your audio is sent to the browser's speech service (Google, in Chrome) to be transcribed. If you don't answer an alarm, or you ask for help, an SMS with your name and route goes to your contact.",
+ "consentEn": "Voice timing and loudness are measured on this device; your audio is sent to the browser's speech service (Google, in Chrome) to be transcribed. If you don't answer an alarm, or you ask for help, an SMS with your name, route and approximate place on the route goes to your contact.",
  "demoName": {
   "en": "Raju",
   "hi": "राजू",
