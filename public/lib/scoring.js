@@ -1,0 +1,154 @@
+// Alertness check-in score, 0-100. It measures how quickly and fluently he answers
+// vs his own start-of-trip baseline (the calibration answers). It never judges what he said
+// beyond "was there a real, on-topic reply".
+//
+//   latency   30  end of our question -> his first voice, vs his baseline latency
+//   pace      20  words/sec vs baseline (falls back to energy peaks/sec)
+//   pauses    15  share of the answer spent in pauses, vs baseline
+//   loudness  15  mean voiced loudness vs baseline
+//   answered  20  a clear, on-topic reply of 2+ words; short / off-topic / unclear lose points
+//
+// Bands: 70+ = no change noticed, 40-69 = amber, under 40 = red. A missed answer is handled
+// by the level machine (straight to red), not here.
+
+export const DEFAULT_BASELINE = { latencyMs: 1200, wps: 2.0, peaksPerSec: null, pauseRatio: 0.15, loudness: null, samples: 0 };
+export const LOW_CONFIDENCE = 0.6;
+const MIN_DURATION_MS = 400;
+
+export function wordCount(text) {
+  return String(text || '').trim().split(/\s+/).filter(Boolean).length;
+}
+
+export function wordsPerSecond(words, durationMs) {
+  if (!words) return 0;
+  return round2(words / (Math.max(durationMs || 0, MIN_DURATION_MS) / 1000));
+}
+
+export function latencyPoints(ms, base) {
+  if (ms == null || !Number.isFinite(ms)) return 0;
+  if (ms < 1500) return 30;
+  if (ms > 6000) return 0;
+  if (!base) return ms <= 4000 ? 15 : 0;
+  const ratio = ms / Math.max(base.latencyMs || 0, 800);
+  if (ratio <= 1.5 && ms <= 4000) return 30;
+  if (ratio <= 2.5) return 15;
+  return 0;
+}
+
+export function paceRatio(m, base) {
+  if (!base) return null;
+  if (m.words >= 3 && base.wps) return round2(m.wps / base.wps);
+  if (m.words < 3 && m.peaksPerSec && base.peaksPerSec) return round2(m.peaksPerSec / base.peaksPerSec);
+  return null;
+}
+
+export function pacePoints(ratio) {
+  if (ratio == null) return 20; // short reply, nothing fair to compare
+  if (ratio >= 0.85) return 20;
+  if (ratio >= 0.65) return 10;
+  return 0;
+}
+
+export function pausePoints(m, base) {
+  const r = m.pauseRatio ?? 0;
+  let p;
+  if (!base) p = r <= 0.35 ? 15 : r <= 0.5 ? 7 : 0;
+  else {
+    const d = r - (base.pauseRatio ?? DEFAULT_BASELINE.pauseRatio);
+    p = d <= 0.15 ? 15 : d <= 0.3 ? 7 : 0;
+  }
+  if ((m.longestPauseMs ?? 0) > 2000) p = Math.min(p, 7);
+  return p;
+}
+
+export function loudnessRatio(m, base) {
+  if (!base || !base.loudness || !m.loudness) return null;
+  return round2(m.loudness / base.loudness);
+}
+
+export function loudnessPoints(ratio) {
+  if (ratio == null) return 15;
+  if (ratio >= 0.7) return 15;
+  if (ratio >= 0.5) return 7;
+  return 0;
+}
+
+export function answeredPoints(m) {
+  if (!m.words) return 0;
+  let p = 20;
+  if (m.confidence != null && m.confidence < LOW_CONFIDENCE) p = 5;
+  else if (m.short || m.onTopic === false) p = 10;
+  return m.reasked ? Math.min(p, 10) : p;
+}
+
+export function band(score) {
+  if (score >= 70) return 'steady';
+  if (score >= 40) return 'mid';
+  return 'bad';
+}
+
+// A reply that should trigger "phir se boliye" instead of being scored as-is.
+export function isUnclear(reply) {
+  if (!reply || reply.status !== 'speech') return true;
+  if (!wordCount(reply.transcript)) return true;
+  return reply.confidence != null && reply.confidence < 0.35;
+}
+
+/** m: { latencyMs, words, wps, peaksPerSec, pauseRatio, longestPauseMs, loudness, confidence, short, onTopic, reasked }
+ *  base: baseline object, or null while calibrating */
+export function scoreReply(m, base = null) {
+  const pr = paceRatio(m, base);
+  const lr = loudnessRatio(m, base);
+  const parts = {
+    latency: latencyPoints(m.latencyMs, base),
+    pace: pacePoints(pr),
+    pauses: pausePoints(m, base),
+    loudness: loudnessPoints(lr),
+    answered: answeredPoints(m),
+  };
+  const score = parts.latency + parts.pace + parts.pauses + parts.loudness + parts.answered;
+  const latencyRatio = base && m.latencyMs != null ? round2(m.latencyMs / Math.max(base.latencyMs || 0, 800)) : null;
+  return { score, band: band(score), parts, paceRatio: pr, loudnessRatio: lr, latencyRatio };
+}
+
+export const MAX = { latency: 30, pace: 20, pauses: 15, loudness: 15, answered: 20 };
+
+// The plain-words reasons, biggest loss first: [{ key, x }]
+export function reasons(result, m) {
+  const out = [];
+  const lost = (k) => MAX[k] - result.parts[k];
+  if (lost('latency') > 0) out.push({ key: 'slow', x: result.latencyRatio && result.latencyRatio >= 1.2 ? result.latencyRatio : null, lost: lost('latency') });
+  if (lost('pace') > 0) out.push({ key: 'pace', x: result.paceRatio ? round1(1 / result.paceRatio) : null, lost: lost('pace') });
+  if (lost('pauses') > 0) out.push({ key: 'pauses', x: null, lost: lost('pauses') });
+  if (lost('loudness') > 0) out.push({ key: 'quiet', x: null, lost: lost('loudness') });
+  if (lost('answered') > 0) out.push({ key: m.confidence != null && m.confidence < LOW_CONFIDENCE ? 'unclear' : 'short', x: null, lost: lost('answered') });
+  return out.sort((a, b) => b.lost - a.lost);
+}
+
+// One line for the screen and log, e.g.
+// "latency 3.9 s (3.2x start) · pace 64% of start · pauses 22% · loudness 80% · answered: yes"
+export function breakdownText(result, m) {
+  const lat = m.latencyMs == null ? 'latency -' : `latency ${(m.latencyMs / 1000).toFixed(1)} s${result.latencyRatio ? ` (${result.latencyRatio}x start)` : ''}`;
+  const pace = result.paceRatio == null ? 'pace - (short reply)' : `pace ${Math.round(result.paceRatio * 100)}% of start`;
+  const pauses = `pauses ${Math.round((m.pauseRatio || 0) * 100)}%`;
+  const loud = result.loudnessRatio == null ? 'loudness -' : `loudness ${Math.round(result.loudnessRatio * 100)}% of start`;
+  const ans = result.parts.answered >= 20 ? 'yes' : result.parts.answered >= 10 ? (m.short ? 'short' : 'off-topic') : m.words ? 'unclear' : 'no';
+  return `${lat} · ${pace} · ${pauses} · ${loud} · answered: ${ans}`;
+}
+
+// Baseline from calibration measures (mean of each usable signal).
+export function computeBaseline(samples) {
+  const ok = (samples || []).filter(Boolean);
+  const mean = (xs, fallback) => (xs.length ? round2(xs.reduce((a, b) => a + b, 0) / xs.length) : fallback);
+  return {
+    latencyMs: Math.round(mean(ok.map((s) => s.latencyMs).filter((x) => x != null && x < 6000), DEFAULT_BASELINE.latencyMs)),
+    wps: mean(ok.filter((s) => s.words >= 3 && s.wps > 0).map((s) => s.wps), DEFAULT_BASELINE.wps),
+    peaksPerSec: mean(ok.map((s) => s.peaksPerSec).filter((x) => x > 0), null),
+    pauseRatio: mean(ok.map((s) => s.pauseRatio).filter((x) => x != null), DEFAULT_BASELINE.pauseRatio),
+    loudness: (() => { const v = ok.map((s) => s.loudness).filter((x) => x > 0); return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10000) / 10000 : null; })(),
+    samples: ok.length,
+  };
+}
+
+const round2 = (n) => Math.round(n * 100) / 100;
+const round1 = (n) => Math.round(n * 10) / 10;

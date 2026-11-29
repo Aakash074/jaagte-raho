@@ -188,17 +188,34 @@ export async function openMic() {
   analyser = ctx.createAnalyser();
   analyser.fftSize = 512;
   ctx.createMediaStreamSource(micStream).connect(analyser);
+  startMeter();
   return micStream;
 }
 
 const buf = new Uint8Array(512);
-export function micLevel() {
+function rawRms() {
   if (!analyser) return 0;
   analyser.getByteTimeDomainData(buf);
   let sum = 0;
   for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
-  return Math.min(1, Math.sqrt(sum / buf.length) * 4);
+  return Math.sqrt(sum / buf.length);
 }
+// For the listening ring (0..1, boosted for visibility).
+export const micLevel = () => Math.min(1, rawRms() * 4);
+
+// Rolling 30 s of RMS frames for the timing signals (lib/signals.js).
+const frames = [];
+let meterTimer = null;
+function startMeter() {
+  if (meterTimer) return;
+  meterTimer = setInterval(() => {
+    const t = performance.now();
+    frames.push({ t, rms: rawRms() });
+    while (frames.length && frames[0].t < t - 30_000) frames.shift();
+  }, 30);
+}
+export const framesBetween = (a, b) => frames.filter((f) => f.t >= a && f.t <= b);
+export const meterRunning = () => Boolean(meterTimer && analyser);
 
 // ---------- Alarm: rising, pulsed (never a sudden full blast) ----------
 let alarmTimer = null;
