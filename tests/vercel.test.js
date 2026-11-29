@@ -29,7 +29,7 @@ const alertBody = (o = {}) => ({ alertId: 'v1', tripId: 'vt1', name: 'राज�
 test('config on a public deployment: SMS off, no demo contact, no-store', async () => {
   const r = await call(config);
   assert.equal(r.status, 200);
-  assert.deepEqual(r.json, { sms: 'key not set', demoContact: false });
+  assert.deepEqual(r.json, { sms: 'key not set', demoContact: false, publicDemo: true });
   assert.equal(r.headers['cache-control'], 'no-store');
   assert.equal((await call(config, { method: 'POST' })).status, 405);
 });

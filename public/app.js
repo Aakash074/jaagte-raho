@@ -129,6 +129,7 @@ function renderOdo(text) {
     el.append(span);
     el.dataset.mode = 'text';
     $('odoUnit').hidden = true;
+    $('scoreSr').textContent = text === '---' ? '' : text;
     return;
   }
   if (el.dataset.mode !== 'digits') {
@@ -144,7 +145,7 @@ function renderOdo(text) {
     strip.style.transitionDelay = `${(2 - i) * 40}ms`;
     strip.style.transform = `translateY(-${(ch === ' ' ? 0 : Number(ch)) * 1.2}em)`;
   });
-  el.setAttribute('aria-label', `score ${text}`);
+  $('scoreSr').textContent = `${U().alertLabel} ${text}/100`; // screen readers get the value, not the digit strips
 }
 // score null parks the needle with no arc; readout is the odometer text
 function setDial(score, readout, opts) {
@@ -174,7 +175,7 @@ function banner(key, tone, label, text) {
 const ERRORS = {
   unsupported: [{ en: 'Open in Chrome', hi: 'Chrome में खोलो' }, 'This browser has no speech recognition. Open this page in Google Chrome (desktop or Android).'],
   insecure: [{ en: 'Needs an https link', hi: 'https लिंक चाहिए' }, 'The microphone needs https:// or http://localhost. Open the app from localhost:3000.'],
-  'mic-denied': [{ en: 'Microphone not allowed', hi: 'माइक की इजाज़त नहीं मिली' }, 'Click the lock icon in the address bar, set Microphone to Allow, then tap retry.'],
+  'mic-denied': [{ en: 'Microphone not allowed', hi: 'माइक की इजाज़त नहीं मिली' }, "Allow the microphone for this site in your browser's site settings, then tap retry."],
   'no-mic': [{ en: 'No microphone found', hi: 'माइक नहीं मिला' }, 'No microphone found. Connect one, then tap retry.'],
   'other-tab': [{ en: 'Trip running in another tab', hi: 'दूसरे टैब में सफ़र चल रहा है' }, 'A trip is already running in another tab. Use that tab, or close it and tap retry.'],
   consent: [{ en: 'No permission given', hi: 'इजाज़त नहीं दी' }, 'Jaagte Raho needs your OK to measure voice timing. Tap retry to set up again.'],
@@ -813,7 +814,7 @@ async function alarmTick() {
   // listen continuously until the next scheduled action (nag or SMS): no gaps for a reply to fall into
   const until = Math.min(a.nagAt, a.escalated ? Infinity : a.escalateAt) - Date.now();
   const r = await hear({ maxWaitMs: Math.max(2500, Math.min(12000, until)), silenceMs: 1200 });
-  if (tr.alarm?.manual) return cancelAlarm('(tapped मैं ठीक हूँ)');
+  if (tr.alarm?.manual) return cancelAlarm('(tapped)');
   if (!tr.alarm || r.status !== 'speech') return;
   // lib/intent.js alarmDecision: "मैं ठीक हूँ" / "ठीक है" / "I'm not sleeping" cancel; a 3+ word reply
   // that sounds like him also cancels; "नींद आ रही है" / "I am sleepy" keep the alarm and repeat the warning.
@@ -1097,13 +1098,16 @@ function toggleSheet(open) {
 
 const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
+// trip-log wording in the current language (English until lines.json has loaded)
+const LT_EN = { sms: { none: 'not set up', twilio: 'Twilio configured', public: 'off on public demo' }, smsPreview: 'SMS preview shown (demo, nothing sent)', alarmTapped: "alarm cleared by the I'm awake button after {s} s", alarmCancelled: 'alarm cancelled after {s} s — heard “{heard}”', noAnswer: '(no answer)' };
+const LT = () => (S.data && U().logText) || LT_EN;
 function renderProfileMeta() {
   const p = S.profile;
   const b = S.trip?.baseline;
   $('logMeta').textContent = [
     p ? `${p.name} · ${p.routeEn || p.routeLabel || 'route not set'} · contact ${p.demoPreset ? 'demo contact' : maskPhone(p.contact)}` : 'Not set up yet',
     b ? `baseline: latency ${(b.latencyMs / 1000).toFixed(1)} s, ${b.wps} words/s` : 'baseline: after 2 calibration answers',
-    `SMS: ${S.sms}`,
+    `SMS: ${LT().sms[S.smsMode || 'none']}`,
     S.demo ? 'demo timers (1 min = 1 s)' : 'real timers',
   ].join('  ·  ');
 }
@@ -1161,8 +1165,10 @@ function baseIndex(tr, e) {
 function eventText(ev) {
   const { at, type, ...r } = ev;
   switch (type) {
-    case 'alarm-cancelled': return `alarm cancelled after ${Math.round((r.afterMs || 0) / 1000)} s — heard “${r.heard || ''}”`;
-    case 'sms': return `SMS ${r.state}${r.detail ? ` — ${r.detail}` : ''}${r.sidLast4 ? ` (…${r.sidLast4})` : ''}${r.duplicate ? ' (duplicate, not re-sent)' : ''}`;
+    case 'alarm-cancelled': return r.heard === '(tapped)' ? fill(LT().alarmTapped, { s: Math.round((r.afterMs || 0) / 1000) }) : fill(LT().alarmCancelled, { s: Math.round((r.afterMs || 0) / 1000), heard: r.heard || '' });
+    case 'alarm-tap': return fill(LT().alarmTapped, { s: Math.round((r.afterMs || 0) / 1000) });
+    case 'sms': if (r.state === 'demo-off') return LT().smsPreview;
+      return `SMS ${r.state}${r.detail ? ` — ${r.detail}` : ''}${r.sidLast4 ? ` (…${r.sidLast4})` : ''}${r.duplicate ? ' (duplicate, not re-sent)' : ''}`;
     case 'alarm': return `alarm — ${r.reason === 'no-answer' ? 'no answer within 16 s' : 'answers much slower than at the start'}`;
     case 'command': return `command “${r.intent}” — heard “${r.heard}”`;
     case 'break-reminder': return `2-hour break reminder${r.stop ? ` — ${r.stop}` : ''}`;
@@ -1183,7 +1189,7 @@ function renderLog() {
       const row = document.createElement('tr');
       const cells = [
         `${e.n}${e.kind === 'calibration' ? ' (cal)' : ''}`, fmtTime(e.at), e.question,
-        e.missed ? '(no answer)' : e.transcript,
+        e.missed ? LT().noAnswer : e.transcript,
         e.latencyMs == null ? '-' : `${e.latencyMs} ms`, e.wps ? String(e.wps) : '-', `${e.score}`, '',
       ];
       cells.forEach((c, i) => {
@@ -1462,6 +1468,7 @@ function applyTexts() {
   document.documentElement.lang = S.lang;
   $('heroTitle').textContent = u.tagline;
   $('brandTag').textContent = u.tagline;
+  $('browserNoteText').textContent = u.openInChrome; $('copyLinkBtn').textContent = u.copyLink;
   if (!$('startNote').textContent.startsWith('A trip') && !$('startNote').textContent.startsWith('Setup needs')) $('startNote').textContent = u.chromeNote;
   $('brandTag').lang = S.lang;
   $('heroTitle').lang = S.lang;
@@ -1617,10 +1624,18 @@ async function boot() {
     showScreen('screenError');
     return;
   }
-  fetch('/api/config').then((r) => r.json()).then((c) => { S.sms = c.sms === 'twilio' ? 'Twilio configured' : 'key not set'; S.demoContact = Boolean(c.demoContact); renderProfileMeta(); }).catch(() => {});
+  fetch('/api/config').then((r) => r.json()).then((c) => { S.smsMode = c.publicDemo ? 'public' : c.sms === 'twilio' ? 'twilio' : 'none'; S.demoContact = Boolean(c.demoContact); renderProfileMeta(); }).catch(() => {});
   setDemo(S.demo, { persist: false }); // ?demo=1 is for this visit only; only the log toggle remembers
   const sup = V.support();
   if (!sup.recognition) return showFatal('unsupported');
+  // Safari / Firefox / other engines: a soft note with a copy-link button (the app is built on Chrome's speech service)
+  const chromium = Boolean(window.chrome) || /CriOS|Chrome\/|Edg\//.test(navigator.userAgent);
+  if (!chromium) {
+    $('browserNote').hidden = false;
+    $('copyLinkBtn').onclick = async () => {
+      try { await navigator.clipboard.writeText(location.href); $('copyLinkBtn').textContent = U().linkCopied; } catch { $('copyLinkBtn').textContent = location.href; }
+    };
+  }
   if (!sup.secure) return showFatal('insecure');
   if (!navigator.onLine) {
     banner('net', 'bad', UB().offline, U().offlineBanner);

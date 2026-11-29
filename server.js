@@ -23,7 +23,7 @@ const TYPES = {
 // Reads a JSON body. Over the limit, the rest is drained (not reset) and the caller answers 413.
 export function configBody(rawEnv = process.env) {
   const env = smsEnv(rawEnv);
-  return { sms: twilioConfigured(env) ? 'twilio' : 'key not set', demoContact: Boolean(toE164(env.DEMO_CONTACT || '')) };
+  return { sms: twilioConfigured(env) ? 'twilio' : 'key not set', demoContact: Boolean(toE164(env.DEMO_CONTACT || '')), ...(env.PUBLIC_SMS_OFF ? { publicDemo: true } : {}) };
 }
 
 export function readJson(req, limit = 8192) {

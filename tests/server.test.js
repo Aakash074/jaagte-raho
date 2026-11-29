@@ -13,7 +13,8 @@ test('serves the app (not a default page) with no keys', () => withServer({ env:
   const res = await fetch(base + '/');
   assert.equal(res.status, 200);
   const html = await res.text();
-  assert.match(html, /<title>Jaagte Raho<\/title>/);
+  assert.match(html, /<title>Jaagte Raho — With you to every stop<\/title>/);
+  assert.match(html, /og:image" content="https:\/\/jaagte-raho-mu\.vercel\.app\/og\.png"/);
   assert.match(html, /app\.js/);
   const cfg = await (await fetch(base + '/api/config')).json();
   assert.equal(cfg.sms, 'key not set');

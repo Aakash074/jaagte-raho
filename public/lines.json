@@ -927,7 +927,7 @@
     ],
     "mic-denied": [
      "Microphone not allowed",
-     "Click the lock icon in the address bar, set Microphone to Allow, then tap retry."
+     "Allow the microphone for this site in your browser's site settings, then tap retry."
     ],
     "no-mic": [
      "No microphone found",
@@ -948,7 +948,20 @@
    },
    "recovering": "Improving — one more good answer clears this",
    "baselineLabel": "Baseline",
-   "chromeNote": "Works best in Chrome (desktop or Android)"
+   "chromeNote": "Works best in Chrome (desktop or Android)",
+   "logText": {
+    "sms": {
+     "none": "not set up",
+     "twilio": "Twilio configured",
+     "public": "off on public demo"
+    },
+    "smsPreview": "SMS preview shown (demo, nothing sent)",
+    "alarmTapped": "alarm cleared by the I'm awake button after {s} s",
+    "alarmCancelled": "alarm cancelled after {s} s — heard “{heard}”",
+    "noAnswer": "(no answer)"
+   },
+   "openInChrome": "For the demo, open in Chrome (desktop or Android).",
+   "linkCopied": "Link copied"
   },
   "hi": {
    "start": "शुरू करो",
@@ -975,7 +988,7 @@
    "heroSub": "सब कुछ आवाज़ से।",
    "newTrip": "नया सफ़र",
    "retry": "फिर कोशिश करो",
-   "copyLink": "लिंक कॉपी करो",
+   "copyLink": "लिंक कॉपी करें",
    "copied": "कॉपी हो गया",
    "demoDriver": "2 मिनट का डेमो: राजू · नागपुर → हैदराबाद",
    "langLabel": "भाषा",
@@ -1098,7 +1111,7 @@
     ],
     "mic-denied": [
      "माइक की इजाज़त नहीं मिली",
-     "ऊपर पते वाली पट्टी में ताले पे टैप करो, माइक को Allow करो, फिर दोबारा कोशिश दबाओ।"
+     "ब्राउज़र की साइट सेटिंग में इस साइट के लिए माइक की इजाज़त दो, फिर दोबारा कोशिश दबाओ।"
     ],
     "no-mic": [
      "माइक नहीं मिला",
@@ -1119,7 +1132,20 @@
    },
    "recovering": "सुधर रहा है — एक और अच्छा जवाब, फिर ये हट जाएगा",
    "baselineLabel": "शुरुआत",
-   "chromeNote": "Chrome में सबसे अच्छा चलता है (कंप्यूटर या Android)"
+   "chromeNote": "Chrome में सबसे अच्छा चलता है (कंप्यूटर या Android)",
+   "logText": {
+    "sms": {
+     "none": "सेटअप नहीं हुआ",
+     "twilio": "Twilio चालू",
+     "public": "पब्लिक डेमो पे बंद"
+    },
+    "smsPreview": "SMS का नमूना दिखाया (डेमो, कुछ नहीं भेजा)",
+    "alarmTapped": "{s} सेकंड बाद \"मैं जाग रहा हूँ\" बटन से अलार्म बंद",
+    "alarmCancelled": "{s} सेकंड बाद अलार्म बंद — सुना “{heard}”",
+    "noAnswer": "(जवाब नहीं आया)"
+   },
+   "openInChrome": "डेमो के लिए Chrome में खोलें (कंप्यूटर या Android)।",
+   "linkCopied": "लिंक कॉपी हो गया"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1269,7 +1295,7 @@
     ],
     "mic-denied": [
      "ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਮਿਲੀ",
-     "ਉੱਤੇ ਪਤੇ ਵਾਲੀ ਪੱਟੀ ਵਿੱਚ ਤਾਲੇ ਤੇ ਟੈਪ ਕਰੋ, ਮਾਈਕ ਨੂੰ Allow ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ।"
+     "ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸਾਈਟ ਸੈਟਿੰਗ ਵਿੱਚ ਇਸ ਸਾਈਟ ਲਈ ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ।"
     ],
     "no-mic": [
      "ਮਾਈਕ ਨਹੀਂ ਮਿਲਿਆ",
@@ -1290,7 +1316,20 @@
    },
    "recovering": "ਸੁਧਰ ਰਿਹਾ ਹੈ — ਇੱਕ ਹੋਰ ਵਧੀਆ ਜਵਾਬ, ਫਿਰ ਇਹ ਹਟ ਜਾਊ",
    "baselineLabel": "ਸ਼ੁਰੂਆਤ",
-   "chromeNote": "Chrome ਵਿੱਚ ਸਭ ਤੋਂ ਵਧੀਆ (ਕੰਪਿਊਟਰ ਜਾਂ Android)"
+   "chromeNote": "Chrome ਵਿੱਚ ਸਭ ਤੋਂ ਵਧੀਆ (ਕੰਪਿਊਟਰ ਜਾਂ Android)",
+   "logText": {
+    "sms": {
+     "none": "ਸੈੱਟਅੱਪ ਨਹੀਂ ਹੋਇਆ",
+     "twilio": "Twilio ਚਾਲੂ",
+     "public": "ਪਬਲਿਕ ਡੈਮੋ ਤੇ ਬੰਦ"
+    },
+    "smsPreview": "SMS ਦਾ ਨਮੂਨਾ ਵਿਖਾਇਆ (ਡੈਮੋ, ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ)",
+    "alarmTapped": "{s} ਸਕਿੰਟ ਬਾਅਦ \"ਮੈਂ ਜਾਗਦਾ ਹਾਂ\" ਬਟਨ ਨਾਲ ਅਲਾਰਮ ਬੰਦ",
+    "alarmCancelled": "{s} ਸਕਿੰਟ ਬਾਅਦ ਅਲਾਰਮ ਬੰਦ — ਸੁਣਿਆ “{heard}”",
+    "noAnswer": "(ਜਵਾਬ ਨਹੀਂ ਆਇਆ)"
+   },
+   "openInChrome": "ਡੈਮੋ ਲਈ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ (ਕੰਪਿਊਟਰ ਜਾਂ Android)।",
+   "linkCopied": "ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1440,7 +1479,7 @@
     ],
     "mic-denied": [
      "மைக்குக்கு அனுமதி இல்ல",
-     "மேல அட்ரஸ் பார்ல பூட்டு ஐகான தொட்டு, மைக்க Allow பண்ணி, மறுபடி முயற்சி அழுத்துங்க."
+     "பிரவுசரோட சைட் செட்டிங்ஸ்ல இந்த சைட்டுக்கு மைக் அனுமதி குடுங்க, அப்புறம் மறுபடி முயற்சி அழுத்துங்க."
     ],
     "no-mic": [
      "மைக் கிடைக்கல",
@@ -1461,7 +1500,20 @@
    },
    "recovering": "சரியாகுது — இன்னும் ஒரு நல்ல பதில் வந்தா இது போயிடும்",
    "baselineLabel": "ஆரம்பம்",
-   "chromeNote": "Chrome-ல நல்லா ஓடும் (கம்ப்யூட்டர் / Android)"
+   "chromeNote": "Chrome-ல நல்லா ஓடும் (கம்ப்யூட்டர் / Android)",
+   "logText": {
+    "sms": {
+     "none": "செட்அப் ஆகல",
+     "twilio": "Twilio ஆன்",
+     "public": "பப்ளிக் டெமோல ஆஃப்"
+    },
+    "smsPreview": "SMS மாதிரி காட்டப்பட்டது (டெமோ, எதுவும் அனுப்பல)",
+    "alarmTapped": "{s} விநாடிக்கு அப்புறம் \"முழிச்சிருக்கேன்\" பட்டன்ல அலாரம் நின்னுச்சு",
+    "alarmCancelled": "{s} விநாடிக்கு அப்புறம் அலாரம் நின்னுச்சு — கேட்டது “{heard}”",
+    "noAnswer": "(பதில் வரல)"
+   },
+   "openInChrome": "டெமோக்கு Chrome-ல திறங்க (கம்ப்யூட்டர் அல்லது Android).",
+   "linkCopied": "லிங்க் காப்பி ஆச்சு"
   }
  },
  "questions": {

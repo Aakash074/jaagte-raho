@@ -760,3 +760,21 @@ body:not(.in-trip) #langSelect { display: none; } /* the start screen has its ow
 
 /* r8 bug-bash: the alarm plate never collapses (320 px Tamil) */
 .nh-alarm { flex-shrink: 0; }
+
+/* polish: share-ready */
+.browser-note { margin: 0; font-size: 14px; color: var(--text-1); background: var(--surface-2); border: 1px solid var(--hairline); border-radius: 10px; padding: 8px 12px; display: flex; gap: 10px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.browser-note[hidden] { display: none; }
+.copy-link { min-height: 40px; padding: 0 12px; font-size: 14px; }
+/* tiny text floor */
+#startNote { font-size: 13px; }
+@media (max-width: 420px) { .screen-start #startNote { font-size: 13px; } }
+.start-sample, .screen-start .start-sample { font-size: 12px; }
+/* phones keep a compact brand in the trip header */
+@media (max-width: 420px) {
+  body.in-trip .bar .brand { display: flex; min-width: 0; }
+  body.in-trip .bar .brand-mark { display: none; }
+  body.in-trip .bar .brand-name { font-size: 11px; letter-spacing: 0.04em; line-height: 1.05; white-space: normal; max-width: 52px; }
+  body.in-trip .bar-actions { gap: 4px; }
+  body.in-trip .bar { padding-left: 10px; padding-right: 10px; gap: 6px; }
+  body.in-trip .trip-clock { font-size: 15px; }
+}
