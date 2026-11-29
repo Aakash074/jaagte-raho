@@ -47,3 +47,19 @@ function describe(before, s) {
     worsened: RANK[s.level] > RANK[before],
   };
 }
+
+// Meter colour: the score band, except at level red, where the level wins (red digits, red arc).
+// Amber and steady levels keep band colouring.
+export function dialTone(level, score) {
+  if (level === 'red') return 'red';
+  if (score == null) return null;
+  return score >= 75 ? 'steady' : score >= 40 ? 'amber' : 'red';
+}
+// Good (steady-band) answers needed to step down one level: red -> amber, amber -> steady.
+export const stepsDown = (level) => (level === 'red' || level === 'amber' ? 1 : 0);
+// What the level word says: nothing claimed before the baseline, "baseline set" until the first scored check-in.
+export function levelWordKey(level, { scoredDone = 0, redTwice = false } = {}) {
+  if (level === 'red' && redTwice) return 'redTwice';
+  if (level === 'steady' && scoredDone === 0) return 'baselineSet';
+  return level;
+}

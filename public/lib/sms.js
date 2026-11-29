@@ -5,7 +5,7 @@ export const maskPhone = (d) => (d && d.length >= 10 ? `${d.slice(0, 2)}xxxxxx${
 
 const EN = {
   sending: 'Sending SMS…', to: 'to {who}', sent: 'SMS sent to {who} at {time}', sentDetail: 'Twilio message …{sid}',
-  keyNotSet: 'SMS not set up: no SMS was sent', demoOff: 'Demo: SMS off — set DEMO_CONTACT', demoWho: 'demo contact', callYourself: 'Call or text {who} yourself:',
+  keyNotSet: 'SMS not set up: no SMS was sent', offline: "SMS can't be sent offline — call if you can", demoOff: 'Demo: SMS off — set DEMO_CONTACT', demoWho: 'demo contact', callYourself: 'Call or text {who} yourself:',
   rateLimited: 'SMS already sent in the last 5 min', callInstead: 'Not sent again. Call instead:', limit: 'SMS limit reached — call directly', callDirect: 'No SMS was sent. Call:', failed: 'SMS not sent', unknown: 'Unknown error',
   call: 'Call', text: 'SMS', inFlight: 'SMS already being sent',
 };
@@ -24,6 +24,8 @@ export function smsView(esc, contact, { timeZone, strings } = {}) {
       return { tone: 'ok', title: fmt(s.sent, { who, time }), detail: fmt(s.sentDetail, { sid: esc.sidLast4 || '????' }), links: true };
     case 'key-not-set':
       return { tone: 'warn', title: s.keyNotSet, detail: fmt(s.callYourself, { who }), links: true };
+    case 'offline':
+      return { tone: 'bad', title: s.offline, detail: '', links: true };
     case 'demo-off':
       return { tone: 'warn', title: s.demoOff, detail: '', links: false };
     case 'in-flight':

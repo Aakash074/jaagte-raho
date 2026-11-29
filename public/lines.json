@@ -561,7 +561,8 @@
    "helpConfirm": "{name} bhai, should I message your contact now? Yes or no.",
    "helpDeclined": "Okay, no message. I am with you.",
    "restOffer": "Sounds like you need rest.",
-   "alreadySent": "Message already sent at {time}. Stop the truck, then call them yourself."
+   "alreadySent": "Message already sent at {time}. Stop the truck, then call them yourself.",
+   "offlinePause": "No network, bhai. I'll hold the questions until it's back. Break reminders continue. If you need help, stop and call."
   },
   "hi": {
    "askName": "भाई, नाम क्या है आपका?",
@@ -631,7 +632,8 @@
    "helpConfirm": "{name} भाई, आपके दिए नंबर पे मैसेज भेजूँ? हाँ या ना।",
    "helpDeclined": "ठीक है, मैसेज नहीं भेजा। मैं साथ हूँ।",
    "restOffer": "लगता है आराम चाहिए।",
-   "alreadySent": "मैसेज {time} बजे भेज दिया है। गाड़ी रोको, फिर खुद फ़ोन कर लो।"
+   "alreadySent": "मैसेज {time} बजे भेज दिया है। गाड़ी रोको, फिर खुद फ़ोन कर लो।",
+   "offlinePause": "नेटवर्क नहीं है भाई। नेटवर्क आने तक सवाल रोक रहा हूँ। ब्रेक की याद दिलाता रहूँगा। मदद चाहिए तो गाड़ी रोककर फ़ोन करो।"
   },
   "pa": {
    "askName": "ਵੀਰੇ, ਨਾਂ ਕੀ ਆ ਤੁਹਾਡਾ?",
@@ -700,7 +702,8 @@
    "helpConfirm": "{name} ਵੀਰੇ, ਤੁਹਾਡੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਮੈਸੇਜ ਭੇਜਾਂ? ਹਾਂ ਜਾਂ ਨਾ।",
    "helpDeclined": "ਠੀਕ ਆ, ਮੈਸੇਜ ਨਹੀਂ ਭੇਜਿਆ। ਮੈਂ ਨਾਲ ਹਾਂ।",
    "restOffer": "ਲੱਗਦਾ ਆਰਾਮ ਚਾਹੀਦਾ।",
-   "alreadySent": "ਮੈਸੇਜ {time} ਵਜੇ ਭੇਜ ਦਿੱਤਾ ਹੈ। ਗੱਡੀ ਰੋਕੋ, ਫਿਰ ਆਪ ਫ਼ੋਨ ਕਰ ਲਓ।"
+   "alreadySent": "ਮੈਸੇਜ {time} ਵਜੇ ਭੇਜ ਦਿੱਤਾ ਹੈ। ਗੱਡੀ ਰੋਕੋ, ਫਿਰ ਆਪ ਫ਼ੋਨ ਕਰ ਲਓ।",
+   "offlinePause": "ਨੈੱਟਵਰਕ ਨਹੀਂ ਆ ਵੀਰੇ। ਨੈੱਟਵਰਕ ਆਉਣ ਤੱਕ ਸਵਾਲ ਰੋਕ ਰਿਹਾ ਹਾਂ। ਬ੍ਰੇਕ ਦੀ ਯਾਦ ਦਿਵਾਉਂਦਾ ਰਹਾਂਗਾ। ਮਦਦ ਚਾਹੀਦੀ ਹੋਵੇ ਤਾਂ ਗੱਡੀ ਰੋਕ ਕੇ ਫ਼ੋਨ ਕਰੋ।"
   },
   "ta": {
    "askName": "அண்ணா, உங்க பேர் என்ன?",
@@ -769,7 +772,8 @@
    "helpConfirm": "{name} அண்ணா, நீங்க குடுத்த நம்பருக்கு மெசேஜ் அனுப்பவா? ஆமாவா, இல்லையா?",
    "helpDeclined": "சரி, மெசேஜ் அனுப்பல. நான் கூடவே இருக்கேன்.",
    "restOffer": "ஓய்வு வேணும் போல.",
-   "alreadySent": "மெசேஜ் {time}-க்கு அனுப்பியாச்சு. வண்டிய நிறுத்திட்டு, நீங்களே போன் பண்ணுங்க."
+   "alreadySent": "மெசேஜ் {time}-க்கு அனுப்பியாச்சு. வண்டிய நிறுத்திட்டு, நீங்களே போன் பண்ணுங்க.",
+   "offlinePause": "சிக்னல் இல்ல அண்ணா. சிக்னல் வர்ற வரைக்கும் கேள்வி கேக்க மாட்டேன். பிரேக் நினைவூட்டல் தொடரும். உதவி வேணும்னா வண்டிய நிறுத்திட்டு போன் பண்ணுங்க."
   }
  },
  "ui": {
@@ -855,7 +859,8 @@
     "callDirect": "No SMS was sent. Call:",
     "inFlight": "SMS already being sent",
     "demoOff": "Demo: SMS off — set DEMO_CONTACT",
-    "demoWho": "demo contact"
+    "demoWho": "demo contact",
+    "offline": "SMS can't be sent offline — call if you can"
    },
    "redTwice": "Slow twice in a row — stop",
    "sampleReading": "sample",
@@ -866,7 +871,23 @@
    "scenery_on": "Scenery: on",
    "scenery_still": "Scenery: paused",
    "scenery_off": "Scenery: off",
-   "tapSound": "Tap anywhere to resume sound"
+   "tapSound": "Tap anywhere to resume sound",
+   "stepDown": "{n} good answer to step down",
+   "baselineSet": "Baseline set",
+   "baseProgress": "Start-of-trip: {n} of 2 answers",
+   "now": "Now",
+   "breakCaption": "Chai break · back in {t}",
+   "logCols": [
+    "#",
+    "Time",
+    "Question",
+    "Heard",
+    "Delay",
+    "Words/s",
+    "Score",
+    "Level"
+   ],
+   "offlineBanner": "Offline — check-ins paused; break reminders continue"
   },
   "hi": {
    "start": "शुरू करो",
@@ -950,7 +971,8 @@
     "callDirect": "SMS नहीं गया। फ़ोन करें:",
     "inFlight": "SMS भेजा जा रहा है",
     "demoOff": "डेमो: SMS बंद — DEMO_CONTACT सेट करें",
-    "demoWho": "डेमो नंबर"
+    "demoWho": "डेमो नंबर",
+    "offline": "ऑफ़लाइन SMS नहीं जा सकता — हो सके तो फ़ोन करो"
    },
    "redTwice": "दो बार लगातार धीमे — रुको",
    "sampleReading": "नमूना",
@@ -961,7 +983,23 @@
    "scenery_on": "नज़ारा: चालू",
    "scenery_still": "नज़ारा: रुका हुआ",
    "scenery_off": "नज़ारा: बंद",
-   "tapSound": "आवाज़ चालू करने के लिए स्क्रीन छुओ"
+   "tapSound": "आवाज़ चालू करने के लिए स्क्रीन छुओ",
+   "stepDown": "{n} अच्छा जवाब, फिर एक दर्जा नीचे",
+   "baselineSet": "शुरुआत तय हो गई",
+   "baseProgress": "सफ़र की शुरुआत: 2 में से {n} जवाब",
+   "now": "अभी",
+   "breakCaption": "चाय ब्रेक · {t} में वापसी",
+   "logCols": [
+    "#",
+    "समय",
+    "सवाल",
+    "सुना",
+    "देरी",
+    "शब्द/सेकंड",
+    "स्कोर",
+    "स्तर"
+   ],
+   "offlineBanner": "ऑफ़लाइन — सवाल रुके हैं; ब्रेक की याद चलती रहेगी"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1045,7 +1083,8 @@
     "callDirect": "SMS ਨਹੀਂ ਗਿਆ। ਫ਼ੋਨ ਕਰੋ:",
     "inFlight": "SMS ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ",
     "demoOff": "ਡੈਮੋ: SMS ਬੰਦ — DEMO_CONTACT ਸੈੱਟ ਕਰੋ",
-    "demoWho": "ਡੈਮੋ ਨੰਬਰ"
+    "demoWho": "ਡੈਮੋ ਨੰਬਰ",
+    "offline": "ਆਫ਼ਲਾਈਨ SMS ਨਹੀਂ ਜਾ ਸਕਦਾ — ਹੋ ਸਕੇ ਤਾਂ ਫ਼ੋਨ ਕਰੋ"
    },
    "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
    "sampleReading": "ਨਮੂਨਾ",
@@ -1056,7 +1095,23 @@
    "scenery_on": "ਨਜ਼ਾਰਾ: ਚਾਲੂ",
    "scenery_still": "ਨਜ਼ਾਰਾ: ਰੁਕਿਆ",
    "scenery_off": "ਨਜ਼ਾਰਾ: ਬੰਦ",
-   "tapSound": "ਆਵਾਜ਼ ਲਈ ਸਕਰੀਨ ਛੂਹੋ"
+   "tapSound": "ਆਵਾਜ਼ ਲਈ ਸਕਰੀਨ ਛੂਹੋ",
+   "stepDown": "{n} ਵਧੀਆ ਜਵਾਬ, ਫਿਰ ਇੱਕ ਦਰਜਾ ਹੇਠਾਂ",
+   "baselineSet": "ਸ਼ੁਰੂਆਤ ਤੈਅ ਹੋ ਗਈ",
+   "baseProgress": "ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: 2 ਵਿੱਚੋਂ {n} ਜਵਾਬ",
+   "now": "ਹੁਣ",
+   "breakCaption": "ਚਾਹ ਬ੍ਰੇਕ · {t} ਵਿੱਚ ਵਾਪਸੀ",
+   "logCols": [
+    "#",
+    "ਸਮਾਂ",
+    "ਸਵਾਲ",
+    "ਸੁਣਿਆ",
+    "ਦੇਰੀ",
+    "ਸ਼ਬਦ/ਸਕਿੰਟ",
+    "ਸਕੋਰ",
+    "ਪੱਧਰ"
+   ],
+   "offlineBanner": "ਆਫ਼ਲਾਈਨ — ਸਵਾਲ ਰੁਕੇ ਹਨ; ਬ੍ਰੇਕ ਦੀ ਯਾਦ ਚੱਲਦੀ ਰਹੇਗੀ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1140,7 +1195,8 @@
     "callDirect": "SMS போகல. போன் பண்ணுங்க:",
     "inFlight": "SMS அனுப்பிட்டு இருக்கோம்",
     "demoOff": "டெமோ: SMS ஆஃப் — DEMO_CONTACT செட் பண்ணுங்க",
-    "demoWho": "டெமோ நம்பர்"
+    "demoWho": "டெமோ நம்பர்",
+    "offline": "ஆஃப்லைன்ல SMS போகாது — முடிஞ்சா போன் பண்ணுங்க"
    },
    "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
    "sampleReading": "மாதிரி",
@@ -1151,7 +1207,23 @@
    "scenery_on": "காட்சி: ஆன்",
    "scenery_still": "காட்சி: அசையாது",
    "scenery_off": "காட்சி: ஆஃப்",
-   "tapSound": "சத்தம் வர ஸ்க்ரீனை தொடுங்க"
+   "tapSound": "சத்தம் வர ஸ்க்ரீனை தொடுங்க",
+   "stepDown": "{n} நல்ல பதில் வந்தா ஒரு படி கீழே",
+   "baselineSet": "தொடக்க அளவு தயார்",
+   "baseProgress": "பயணத் தொடக்கம்: 2-ல {n} பதில்",
+   "now": "இப்போ",
+   "breakCaption": "டீ பிரேக் · {t}-ல திரும்ப",
+   "logCols": [
+    "#",
+    "நேரம்",
+    "கேள்வி",
+    "கேட்டது",
+    "தாமதம்",
+    "வார்த்தை/வி",
+    "மதிப்பெண்",
+    "நிலை"
+   ],
+   "offlineBanner": "ஆஃப்லைன் — கேள்விகள் நிறுத்தம்; பிரேக் நினைவூட்டல் தொடரும்"
   }
  },
  "questions": {

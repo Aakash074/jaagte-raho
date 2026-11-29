@@ -120,10 +120,21 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
       i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
     }
     const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.25);
-    core.addColorStop(0, `rgba(${rgb},${0.9 * alpha})`);
-    core.addColorStop(0.7, `rgba(${rgb},${0.55 * alpha})`);
-    core.addColorStop(1, `rgba(${rgb},0)`);
-    ctx.fillStyle = core; ctx.fill();
+    if (COLORS === DAY) {
+      // day: a lighter core and a darker rim, so it reads as a lit glass ball, not a smudge
+      const lite = rgb.split(',').map((v) => Math.round(+v + (255 - v) * 0.55)).join(',');
+      core.addColorStop(0, `rgba(${lite},${0.95 * alpha})`);
+      core.addColorStop(0.75, `rgba(${rgb},${0.8 * alpha})`);
+      core.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = core; ctx.fill();
+      const dark = rgb.split(',').map((v) => Math.round(+v * 0.6)).join(',');
+      ctx.strokeStyle = `rgba(${dark},${0.85 * alpha})`; ctx.lineWidth = 2; ctx.stroke();
+    } else {
+      core.addColorStop(0, `rgba(${rgb},${0.9 * alpha})`);
+      core.addColorStop(0.7, `rgba(${rgb},${0.55 * alpha})`);
+      core.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = core; ctx.fill();
+    }
     const hl = ctx.createRadialGradient(cx - 0.25 * R, cy - 0.3 * R, 0, cx - 0.25 * R, cy - 0.3 * R, R * 0.7);
     hl.addColorStop(0, 'rgba(220,213,200,0.10)'); hl.addColorStop(1, 'rgba(220,213,200,0)');
     ctx.fillStyle = hl; ctx.fill();

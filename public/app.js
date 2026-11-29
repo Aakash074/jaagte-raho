@@ -7,7 +7,7 @@ import { createScene } from './scene.js';
 import { createOrb } from './orb.js';
 import { createDial } from './dial.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
-import { initialState, applyBand, applyMiss } from './lib/levels.js';
+import { initialState, applyBand, applyMiss, dialTone, stepsDown, levelWordKey } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
 import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
@@ -48,9 +48,14 @@ function showScreen(id) {
   scrollTo(0, 0);
 }
 function setCaption(text) {
+  S.captionRe = null;
   const el = $('caption');
   if (el.textContent === text) return;
   el.textContent = text;
+  // never truncated: long lines (consent, Tamil stop lines) step the type down instead of clamping
+  const n = [...String(text || '')].length;
+  el.classList.toggle('long', n > 95 && n <= 180);
+  el.classList.toggle('xlong', n > 180);
   el.classList.add('swap');
   requestAnimationFrame(() => el.classList.remove('swap')); // 150 ms fade-in
 }
@@ -95,11 +100,16 @@ function setLevel(level) {
     const w = $('levelWord'); w.classList.remove('enter'); void w.offsetWidth; w.classList.add('enter');
   }
   $('twiceChip').hidden = !(level === 'red' && S.trip?.redTwice);
-  $('levelWord').textContent = level === 'red' && S.trip?.redTwice ? U().redTwice : U()[level] || '';
+  const scoredDone = S.trip ? S.trip.log.filter((e) => e.kind !== 'calibration').length : 0;
+  $('levelWord').textContent = U()[levelWordKey(level, { scoredDone, redTwice: S.trip?.redTwice })] || '';
+  $('levelSub').textContent = level === 'red' ? fill(U().stepDown, { n: stepsDown('red') }) : '';
+  // at level red the level wins over the band: red digits and a red arc (amber / steady keep the band)
+  const tone = dialTone(level, null) || g.dataset.band || null;
+  if (tone && tone !== S.arcTone) { S.arcTone = tone; dial?.recolor(levelColor(tone)); }
   // steady and amber are already named by the bright zone word on the dial: keep the level word for screen readers only
   dial?.setActiveZone(level === 'red' ? 0 : level === 'amber' ? 1 : level === 'steady' ? 2 : -1);
   if (level === 'paused') $('levelWord').textContent = '';
-  $('dialWord').textContent = U().alertLabel;
+  $('dialWord').textContent = level === 'paused' ? '' : U().alertLabel;
   document.querySelector('meta[name="theme-color"]').content = level === 'red' ? '#1A0705' : '#0B0F14';
 }
 const refreshLevel = () => setLevel(displayLevel());
@@ -136,7 +146,10 @@ function renderOdo(text) {
 // score null parks the needle with no arc; readout is the odometer text
 function setDial(score, readout, opts) {
   if (score == null) setBand(null);
-  dial?.set(score, S.dialColor || levelColor($('gauge').dataset.level), opts);
+  const lvl = $('gauge').dataset.level;
+  const tone = dialTone(lvl, score);
+  if (tone) S.arcTone = tone;
+  dial?.set(score, tone ? levelColor(tone) : S.dialColor || levelColor(lvl), opts);
   renderOdo(readout != null ? readout : score == null ? '---' : String(Math.round(score)));
 }
 
@@ -185,9 +198,10 @@ function showFatal(kind) {
 class Fatal extends Error { constructor(kind) { super(kind); this.kind = kind; } }
 
 // ---------------------------------------------------------------- voice wrappers
-async function say(text, { loud = false } = {}) {
+async function say(text, { loud = false, re = null } = {}) {
   if (S.stopped) throw STOP;
   setCaption(text);
+  S.captionRe = re; // rebuilds this line in the current language on a switch
   setVoiceState('speaking');
   const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: loud ? 0.9 : 1 });
   if (!r.spoken && V.voicesReadyNow()) {
@@ -221,7 +235,8 @@ async function hear({ quiet = false, ...opts } = {}) {
   const inTrip = Boolean(S.trip) || S.phase === 'ready';
   if (!inTrip && (r.error === 'mic-denied' || r.error === 'no-mic')) throw new Fatal(r.error);
   if (r.error === 'network') {
-    banner('net', 'bad', 'Offline', 'Speech service unreachable. Web Speech needs internet. Retrying…');
+    if (S.trip) goOffline('recogniser');
+    else banner('net', 'bad', 'Offline', 'Speech service unreachable. Web Speech needs internet. Retrying…');
     if (!inTrip && !navigator.onLine) {
       if (!S.saidOffline) { S.saidOffline = true; await say(L().network).catch(() => {}); }
       await waitOnline();
@@ -251,6 +266,7 @@ async function hearUntil(deadline, opts = {}) {
 
 // Every yes/no has a ~20 s deadline, so failing recognition can never freeze the flow.
 const CONFIRM_DEADLINE_MS = 20_000;
+const HMM = new Set(['hmm', 'hm', 'hmmm', 'हम्म', 'ஹான்']);
 async function askYesNo() {
   const end = performance.now() + CONFIRM_DEADLINE_MS;
   for (let i = 0; i < 2; i++) {
@@ -259,7 +275,7 @@ async function askYesNo() {
     const r = await hear({ maxWaitMs: Math.min(7000, left), deadline: end });
     if (r.status === 'error') { i--; continue; }
     if (r.status === 'speech') {
-      const yn = parseYesNo(r.transcript, S.data.yes, S.data.no);
+      const yn = parseYesNo(r.transcript, S.data.yes.filter((w) => !HMM.has(w)), S.data.no); // a thinking "hmm" is not a yes
       if (yn) return yn;
     }
     await say(L().yesNoAgain);
@@ -326,8 +342,9 @@ async function stepConsent() {
 
 async function runSetup() {
   S.phase = 'setup';
-  const saved = store.get('jr.profile');
-  if (saved?.name && saved?.contact && saved?.consentAt) {
+  let saved = store.get('jr.profile');
+  if (saved?.demoPreset) { store.del('jr.profile'); saved = null; } // a demo preset never reaches real setup
+  if (saved?.name && saved?.contact && saved?.consentAt && saved.consent === 'spoken') {
     S.profile = { ...saved, lang: S.lang };
     showConfirm(`${saved.name} · ${saved.routeLabel || ''}`);
     await say(fill(L().savedProfile, { name: saved.name }));
@@ -372,7 +389,7 @@ async function runSetup() {
       return { ok: p.ok, value: { id: m?.id || null, reversed: Boolean(m?.reversed), label, en: m ? m.label.en : p.text }, show: label, read: label.replace(/\s*\(.*\)/, '').replace(/\s*→\s*/, S.lang === 'en' ? ' to ' : ', ') };
     },
   });
-  S.profile = { name: driverName, contact, lang: S.lang, routeId: route.id, routeReversed: route.reversed, routeLabel: route.label, routeEn: route.en, consentAt };
+  S.profile = { name: driverName, contact, lang: S.lang, routeId: route.id, routeReversed: route.reversed, routeLabel: route.label, routeEn: route.en, consentAt, consent: 'spoken' };
   store.set('jr.profile', S.profile);
   store.del('jr.draft');
   return waitForStart();
@@ -471,6 +488,7 @@ async function resumeTrip(saved) {
     S.trip.alarm.manual = false;
     showAlarm(true);
     renderEsc();
+    if (S.trip.alarm.escalated && (!S.esc || S.esc.state === 'sending')) escalate(S.trip.alarm.reason, S.trip.alarm.alertId);
     V.startAlarm({ rampSec: 4 });
   }
   else await say(fill(L().resumed, { name: name() }));
@@ -486,8 +504,9 @@ async function driveLoop() {
     const now = Date.now();
     if (tr.alarm) { await alarmTick(); continue; }
     if (tr.pausedUntil) {
-      if (now < tr.pausedUntil) { await idle(Math.min(tr.pausedUntil - now, 8000)); continue; }
+      if (now < tr.pausedUntil) { await idle(Math.min(tr.pausedUntil - now, 8000), ['help']); continue; } // on a break: only help is heard
       tr.pausedUntil = 0; tr.lastBreakAt = now; tr.forceAt = now + 1500;
+      if (tr.level === 'red') { tr.level = 'amber'; tr.midStreak = 0; tr.redTwice = false; } // a confirmed rest steps red down
       { const last = [...tr.log].reverse().find((e) => e.kind !== 'calibration' || e.missed); if (last) { setBand(last.score); setDial(last.score); } else setDial(null, '---'); }
       event('break-end');
       await say(L().breakOver);
@@ -501,17 +520,19 @@ async function driveLoop() {
       continue;
     }
     const due = dueAt();
+    // offline: scheduled check-ins wait (recognition needs the network); break reminders above still run
+    if (offlineHold(now)) { await sleep(1000); continue; }
     if (now >= due) { await runCheckin(); continue; }
     await idle(Math.min(due - now, tr.calibDone >= 2 ? breakDueAt() - now : Infinity, 8000));
   }
 }
 
 // Between questions the mic listens only for commands; other speech (radio, passenger) is ignored.
-async function idle(ms) {
+async function idle(ms, allowed = ['break', 'help', 'ok']) {
   if (ms < 700) return sleep(Math.max(ms, 50));
-  setCaption(''); // the break is named once, on the dial
+  if (!S.trip?.pausedUntil) setCaption(''); // on a break the caption shows "Chai break · back in m:ss"
   const r = await hear({ maxWaitMs: ms, quiet: true });
-  if (r.status === 'speech') await handleCommand(r.transcript, ['break', 'help', 'ok']);
+  if (r.status === 'speech') await handleCommand(r.transcript, allowed);
 }
 
 async function handleCommand(text, allowed, opts = {}) {
@@ -555,6 +576,7 @@ function pickQuestion(calibrating = false) {
   const free = qs.map((_, i) => i).filter((i) => !tr.usedQ.includes(i) && !(calibrating && STORY.test(qs[i])));
   const i = pick(free);
   tr.usedQ.push(i);
+  S.liveQ = i;
   return qs[i];
 }
 
@@ -585,7 +607,10 @@ async function runCheckinInner() {
   const loud = tr.level === 'red';
   const qStart = performance.now();
   for (const line of pre) await say(line, { loud });
-  const { endAt: t0 } = await say(question, { loud });
+  const qi = S.liveQ;
+  const amberQ = !calibrating && tr.level === 'amber' && stop;
+  const re = () => (amberQ ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : S.data.questions[S.lang][qi]);
+  const { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
 
   // No-answer ladder: 8 s repeat louder in simpler words -> 16 s alarm -> 46 s SMS.
@@ -606,6 +631,7 @@ async function runCheckinInner() {
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
+  if (!reply && S.offline) { event('checkin-dropped-offline'); tr.lastEnd = Date.now(); persist(); return; } // no network is not "no answer"
   if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
 
   // Timing signals from the mic RMS frames.
@@ -630,6 +656,18 @@ async function runCheckinInner() {
     confidence: reply.confidence, short: shape.short, onTopic: shape.onTopic, reasked,
     noiseFloor: Math.round(floor * 10000) / 10000,
   };
+  // sleepy during the start-of-trip questions: never part of his baseline; offer the break, then start the baseline over
+  if (calibrating && saysNotOk(reply.transcript)) {
+    event('calibration-sleepy', { heard: reply.transcript });
+    tr.calibDone = 0; tr.samples = []; tr.baseline = null;
+    persist();
+    const took = await handleCommand(reply.transcript, ['break']);
+    if (!took) await say(L().restOffer);
+    tr.lastEnd = Date.now();
+    if (!tr.pausedUntil) tr.forceAt = Date.now() + Math.max(T().calibAt[0], 5000); // a short pause, then baseline again
+    persist();
+    return;
+  }
   const res = scoreReply(m, calibrating ? null : tr.baseline);
   if (calibrating) {
     tr.samples.push(m);
@@ -698,6 +736,9 @@ async function onMiss({ question, askedAt, calibrating, levelBefore }) {
 }
 
 // ---------------------------------------------------------------- alarm + escalation
+// Beeps resume only while the alarm is still up and he has not tapped "I'm awake".
+const alarmLive = () => Boolean(S.trip?.alarm && !S.trip.alarm.manual);
+function resumeBeeps(opts) { if (alarmLive()) V.startAlarm(opts); }
 async function raiseAlarm(reason) {
   const tr = S.trip;
   const t = T();
@@ -711,14 +752,16 @@ async function raiseAlarm(reason) {
   showAlarm(true);
   // Spoken for every alarm: "अब रुकना है। अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ, बीस मिनट सो लो।"
   const stop = nextStop(route(), kmTravelled(Date.now() - tr.startedAt, t));
+  if (!navigator.onLine || S.offline) { S.esc = { state: 'offline' }; renderEsc(); }
   await say(fill(L().redWarning, { name: name() }) + (stop ? ' ' + fill(L().redDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : ''), { loud: true });
-  V.startAlarm({ rampSec: 10 });
+  resumeBeeps({ rampSec: 10 });
   persist();
 }
 
 async function alarmTick() {
   const tr = S.trip;
   const a = tr.alarm;
+  if (a.manual) return cancelAlarm('(tapped)');
   if (!a.escalated && Date.now() >= a.escalateAt) {
     a.escalated = true;
     persist();
@@ -728,7 +771,7 @@ async function alarmTick() {
     V.stopAlarm();
     await say(`${name()} ${hon()}! ${U().sayOk}`, { loud: true }).catch((e) => { if (e !== STOP) throw e; });
     if (tr.alarm?.manual) return cancelAlarm('(tapped)');
-    V.startAlarm({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
+    resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     a.nagAt = Date.now() + 12000;
   }
   const r = await hear({ maxWaitMs: 2500, silenceMs: 1200 });
@@ -741,14 +784,14 @@ async function alarmTick() {
     V.stopAlarm();
     if (!a.escalated) {
       a.escalated = true;
-      await say(fill(L().help, { name: name() }), { loud: true });
+      if (alarmLive()) await say(fill(L().help, { name: name() }), { loud: true });
       const out = await escalate('help', a.alertId);
-      if (!tr.alarm) return;
-      await say(out.state === 'sent' ? L().alertSent : L().alertNotSent, { loud: true });
+      if (alarmLive()) await say(out.state === 'sent' ? L().alertSent : L().alertNotSent, { loud: true });
     } else if (S.esc?.state === 'sent') {
       await say(fill(L().alreadySent, { time: spokenTime(S.esc.sentAt, S.lang) }), { loud: true });
     } else await say(L().alertNotSent, { loud: true });
-    V.startAlarm({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
+    if (tr.alarm?.manual) return cancelAlarm('(tapped)');
+    resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     return;
   }
   if (d === 'cancel') { await cancelAlarm(r.transcript); return; }
@@ -756,7 +799,8 @@ async function alarmTick() {
     event('alarm-reply', { heard: r.transcript, kept: true });
     V.stopAlarm();
     await say(fill(L().redWarning, { name: name() }), { loud: true }); // beeps ducked while speaking
-    V.startAlarm({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
+    if (tr.alarm?.manual) return cancelAlarm('(tapped)');
+    resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     a.nagAt = Date.now() + 12000;
   }
 }
@@ -777,20 +821,27 @@ async function cancelAlarm(heard) {
   persist();
 }
 
+// Free-speech routes can be long; the SMS carries at most 60 characters, cut at a word boundary.
+function clampRoute(s, max = 60) {
+  const cp = [...String(s)];
+  if (cp.length <= max) return String(s);
+  const cut = cp.slice(0, max - 1).join('');
+  return (cut.replace(/\s+\S*$/, '') || cut) + '…';
+}
 async function escalate(reason, alertId) {
   const tr = S.trip;
   S.esc = { state: 'sending' };
   renderEsc();
   const body = {
     alertId, tripId: tr.id, name: name(), contact: S.profile.contact, reason, demo: Boolean(S.profile.demoPreset),
-    route: S.profile.routeEn || '', km: Math.round(kmTravelled(Date.now() - tr.startedAt, T())), time: Date.now(),
+    route: clampRoute(S.profile.routeEn || ''), km: Math.round(kmTravelled(Date.now() - tr.startedAt, T())), time: Date.now(),
   };
   let out;
   try {
     const res = await fetch('/api/alert', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     out = await res.json();
   } catch {
-    out = { state: 'failed', reason: 'Could not reach the app server' };
+    out = !navigator.onLine || S.offline ? { state: 'offline', reason: 'No internet' } : { state: 'failed', reason: 'Could not reach the app server' };
   }
   S.esc = { ...out, at: Date.now() };
   if (tr.alarm) { tr.alarm.esc = S.esc; persist(); }
@@ -827,6 +878,10 @@ function showAlarm(on) {
     $('alarmStopBtn').textContent = U().nearestStop;
     $('alarmStopInfo').hidden = true;
     $('alarm').style.setProperty('--alarm-period', S.trip?.alarm?.fast ? '0.667s' : '1s');
+    // the climax keeps the identity: the last reading on the same meter scale
+    const last = S.trip ? [...S.trip.log].reverse().find((e) => e.kind !== 'calibration' || e.missed) : null;
+    $('alarmScore').textContent = `${last && Number.isFinite(last.score) ? Math.round(last.score) : '—'}/100 · ${U().alertLabel}`;
+    if (!S.micRaf) S.micRaf = requestAnimationFrame(micLoop);
   }
   orb?.setState(on ? 'alarm' : S.voiceState || 'idle');
   orb?.setPaused(on); // the orb is hidden under the alarm: no frames spent on it
@@ -907,9 +962,12 @@ function tapOk() {
   const a = S.trip?.alarm;
   if (!a || a.manual) return;
   a.manual = true;
-  V.cancelSpeech(); // a nag in progress stops at once
+  // instant: overlay gone and beeps stopped on the tap itself; the loop then finishes the cancel
   V.stopAlarm();
+  V.cancelSpeech();
   V.stopListening();
+  showAlarm(false);
+  event('alarm-tap', { afterMs: Date.now() - a.since });
 }
 
 // ---------------------------------------------------------------- score reveal + log
@@ -925,7 +983,9 @@ function showScore(e) {
   $('howNormal').hidden = calibrating;
   if (calibrating) {
     // a baseline sample is not a score: no number, no bars
-    setDial(null, fill(U().baselineN, { n: Math.min(2, S.trip.calibDone) }));
+    const n = Math.min(2, S.trip.calibDone);
+    dial?.set(n * 50, levelColor('setup'), { reveal: true }); // progress, not a score: neutral colour, half then full
+    renderOdo(fill(U().baselineN, { n }));
     return;
   }
   renderPlain(e);
@@ -1021,7 +1081,7 @@ function renderLive(tr) {
     const li = document.createElement('li');
     li.className = 'base-row';
     const b = tr.baseline;
-    li.textContent = fill(U().baseSummary, { n: baseN, lat: b ? (b.latencyMs / 1000).toFixed(1) : '—' });
+    li.textContent = b ? fill(U().baseSummary, { n: baseN, lat: (b.latencyMs / 1000).toFixed(1) }) : fill(U().baseProgress, { n: Math.min(2, baseN) });
     if (!entries.length) list.replaceChildren(li); else list.append(li);
   }
   // trend of the last 12 scored check-ins over the three bands
@@ -1120,8 +1180,10 @@ function endTrip() {
   event('trip-end');
   S.stopped = true;
   V.stopAlarm(); V.cancelSpeech(); V.stopListening();
-  store.set('jr.lastTrip', { trip: S.trip, profile: S.profile });
+  const demo = Boolean(S.profile?.demoPreset);
+  if (demo) store.del('jr.lastTrip'); else store.set('jr.lastTrip', { trip: S.trip, profile: S.profile });
   store.del('jr.trip');
+  if (demo) { S.profile = null; if (store.get('jr.profile')?.demoPreset) store.del('jr.profile'); }
   S.trip = null; S.esc = null;
   $('alarm').hidden = true; $('tripClock').hidden = true; $('nextRow').hidden = true; $('endTripBtn').hidden = true;
   banner('sms');
@@ -1142,6 +1204,11 @@ function renderClock(ms) {
   el.innerHTML = [...txt].map((c) => (c === ':' ? '<span class="sep">:</span>' : `<span class="d">${c}</span>`)).join('');
 }
 
+function renderLogHeaders() {
+  const cols = U().logCols;
+  if (cols) document.querySelectorAll('#log thead th').forEach((th, i) => { if (cols[i]) th.textContent = cols[i]; });
+  $('closeLogBtn').setAttribute('aria-label', U().close || 'Close');
+}
 function renderSign(tr) {
   const r = route();
   const km = kmTravelled(Date.now() - tr.startedAt, T());
@@ -1158,6 +1225,7 @@ function renderSign(tr) {
     setTimeout(() => fillSign(stop, nm, r), 200);
   } else if (!sign.classList.contains('leaving')) fillSign(stop, nm, r);
   const list = $('routeStops');
+  if ((S.inCheckin || tr.alarm) && list.dataset.key) return; // the route list freezes with the sign
   const ahead = r.stops.filter((x) => x.km > km + 0.5).slice(0, 4);
   const dist = (x) => Math.max(1, Math.round(x.km - km)); // the same formula as nextStop().distanceKm on the sign
   const key = ahead.map((x) => `${x.km}:${dist(x)}`).join(',') + S.lang;
@@ -1180,10 +1248,12 @@ function fillSign(stop, nm, r) {
   $('signLabel').textContent = U().nextStop;
   $('signName').textContent = nm;
   $('signName').lang = S.lang;
-  const kmNow = T().demo ? Math.max(0.5, Math.round((stop.km - kmTravelled(Date.now() - S.trip.startedAt, T())) * 2) / 2) : stop.distanceKm;
-  const txt = `${kmNow} km`;
+  // the same rounded km the voice says (nextStop().distanceKm); frozen while a question or the alarm is live
+  const txt = `${stop.distanceKm} km`;
   const kmEl = $('signKm');
-  if (kmEl.textContent !== txt && (!T().demo || !S.kmAt || Date.now() - S.kmAt > 2000)) {
+  const frozen = (S.inCheckin || S.trip?.alarm) && kmEl.textContent && kmEl.dataset.stop === nm;
+  kmEl.dataset.stop = nm;
+  if (!frozen && kmEl.textContent !== txt && (!T().demo || !S.kmAt || Date.now() - S.kmAt > 2000)) {
     S.kmAt = Date.now();
     kmEl.textContent = txt;
     kmEl.classList.remove('tick'); void kmEl.offsetWidth; kmEl.classList.add('tick');
@@ -1210,8 +1280,11 @@ function renderTick() {
     span = tr.calibDone < 2 ? Math.max(T().calibAt[0], 1500) : intervalFor(tr.level, new Date(), T());
     if (tr.calibDone < 2) label = U().calib;
   }
+  const live = !tr.pausedUntil && S.phase === 'trip' && (S.inCheckin || (tr.calibDone >= 2 && remaining <= 1000)); // never "0:00"
   $('nextLabel').textContent = label;
-  $('nextCountdown').textContent = remaining > 0 && !(tr.calibDone < 2 && !tr.pausedUntil) ? mmss(remaining) : '';
+  $('nextCountdown').textContent = live ? U().now : remaining > 0 && !(tr.calibDone < 2 && !tr.pausedUntil) ? mmss(remaining) : '';
+  if (live) remaining = 0;
+  if (tr.pausedUntil && S.voiceState !== 'speaking' && S.voiceState !== 'listening' && remaining > 0) $('caption').textContent = fill(U().breakCaption, { t: mmss(remaining) });
   $('nextRow').classList.toggle('paused', Boolean(tr.pausedUntil));
   const k = Math.max(0, Math.min(1, 1 - remaining / span));
   $('laneFill').style.clipPath = `inset(0 ${((1 - k) * 100).toFixed(1)}% 0 0)`;
@@ -1221,7 +1294,7 @@ function renderTick() {
     const a = tr.alarm;
     const age = (now - a.since) / 1000;
     // 1 Hz breathing; after 20 s unanswered at most 1.5 Hz. Volume rises, brightness does not.
-    if (age > 20 && !a.fast) { a.fast = true; $('alarm').style.setProperty('--alarm-period', '0.667s'); V.startAlarm({ rampSec: 1, hz: 1.5 }); }
+    if (age > 20 && !a.fast && !a.manual) { a.fast = true; $('alarm').style.setProperty('--alarm-period', '0.667s'); resumeBeeps({ rampSec: 1, hz: 1.5 }); }
     if (!a.fast) $('alarm').style.setProperty('--alarm-period', '1s');
     if (now - (S.lastBuzz || 0) > 1000) { S.lastBuzz = now; navigator.vibrate?.([400, 600]); }
     // the SMS timer runs on the wall clock, independent of listening or confirms
@@ -1236,11 +1309,10 @@ function renderTick() {
 // Mic level drives the listening rings, smoothed so real-mic jitter does not flicker.
 let micSmooth = 0;
 function micLoop() {
-  if (!$('alarm').hidden) {
-    micSmooth += (V.micLevel() - micSmooth) * 0.25;
-    $('alarmMicRing').style.transform = `scale(${0.8 + micSmooth * 0.6})`;
-  }
-  requestAnimationFrame(micLoop);
+  if ($('alarm').hidden) { S.micRaf = 0; return; } // runs only while the alarm is visible
+  micSmooth += (V.micLevel() - micSmooth) * 0.25;
+  $('alarmMicRing').style.transform = `scale(${0.8 + micSmooth * 0.6})`;
+  S.micRaf = requestAnimationFrame(micLoop);
 }
 
 // ---------------------------------------------------------------- environment states
@@ -1263,8 +1335,28 @@ document.addEventListener('visibilitychange', () => {
     }
   }
 });
-window.addEventListener('offline', () => banner('net', 'bad', 'Offline', 'No internet. Web Speech recognition needs the network; check-ins will wait.'));
-window.addEventListener('online', () => banner('net'));
+// Offline: check-ins pause (they need the speech service); break reminders continue; an alarm already
+// running continues (tap to cancel) and says SMS cannot go. Back online: resume after a short delay.
+function goOffline(why) {
+  if (!S.offline) { S.offline = true; S.offlineSince = Date.now(); event('offline', { why }); }
+  banner('net', 'bad', 'Offline', U().offlineBanner);
+  if (S.trip?.alarm && (!S.esc || S.esc.state === 'sending')) { S.esc = { state: 'offline' }; renderEsc(); }
+  if (S.trip && !S.trip.alarm && !S.saidOfflineTrip) { S.saidOfflineTrip = true; V.cancelSpeech(); say(L().offlinePause).catch(() => {}); }
+}
+function goOnline() {
+  if (!S.offline) return banner('net');
+  S.offline = false; S.saidOfflineTrip = false; S.onlineAt = Date.now() + 4000;
+  banner('net');
+  if (S.trip) event('online');
+  if (S.esc?.state === 'offline') { S.esc = null; renderEsc(); }
+}
+// a recogniser network error with the browser still online is re-tried after 20 s
+function offlineHold(now) {
+  if (S.offline && navigator.onLine && now - S.offlineSince > 20000) goOnline();
+  return S.offline || (S.onlineAt && now < S.onlineAt);
+}
+window.addEventListener('offline', () => goOffline('browser'));
+window.addEventListener('online', goOnline);
 
 function toggleLog(force) {
   const open = force ?? $('log').hidden;
@@ -1336,11 +1428,14 @@ function setLang(lang) {
   if (S.profile) {
     S.profile.lang = lang;
     if (S.profile.demoPreset) { S.profile.name = S.data.demoName[lang]; const r = route(); if (r) S.profile.routeLabel = r.label[lang]; }
-    if (S.profile.consentAt && S.phase !== 'setup') store.set('jr.profile', S.profile);
+    if (S.profile.consentAt && S.phase !== 'setup' && !S.profile.demoPreset) store.set('jr.profile', S.profile); // the demo preset is never saved
   }
   applyTexts();
   if (S.trip) { refreshLevel(); event('language', { lang }); persist(); }
   else if (S.phase === 'setup' || S.phase === 'ready') refreshLevel();
+  setVoiceState(S.voiceState || 'idle'); // orb state word in the new language
+  if (S.captionRe) { const re = S.captionRe; try { setCaption(re()); S.captionRe = re; } catch { /* line no longer applies */ } }
+  renderLogHeaders();
   banner('voice');
   if (V.voicesReadyNow() && !V.hasVoice(code())) banner('voice', 'warn', 'No voice', `No ${S.data.langs[S.lang].name} voice on this device. Lines are shown on screen.`);
 }
@@ -1512,7 +1607,6 @@ async function boot() {
   setVoiceState('idle');
   setLevel('setup');
   setInterval(renderTick, 250);
-  requestAnimationFrame(micLoop);
   renderLog();
 }
 

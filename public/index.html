@@ -111,6 +111,7 @@
         </div>
       </div>
       <p class="level-line"><span id="levelWord" class="level-word"></span><span id="twiceChip" class="twice-chip" hidden>2×</span></p>
+      <p id="levelSub" class="level-sub"></p>
       <div class="next" id="nextRow" hidden>
         <span id="nextLabel" class="next-label">Next question</span>
         <span id="nextCountdown" class="next-count">—</span>
@@ -159,6 +160,7 @@
 <div id="alarm" class="alarm" hidden role="alertdialog" aria-labelledby="alarmTitle">
   <div class="alarm-core" aria-hidden="true"></div>
   <div class="alarm-ring" aria-hidden="true"></div>
+  <p id="alarmScore" class="alarm-score"></p>
   <h2 id="alarmTitle" class="alarm-title">Stop at the next dhaba</h2>
   <p id="alarmSay" class="alarm-say">Say: I'm fine</p>
   <div class="alarm-mic" aria-hidden="true"><b id="alarmMicRing"></b><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
@@ -185,7 +187,7 @@
       <label class="switch"><input id="demoToggle" type="checkbox"> <span>Demo timers</span></label>
       <button id="exportBtn" class="secondary" type="button">Export JSON</button>
       <button id="endTripBtn" class="secondary danger" type="button" hidden>End trip</button>
-      <button id="closeLogBtn" class="secondary" type="button">Close</button>
+      <button id="closeLogBtn" class="secondary close-btn" type="button" aria-label="Close"><span class="close-word">Close</span><span class="close-x" aria-hidden="true">✕</span></button>
     </div>
   </div>
   <p id="logMeta" class="log-meta" lang="en"></p>

@@ -101,6 +101,8 @@ const NOT_OK_STEMS = ['neend', 'nind', 'नींद', 'नीद', 'thak', 'थ
 const NOT_OK_WORDS = new Set(['सो', 'ill', 'unwell', 'thakan', 'ਨੀਂਦਰ', 'சொக்குது', 'சுத்துது'].map(normalize));
 const NOT_OK_PHRASES = ['aankh lag', 'ankh lag', 'आंख लग', 'आँख लग', 'ਅੱਖ ਲੱਗ', 'tabiyat kharab', 'तबीयत खराब', 'तबियत खराब', 'sir ghoom', 'सिर घूम', 'sar ghoom',
   'not well', 'not feeling well', 'eyes closing', 'eyes are closing', 'கண்ணு சொக்கு', 'தலை சுத்து', 'so jaunga', 'so gaya', 'so raha', 'so jata', 'so leta', 'so jaun', 'सोना है', 'sona hai',
+  "can't keep my eyes open", 'cannot keep my eyes open', 'can not keep my eyes open', "can't keep eyes open", 'cannot keep eyes open', "eyes won't stay open", 'eyes will not stay open',
+  "can't stay awake", 'cannot stay awake', 'aankh khuli nahi reh rahi', 'aankhen khuli nahi reh rahi', 'आंख खुली नहीं रह रही', 'नींद रुक नहीं रही', 'neend ruk nahi rahi',
   'aankh band ho', 'ankh band ho', 'aankhen band ho', 'आंख बंद हो', 'आंखें बंद हो', 'ਅੱਖ ਬੰਦ ਹੋ', 'கண்ணு மூடுது'];
 // Only chest pain or breathing trouble asks for help on its own; other aches are not-ok.
 const CHEST = ['seene', 'seena', 'सीने', 'सीना', 'chhati', 'chhaati', 'छाती', 'ਛਾਤੀ', 'நெஞ்சு', 'chest', 'nenju', 'nenjil', 'நெஞ்சில்'].map(normalize);
@@ -132,10 +134,10 @@ export const isNotOk = (transcript) => {
 // "नींद भगाने के लिए गाने", "பாட்டு போட்டா தூக்கம் போயிடும்").
 const NOT_NOW_SLEEP = ['jab', 'जब', 'ਜਦੋਂ', 'aati', 'आती', 'ghar', 'घर', 'ਘਰ', 'வீட்டுக்கு', 'chutti', 'छुट्टी', 'ਛੁੱਟੀ', 'jaake', 'जाके', 'jaakar', 'जाकर',
   'kambal', 'कंबल', 'razai', 'रजाई', 'odh', 'ओढ़', 'ओढ', 'roz', 'रोज़', 'रोज', 'usually', 'whenever', 'weekend', 'tomorrow', 'kal', 'कल', 'pehle', 'पहले',
-  'bhagane', 'भगाने', 'bhagata', 'भगाता', 'ਭਜਾਉਣ', 'ਭਜਾਉਂਦਾ', 'போயிடும்', 'போகும்', 'ஓடிடும்', 'away', 'keeps', 'lagata', 'लगाता', 'ਲਾਉਂਦਾ'].map(normalize);
+  'bhagane', 'भगाने', 'bhagata', 'भगाता', 'ਭਜਾਉਣ', 'ਭਜਾਉਂਦਾ', 'போயிடும்', 'போகும்', 'ஓடிடும்', 'away', 'keeps', 'lagata', 'लगाता', 'ਲਾਉਂਦਾ', 'before', 'had', 'last', 'yesterday'].map(normalize);
 // Clauses split on commas and "but / bas / lekin / par": a negation only covers its own clause
 // ("kuch khaaya nahi, neend aa rahi hai" is sleepy; "neend nahi aa rahi" is not).
-const CLAUSE_SPLIT = /[,;.!?।]|\b(?:but|bas|lekin|par|magar|though)\b|लेकिन|मगर|\sबस\s|\sपर\s|ਪਰ|ਬੱਸ|ஆனா/i;
+const CLAUSE_SPLIT = /[,;.!?।]|\b(?:but|bas|lekin|par|magar|though|just)\b|लेकिन|मगर|\sबस\s|\sपर\s|ਪਰ|ਬੱਸ|ஆனா/i;
 function sleepyClause(tt) {
   if (!tt.length || !isNotOk(tt) || isThirdPerson(tt)) return false;
   if (tt.some((t) => NOT_NOW_SLEEP.includes(t))) return false;
@@ -179,7 +181,8 @@ export function matchIntent(transcript, commands, allowed = null, { inAnswer = f
   if (best.score < threshold) return offerBreak ? { intent: 'break', score: 1, phrase: null, offered: true } : none;
   if (best.intent !== 'help' && offerBreak) return { intent: 'break', score: 1, phrase: null, offered: true };
   if (GUARDED.has(best.intent) && tt.some((t) => NEGATION.has(t))) return none;
-  if (best.intent === 'break' && isThirdPerson(tt)) return none; // "helper ko chai pila do"
+  if (best.intent === 'break' && isThirdPerson(tt)) return none;
+  if (best.intent === 'break' && tt.some((t) => ['later', 'baad', 'बाद', 'ਬਾਅਦ', 'அப்புறம்'].includes(t))) return none; // "I'll take a break later" // "helper ko chai pila do"
   if (best.intent === 'help') {
     const p = tokens(best.phrase);
     if (p.length === 1 && !tt.every((t) => HELP_FILLER.has(t))) return none;
@@ -206,6 +209,7 @@ const STATE_PHRASES = [
   "i'm awake", 'i am awake', 'awake', 'wide awake', "i'm up", 'i am up', "i'm fine", 'i am fine', 'fine', 'all fine', "i'm okay", 'i am okay', "i'm ok", 'i am ok',
   "i'm good", 'i am good', "i'm here", 'i am here', "i'm listening", 'i am listening', "i'm not sleeping", 'i am not sleeping', 'not sleeping',
   "i'm alright", 'i am alright', 'alright', 'all right', 'i am all right', "i'm awake now", 'i am awake now', 'fully awake', "i'm wide awake", "i'm not sleepy", 'i am not sleepy',
+  'not tired', 'i am not tired', 'i was not sleeping', 'was not sleeping', 'i do not feel sleepy', 'not feeling sleepy', 'i am not feeling sleepy',
   'not sleepy', 'main fine', 'fine hoon', 'ok hoon', 'all ok', 'all okay', 'all good', "i'm fully awake", 'i am fully awake', 'i am fully awake now',
   'i am awake i am driving', "i'm awake i'm driving",
   // hi (Latin)
@@ -225,7 +229,7 @@ const STATE_PHRASES = [
   'முழிச்சிட்டு இருக்கேன்', 'நான் முழிச்சிட்டு இருக்கேன்', 'நான் தூங்கலை', 'தூங்கலை', 'நான் ஓகே',
 ].map(tokens);
 const CANCEL_FILLER = new Set(['veere', 'veer', 'anna', 'bro', 'boss', 'haan', 'han', 'haa', 'ha', 'हाँ', 'हां', 'हा', 'ji', 'जी', 'bhai', 'भाई', 'yaar', 'यार', 'sir', 'umm', 'um', 'uh', 'hmm', 'arre', 'अरे', 'ok', 'okay', 'ओके',
-  'yes', 'yeah', 'ya', 'theek hai', 'ਹਾਂ', 'ਜੀ', 'ਵੀਰੇ', 'அண்ணா', 'சரி', 'ஆமா', 'ஓகே', 'achha', 'acha', 'अच्छा', 'sorry', 'bilkul', 'बिल्कुल', 'ਬਿਲਕੁਲ', 'totally', 'perfectly', 'now', 'abhi', 'अभी'].map(normalize));
+  'yes', 'yeah', 'ya', 'theek hai', 'ਹਾਂ', 'ਜੀ', 'ਵੀਰੇ', 'அண்ணா', 'சரி', 'ஆமா', 'ஓகே', 'achha', 'acha', 'accha', 'अच्छा', 'sorry', 'bilkul', 'बिल्कुल', 'ਬਿਲਕੁਲ', 'totally', 'perfectly', 'now', 'abhi', 'अभी'].map(normalize));
 const AUX = new Set(['hoon', 'hun', 'hu', 'hoo', 'हूं', 'हू', 'hai', 'है', 'ho', 'हो', 'ਹਾਂ', 'ਆਂ', 'ਆ', 'ਹੈ', 'su', 'सूं', 'सू', 'haan', 'aan', 'bro'].map(normalize));
 // Only these acknowledgement words can cancel on their own ("ok", "haan haan"); bare "hmm", "bhai", "ji", "ya" never do.
 const AFFIRM = new Set(['ok', 'okay', 'yes', 'yeah', 'haan', 'han', 'ha', 'हाँ', 'हां', 'ਹਾਂ', 'சரி', 'ஆமா', 'ஓகே', 'ओके'].map(normalize));
@@ -233,7 +237,7 @@ const REPEAT_LEAD = new Set(['no', 'nahi', 'na', 'नहीं', 'ना', 'ਨ�
 const AMBULANCE = ['ambulance', 'एम्बुलेंस', 'ਐਂਬੂਲੈਂਸ', 'ஆம்புலன்ஸ்'].map(normalize);
 
 function wholeReplyIsState(tt) {
-  if (!tt.length || tt.length > 6) return false;
+  if (!tt.length || tt.length > 12) return false; // 6 after collapsing a 2-3x repeat (checked below)
   if (tt.length === 2 && ['theek','thik','ठीक'].includes(tt[0]) && ['ho','हो'].includes(tt[1])) return false; // "ठीक हो?" is a question to him
   if (tt.some((t) => ['tum','tu','aap','तुम','तू','आप','you','ਤੂੰ','ਤੁਸੀਂ'].includes(t))) return false;
   let rest = tt;
@@ -241,9 +245,12 @@ function wholeReplyIsState(tt) {
   if (rest.length >= 3 && REPEAT_LEAD.has(rest[0]) && rest[0] === rest[1]) rest = rest.slice(2);
   // "no, I'm fine": a single leading no before a state phrase is reassurance (any later negation still blocks)
   else if (rest.length >= 2 && REPEAT_LEAD.has(rest[0]) && !rest.slice(1).some((t) => NEGATION.has(t))) rest = rest.slice(1);
-  // "I'm awake I'm awake": a repeated phrase counts once
-  const half = rest.length / 2;
-  if (rest.length >= 2 && Number.isInteger(half) && rest.slice(0, half).join(' ') === rest.slice(half).join(' ')) rest = rest.slice(0, half);
+  // "I'm awake I'm awake (I'm awake)": a phrase repeated 2-3 times counts once
+  for (const k of [3, 2]) {
+    const part = rest.length / k;
+    if (rest.length >= k && Number.isInteger(part) && Array.from({ length: k }, (_, j) => rest.slice(j * part, (j + 1) * part).join(' ')).every((x, _, arr) => x === arr[0])) { rest = rest.slice(0, part); break; }
+  }
+  if (rest.length > 6) return false;
   // a reply of only acknowledgement words cancels only if one of them is affirmative ("ok", "haan haan", "சரி சரி")
   if (rest.length <= 3 && rest.every((t) => CANCEL_FILLER.has(t))) return rest.some((t) => AFFIRM.has(t));
   for (const p of STATE_PHRASES) {
@@ -424,7 +431,7 @@ export function parsePhone(transcript) {
 export const spellDigits = (d) => `${d.slice(0, 5).split('').join(' ')}, ${d.slice(5).split('').join(' ')}`;
 
 // filler words, normalised the same way as transcripts
-const NAME_FILLER = new Set(['mera', 'naam', 'name', 'is', 'my', 'main', 'mai', 'hoon', 'hun', 'hu', 'hai', 'he', 'ji', 'jee', 'bhai',
+const NAME_FILLER = new Set(['hi', 'hello', 'hey', 'namaste', 'नमस्ते', 'namaskar', 'नमस्कार', 'vanakkam', 'வணக்கம்', 'ਸਤ', 'ਸ੍ਰੀ', 'ਅਕਾਲ', 'sat', 'sri', 'akal', 'mera', 'naam', 'name', 'is', 'my', 'main', 'mai', 'hoon', 'hun', 'hu', 'hai', 'he', 'ji', 'jee', 'bhai',
   'i', 'am', "i'm", 'im', 'this', 'speaking', 'here', 'bol', 'raha', 'rha', 'bolta', 'call', 'me', 'it', "it's", 'its', 'myself',
   'मेरा', 'नाम', 'मैं', 'में', 'हूं', 'हूँ', 'हू', 'है', 'जी', 'भाई', 'बोल', 'रहा', 'रही', 'बोलता', 'मै',
   'ਮੇਰਾ', 'ਨਾਮ', 'ਨਾਂ', 'ਮੈਂ', 'ਹਾਂ', 'ਹੈ', 'ਜੀ', 'ਬੋਲ', 'ਰਿਹਾ',

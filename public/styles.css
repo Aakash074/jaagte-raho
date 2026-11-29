@@ -10,7 +10,7 @@
   --surface-1: #121820; --surface-2: #18202A; --surface-3: #202A36;
   --hairline: #2A3542; --hairline-hi: rgba(220,213,200,.08);
   /* text tiers: warm, never pure white */
-  --text-1: #DCD5C8; --text-2: #A9A396; --text-3: #858178;
+  --text-1: #DCD5C8; --text-2: #A9A396; --text-3: #938F85; /* 5.1:1 on surface-2, 4.5:1 on surface-3 */
   /* levels */
   --lvl-ok: #8FB0C8; --lvl-warn: #F0A53C; --lvl-alarm: #E8564A; --lvl-alarm-text: #FF6B5E;
   --on-amber: #14100A; --on-red: #1A0705;
@@ -369,7 +369,7 @@ main { flex: 1; display: flex; }
   .brand-name { font-size: 14px; letter-spacing: 0.06em; }
   .trip-clock { font-size: 17px; }
   .bar-actions { gap: 6px; }
-  .ctl { height: 48px; min-width: 48px; padding: 0 var(--s2); }
+  .ctl { height: 56px; min-width: 56px; padding: 0 var(--s2); }
   .icon-btn { width: 48px; }
   body.in-trip .bar .brand { display: none; }
   .hero-title { font-size: 42px; }
@@ -381,7 +381,7 @@ main { flex: 1; display: flex; }
 .alarm { position: fixed; inset: 0; background: #140806; color: var(--text-1); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s5); padding: var(--s5) var(--s4); text-align: center; animation: fade-in var(--d-base) var(--ease-out); }
 .alarm > *:not(.alarm-core):not(.alarm-ring) { position: relative; }
 .alarm-core { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(232,86,74,1) 0%, rgba(232,86,74,0) 60%); opacity: 0.32; animation: breathe var(--alarm-period, 1s) ease-in-out infinite; }
-@keyframes breathe { 0%, 100% { opacity: 0.18; } 50% { opacity: 0.5; } }
+@keyframes breathe { 0%, 100% { opacity: 0.22; } 50% { opacity: 0.42; } }
 .alarm-ring { position: absolute; left: 50%; top: 45%; width: 46vmin; height: 46vmin; margin: -23vmin 0 0 -23vmin; border-radius: 50%; border: 3px solid rgba(232,86,74,.8); animation: ring-out var(--alarm-period, 1s) ease-out infinite; }
 @keyframes ring-out { from { transform: scale(1); opacity: .8; } to { transform: scale(1.6); opacity: 0; } }
 .alarm-title { font-family: var(--font-display); font-size: var(--t-alarm); line-height: 1.1; margin: 0; max-width: 14ch; font-weight: 700; }
@@ -397,7 +397,7 @@ main { flex: 1; display: flex; }
 .alarm-ok:active, .alarm-stop:active { transform: scale(.97); transition-duration: var(--d-micro); }
 .alarm-stop-info { margin: 0; font-size: 20px; font-weight: 600; }
 .alarm-escalate { margin: 0; min-height: 3.6em; display: flex; flex-direction: column; justify-content: center; gap: 2px; background: rgba(0,0,0,.5); padding: var(--s2) var(--s4); border-radius: var(--r-sm); font-variant-numeric: tabular-nums; }
-.alarm-escalate.done { visibility: hidden; }
+.alarm-escalate.done { display: none; }
 .alarm-escalate span { font-size: 22px; font-weight: 700; }
 .alarm-escalate small { font-size: 15px; color: var(--text-2); }
 .alarm-contact { display: flex; flex-direction: column; gap: var(--s3); align-items: center; }
@@ -432,7 +432,10 @@ main { flex: 1; display: flex; }
 }
 
 @media (max-width: 370px) {
-  .bar .brand { display: none; }
+  body.in-trip .bar .brand { display: none; }
+  body:not(.in-trip) .bar { padding: var(--s2) 12px; }
+  body:not(.in-trip) .bar-actions { gap: 4px; }
+  body:not(.in-trip) .brand-name { font-size: 13px; letter-spacing: 0.03em; }
 }
 
 /* day theme: the alarm keeps its own dark palette so text stays readable */
@@ -557,7 +560,7 @@ main { flex: 1; display: flex; }
 .next.paused .next-label { visibility: visible; }
 @media (max-height: 700px) { .next.paused { display: grid; } .nh-sign { padding-top: 6px; } .nh-name { line-height: 1.4; } }
 .nh-name { line-height: 1.3; }
-:root[data-theme="dim"] { --text-3: #8F8B82; --lvl-alarm: #D85A50; --lvl-alarm-text: #E86A5E; }
+:root[data-theme="dim"] { --text-3: #938F85; --lvl-alarm: #D85A50; --lvl-alarm-text: #E86A5E; }
 :root[data-theme="dim"] .nh-note { opacity: 1; }
 /* alarm: the ring lives in the mic area and never crosses the headline or buttons; the SMS box keeps its space */
 .alarm > .alarm-ring { display: none; }
@@ -632,7 +635,7 @@ main { flex: 1; display: flex; }
 #plainRows:not([data-level="red"]) .plain.tone-alarm .p-bar { color: var(--lvl-warn); }
 .ctl { height: 56px; min-width: 56px; }
 .icon-btn { width: 56px; }
-@media (max-width: 420px) { .ctl { height: 48px; min-width: 48px; } .icon-btn { width: 48px; } }
+
 .contact-link { background: transparent; color: var(--text-1); border: 2px solid rgba(220,213,200,.75); }
 .live-list li { padding: 6px 0; }
 .screen-live .col-right { padding-right: var(--s2); }
@@ -649,4 +652,41 @@ main { flex: 1; display: flex; }
   .screen-live .orb-zone { grid-column: 3; grid-row: 1 / span 7; align-self: center; margin: 0; padding: 0; }
   .screen-live .orb-btn, .screen-live .orb-canvas { width: 132px; height: 132px; }
   .screen-live .col-left { max-width: none; margin-bottom: var(--s3); }
+}
+
+/* r6 design */
+/* P1: at level red the level wins: red digits (the arc is recoloured in dial.js) */
+.dial[data-level="red"] .odo { color: var(--lvl-alarm-text); }
+.level-sub { margin: -4px 0 0; font-size: 14px; color: var(--text-2); min-height: 0; }
+.level-sub:empty { display: none; }
+/* P1: the desktop caption never truncates a stop question */
+@media (min-width: 1100px) { .caption { max-width: 36ch; -webkit-line-clamp: 3; } }
+/* no live caption is ever cut: the clamp is lifted and long lines get smaller type */
+.caption, .screen-live .caption { -webkit-line-clamp: unset; line-clamp: none; display: block; overflow: visible; }
+.caption.long { font-size: 19px; }
+.caption.xlong { font-size: 16px; line-height: 1.35; }
+@media (max-width: 700px), (max-height: 500px) { .caption.long { font-size: 16px; } .caption.xlong { font-size: 14px; } }
+@media (min-width: 1100px) { .caption.long { font-size: 21px; } .caption.xlong { font-size: 17px; } }
+/* the start screen already shows the tagline as its title */
+body:not(.in-trip) .brand-tag { display: none !important; }
+/* alarm: the same meter scale as the cluster */
+.alarm-score { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.alarm-score:empty { display: none; }
+/* trip log close: a word on wide screens, an icon on phones */
+.close-btn .close-x { display: none; font-size: 20px; line-height: 1; }
+@media (max-width: 520px) { .close-btn { min-width: 48px; padding: 0 var(--s3); } .close-btn .close-word { display: none; } .close-btn .close-x { display: inline; } }
+/* 360 start: sample pill off the bezel, demo link on one line */
+@media (max-width: 420px) {
+  .screen-start .start-readout { top: 43%; }
+  .screen-start .start-readout .odo { font-size: calc(var(--t-score) * 0.72); }
+  .screen-start .start-sample { font-size: 10px; margin-top: 0; padding: 0 4px; }
+  .screen-start .demo-link { font-size: 14px; white-space: nowrap; }
+}
+/* 1024x768: centred, balanced, sign capped */
+@media (min-width: 701px) and (max-width: 1099px) {
+  .screen-live { padding-left: var(--s6); padding-right: var(--s6); padding-bottom: var(--s5); justify-content: center; gap: var(--s4); }
+  .screen-live .col-left { max-width: 640px; width: 100%; margin-left: auto; margin-right: auto; }
+  .screen-live .col-main { max-width: 900px; width: 100%; margin: var(--s4) auto 0; justify-content: center;
+    grid-template-columns: min(46vh, 340px) minmax(0, 1fr) auto; }
+  .screen-live .dial { width: min(46vh, 340px); }
 }
