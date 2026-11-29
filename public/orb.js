@@ -18,7 +18,9 @@ function noise2(x, y) {
   return (h(0, 0) * (1 - u) + h(1, 0) * u) * (1 - v) + (h(0, 1) * (1 - u) + h(1, 1) * u) * v - 0.5;
 }
 
-const COLORS = { ok: [143, 176, 200], warn: [240, 165, 60], alarm: [232, 86, 74], warmIdle: [196, 178, 150] };
+const NIGHT = { ok: [143, 176, 200], warn: [240, 165, 60], alarm: [232, 86, 74], warmIdle: [160, 165, 170] };
+const DAY = { ok: [44, 86, 119], warn: [154, 91, 0], alarm: [179, 22, 12], warmIdle: [96, 100, 106] };
+let COLORS = NIGHT;
 const STATE = {
   idle: { c: 'tint', alpha: 0.8, amp: 0.025, speed: 0.15 },
   listening: { c: 'ok', alpha: 1, amp: 0.03, speed: 0.4 },
@@ -167,6 +169,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
   return {
     setState(s) { if (STATE[s]) state = s; },
     setPaused(p) { paused = p; },
+    setTheme(t) { COLORS = t === 'day' ? DAY : NIGHT; },
     setTint(level) { tint = level === 'warn' ? 'warn' : 'ok'; },
     kick() { envKick = Math.min(0.5, envKick + 0.3); },
     press() { catchA = 0.6; navigator.vibrate?.(8); },

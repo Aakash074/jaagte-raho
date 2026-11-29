@@ -15,6 +15,8 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
   const ctx = canvas.getContext('2d');
   let size = 300, dpr = 1, base = null;
   let x = 0, vel = 0, target = 0, k = 120, raf = 0, last = 0, color = '#8FB0C8', shown = false;
+  let fromColor = null, toColor = null, colorT0 = 0; // ~400 ms colour cross-fade
+  let revealT0 = 0, revealing = false;            // segments light one by one (25 ms stagger)
   let labels = ['Take a break', 'Slower', 'No change'];
   let active = -1; // the zone word that names the current level is bright and bold
   let font = 'system-ui, sans-serif';
@@ -61,7 +63,7 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     ];
     for (const p of place) {
       const z = ZONES[p.i][2];
-      g.fillStyle = pal[z]; g.globalAlpha = active < 0 || active === p.i ? 0.95 : 0.5;
+      g.fillStyle = pal[z]; g.globalAlpha = active < 0 || active === p.i ? 0.95 : 0.7;
       g.font = `${active === p.i ? 700 : 600} ${fs}px ${font}`;
       g.textAlign = p.align;
       g.fillText(labels[p.i], p.r * Math.cos(p.ang), p.r * Math.sin(p.ang), p.align === 'center' ? size * 0.4 : side);
@@ -90,8 +92,12 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     ctx.translate(c, cy);
     // lit segments up to the value; the last one partially
     const per = 100 / SEGMENTS;
+    const now = performance.now();
+    if (toColor) { const k2 = Math.min(1, (now - colorT0) / 400); color = mix(fromColor, toColor, k2); if (k2 >= 1) { color = toColor; toColor = null; } }
+    const revealCap = revealing ? ((now - revealT0) / 25) * per : 100;
+    if (revealing && revealCap >= v) revealing = false;
     for (let i = 0; i < SEGMENTS; i++) {
-      const lit = Math.max(0, Math.min(1, (v - i * per) / per));
+      const lit = Math.max(0, Math.min(1, (Math.min(v, revealCap) - i * per) / per));
       if (lit <= 0) break;
       const segColor = color; // lit segments wear the current level colour: a healthy 100 never shows red
       for (const [grow, a] of [[1.9, 0.10], [1.35, 0.22], [1, 0.95]]) {
@@ -118,7 +124,7 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     last = now;
     const acc = k * (target - x) - 18 * vel;
     vel += acc * dt; x += vel * dt;
-    if (Math.abs(target - x) < 0.05 && Math.abs(vel) < 0.05) { x = target; vel = 0; draw(); raf = 0; return; }
+    if (Math.abs(target - x) < 0.05 && Math.abs(vel) < 0.05 && !revealing && !toColor) { x = target; vel = 0; draw(); raf = 0; return; }
     draw();
     raf = requestAnimationFrame(loop);
   }
@@ -129,8 +135,10 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
 
   return {
     // score 0-100, or null to show the unlit meter
-    set(score, levelColor) {
-      if (levelColor) color = levelColor;
+    set(score, levelColor, { reveal = false } = {}) {
+      if (levelColor && levelColor !== color && shown && !reducedMotion) { fromColor = color; toColor = levelColor; colorT0 = performance.now(); }
+      else if (levelColor) color = levelColor;
+      if (reveal && !reducedMotion) { revealing = true; revealT0 = performance.now(); }
       // NaN or junk clamps to a parked meter instead of an endless redraw
       const ok = score != null && Number.isFinite(Number(score));
       shown = ok;
@@ -152,7 +160,20 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
       setTimeout(() => { target = keep.target; shown = keep.shown; k = 200; kick(); setTimeout(() => { k = 120; }, 600); }, 420); // back within ~1.1 s
     },
     refreshTheme() { resize(); },
+    recolor(c) { if (!c || c === color) return; if (reducedMotion) { color = c; draw(); return; } fromColor = color; toColor = c; colorT0 = performance.now(); kick(); },
     setReducedMotion(r) { reducedMotion = r; },
     get value() { return x; },
   };
+}
+
+// colour cross-fade between two CSS colours (#hex or rgb())
+function rgbOf(c) {
+  const h = /^#?([0-9a-f]{6})$/i.exec(c);
+  if (h) { const n = parseInt(h[1], 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  const m = /rgba?\(([^)]+)\)/.exec(c);
+  return m ? m[1].split(',').slice(0, 3).map(Number) : [143, 176, 200];
+}
+function mix(a, b, k) {
+  const A = rgbOf(a), B = rgbOf(b);
+  return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`;
 }

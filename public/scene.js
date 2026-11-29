@@ -55,7 +55,7 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
     roadFill = ctx.createLinearGradient(0, hy, 0, H);
     roadFill.addColorStop(0, '#0B0E13'); roadFill.addColorStop(0.5, '#141A22'); roadFill.addColorStop(1, '#1D242E');
     edgeFill = ctx.createLinearGradient(0, hy, 0, H);
-    edgeFill.addColorStop(0, 'rgba(220,213,200,0)'); edgeFill.addColorStop(0.35, 'rgba(220,213,200,0.07)'); edgeFill.addColorStop(1, 'rgba(220,213,200,0.16)');
+    edgeFill.addColorStop(0, 'rgba(220,213,200,0)'); edgeFill.addColorStop(0.35, 'rgba(220,213,200,0.04)'); edgeFill.addColorStop(1, 'rgba(220,213,200,0.08)');
     seed();
     if (!running) frame(performance.now(), true);
   }
@@ -199,9 +199,9 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
   function apply() {
     canvas.hidden = setting === 'off';
     // start screen and setup/calibration: clearly visible; driving: dimmed for low peripheral contrast
-    const op = { idle: 0.75, drive: 0.28, alarm: 0.28, dim: 0.15 }[mode] ?? 0.75;
+    const op = { idle: 0.55, drive: 0.28, alarm: 0.28, dim: 0.15 }[mode] ?? 0.55;
     canvas.style.opacity = String(op);
-    if (setting === 'on' && !reducedMotion) start();
+    if (setting === 'on' && !reducedMotion && mode !== 'alarm') start(); // under the alarm: one still frame, no loop
     else { stop(); if (setting !== 'off') { last = performance.now(); frame(last, true); } }
   }
 

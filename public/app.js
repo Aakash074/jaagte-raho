@@ -74,10 +74,19 @@ function displayLevel() {
   return tr.level;
 }
 const levelColor = (lvl) => getComputedStyle(document.documentElement).getPropertyValue(lvl === 'red' ? '--lvl-alarm' : lvl === 'amber' ? '--lvl-warn' : '--lvl-ok').trim();
+function setBand(score) {
+  $('gauge').dataset.band = score == null ? '' : score >= 75 ? 'steady' : score >= 40 ? 'amber' : 'red';
+}
 function setLevel(level) {
   const g = $('gauge');
   const shown = level === 'calibrating' || level === 'paused' ? 'setup' : level;
-  if (g.dataset.level !== shown) { g.dataset.level = shown; S.dialColor = levelColor(shown); orb?.setTint(shown === 'amber' || shown === 'red' ? 'warn' : 'ok'); }
+  if (g.dataset.level !== shown) {
+    g.dataset.level = shown; S.dialColor = levelColor(shown); orb?.setTint(shown === 'amber' || shown === 'red' ? 'warn' : 'ok');
+    // level change: the bezel glow cross-fades and the level word slides up
+    g.classList.remove('glow-swap'); void g.offsetWidth; g.classList.add('glow-swap');
+    const w = $('levelWord'); w.classList.remove('enter'); void w.offsetWidth; w.classList.add('enter');
+  }
+  $('twiceChip').hidden = !(level === 'red' && S.trip?.redTwice);
   $('levelWord').textContent = level === 'red' && S.trip?.redTwice ? U().redTwice : U()[level] || '';
   // steady and amber are already named by the bright zone word on the dial: keep the level word for screen readers only
   dial?.setActiveZone(level === 'red' ? 0 : level === 'amber' ? 1 : level === 'steady' ? 2 : -1);
@@ -117,8 +126,9 @@ function renderOdo(text) {
   el.setAttribute('aria-label', `score ${text}`);
 }
 // score null parks the needle with no arc; readout is the odometer text
-function setDial(score, readout) {
-  dial?.set(score, S.dialColor || levelColor($('gauge').dataset.level));
+function setDial(score, readout, opts) {
+  if (score == null) setBand(null);
+  dial?.set(score, S.dialColor || levelColor($('gauge').dataset.level), opts);
   renderOdo(readout != null ? readout : score == null ? '---' : String(Math.round(score)));
 }
 
@@ -364,14 +374,16 @@ async function runSetup() {
 async function demoDriver() {
   const r = S.stops.routes[0];
   S.profile = { name: S.data.demoName[S.lang], contact: '9876543210', lang: S.lang, routeId: r.id, routeLabel: r.label[S.lang], routeEn: r.label.en, consentAt: new Date().toISOString(), demoPreset: true };
-  $('consentEn').textContent = `Demo driver preset. ${S.data.consentEn}`;
+  $('consentEn').textContent = U().demoConsent;
+  $('consentEn').classList.add('flash-line');
   $('consentEn').hidden = false;
   showConfirm(`${S.profile.name} · ${r.label[S.lang]}`);
   // the demo tap counts as "start": straight into the trip so the first question comes in seconds
   S.phase = 'ready';
   renderProfileMeta();
   await sleep(1200);
-  showConfirm(''); $('consentEn').hidden = true;
+  showConfirm('');
+  setTimeout(() => { $('consentEn').hidden = true; $('consentEn').classList.remove('flash-line'); }, 1600);
   S.phase = 'trip';
   return startTrip();
 }
@@ -467,7 +479,7 @@ async function driveLoop() {
     if (tr.pausedUntil) {
       if (now < tr.pausedUntil) { await idle(Math.min(tr.pausedUntil - now, 8000)); continue; }
       tr.pausedUntil = 0; tr.lastBreakAt = now; tr.forceAt = now + 1500;
-      { const last = [...tr.log].reverse().find((e) => e.kind !== 'calibration' || e.missed); if (last) setDial(last.score); else setDial(null, '---'); }
+      { const last = [...tr.log].reverse().find((e) => e.kind !== 'calibration' || e.missed); if (last) { setBand(last.score); setDial(last.score); } else setDial(null, '---'); }
       event('break-end');
       await say(L().breakOver);
       continue;
@@ -835,6 +847,13 @@ function setScenery(v) {
   $('sceneryBtn').dataset.mode = S.scenery;
   $('sceneryBtn').title = `Scenery: ${S.scenery}`;
   $('sceneryBtn').setAttribute('aria-label', `Scenery: ${S.scenery}`);
+  if (S.data && S.sceneryToastReady) toast(U()[`scenery_${S.scenery}`]);
+  S.sceneryToastReady = true;
+}
+function toast(text) {
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
 }
 const THEMES = ['night', 'dim', 'day'];
 const THEME_ICON = {
@@ -850,6 +869,8 @@ function setTheme(t) {
   S.dialColor = levelColor($('gauge').dataset.level);
   dial?.refreshTheme();
   startDial?.refreshTheme();
+  orb?.setTheme?.(t);
+  { const b = $('gauge').dataset.band; if (b) dial?.recolor(levelColor(b)); }
   S.sceneMode = null; syncSceneMode();
 }
 
@@ -880,13 +901,15 @@ function showScore(e) {
   renderPlain(e);
   // the arc follows the score's band; the level stays in the word below
   S.dialColor = levelColor(e.score >= 75 ? 'steady' : e.score >= 40 ? 'amber' : 'red');
-  setDial(e.score);
+  setBand(e.score);
+  setDial(e.score, null, { reveal: true });
 }
 
 // Each signal in plain words vs the start of the trip, with a "how normal" bar.
 function renderPlain(e) {
   const u = U();
   const ul = $('plainRows');
+  ul.dataset.level = e.levelAfter;
   ul.replaceChildren(...plainBreakdown(e).map((r) => {
     const li = document.createElement('li');
     li.className = `plain tone-${r.tone}`;
@@ -953,7 +976,7 @@ function renderLive(tr) {
   if (!entries.length) { const li = document.createElement('li'); li.className = 'empty'; li.textContent = U().emptyList; list.replaceChildren(li); }
   else list.replaceChildren(...entries.map((e) => {
     const li = document.createElement('li');
-    const lv = document.createElement('span'); lv.className = `lv ${e.levelAfter}`;
+    const lv = document.createElement('span'); lv.className = `lv ${e.missed ? 'red' : e.score >= 75 ? 'steady' : e.score >= 40 ? 'amber' : 'red'}`;
     lv.title = e.levelAfter === 'steady' ? 'no change noticed' : e.levelAfter;
     const sc = document.createElement('span'); sc.className = 'sc';
     const isBase = e.kind === 'calibration' && !e.missed;
@@ -1127,7 +1150,14 @@ function fillSign(stop, nm, r) {
   $('signLabel').textContent = U().nextStop;
   $('signName').textContent = nm;
   $('signName').lang = S.lang;
-  $('signKm').textContent = `${stop.distanceKm} km`;
+  const kmNow = T().demo ? Math.max(0.5, Math.round((stop.km - kmTravelled(Date.now() - S.trip.startedAt, T())) * 2) / 2) : stop.distanceKm;
+  const txt = `${kmNow} km`;
+  const kmEl = $('signKm');
+  if (kmEl.textContent !== txt && (!T().demo || !S.kmAt || Date.now() - S.kmAt > 2000)) {
+    S.kmAt = Date.now();
+    kmEl.textContent = txt;
+    kmEl.classList.remove('tick'); void kmEl.offsetWidth; kmEl.classList.add('tick');
+  }
 }
 
 function renderTick() {
@@ -1142,10 +1172,10 @@ function renderTick() {
   if (tr.pausedUntil) {
     label = U().backIn; remaining = tr.pausedUntil - now; span = T().chaiBreak;
     // the dial shows the break and the minutes left (never 0/100)
-    const mins = Math.max(1, Math.ceil(remaining / (T().unit)));
-    renderOdo(`${U().paused} · ${fill(U().minLeft, { n: mins })}`);
+    if (!S.breakShown) { S.breakShown = true; dial?.set(null); renderOdo(U().paused); }
   }
   else if (S.phase === 'trip') {
+    S.breakShown = false;
     remaining = dueAt() - now;
     span = tr.calibDone < 2 ? Math.max(T().calibAt[0], 1500) : intervalFor(tr.level, new Date(), T());
     if (tr.calibDone < 2) label = U().calib;
@@ -1273,7 +1303,11 @@ function setLang(lang) {
   if (!S.data.lines[lang] || lang === S.lang) { applyTexts(); return; }
   S.lang = lang;
   store.set('jr.lang', lang);
-  if (S.profile) { S.profile.lang = lang; if (S.profile.consentAt && S.phase !== 'setup') store.set('jr.profile', S.profile); }
+  if (S.profile) {
+    S.profile.lang = lang;
+    if (S.profile.demoPreset) { S.profile.name = S.data.demoName[lang]; const r = route(); if (r) S.profile.routeLabel = r.label[lang]; }
+    if (S.profile.consentAt && S.phase !== 'setup') store.set('jr.profile', S.profile);
+  }
   applyTexts();
   if (S.trip) { refreshLevel(); event('language', { lang }); persist(); }
   else if (S.phase === 'setup' || S.phase === 'ready') refreshLevel();

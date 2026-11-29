@@ -45,6 +45,7 @@
 </header>
 
 <div id="banners" class="banners" aria-live="polite"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <main id="app">
   <!-- Start / resume / error states: one primary action each -->
@@ -109,7 +110,7 @@
           <span id="dialWord" class="dial-word">Alertness</span>
         </div>
       </div>
-      <p class="level-line"><span id="levelWord" class="level-word"></span></p>
+      <p class="level-line"><span id="levelWord" class="level-word"></span><span id="twiceChip" class="twice-chip" hidden>2×</span></p>
       <div class="next" id="nextRow" hidden>
         <span id="nextLabel" class="next-label">Next question</span>
         <span id="nextCountdown" class="next-count">—</span>

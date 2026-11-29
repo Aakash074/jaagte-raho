@@ -854,7 +854,11 @@
    "sampleReading": "sample",
    "backIn": "Back in",
    "minLeft": "{n} min left",
-   "baseSummary": "Start-of-trip: {n} answers · first word in {lat} s"
+   "baseSummary": "Start-of-trip: {n} answers · first word in {lat} s",
+   "demoConsent": "Demo preset: consent given for this demo",
+   "scenery_on": "Scenery: on",
+   "scenery_still": "Scenery: still",
+   "scenery_off": "Scenery: off"
   },
   "hi": {
    "start": "शुरू करो",
@@ -941,7 +945,11 @@
    "sampleReading": "नमूना",
    "backIn": "वापसी",
    "minLeft": "{n} मिनट बाकी",
-   "baseSummary": "सफ़र की शुरुआत: {n} जवाब · पहला शब्द {lat} सेकंड में"
+   "baseSummary": "सफ़र की शुरुआत: {n} जवाब · पहला शब्द {lat} सेकंड में",
+   "demoConsent": "डेमो: इस डेमो के लिए सहमति दी गई",
+   "scenery_on": "नज़ारा: चालू",
+   "scenery_still": "नज़ारा: रुका हुआ",
+   "scenery_off": "नज़ारा: बंद"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1028,7 +1036,11 @@
    "sampleReading": "ਨਮੂਨਾ",
    "backIn": "ਵਾਪਸੀ",
    "minLeft": "{n} ਮਿੰਟ ਬਾਕੀ",
-   "baseSummary": "ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: {n} ਜਵਾਬ · ਪਹਿਲਾ ਸ਼ਬਦ {lat} ਸਕਿੰਟ ਵਿੱਚ"
+   "baseSummary": "ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: {n} ਜਵਾਬ · ਪਹਿਲਾ ਸ਼ਬਦ {lat} ਸਕਿੰਟ ਵਿੱਚ",
+   "demoConsent": "ਡੈਮੋ: ਇਸ ਡੈਮੋ ਲਈ ਸਹਿਮਤੀ ਦਿੱਤੀ",
+   "scenery_on": "ਨਜ਼ਾਰਾ: ਚਾਲੂ",
+   "scenery_still": "ਨਜ਼ਾਰਾ: ਰੁਕਿਆ",
+   "scenery_off": "ਨਜ਼ਾਰਾ: ਬੰਦ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1115,7 +1127,11 @@
    "sampleReading": "மாதிரி",
    "backIn": "திரும்ப",
    "minLeft": "இன்னும் {n} நிமிஷம்",
-   "baseSummary": "பயண ஆரம்பம்: {n} பதில் · முதல் வார்த்தை {lat} விநாடியில"
+   "baseSummary": "பயண ஆரம்பம்: {n} பதில் · முதல் வார்த்தை {lat} விநாடியில",
+   "demoConsent": "டெமோ: இந்த டெமோவுக்கு சம்மதம் தரப்பட்டது",
+   "scenery_on": "காட்சி: ஆன்",
+   "scenery_still": "காட்சி: நிலை",
+   "scenery_off": "காட்சி: ஆஃப்"
   }
  },
  "questions": {
