@@ -9,7 +9,7 @@ Jaagte Raho is **a voice check-in app for solo night drivers**. It chats with a 
 | English | With you to every stop. |
 | हिन्दी | हर पड़ाव तक, आपके साथ |
 | ਪੰਜਾਬੀ | ਹਰ ਪੜਾਅ ਤੱਕ, ਤੁਹਾਡੇ ਨਾਲ |
-| தமிழ் | ஒவ்வொரு நிறுத்தம் வரை உங்களுடன் |
+| தமிழ் | ஒவ்வொரு நிறுத்தத்துக்கும் உங்க கூடவே |
 
 **Who it's for:** long-haul truck drivers who drive alone overnight, for example Nagpur → Hyderabad on NH44. They are 25–55, often more at home in Hindi, Punjabi or Tamil than in English, and drive in a loud cabin. Buses carry two drivers who take turns. Trucks usually carry one, with nobody to talk to or to call for help.
 
@@ -39,7 +39,7 @@ Examples in English, with the Hindi in brackets.
 | Check-ins | answers open questions ("Where did you eat tonight?") | Scores each reply against his baseline and shows the reason and breakdown |
 | Amber | answers slowly | Asks sooner. The question names the next stop: "Apna Dhaba is 9 kilometres ahead. What will you have there with your chai?" |
 | Red / no answer | silence | 8 s: repeats louder in simpler words. 16 s: a rising alarm and "Stop at the next dhaba or petrol pump and sleep for twenty minutes" ("अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ, बीस मिनट सो लो"). Never the road shoulder. 46 s: SMS to his contact |
-| Any time | "take a break" / "tea break" ("चाय ब्रेक") · "I'm fine" / "I'm awake" ("मैं ठीक हूँ"; during the alarm "okay" / "ठीक है" also works) · "help" / "emergency" ("मदद") | Pauses 20 min · cancels the alarm and asks a fresh question · alerts the contact now |
+| Any time | "take a break" / "I need rest" ("चाय ब्रेक", "आराम करना है"; confirmed by voice) · "I'm fine" / "I'm awake" ("मैं ठीक हूँ"; during the alarm "okay" / "ठीक है" also works) · "help" / "emergency" ("मदद") | Pauses 20 min · cancels the alarm (whole reply only) and asks a fresh question · asks "message your contact?" then alerts them |
 
 There is also a break reminder every 2 hours, whatever the score.
 
@@ -75,7 +75,8 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 ### Limits — please read
 
 - This is a **wake-up aid, not a medical device**. It does not judge whether anyone is fit to drive, and it is **never a substitute for rest**. It can miss a slowdown, and it can raise false alarms in heavy noise.
-- During the alarm, replies such as "I am sleepy" or "नींद आ रही है" keep the alarm going: the app reacts to what was said, it does not detect anything from it. A chai break is confirmed by voice before check-ins pause for 20 minutes.
+- **Alarm cancel is strict.** Only a short reply that is entirely "I'm awake" / "I'm fine" (or its Hindi, Punjabi or Tamil equivalent, with filler such as "haan" or "bhai") cancels the alarm. Anything else keeps it going: radio, songs, passengers, and "haan, bas aankh lag gayi thi". Replies such as "I am sleepy" or "नींद आ रही है" also repeat the warning; the app reacts to what was said and does not detect anything from it. The big "I'm awake" button is the manual way out.
+- **SMS needs a spoken yes**, except in two cases: the 46 s no-answer timeout, and an explicit help request during the alarm. Between check-ins, a help phrase asks "should I message your contact now? Yes or no" first. A chai break is also confirmed by voice before check-ins pause for 20 minutes, and "neend aa rahi hai" said between check-ins offers one.
 - Web Speech recognition sends audio to the browser vendor's speech service, so it needs internet. Timing and loudness are measured on the device.
 - Latency on the web is approximate, to about ±200 ms. Noise that runs into his first word with no gap (under 300 ms) can still make an answer look up to that much faster. Browser recognition events and speaker echo add jitter. That is why scores compare him with **himself**, not with a fixed norm.
 - "Off-topic" is a light word-overlap heuristic. Pitch is not measured (roadmap).

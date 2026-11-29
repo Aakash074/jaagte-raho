@@ -80,30 +80,37 @@ const REASSURE = [/\b(?:don'?t|do not) worry\b/gi, /चिंता मत क�
 export const stripReassurance = (t) => REASSURE.reduce((s, re) => s.replace(re, ' '), String(t || ''));
 export const hasNegation = (transcript) => tokens(stripReassurance(transcript)).some((t) => NEGATION.has(t));
 const GUARDED = new Set(['ok', 'okAlarm', 'break', 'start', 'help']);
-// A one-word help only counts when everything else is filler: "help", "help bhai", "मदद मदद".
+// A one-word help only counts when everything else is filler: "help", "help bhai", "मुझे मदद चाहिए".
 const HELP_FILLER = new Set(['help', 'madad', 'मदद', 'bachao', 'बचाओ', 'ਮਦਦ', 'ਬਚਾਓ', 'உதவி', 'காப்பாத்துங்க', 'emergency', 'इमरजेंसी',
-  'please', 'plz', 'pls', 'bhai', 'भाई', 'ਵੀਰੇ', 'அண்ணா', 'yaar', 'यार', 'jaldi', 'जल्दी', 'sir', 'ji', 'जी', 'arre', 'अरे', 'oh', 'hai', 'है', 'me', 'karo', 'करो'].map(normalize));
-// Words that say he is NOT fine. They never cancel the alarm (the app reacts to what he says;
-// it does not detect anything from them).
-const NOT_OK = new Set(['नींद', 'नीद', 'neend', 'nind', 'sleepy', 'sleep', 'sleeping', 'सो', 'चक्कर', 'chakkar', 'dizzy', 'थक', 'थका', 'थकान', 'thak', 'thaka', 'tired',
-  'ਨੀਂਦ', 'ਨੀਂਦਰ', 'ਚੱਕਰ', 'ਥੱਕ', 'தூக்கம்', 'தூக்கமா', 'அசதி', 'மயக்கம்'].map(normalize));
-// "No no, I'm fine" / "I'm not sleeping": negated but they mean he is awake.
-const OK_DESPITE_NEG = ['नहीं नहीं मैं ठीक हूं', 'नहीं नहीं ठीक हूं', 'no no i am fine', 'no no im fine', 'no no i m fine', 'nahi nahi theek hoon', 'nahi nahi main theek hoon',
-  'सो नहीं रहा', 'so nahi raha', 'नींद नहीं आ रही', 'neend nahi aa rahi', 'i am not sleeping', 'i m not sleeping', 'im not sleeping', 'not sleeping',
-  'ਸੁੱਤਾ ਨਹੀਂ', 'ਨਹੀਂ ਨਹੀਂ ਠੀਕ ਹਾਂ', 'நான் தூங்கல', 'தூங்கல', 'no no it s fine', 'na na theek hai'];
-// One reply in an alarm cancels it only if it sounds like him answering, not like the radio.
-const AWAKE_HINT = new Set(['main', 'mai', 'मैं', 'मै', 'i', 'im', 'hum', 'हम', 'haan', 'han', 'हाँ', 'हां', 'yes', 'yeah', 'ok', 'okay', 'theek', 'thik', 'ठीक', 'jaag', 'jag', 'जाग', 'जग',
-  'here', 'awake', 'fine', 'ਮੈਂ', 'ਹਾਂ', 'ਠੀਕ', 'ਜਾਗ', 'நான்', 'ஆமா', 'சரி', 'bhai', 'भाई', 'ji', 'जी'].map(normalize));
+  'please', 'plz', 'pls', 'bhai', 'भाई', 'ਵੀਰੇ', 'அண்ணா', 'yaar', 'यार', 'jaldi', 'जल्दी', 'sir', 'ji', 'जी', 'arre', 'अरे', 'oh', 'hai', 'है', 'me', 'karo', 'करो',
+  'kar', 'do', 'कर', 'दो', 'mujhe', 'मुझे', 'chahiye', 'chaiye', 'चाहिए', 'ਚਾਹੀਦੀ', 'ਕਰੋ', 'வேணும்', 'பண்ணுங்க', 'செய்யுங்க', 'someone', 'somebody', 'now', 'abhi', 'अभी'].map(normalize));
+// Past, habit or someone-else markers: "accident ho gaya tha", "I call home every night", "news".
+const NOT_NOW = new Set(['tha', 'thi', 'the', 'था', 'थी', 'थे', 'ਸੀ', 'was', 'once', 'kal', 'कल', 'every', 'hoti', 'होती', 'bola', 'बोला', 'wala', 'वाला', 'news',
+  'aage', 'आगे', 'highway', 'jaam', 'जाम', 'bolke', 'first', 'usually'].map(normalize));
+const HELP_ROOT = /^(help|madad|मदद|ਮਦਦ|உதவி|ஹெல்ப்)$/;
 
-const helpIsFillerOnly = (tt) => tt.every((t) => HELP_FILLER.has(t));
+// Words and phrases that say he is NOT fine: sleepy, dozing, tired, unwell, in pain.
+// They never cancel the alarm (the app reacts to what he says; it does not detect anything).
+const NOT_OK_STEMS = ['neend', 'nind', 'नींद', 'नीद', 'thak', 'थक', 'ਥੱਕ', 'ਨੀਂਦ', 'தூங்க', 'தூக்க', 'களைப்', 'அசந்', 'அசதி', 'sleep', 'doz', 'drows', 'yawn', 'exhaust',
+  'jhapk', 'झपक', 'oongh', 'ungh', 'ऊंघ', 'उंघ', 'ਝਪਕ', 'मयक', 'மயக்க', 'चक्कर', 'chakkar', 'ਚੱਕਰ', 'tired', 'sick'].map(normalize);
+const NOT_OK_WORDS = new Set(['सो', 'ill', 'unwell', 'thakan', 'ਨੀਂਦਰ', 'சொக்குது', 'சுத்துது'].map(normalize));
+const NOT_OK_PHRASES = ['aankh lag', 'ankh lag', 'आंख लग', 'आँख लग', 'ਅੱਖ ਲੱਗ', 'tabiyat kharab', 'तबीयत खराब', 'तबियत खराब', 'sir ghoom', 'सिर घूम', 'sar ghoom',
+  'not well', 'not feeling well', 'eyes closing', 'eyes are closing', 'கண்ணு சொக்கு', 'தலை சுத்து', 'so jaunga', 'so gaya', 'so raha', 'so jata', 'so leta', 'so jaun'];
+const PAIN = ['dard', 'दर्द', 'ਦਰਦ', 'வலி', 'pain', 'seene', 'सीने', 'chest'].map(normalize);
+export const isNotOk = (transcript) => {
+  const tt = Array.isArray(transcript) ? transcript : tokens(transcript);
+  return tt.some((t) => NOT_OK_WORDS.has(t) || NOT_OK_STEMS.some((st) => t.startsWith(st)) || PAIN.includes(t))
+    || NOT_OK_PHRASES.some((p) => phraseScore(tt, p) >= 0.9);
+};
 
 /**
  * Best command in a transcript, or { intent: null }.
  * - Negated ok / break / start / help never fire ("मदद नहीं चाहिए", "I don't need help").
- * - A one-word help phrase fires only when the rest of the reply is filler ("help bhai"),
- *   so "help mangi", "mechanic ki help" or a radio "help line number" do not send an SMS.
- * - inAnswer (a check-in question is open): a break phrase must name a break explicitly
- *   ("tea break", "need a break") and be short; "चाय पीते हैं" answers the question.
+ * - Help is conservative: a one-word help phrase needs only filler around it; a multi-word help
+ *   phrase needs at most two extra words and no past/habit/news marker ("accident ho gaya tha",
+ *   "I call home every night"). The app still asks "message your contact?" before sending.
+ * - Between check-ins (not inAnswer), "neend aa rahi hai" / "not feeling well" offer a break.
+ * - inAnswer: a break phrase must name a break explicitly and be short.
  */
 export function matchIntent(transcript, commands, allowed = null, { inAnswer = false, threshold = 0.8 } = {}) {
   const text = stripReassurance(transcript);
@@ -118,9 +125,21 @@ export function matchIntent(transcript, commands, allowed = null, { inAnswer = f
     }
   }
   const none = { intent: null, score: best.score, phrase: null };
-  if (best.score < threshold) return none;
+  // about someone else ("my helper is sleeping", "वो सो रहा है") is not about him
+  const THIRD = ['helper', 'हेल्पर', 'ਹੈਲਪਰ', 'ஹெல்பர்', 'he', 'she', 'wo', 'woh', 'वो', 'वह', 'uska', 'उसका', 'baccha', 'बच्चा', 'passenger'].map(normalize);
+  const offerBreak = !inAnswer && (!allowed || allowed.includes('break')) && isNotOk(tt) && !tt.some((t) => PAIN.includes(t) || THIRD.includes(t));
+  if (best.score < threshold) return offerBreak ? { intent: 'break', score: 1, phrase: null, offered: true } : none;
+  if (best.intent !== 'help' && offerBreak) return { intent: 'break', score: 1, phrase: null, offered: true };
   if (GUARDED.has(best.intent) && tt.some((t) => NEGATION.has(t))) return none;
-  if (best.intent === 'help' && tokens(best.phrase).length === 1 && !helpIsFillerOnly(tt)) return none;
+  if (best.intent === 'help') {
+    const p = tokens(best.phrase);
+    if (p.length === 1 && !tt.every((t) => HELP_FILLER.has(t))) return none;
+    if (p.length > 1) {
+      if (tt.length - p.length > 2 || tt.some((t) => NOT_NOW.has(t))) return none;
+      // "helps me" is not "help me": help words must be exact
+      if (p.some((w) => HELP_ROOT.test(w)) && !tt.some((t) => HELP_ROOT.test(t))) return none;
+    }
+  }
   if (inAnswer && best.intent === 'break') {
     const explicit = tokens(best.phrase).some((t) => ['break', 'ब्रेक', 'ਬ੍ਰੇਕ', 'பிரேக்', 'ப்ரேக்'].map(normalize).includes(t));
     if (!explicit || tt.length > 5) return none;
@@ -128,30 +147,76 @@ export function matchIntent(transcript, commands, allowed = null, { inAnswer = f
   return best;
 }
 
+// ---------------------------------------------------------------- alarm cancel: whole reply only
+// The alarm is cancelled only when the WHOLE reply is a short "I'm awake / I'm fine" state phrase,
+// with nothing else but filler around it. No partial matches, no "any 3 words" fallback:
+// radio, songs, passengers and "haan, bas aankh lag gayi thi" never cancel. The big on-screen
+// "I'm awake" button is the manual way out.
+const STATE_PHRASES = [
+  // en
+  "i'm awake", 'i am awake', 'awake', 'wide awake', "i'm up", 'i am up', "i'm fine", 'i am fine', 'fine', 'all fine', "i'm okay", 'i am okay', "i'm ok", 'i am ok',
+  "i'm good", 'i am good', "i'm here", 'i am here', "i'm listening", 'i am listening', "i'm not sleeping", 'i am not sleeping', 'not sleeping',
+  // hi (Latin)
+  'jaag raha', 'jag raha', 'main jaag raha', 'jaag gaya', 'jag gaya', 'uth gaya', 'main uth gaya', 'theek', 'thik', 'main theek', 'main thik', 'sun raha', 'main sun raha',
+  'so nahi raha', 'neend nahi aa rahi', 'theek sai', 'jagal bani', 'hum jagal bani',
+  // hi (Devanagari)
+  'जाग रहा', 'मैं जाग रहा', 'जाग गया', 'जग गया', 'उठ गया', 'मैं उठ गया', 'ठीक', 'मैं ठीक', 'सुन रहा', 'मैं सुन रहा', 'सो नहीं रहा', 'मैं सो नहीं रहा', 'नींद नहीं आ रही',
+  'ठीक सै', 'मैं ठीक सूं', 'ठीक सूं', 'हम जागल बानी', 'जागल बानी', 'हम ठीक बानी', 'ठीक बानी',
+  // pa
+  'ਜਾਗਦਾ', 'ਮੈਂ ਜਾਗਦਾ', 'ਜਾਗ ਰਿਹਾ', 'ਮੈਂ ਜਾਗ ਰਿਹਾ', 'ਠੀਕ', 'ਮੈਂ ਠੀਕ', 'ਸੁਣ ਰਿਹਾ', 'ਸੁੱਤਾ ਨਹੀਂ', 'ਮੈਂ ਸੁੱਤਾ ਨਹੀਂ',
+  // ta
+  'முழிச்சிருக்கேன்', 'நான் முழிச்சிருக்கேன்', 'முழிச்சுட்டு தான் இருக்கேன்', 'நான் முழிச்சுட்டு தான் இருக்கேன்', 'முழிச்சுட்டேன்',
+  'நல்லா இருக்கேன்', 'நான் நல்லா இருக்கேன்', 'நல்லா தான் இருக்கேன்', 'சரியா இருக்கேன்', 'நான் தூங்கல', 'தூங்கல', 'நான் இருக்கேன்',
+].map(tokens);
+const CANCEL_FILLER = new Set(['haan', 'han', 'haa', 'हाँ', 'हां', 'हा', 'ji', 'जी', 'bhai', 'भाई', 'yaar', 'यार', 'sir', 'umm', 'um', 'uh', 'hmm', 'arre', 'अरे', 'ok', 'okay', 'ओके',
+  'yes', 'yeah', 'ya', 'theek hai', 'ਹਾਂ', 'ਜੀ', 'ਵੀਰੇ', 'அண்ணா', 'சரி', 'ஆமா', 'ஓகே', 'achha', 'acha', 'अच्छा', 'sorry'].map(normalize));
+const AUX = new Set(['hoon', 'hun', 'hu', 'hoo', 'हूं', 'हू', 'hai', 'है', 'ho', 'हो', 'ਹਾਂ', 'ਆਂ', 'ਆ', 'ਹੈ', 'hoon bhai'].map(normalize));
+const REPEAT_LEAD = new Set(['no', 'nahi', 'na', 'नहीं', 'ना', 'ਨਹੀਂ', 'இல்ல'].map(normalize));
+const AMBULANCE = ['ambulance', 'एम्बुलेंस', 'ਐਂਬੂਲੈਂਸ', 'ஆம்புலன்ஸ்'].map(normalize);
+
+function wholeReplyIsState(tt) {
+  if (!tt.length || tt.length > 6) return false;
+  let rest = tt;
+  // "no no, I'm fine": a repeated leading no is filler; any other negation is not
+  if (rest.length >= 3 && REPEAT_LEAD.has(rest[0]) && rest[0] === rest[1]) rest = rest.slice(2);
+  // a reply of only acknowledgement words ("ok", "haan haan", "yes yes", "ஓகே ஓகே")
+  if (rest.length <= 3 && rest.every((t) => CANCEL_FILLER.has(t))) return true;
+  for (const p of STATE_PHRASES) {
+    let i = 0, ok = true;
+    for (const t of rest) {
+      if (i < p.length && (t === p[i] || (p[i].length > 3 && similarity(t, p[i]) >= 0.85))) { i++; continue; }
+      if (CANCEL_FILLER.has(t) || (i === p.length && AUX.has(t))) continue;
+      ok = false; break;
+    }
+    if (ok && i === p.length) return true;
+  }
+  return false;
+}
+
 /**
- * What a reply during the alarm means: 'cancel' | 'help' | 'not-ok' | null.
- * 'not-ok' = the reply says he is sleepy, tired or unwell: keep the alarm going.
+ * What a reply during the alarm means: 'cancel' | 'help' | 'not-ok' | null (keep the alarm).
  */
 export function alarmDecision(transcript, commands) {
-  const text = stripReassurance(transcript);
-  const tt = tokens(text);
+  const tt = tokens(stripReassurance(transcript));
   if (!tt.length) return null;
-  if (OK_DESPITE_NEG.some((p) => phraseScore(tt, p) >= 0.9)) return 'cancel';
-  if (tt.some((t) => NOT_OK.has(t))) return 'not-ok';
-  const m = matchIntent(text, commands, ['ok', 'okAlarm', 'help']);
-  if (m.intent === 'help') return 'help';
-  if (m.intent === 'ok' || m.intent === 'okAlarm') return 'cancel';
-  const negated = tt.some((t) => NEGATION.has(t));
-  // "help nahi chahiye" during the alarm: he is answering, and saying he is fine
-  if (negated && Object.values(commands.help || []).some((p) => tokens(p).length === 1 && tt.includes(tokens(p)[0]))) return 'cancel';
-  if (tt.length >= 3 && !negated && tt.some((t) => AWAKE_HINT.has(t))) return 'cancel';
+  if (wholeReplyIsState(tt)) return 'cancel';
+  // pain asks for help; sleepy / dozing / unwell keeps the alarm and repeats the warning
+  if (tt.some((t) => PAIN.includes(t))) return 'help';
+  if (isNotOk(tt)) return 'not-ok';
+  if (tt.length <= 2 && tt.some((t) => AMBULANCE.includes(t))) return 'help';
+  if (matchIntent(tt.join(' '), commands, ['help']).intent === 'help') return 'help';
+  // "नहीं, मदद करो" / "nahi bhai help karo" = help; "help nahi chahiye" / "koi help nahi kar raha" = keep
+  const negAt = tt.findIndex((t) => NEGATION.has(t));
+  const helpAt = tt.findIndex((t) => HELP_ROOT.test(t) || t === normalize('बचाओ') || t === 'bachao');
+  if (helpAt >= 0 && (negAt < 0 || negAt < helpAt)) return 'help';
   return null;
 }
 
 // Phrases that contain a "no" word but mean yes.
 const YES_PHRASES = ['नहीं नहीं ठीक है', 'कोई बात नहीं', 'कोई दिक्कत नहीं', 'no problem', 'koi baat nahi', 'koi dikkat nahi', 'हाँ ना', 'ठीक है ना', 'haan na', 'ਕੋਈ ਗੱਲ ਨਹੀਂ'];
 const TAG_PARTICLES = new Set(['ना', 'na', 'न'].map(normalize));
-const UNSURE = ["i don't know", 'i dont know', 'pata nahi', 'पता नहीं', 'ਪਤਾ ਨਹੀਂ', 'தெரியல', 'not sure', 'one minute', 'ek minute'];
+const UNSURE = ["i don't know", 'i dont know', 'pata nahi', 'पता नहीं', 'ਪਤਾ ਨਹੀਂ', 'தெரியல', 'not sure', 'one minute', 'ek minute', 'nahi pata', 'नहीं पता', 'maloom nahi', 'मालूम नहीं',
+  'samajh nahi aaya', 'समझ नहीं आया', 'सुनाई नहीं दिया', 'sunai nahi diya', 'ਸਮਝ ਨਹੀਂ ਆਈ', 'ਸੁਣਿਆ ਨਹੀਂ', 'புரியல', 'கேக்கல', "didn't hear", 'didnt hear', "didn't understand", 'didnt understand', 'phir se bolo', 'kya matlab', 'shayad'];
 const REPEAT_NO = new Set(['no', 'nahi', 'nahin', 'na', 'ना', 'नहीं', 'नही', 'ਨਹੀਂ', 'ਨਾ', 'இல்ல', 'இல்லை'].map(normalize));
 
 // "haan sahi hai" -> yes, "nahi galat" / "sahi nahi hai" / "not correct" -> no.

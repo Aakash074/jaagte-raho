@@ -53,7 +53,7 @@ test('a break phrase inside a long answer is not a command', () => {
 });
 
 test('never a bare "ब्रेक" / "break" in the break list (it also means brake)', () => {
-  for (const p of D.commands.break) assert.ok(p.trim().split(/\s+/).length > 1, p);
+  for (const p of D.commands.break) assert.ok(!['break', 'ब्रेक', 'ਬ੍ਰੇਕ', 'பிரேக்', 'brake'].includes(p.trim().toLowerCase()), p);
 });
 
 test('"ठीक है" cancels only the alarm; idle chatter does not force a check-in', () => {

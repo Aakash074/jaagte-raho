@@ -76,7 +76,7 @@ const C = [
   ["alarm","I'm not fine",null],['alarm','not okay',null],['alarm','ठीक नहीं हूँ',null],
   ['alarm','नींद आ रही है',null,'"I am sleepy" must not cancel'],['alarm','bahut neend aa rahi hai',null],["alarm","I am very sleepy",null],
   ['alarm','aaj ka mausam saaf rahega',null,'radio'],['alarm','थोड़ा सा चक्कर आ रहा',null],
-  ['alarm','help me please','help'],['alarm','help nahi chahiye','cancel','negated help'],
+  ['alarm','help me please','help'],['alarm','help nahi chahiye',null,'round 3: only a whole-reply "I am awake" cancels; this keeps the alarm (safe side)'],
 ];
 
 const EXTRA = [

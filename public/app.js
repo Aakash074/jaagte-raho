@@ -453,7 +453,8 @@ async function handleCommand(text, allowed, opts = {}) {
   const tr = S.trip;
   event('command', { intent: m.intent, heard: text });
   if (m.intent === 'break') {
-    // confirm first: a break pauses check-ins for 20 minutes
+    // "neend aa rahi hai" between check-ins offers a break; every break is confirmed first
+    if (m.offered) await say(L().restOffer);
     await say(fill(L().breakConfirm, { min: 20 }));
     const yn = await askYesNo();
     if (yn !== 'yes') { event('break-declined'); await say(L().breakNotNow); persist(); return true; }
@@ -463,6 +464,10 @@ async function handleCommand(text, allowed, opts = {}) {
     refreshLevel();
     await say(fill(L().chaiBreak, { min: 20 }));
   } else if (m.intent === 'help') {
+    // outside the alarm an SMS always needs a spoken yes (radio, songs, stories cannot send it)
+    await say(fill(L().helpConfirm, { name: name() }));
+    const yn = await askYesNo();
+    if (yn !== 'yes') { event('help-declined', { heard: text }); await say(L().helpDeclined); persist(); return true; }
     await say(fill(L().help, { name: name() }));
     const out = await escalate('help', `${tr.id}-h${++tr.alertSeq}`);
     await say(out.state === 'sent' ? L().alertSent : L().alertNotSent);
