@@ -307,7 +307,9 @@ main { flex: 1; display: flex; }
   .bar { gap: var(--s2); padding: var(--s2) var(--s3); }
   .icon-btn { width: 44px; height: 44px; }
   .lang-select { height: 44px; padding: 0 var(--s2); }
-  .brand span { display: none; }
+  .brand { font-size: var(--t-xs); letter-spacing: 0.04em; }
+  .brand-mark { display: none; }
+  .badge { padding: 2px var(--s1); }
   .lang-pick button { font-size: var(--t-sm); }
   .lanes i { left: 2%; opacity: 0.06; }
   .lanes i + i { left: auto; right: 2%; }

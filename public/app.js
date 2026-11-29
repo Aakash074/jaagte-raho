@@ -318,7 +318,7 @@ async function runSetup() {
       const p = parseRoute(t);
       const m = matchRoute(p, S.stops.routes);
       const label = m ? m.label[S.lang] : p.text;
-      return { ok: p.ok, value: { id: m?.id || null, label, en: m ? m.label.en : p.text }, show: label, read: label.replace(/\s*\(.*\)/, '').replace('→', ',') };
+      return { ok: p.ok, value: { id: m?.id || null, label, en: m ? m.label.en : p.text }, show: label, read: label.replace(/\s*\(.*\)/, '').replace(/\s*→\s*/, S.lang === 'en' ? ' to ' : ', ') };
     },
   });
   S.profile = { name: driverName, contact, lang: S.lang, routeId: route.id, routeLabel: route.label, routeEn: route.en, consentAt };
