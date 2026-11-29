@@ -235,7 +235,10 @@ test('P0 demo: with DEMO_CONTACT set, a demo alert goes only to DEMO_CONTACT', a
 });
 
 test('P0 demo: the screen says SMS is off and offers no links', () => {
-  const v = smsView({ state: 'demo-off' }, null);
-  assert.match(v.title, /Demo: SMS off — set DEMO_CONTACT/);
+  const v = smsView({ state: 'demo-off', text: 'Jaagte Raho: Raju did not answer…' }, null, { name: 'Raju' });
+  assert.match(v.title, /Demo — this SMS would go to Raju's contact:/);
+  assert.doesNotMatch(v.title, /DEMO_CONTACT/); // never a developer string on screen
+  assert.equal(v.detail, 'Jaagte Raho: Raju did not answer…');
+  assert.equal(v.preview, true);
   assert.equal(v.links, false);
 });

@@ -5,14 +5,14 @@ export const maskPhone = (d) => (d && d.length >= 10 ? `${d.slice(0, 2)}xxxxxx${
 
 const EN = {
   sending: 'Sending SMS…', to: 'to {who}', sent: 'SMS sent to {who} at {time}', sentDetail: 'Twilio message …{sid}',
-  keyNotSet: 'SMS not set up: no SMS was sent', offline: "SMS can't be sent offline — call if you can", demoOff: 'Demo: SMS off — set DEMO_CONTACT', demoWho: 'demo contact', callYourself: 'Call or text {who} yourself:',
+  keyNotSet: 'SMS not set up: no SMS was sent', offline: "SMS can't be sent offline — call if you can", demoOff: 'Demo: SMS off — set DEMO_CONTACT', demoPreview: "Demo — this SMS would go to {name}'s contact:", demoWho: 'demo contact', callYourself: 'Call or text {who} yourself:',
   rateLimited: 'SMS already sent in the last 5 min', callInstead: 'Not sent again. Call instead:', limit: 'SMS limit reached — call directly', callDirect: 'No SMS was sent. Call:', failed: 'SMS not sent', unknown: 'Unknown error',
   call: 'Call', text: 'SMS', inFlight: 'SMS already being sent',
 };
 const fmt = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 
 // strings: optional localised copy (lines.json ui.<lang>.sms); English by default.
-export function smsView(esc, contact, { timeZone, strings } = {}) {
+export function smsView(esc, contact, { timeZone, strings, name } = {}) {
   if (!esc) return null;
   const s = { ...EN, ...(strings || {}) };
   const who = contact ? maskPhone(contact) : s.demoWho;
@@ -27,7 +27,8 @@ export function smsView(esc, contact, { timeZone, strings } = {}) {
     case 'offline':
       return { tone: 'bad', title: s.offline, detail: '', links: true };
     case 'demo-off':
-      return { tone: 'warn', title: s.demoOff, detail: '', links: false };
+      // demo without DEMO_CONTACT: show the exact SMS that would go, as a preview (nothing was sent)
+      return { tone: 'info', title: fmt(s.demoPreview, { name: name || '' }), detail: esc.text || '', links: false, preview: true };
     case 'in-flight':
       return { tone: 'info', title: s.inFlight || 'SMS already being sent', detail: fmt(s.to, { who }), links: true };
     case 'limit':

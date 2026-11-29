@@ -120,7 +120,18 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
       i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
     }
     const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.25);
-    if (COLORS === DAY) {
+    if (state === 'idle') {
+      // at rest: a dim sodium pilot lamp with a thin inner ring (amber is kept for speaking)
+      const lamp = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 1.1);
+      lamp.addColorStop(0, COLORS === DAY ? 'rgba(154,91,0,0.30)' : 'rgba(255,170,70,0.30)');
+      lamp.addColorStop(0.6, COLORS === DAY ? 'rgba(154,91,0,0.14)' : 'rgba(255,170,70,0.12)');
+      lamp.addColorStop(1, 'rgba(255,170,70,0)');
+      ctx.fillStyle = lamp; ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.82, 0, TAU);
+      ctx.strokeStyle = COLORS === DAY ? 'rgba(90,86,77,0.75)' : 'rgba(147,143,133,0.7)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, R * 0.16, 0, TAU);
+      ctx.fillStyle = COLORS === DAY ? 'rgba(154,91,0,0.8)' : 'rgba(255,190,110,0.75)'; ctx.fill();
+    } else if (COLORS === DAY) {
       // day: a lighter core and a darker rim, so it reads as a lit glass ball, not a smudge
       const lite = rgb.split(',').map((v) => Math.round(+v + (255 - v) * 0.55)).join(',');
       core.addColorStop(0, `rgba(${lite},${0.95 * alpha})`);

@@ -10,12 +10,14 @@ test('real mode follows the spec in minutes', () => {
   assert.equal(t.breakEvery, 120 * 60_000);
 });
 
-test('demo mode turns minutes into seconds but keeps the 8/16/46 s ladder and 1.5 s silence', () => {
+test('demo mode turns minutes into seconds, keeps the 8/16 s ladder and 1.5 s silence; real mode keeps 46 s', () => {
   const d = timings(true), r = timings(false);
-  assert.equal(d.steady, 15_000);
+  assert.equal(d.steady, 8_000); // demo: tighter so the story fits about 2 minutes
+  assert.equal(r.steady, 15 * 60_000);
   assert.equal(d.chaiBreak, 20_000);
-  for (const k of ['repeatAt', 'alarmAt', 'escalateAt', 'silenceMs']) assert.equal(d[k], r[k]);
-  assert.equal(d.escalateAt, 46_000);
+  for (const k of ['repeatAt', 'alarmAt', 'silenceMs']) assert.equal(d[k], r[k]);
+  assert.equal(r.escalateAt, 46_000); // real mode unchanged
+  assert.equal(d.escalateAt, 30_000); // demo: the SMS state lands inside the 2-minute demo
 });
 
 test('night window 1-5 am shortens the steady interval', () => {
@@ -38,13 +40,14 @@ test('calibration questions at 2 and 7 minutes, then intervals from the last che
 
 test('km estimate from trip time at 45 km/h', () => {
   assert.equal(kmTravelled(60 * 60_000, timings(false)), 45);
-  assert.equal(kmTravelled(60_000, timings(true)), 45); // demo: 60 s = 60 "minutes"
+  assert.equal(kmTravelled(60_000, timings(true)), 15); // demo: 60 s = 60 "minutes" at a slower demo speed
+  assert.equal(timings(false).kmPerHour, 45);
 });
 
-test('demo: the first scored check-in comes 2 units after the baseline; later ones every 15', () => {
+test('demo: the first scored check-in comes 2 units after the baseline; later ones every 8', () => {
   const t = timings(true);
   const noon = new Date(2026, 10, 30, 12).getTime();
   assert.equal(nextCheckinAt({ startedAt: 0, calibDone: 2, lastEnd: noon, level: 'steady', now: noon, scoredDone: 0 }, t), noon + 2000);
-  assert.equal(nextCheckinAt({ startedAt: 0, calibDone: 2, lastEnd: noon, level: 'steady', now: noon, scoredDone: 1 }, t), noon + 15000);
+  assert.equal(nextCheckinAt({ startedAt: 0, calibDone: 2, lastEnd: noon, level: 'steady', now: noon, scoredDone: 1 }, t), noon + 8000);
   assert.equal(timings(false).firstSteady, timings(false).steady);
 });

@@ -50,7 +50,7 @@ test('P1: desktop caption gets 36ch and 3 lines', () => {
 
 test('sign km uses the same rounding as the spoken km, frozen during a check-in', () => {
   assert.match(app, /const txt = `\$\{stop\.distanceKm\} km`;/);
-  assert.match(app, /S\.inCheckin \|\| S\.trip\?\.alarm/);
+  assert.match(app, /S\.heldStop \|\| nextStop\(r, km\)/); // r7: the sign holds the exact spoken stop
   assert.doesNotMatch(app, /\* 2\) \/ 2/);
   const r = { stops: [{ km: 40 }] };
   assert.equal(nextStop(r, 21.6).distanceKm, 18); // what both the sign and the voice say
@@ -66,4 +66,26 @@ test('contrast: text-3 on surface-2 meets AA (night)', () => {
   const t3 = /--text-3: (#[0-9A-F]{6});/i.exec(css)[1], s2 = /--surface-2: (#[0-9A-F]{6});/i.exec(css)[1];
   const [a, b] = [lum(t3), lum(s2)].sort((x, y) => y - x);
   assert.ok((a + 0.05) / (b + 0.05) >= 4.5);
+});
+
+test('r7 P1-2: the sign holds the exact stop that was spoken (check-in and alarm)', () => {
+  const inner = app.slice(app.indexOf('async function runCheckinInner'), app.indexOf('async function runCheckinInner') + 900);
+  assert.ok(inner.indexOf('S.heldStop = stop;') > 0 && inner.indexOf('S.heldStop = stop;') < inner.indexOf('pickQuestion'), 'held before anything is spoken');
+  const alarm = app.slice(app.indexOf('async function raiseAlarm'), app.indexOf('async function alarmTick'));
+  assert.match(alarm, /const stop = S\.heldStop \|\| nextStop/); // the alarm speaks the same stop the sign shows
+  assert.match(alarm, /fillAlarmSign\(stop\)/);
+  assert.match(app, /if \(!S\.trip\?\.alarm\) S\.heldStop = null;/);
+  // the spoken km and the sign km are the same number for the same held stop
+  const r = { stops: [{ km: 40, name: { en: 'Truck parking' } }, { km: 80, name: { en: 'Guru Kripa Dhaba' } }] };
+  const held = nextStop(r, 33.6);
+  assert.equal(held.name.en, 'Truck parking');
+  assert.equal(`${held.distanceKm} km`, '6 km');
+});
+
+test('r7 P1-3: alarm listening runs to the next nag or SMS, never 2.5 s slices', () => {
+  const tick = app.slice(app.indexOf('async function alarmTick'), app.indexOf('async function cancelAlarm'));
+  assert.doesNotMatch(tick, /maxWaitMs: 2500, silenceMs/);
+  assert.match(tick, /Math\.min\(a\.nagAt, a\.escalated \? Infinity : a\.escalateAt\)/);
+  const voice = read('../public/voice.js');
+  assert.match(voice, /loudAt && now - loudAt < 500 && now - startedAt < maxWaitMs \+ 1500/); // a reply starting at the edge is kept
 });

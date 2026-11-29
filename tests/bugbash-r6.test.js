@@ -41,7 +41,7 @@ test('P1-4: offline pauses check-ins truthfully; an alarm already running says S
   const loop = body('async function driveLoop');
   assert.ok(loop.indexOf('offlineHold(now)') > loop.indexOf('breakDueAt()'), 'break reminders run before the offline hold');
   assert.ok(loop.indexOf('offlineHold(now)') < loop.indexOf('runCheckin()'), 'check-ins wait while offline');
-  assert.match(app, /if \(!reply && S\.offline\) \{/); // no network is not a missed answer: no false alarm
+  assert.doesNotMatch(app, /if \(!reply && S\.offline\) \{/); // r7: an open question always finishes its ladder
   assert.match(app, /S\.onlineAt = Date\.now\(\) \+ 4000/); // resume after a short delay
   const v = smsView({ state: 'offline' }, '9812345610');
   assert.match(v.title, /can't be sent offline — call if you can/);

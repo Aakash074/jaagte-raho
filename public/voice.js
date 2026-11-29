@@ -108,7 +108,7 @@ export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs =
     let finals = [];
     let interim = '';
     const confs = [];
-    let speechStartAt = null, firstAt = null, lastAt = null, settled = false, rec = null, restarts = 0;
+    let speechStartAt = null, firstAt = null, lastAt = null, settled = false, rec = null, restarts = 0, loudAt = 0;
 
     const text = () => [...carried, ...finals, interim].join(' ').replace(/\s+/g, ' ').trim();
 
@@ -166,7 +166,8 @@ export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs =
       const now = performance.now();
       if (firstAt == null) {
         // he started speaking right at the deadline: give the words a moment to arrive
-        const speaking = speechStartAt != null && now - speechStartAt < 2500;
+        if (analyser && micLevel() > 0.12) loudAt = now;
+        const speaking = (speechStartAt != null && now - speechStartAt < 2500) || (loudAt && now - loudAt < 500 && now - startedAt < maxWaitMs + 1500);
         if (now - startedAt > maxWaitMs && !speaking) finish('silence');
         return;
       }

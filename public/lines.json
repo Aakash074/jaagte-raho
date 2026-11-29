@@ -860,14 +860,15 @@
     "inFlight": "SMS already being sent",
     "demoOff": "Demo: SMS off — set DEMO_CONTACT",
     "demoWho": "demo contact",
-    "offline": "No internet, so the app can't send the SMS — call if you can"
+    "offline": "No internet, so the app can't send the SMS — call if you can",
+    "demoPreview": "Demo — this SMS would go to {name}'s contact:"
    },
    "redTwice": "Slow twice in a row — stop",
    "sampleReading": "sample",
    "backIn": "Back in",
    "minLeft": "{n} min left",
    "baseSummary": "Start-of-trip: {n} answers · first word in {lat} s",
-   "demoConsent": "Demo: the consent question is skipped for this demo",
+   "demoConsent": "Demo: consent skipped",
    "scenery_on": "Scenery: on",
    "scenery_still": "Scenery: paused",
    "scenery_off": "Scenery: off",
@@ -887,7 +888,14 @@
     "Score",
     "Level"
    ],
-   "offlineBanner": "Offline — check-ins paused; break reminders continue"
+   "offlineBanner": "Offline — check-ins paused; break reminders continue",
+   "levelShort": {
+    "steady": "No change",
+    "amber": "Slower",
+    "red": "Stop"
+   },
+   "speechUnreachable": "Can't hear you (speech service unreachable)",
+   "offlinePaused": "Paused"
   },
   "hi": {
    "start": "शुरू करो",
@@ -972,14 +980,15 @@
     "inFlight": "SMS भेजा जा रहा है",
     "demoOff": "डेमो: SMS बंद — DEMO_CONTACT सेट करें",
     "demoWho": "डेमो नंबर",
-    "offline": "नेट नहीं है, इसलिए SMS नहीं जाएगा — हो सके तो फ़ोन करो"
+    "offline": "नेट नहीं है, इसलिए SMS नहीं जाएगा — हो सके तो फ़ोन करो",
+    "demoPreview": "डेमो — यह SMS {name} के संपर्क को जाता:"
    },
    "redTwice": "दो बार लगातार धीमे — रुको",
    "sampleReading": "नमूना",
    "backIn": "वापसी",
    "minLeft": "{n} मिनट बाकी",
    "baseSummary": "सफ़र की शुरुआत: {n} जवाब · पहला शब्द {lat} सेकंड में",
-   "demoConsent": "डेमो: इस डेमो में सहमति वाला सवाल छोड़ा गया है",
+   "demoConsent": "डेमो: सहमति वाला सवाल छोड़ा",
    "scenery_on": "नज़ारा: चालू",
    "scenery_still": "नज़ारा: रुका हुआ",
    "scenery_off": "नज़ारा: बंद",
@@ -999,7 +1008,14 @@
     "स्कोर",
     "लेवल"
    ],
-   "offlineBanner": "ऑफ़लाइन — सवाल बंद; ब्रेक रिमाइंडर चालू"
+   "offlineBanner": "ऑफ़लाइन — सवाल बंद; ब्रेक रिमाइंडर चालू",
+   "levelShort": {
+    "steady": "बदलाव नहीं",
+    "amber": "धीमा",
+    "red": "रुको"
+   },
+   "speechUnreachable": "आवाज़ नहीं पहुँच रही (स्पीच सर्विस नहीं मिल रही)",
+   "offlinePaused": "रुका"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1084,14 +1100,15 @@
     "inFlight": "SMS ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ",
     "demoOff": "ਡੈਮੋ: SMS ਬੰਦ — DEMO_CONTACT ਸੈੱਟ ਕਰੋ",
     "demoWho": "ਡੈਮੋ ਨੰਬਰ",
-    "offline": "ਨੈੱਟ ਨਹੀਂ, ਇਸ ਲਈ SMS ਨਹੀਂ ਜਾਊ — ਹੋ ਸਕੇ ਤਾਂ ਫ਼ੋਨ ਕਰੋ"
+    "offline": "ਨੈੱਟ ਨਹੀਂ, ਇਸ ਲਈ SMS ਨਹੀਂ ਜਾਊ — ਹੋ ਸਕੇ ਤਾਂ ਫ਼ੋਨ ਕਰੋ",
+    "demoPreview": "ਡੈਮੋ — ਇਹ SMS {name} ਦੇ ਸੰਪਰਕ ਨੂੰ ਜਾਂਦਾ:"
    },
    "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
    "sampleReading": "ਨਮੂਨਾ",
    "backIn": "ਵਾਪਸੀ",
    "minLeft": "{n} ਮਿੰਟ ਬਾਕੀ",
    "baseSummary": "ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: {n} ਜਵਾਬ · ਪਹਿਲਾ ਸ਼ਬਦ {lat} ਸਕਿੰਟ ਵਿੱਚ",
-   "demoConsent": "ਡੈਮੋ: ਇਸ ਡੈਮੋ ਵਿੱਚ ਸਹਿਮਤੀ ਵਾਲਾ ਸਵਾਲ ਛੱਡਿਆ ਗਿਆ ਹੈ",
+   "demoConsent": "ਡੈਮੋ: ਸਹਿਮਤੀ ਵਾਲਾ ਸਵਾਲ ਛੱਡਿਆ",
    "scenery_on": "ਨਜ਼ਾਰਾ: ਚਾਲੂ",
    "scenery_still": "ਨਜ਼ਾਰਾ: ਰੁਕਿਆ",
    "scenery_off": "ਨਜ਼ਾਰਾ: ਬੰਦ",
@@ -1111,7 +1128,14 @@
     "ਸਕੋਰ",
     "ਲੈਵਲ"
    ],
-   "offlineBanner": "ਆਫ਼ਲਾਈਨ — ਸਵਾਲ ਬੰਦ; ਬ੍ਰੇਕ ਰਿਮਾਈਂਡਰ ਚਾਲੂ"
+   "offlineBanner": "ਆਫ਼ਲਾਈਨ — ਸਵਾਲ ਬੰਦ; ਬ੍ਰੇਕ ਰਿਮਾਈਂਡਰ ਚਾਲੂ",
+   "levelShort": {
+    "steady": "ਬਦਲਾਅ ਨਹੀਂ",
+    "amber": "ਹੌਲੀ",
+    "red": "ਰੁਕੋ"
+   },
+   "speechUnreachable": "ਆਵਾਜ਼ ਨਹੀਂ ਪਹੁੰਚ ਰਹੀ (ਸਪੀਚ ਸਰਵਿਸ ਨਹੀਂ ਮਿਲ ਰਹੀ)",
+   "offlinePaused": "ਰੁਕਿਆ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1196,14 +1220,15 @@
     "inFlight": "SMS அனுப்பிட்டு இருக்கோம்",
     "demoOff": "டெமோ: SMS ஆஃப் — DEMO_CONTACT செட் பண்ணுங்க",
     "demoWho": "டெமோ நம்பர்",
-    "offline": "நெட் இல்லாததால SMS போகாது — முடிஞ்சா போன் பண்ணுங்க"
+    "offline": "நெட் இல்லாததால SMS போகாது — முடிஞ்சா போன் பண்ணுங்க",
+    "demoPreview": "டெமோ — இந்த SMS {name}-ஓட தொடர்புக்கு போகும்:"
    },
    "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
    "sampleReading": "மாதிரி",
    "backIn": "திரும்ப",
    "minLeft": "இன்னும் {n} நிமிஷம்",
    "baseSummary": "பயண ஆரம்பம்: {n} பதில் · முதல் வார்த்தை {lat} விநாடியில",
-   "demoConsent": "டெமோ: இந்த டெமோவுல சம்மதக் கேள்வி தவிர்க்கப்பட்டது",
+   "demoConsent": "டெமோ: சம்மதக் கேள்வி தவிர்க்கப்பட்டது",
    "scenery_on": "காட்சி: ஆன்",
    "scenery_still": "காட்சி: அசையாது",
    "scenery_off": "காட்சி: ஆஃப்",
@@ -1223,7 +1248,14 @@
     "ஸ்கோர்",
     "நிலை"
    ],
-   "offlineBanner": "ஆஃப்லைன் — இப்போ கேள்வி இல்ல; டீ பிரேக் நேரம் வந்தா சொல்லுவேன்"
+   "offlineBanner": "ஆஃப்லைன் — இப்போ கேள்வி இல்ல; டீ பிரேக் நேரம் வந்தா சொல்லுவேன்",
+   "levelShort": {
+    "steady": "மாற்றம் இல்ல",
+    "amber": "மெதுவா",
+    "red": "நிறுத்துங்க"
+   },
+   "speechUnreachable": "உங்க குரல் கேக்கல (ஸ்பீச் சர்வீஸ் கிடைக்கல)",
+   "offlinePaused": "இப்போ இல்ல"
   }
  },
  "questions": {

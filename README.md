@@ -58,17 +58,18 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 - **Bands:** 75+ = "कोई बदलाव नहीं / no change noticed" (grey-blue). 40–74 = amber. Under 40 = red. A missed answer goes straight to red.
 - **Level rules:** from steady, a middle band goes amber and a low band goes red. In amber, a second middle band in a row goes red. Red steps back up one level per good answer.
-- **Timers.** **Demo mode** (`?demo=1` or the toggle in the log) only turns minutes into seconds. Every reply is still live voice.
+- **Timers.** **Demo mode** (`?demo=1` or the toggle in the log) turns minutes into seconds and tightens three timers so the whole story fits about 2 minutes (marked below). Real-mode values are unchanged. Every reply is still live voice.
 
 | Timer | Real mode | Demo mode |
 |---|---|---|
 | Calibration questions | 2 and 7 min after "start" | right after the start line, back to back |
-| Check-in interval | 15 min (10 min from 1–5 am); 5 min at amber/red | 15 s; 5 s |
+| Check-in interval | 15 min (10 min from 1–5 am); 5 min at amber/red | 8 s (demo only); 5 s |
 | Break reminder (any score, names the next sample stop) | every 2 h | every 120 s |
 | "चाय ब्रेक" pause | 20 min | 20 s |
 | No answer: louder, simpler re-ask | 8 s after the question | 8 s (same) |
 | No answer: missed, red, rising alarm + spoken "अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ…" | 16 s | 16 s (same) |
-| No answer: SMS to the contact (30 s after the alarm) | 46 s | 46 s (same) |
+| No answer: SMS to the contact | 46 s (30 s after the alarm) | 30 s (demo only: 14 s after the alarm) |
+| Route position (places him on the sample route) | 45 km/h | 15 km/h (demo only, so the sign does not churn) |
 | A reply ends after this much silence | 1.5 s | 1.5 s (same) |
 - **Trip log:** every check-in records the question, transcript, delay in ms, words/sec, pause %, loudness, score, reason and level. Export it as JSON from the log panel.
 
@@ -97,11 +98,12 @@ Copy `.env.example` to `.env` to enable real SMS through Twilio. `docker-compose
 | `TWILIO_ACCOUNT_SID` | Twilio account SID |
 | `TWILIO_AUTH_TOKEN` | Twilio auth token (never logged or returned by the server) |
 | `TWILIO_FROM` | Your Twilio sender number, in E.164 format |
-| `DEMO_CONTACT` | Optional. Your own verified mobile for the `?demo=1` driver. Without it, demo alerts never send an SMS (state "Demo: SMS off") |
+| `DEMO_CONTACT` | Optional. Your own verified mobile for the `?demo=1` driver. Without it, demo alerts never send an SMS; the alarm shows a preview card of the exact SMS that would go |
 | `PORT` | Server port (default 3000) |
 
 **SMS behaviour:**
-- **Demo safety:** the `?demo=1` driver's preset number is never texted. Demo alerts go only to `DEMO_CONTACT`; if it is not set the state is "Demo: SMS off — set DEMO_CONTACT" and no call/SMS links are shown.
+- **Relay limits:** `/api/alert` can text any valid Indian mobile with a short fixed message (3 per 10 min server-wide, 2 per address, 1 per trip per 5 min). Fine for a prototype; put it behind auth before any public deployment.
+- **Demo safety:** the `?demo=1` driver's preset number is never texted. Demo alerts go only to `DEMO_CONTACT`; if it is not set, nothing is sent and the alarm shows a preview card of the exact SMS text ("Demo — this SMS would go to Raju's contact:"), with no call/SMS links.
 - **States:** not set up → sending → sent (last 4 characters of the Twilio SID, and the time) / failed (a plain reason taken from the Twilio error code, e.g. 21608 "number not verified" on a trial account) / rate-limited. A call/SMS link to the contact is always offered.
 - **Limits:** at most one retry. One SMS per alert ID, and at most one per trip every 5 minutes.
 - **Message:** Hindi + English: name, what happened, time, route and approximate km. It never includes audio or transcripts.

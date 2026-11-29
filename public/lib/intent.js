@@ -103,6 +103,8 @@ const NOT_OK_PHRASES = ['aankh lag', 'ankh lag', 'आंख लग', 'आँख 
   'not well', 'not feeling well', 'eyes closing', 'eyes are closing', 'கண்ணு சொக்கு', 'தலை சுத்து', 'so jaunga', 'so gaya', 'so raha', 'so jata', 'so leta', 'so jaun', 'सोना है', 'sona hai',
   "can't keep my eyes open", 'cannot keep my eyes open', 'can not keep my eyes open', "can't keep eyes open", 'cannot keep eyes open', "eyes won't stay open", 'eyes will not stay open',
   "can't stay awake", 'cannot stay awake', 'aankh khuli nahi reh rahi', 'aankhen khuli nahi reh rahi', 'आंख खुली नहीं रह रही', 'नींद रुक नहीं रही', 'neend ruk nahi rahi',
+  'nodding off', 'nod off', 'nodded off', 'eyes are heavy', 'eyes heavy', 'heavy eyes', 'eyes feel heavy', 'eyes are getting heavy',
+  'barely keep awake', 'barely stay awake', 'can barely keep awake', 'hardly keep awake', 'not feeling good', 'not feeling great', 'feel weak', 'feeling weak',
   'aankh band ho', 'ankh band ho', 'aankhen band ho', 'आंख बंद हो', 'आंखें बंद हो', 'ਅੱਖ ਬੰਦ ਹੋ', 'கண்ணு மூடுது'];
 // Only chest pain or breathing trouble asks for help on its own; other aches are not-ok.
 const CHEST = ['seene', 'seena', 'सीने', 'सीना', 'chhati', 'chhaati', 'छाती', 'ਛਾਤੀ', 'நெஞ்சு', 'chest', 'nenju', 'nenjil', 'நெஞ்சில்'].map(normalize);
@@ -123,9 +125,12 @@ const SONG = ['sanam', 'सनम', 'gaana', 'gana', 'गाना', 'गान�
 const THIRD = ['helper', 'हेल्पर', 'ਹੈਲਪਰ', 'ஹெல்பர்', 'he', 'she', 'wo', 'woh', 'वो', 'वह', 'uska', 'उसका', 'baccha', 'बच्चा', 'passenger', 'son', 'daughter',
   'beta', 'beti', 'बेटा', 'बेटी', 'wife', 'biwi', 'बीवी', 'everyone', 'zamana', 'friend', 'dost', 'दोस्त', 'they', 'cleaner', 'khalasi', 'खलासी'].map(normalize);
 export const isThirdPerson = (tt) => tt.some((t) => THIRD.includes(t));
+// word-internal forms: "asleep", "half-asleep", "sleepiness" (prefix-only matching missed "asleep")
+const NOT_OK_INFIX = ['sleep', 'dozing', 'dozed', 'drowsy'].map(normalize);
 export const isNotOk = (transcript) => {
   const tt = Array.isArray(transcript) ? transcript : tokens(transcript);
   if (isThirdPerson(tt)) return false;
+  if (tt.some((t) => NOT_OK_INFIX.some((x) => t.includes(x)))) return true;
   const bodyAche = tt.some((t) => BODY.includes(t) || HEART.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a))) && !tt.some((t) => SONG.includes(t));
   return bodyAche || tt.some((t) => NOT_OK_WORDS.has(t) || NOT_OK_STEMS.some((st) => t.startsWith(st)))
     || NOT_OK_PHRASES.some((p) => phraseScore(tt, p) >= 0.9);
@@ -144,6 +149,7 @@ const CLAUSE_SPLIT = /[,;.!?।]|\b(?:but|bas|lekin|par|magar|though|just)\b|ल
 const AWAY_STEMS = ['भाग', 'bhaag', 'bhag', 'ਭੱਜ', 'ਭਜ', 'उड', 'udd', 'ud', 'வராம', 'போயிடு', 'ஓடிடு'].map(normalize);
 function sleepyClause(tt) {
   if (!tt.length || !isNotOk(tt) || isThirdPerson(tt)) return false;
+  if (tt.some((t, i) => t.startsWith('tired') && tt[i + 1] === 'of') && !tt.some((t) => /sleep|neend|नींद/.test(t))) return false; // "tired of this traffic"
   if (tt.some((t) => NOT_NOW_SLEEP.includes(t) || AWAY_STEMS.some((a) => t.startsWith(a)))) return false;
   const negPhrase = NOT_OK_PHRASES.some((p) => tokens(p).some((w) => NEGATION.has(w)) && phraseScore(tt, p) >= 0.9);
   return negPhrase || !tt.some((t) => NEGATION.has(t));
@@ -292,8 +298,11 @@ function explicitHelp(tt, commands, { tail = false } = {}) {
 }
 function helpWhole(tt, commands, { strictStart = false } = {}) {
   let rest = tt;
-  if (rest.length && NEGATION.has(rest[0])) rest = rest.slice(1); // "nahi, madad karo"
-  while (rest.length && NEGATION.has(rest[0])) rest = rest.slice(1);
+  if (rest.length && NEGATION.has(rest[0])) {
+    rest = rest.slice(1); // "nahi, madad karo"
+    while (rest.length && NEGATION.has(rest[0])) rest = rest.slice(1);
+    if (rest.length < 2) return false; // "no emergency", "no help": a negated noun, not a request
+  }
   if (!rest.length || rest.length > 5 || rest.some((t) => NEGATION.has(t)) || (isThirdPerson(rest) && !rest.some((t) => CALL_VERB.has(t)))) return false;
   for (const ph of [...(commands.help || []), ...ALARM_HELP_EXTRA]) {
     const p = tokens(ph);
@@ -485,6 +494,7 @@ const NAME_FILLER = new Set(['hi', 'hello', 'hey', 'namaste', 'नमस्त�
 // cut to 30 characters instead of being refused.
 export function parseName(transcript) {
   const original = String(transcript || '').replace(/[.,!?।]/g, ' ').split(/\s+/).filter(Boolean);
+  if (original.some((w) => NEGATION.has(normalize(w)))) return { ok: false, name: '' }; // "naam nahi bataunga"
   const keep = original.filter((w) => !NAME_FILLER.has(normalize(w)));
   const picked = keep.slice(0, 3).map((w) => (/^[a-z]/i.test(w) ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w));
   const name = picked.join(' ').slice(0, 30).trim();
@@ -547,7 +557,8 @@ export function nextStop(route, km) {
 }
 
 export function fill(template, vars) {
-  return String(template).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''));
+  return String(template).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ''))
+    .replace(/(^|[^\d.])1 kilometres\b/g, '$11 kilometre'); // "1 kilometre" (hi/pa/ta use the same word for 1)
 }
 
 // He says he is sleepy / tired / unwell about himself, now (not negated in that clause, not someone else,

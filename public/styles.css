@@ -583,7 +583,7 @@ main { flex: 1; display: flex; }
   .screen-live .level-line { justify-content: flex-start; }
   .screen-live .orb-zone { grid-column: 3; grid-row: 1 / span 6; position: static; background: none; align-self: center; padding: 0; margin: 0; }
   .screen-live .orb-btn, .screen-live .orb-canvas { width: 88px; height: 88px; }
-  .screen-live .caption { font-size: 17px; -webkit-line-clamp: 2; }
+  .screen-live .caption { font-size: 17px; }
   .screen-live .next { display: grid; max-width: none; }
   .screen-live .check-row { max-width: none; }
   .odo-wrap { top: 52%; }
@@ -690,3 +690,59 @@ body:not(.in-trip) .brand-tag { display: none !important; }
     grid-template-columns: min(46vh, 340px) minmax(0, 1fr) auto; }
   .screen-live .dial { width: min(46vh, 340px); }
 }
+
+/* r7 design */
+/* demo SMS preview: a phone-style card with the exact text */
+.sms-status.has-preview { display: grid; gap: 6px; justify-items: center; }
+.sms-preview-title { font-size: 15px; color: var(--text-2); }
+.sms-preview { font: 15px/1.4 var(--font-ui, inherit); background: var(--surface-1); color: var(--text-1); border: 1px solid var(--hairline); border-radius: 14px 14px 14px 4px; padding: 12px 14px; text-align: left; max-width: 34ch; white-space: pre-line; }
+/* the alarm keeps the identity: a compact NH plate with the stop that was spoken */
+.nh-alarm { width: min(420px, 90vw); padding: 6px 14px 8px; }
+.nh-alarm .nh-name { font-size: 22px; } .nh-alarm .nh-km { font-size: 30px; }
+.nh-alarm .nh-main { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
+@media (min-width: 1100px) { .alarm-title { font-size: 72px; } .alarm .alarm-mic { width: 120px; height: 120px; } }
+@media (max-height: 500px) and (orientation: landscape) { .nh-alarm { display: none; } }
+/* landscape alarm: buttons stacked, equal width */
+@media (max-height: 460px) and (orientation: landscape) {
+  .alarm-actions { flex-direction: column; align-items: stretch; align-self: center; }
+  .alarm-actions button { width: 100%; }
+}
+/* 1024 sheet: never wider than 560 */
+@media (min-width: 701px) and (max-width: 1099px) { .sheet { max-width: 560px; margin-inline: auto; } }
+/* desktop sign names on one line (JS shrinks the font a little if needed) */
+@media (min-width: 1100px) { .col-left .nh-name { white-space: nowrap; overflow: hidden; } }
+/* the judge's door: a real 48 px button */
+.demo-link { min-height: 48px; display: inline-flex; align-items: center; padding: 0 16px; border: 1px solid rgba(240,165,60,.5); border-radius: 999px; text-decoration: none; }
+.hero-title { text-wrap: balance; }
+/* trip log header never wraps Close */
+.log-head { flex-wrap: nowrap; }
+@media (max-width: 420px) { .log-actions .switch span { display: none; } .log-head h2 { font-size: 17px; white-space: nowrap; } }
+/* scenery state dot */
+.scenery-btn { position: relative; }
+.scenery-dot { position: absolute; right: 12px; bottom: 12px; width: 6px; height: 6px; border-radius: 50%; background: var(--lvl-warn); }
+.scenery-btn[data-mode="still"] .scenery-dot { background: var(--text-3); }
+.scenery-btn[data-mode="off"] .scenery-dot { background: transparent; border: 1px solid var(--text-3); }
+/* dim: the sign is the brightest object at 2 a.m. */
+:root[data-theme="dim"] .nh-sign { filter: none; background: #0C4A31; }
+/* landscape: a one-line compact plate instead of no sign */
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen-live .col-left { display: block; margin: 0 0 4px; }
+  .screen-live .col-left > :not(#nextSign) { display: none !important; }
+  .screen-live #nextSign { padding: 3px 10px; }
+  .screen-live #nextSign .nh-top, .screen-live #nextSign .nh-note { display: none; }
+  .screen-live #nextSign .nh-main { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); margin: 0; }
+  .screen-live #nextSign .nh-name { font-size: 18px; } .screen-live #nextSign .nh-km { font-size: 22px; }
+}
+
+/* r7 bug-bash */
+/* desktop consent: the long line is wide, not tall, so the orb stays above the fold */
+@media (min-width: 1100px) { .caption.xlong { max-width: 64ch; } }
+/* Tamil start at 360/320: no horizontal scroll */
+.screen-start { max-width: 100vw; overflow-x: clip; }
+@media (max-width: 380px) {
+  .screen-start .lang-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
+  .screen-start .demo-link { white-space: normal; text-align: center; max-width: 100%; }
+  :lang(ta) .screen-start .hero-title { font-size: 28px; }
+}
+/* 320 start: keep the brand whole; scenery is a trip control */
+@media (max-width: 340px) { body:not(.in-trip) #sceneryBtn { display: none; } }

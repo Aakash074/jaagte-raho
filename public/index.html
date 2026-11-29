@@ -33,7 +33,7 @@
       <option value="en">EN</option><option value="hi">हि</option><option value="pa">ਪੰ</option><option value="ta">த</option>
     </select>
     <button id="sceneryBtn" class="ctl icon-btn scenery-btn" type="button" aria-label="Scenery: on">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 4 20M15 4l5 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 6v2M12 11v2M12 16v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".6"/><path d="M3 20 10 7M21 20 14 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 11v2M12 16v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i class="scenery-dot" aria-hidden="true"></i>
     </button>
     <button id="themeBtn" class="ctl icon-btn" type="button" aria-label="Screen: night">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path id="themeIcon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
@@ -162,6 +162,10 @@
   <div class="alarm-ring" aria-hidden="true"></div>
   <p id="alarmScore" class="alarm-score"></p>
   <h2 id="alarmTitle" class="alarm-title">Stop at the next dhaba</h2>
+  <div id="alarmSign" class="nh-sign nh-alarm" hidden>
+    <p class="nh-top"><span id="alarmRoad" class="nh-road">NH 44</span><span aria-hidden="true">▸</span><span id="alarmSignLabel" class="nh-label">Next stop</span></p>
+    <p class="nh-main"><span id="alarmSignName" class="nh-name"></span><span id="alarmSignKm" class="nh-km"></span></p>
+  </div>
   <p id="alarmSay" class="alarm-say">Say: I'm fine</p>
   <div class="alarm-mic" aria-hidden="true"><b id="alarmMicRing"></b><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
   <div class="alarm-actions">

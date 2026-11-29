@@ -28,7 +28,7 @@ const store = {
 const params = new URLSearchParams(location.search);
 const S = {
   data: null, stops: null,
-  demo: params.get('demo') === '1' || (params.get('demo') !== '0' && store.get('jr.demo') === true),
+  demo: params.get('demo') === '1' || (params.get('demo') !== '0' && store.get('jr.demo') === true), // the URL never persists
   // one setting for the screen language and the voice (STT + TTS); English by default
   lang: ['en', 'hi', 'pa', 'ta'].includes(store.get('jr.lang')) ? store.get('jr.lang') : 'en',
   profile: null, trip: null,
@@ -99,7 +99,7 @@ function setLevel(level) {
     g.classList.remove('glow-swap'); void g.offsetWidth; g.classList.add('glow-swap');
     const w = $('levelWord'); w.classList.remove('enter'); void w.offsetWidth; w.classList.add('enter');
   }
-  $('twiceChip').hidden = !(level === 'red' && S.trip?.redTwice);
+  $('twiceChip').hidden = true; // the level word already says "slow twice in a row"
   const scoredDone = S.trip ? S.trip.log.filter((e) => e.kind !== 'calibration').length : 0;
   $('levelWord').textContent = U()[levelWordKey(level, { scoredDone, redTwice: S.trip?.redTwice })] || '';
   $('levelSub').textContent = level === 'red' ? fill(U().stepDown, { n: stepsDown('red') }) : '';
@@ -235,8 +235,10 @@ async function hear({ quiet = false, ...opts } = {}) {
   const inTrip = Boolean(S.trip) || S.phase === 'ready';
   if (!inTrip && (r.error === 'mic-denied' || r.error === 'no-mic')) throw new Fatal(r.error);
   if (r.error === 'network') {
-    if (S.trip) goOffline('recogniser');
-    else banner('net', 'bad', 'Offline', 'Speech service unreachable. Web Speech needs internet. Retrying…');
+    // only a browser that says it is offline pauses check-ins; a speech-service failure while online is
+    // "no answer", so the 8/16/46 s ladder still reaches the alarm and the SMS
+    if (!navigator.onLine) goOffline('browser');
+    else banner('net', 'bad', 'Speech', U().speechUnreachable);
     if (!inTrip && !navigator.onLine) {
       if (!S.saidOffline) { S.saidOffline = true; await say(L().network).catch(() => {}); }
       await waitOnline();
@@ -582,7 +584,7 @@ function pickQuestion(calibrating = false) {
 
 async function runCheckin() {
   S.inCheckin = true;
-  try { await runCheckinInner(); } finally { S.inCheckin = false; }
+  try { await runCheckinInner(); } finally { S.inCheckin = false; if (!S.trip?.alarm) S.heldStop = null; }
 }
 async function runCheckinInner() {
   const tr = S.trip;
@@ -593,6 +595,7 @@ async function runCheckinInner() {
   const levelBefore = tr.level;
   const km = kmTravelled(Date.now() - tr.startedAt, t);
   const stop = nextStop(route(), km);
+  S.heldStop = stop; // the sign holds this exact stop and km while the question is open
   const stopName = stop && (stop.name[S.lang] || stop.name.en);
   let question = pickQuestion(calibrating);
   const pre = [];
@@ -631,7 +634,6 @@ async function runCheckinInner() {
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
-  if (!reply && S.offline) { event('checkin-dropped-offline'); tr.lastEnd = Date.now(); persist(); return; } // no network is not "no answer"
   if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
 
   // Timing signals from the mic RMS frames.
@@ -751,9 +753,12 @@ async function raiseAlarm(reason) {
   renderEsc();
   showAlarm(true);
   // Spoken for every alarm: "अब रुकना है। अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ, बीस मिनट सो लो।"
-  const stop = nextStop(route(), kmTravelled(Date.now() - tr.startedAt, t));
+  const stop = S.heldStop || nextStop(route(), kmTravelled(Date.now() - tr.startedAt, t));
+  S.heldStop = stop; // held until the alarm ends
+  fillAlarmSign(stop);
   if (!navigator.onLine || S.offline) { S.esc = { state: 'offline' }; renderEsc(); }
-  await say(fill(L().redWarning, { name: name() }) + (stop ? ' ' + fill(L().redDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : ''), { loud: true });
+  const warn = () => fill(L().redWarning, { name: name() }) + (stop ? ' ' + fill(L().redDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : '');
+  await say(warn(), { loud: true, re: warn });
   resumeBeeps({ rampSec: 10 });
   persist();
 }
@@ -769,12 +774,14 @@ async function alarmTick() {
   }
   if (Date.now() >= a.nagAt) {
     V.stopAlarm();
-    await say(`${name()} ${hon()}! ${U().sayOk}`, { loud: true }).catch((e) => { if (e !== STOP) throw e; });
+    await say(`${name()} ${hon()}! ${U().sayOk}`, { loud: true, re: () => `${name()} ${hon()}! ${U().sayOk}` }).catch((e) => { if (e !== STOP) throw e; });
     if (tr.alarm?.manual) return cancelAlarm('(tapped)');
     resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     a.nagAt = Date.now() + 12000;
   }
-  const r = await hear({ maxWaitMs: 2500, silenceMs: 1200 });
+  // listen continuously until the next scheduled action (nag or SMS): no gaps for a reply to fall into
+  const until = Math.min(a.nagAt, a.escalated ? Infinity : a.escalateAt) - Date.now();
+  const r = await hear({ maxWaitMs: Math.max(2500, Math.min(12000, until)), silenceMs: 1200 });
   if (tr.alarm?.manual) return cancelAlarm('(tapped मैं ठीक हूँ)');
   if (!tr.alarm || r.status !== 'speech') return;
   // lib/intent.js alarmDecision: "मैं ठीक हूँ" / "ठीक है" / "I'm not sleeping" cancel; a 3+ word reply
@@ -798,7 +805,7 @@ async function alarmTick() {
   if (d === 'not-ok') {
     event('alarm-reply', { heard: r.transcript, kept: true });
     V.stopAlarm();
-    await say(fill(L().redWarning, { name: name() }), { loud: true }); // beeps ducked while speaking
+    await say(fill(L().redWarning, { name: name() }), { loud: true, re: () => fill(L().redWarning, { name: name() }) }); // beeps ducked while speaking
     if (tr.alarm?.manual) return cancelAlarm('(tapped)');
     resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     a.nagAt = Date.now() + 12000;
@@ -810,13 +817,14 @@ async function cancelAlarm(heard) {
   const a = tr.alarm;
   V.stopAlarm();
   tr.alarm = null;
+  S.heldStop = null;
   showAlarm(false);
   S.esc = null;
   renderEsc();
   hideScore();
   refreshLevel();
   event('alarm-cancelled', { afterMs: Date.now() - a.since, heard });
-  await say(L().alarmCancelled);
+  await say(L().alarmCancelled, { re: () => L().alarmCancelled });
   tr.forceAt = Date.now() + 1000; // a fresh measured check-in right away
   persist();
 }
@@ -830,8 +838,8 @@ function clampRoute(s, max = 60) {
 }
 async function escalate(reason, alertId) {
   const tr = S.trip;
-  S.esc = { state: 'sending' };
-  renderEsc();
+  // demo without DEMO_CONTACT: no "Sending…" step, the preview card comes straight away
+  if (!(S.profile.demoPreset && !S.demoContact)) { S.esc = { state: 'sending' }; renderEsc(); }
   const body = {
     alertId, tripId: tr.id, name: name(), contact: S.profile.contact, reason, demo: Boolean(S.profile.demoPreset),
     route: clampRoute(S.profile.routeEn || ''), km: Math.round(kmTravelled(Date.now() - tr.startedAt, T())), time: Date.now(),
@@ -853,16 +861,24 @@ async function escalate(reason, alertId) {
 function renderEsc() {
   const u = U();
   const demo = Boolean(S.profile?.demoPreset); // the preset number is nobody's: never show or link it
-  const v = smsView(S.esc, demo ? null : S.profile?.contact, { strings: u.sms });
+  const v = smsView(S.esc, demo ? null : S.profile?.contact, { strings: u.sms, name: name() });
   const box = $('alarmContact');
   if (!v) { box.hidden = true; banner('sms'); return; }
   box.hidden = false;
-  $('alarmSmsStatus').textContent = `${v.title}${/[.…:]$/.test(v.title) ? '' : '.'} ${v.detail}`;
+  const st = $('alarmSmsStatus');
+  if (v.preview) {
+    // demo: an honest preview of the exact SMS his contact would get (phone-style card)
+    const h = document.createElement('span'); h.className = 'sms-preview-title'; h.textContent = v.title;
+    const card = document.createElement('span'); card.className = 'sms-preview'; card.textContent = v.detail;
+    st.replaceChildren(h, card);
+  } else st.textContent = `${v.title}${/[.…:]$/.test(v.title) ? '' : '.'} ${v.detail}`;
+  st.classList.toggle('has-preview', Boolean(v.preview));
   const links = contactLinks(S.profile?.contact, S.esc?.text);
   for (const [id, href, label] of [['telLink', links?.tel, u.sms.call], ['smsLink', links?.sms, u.sms.text]]) {
     const a = $(id);
     a.hidden = !(v.links && href && !demo);
-    if (href) { a.href = href; a.textContent = `${label} ${maskPhone(S.profile.contact)}`; }
+    if (href && !demo) { a.href = href; a.textContent = `${label} ${maskPhone(S.profile.contact)}`; }
+    else { a.removeAttribute('href'); a.textContent = label; } // the demo preset number never reaches the DOM
   }
   banner('sms', v.tone === 'ok' ? 'info' : v.tone, 'SMS', v.tone === 'bad' ? `${v.title}: ${v.detail}` : v.title);
 }
@@ -928,8 +944,9 @@ function setScenery(v) {
   store.set('jr.scenery', S.scenery);
   scene?.setSetting(S.scenery);
   $('sceneryBtn').dataset.mode = S.scenery;
-  $('sceneryBtn').title = `Scenery: ${S.scenery}`;
-  $('sceneryBtn').setAttribute('aria-label', `Scenery: ${S.scenery}`);
+  const lbl = S.data ? U()[`scenery_${S.scenery}`] : `Scenery: ${S.scenery}`;
+  $('sceneryBtn').title = lbl;
+  $('sceneryBtn').setAttribute('aria-label', lbl);
   if (S.data && S.sceneryToastReady) toast(U()[`scenery_${S.scenery}`]);
   S.sceneryToastReady = true;
 }
@@ -1140,7 +1157,7 @@ function renderLog() {
         const td = document.createElement('td');
         td.textContent = c;
         if ([0, 1, 4, 5, 6].includes(i)) td.className = 'num';
-        if (i === 7) { const s = document.createElement('span'); s.className = `lv ${e.levelAfter}`; s.textContent = e.levelAfter === 'steady' ? 'no change' : e.levelAfter; td.append(s); }
+        if (i === 7) { const s = document.createElement('span'); s.className = `lv ${e.levelAfter}`; s.textContent = (U().levelShort || {})[e.levelAfter] || e.levelAfter; td.append(s); }
         if (i === 3 && !e.missed) td.title = e.breakdown;
         row.append(td);
       });
@@ -1196,7 +1213,7 @@ const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return `${M
 
 function renderClock(ms) {
   const sec = Math.floor(ms / 1000);
-  const txt = `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  const txt = sec < 3600 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
   const el = $('tripClock');
   if (el.dataset.v === txt) return;
   el.dataset.v = txt;
@@ -1204,6 +1221,24 @@ function renderClock(ms) {
   el.innerHTML = [...txt].map((c) => (c === ':' ? '<span class="sep">:</span>' : `<span class="d">${c}</span>`)).join('');
 }
 
+function fillAlarmSign(stop) {
+  const box = $('alarmSign');
+  box.hidden = !stop;
+  if (!stop) return;
+  const r = route();
+  $('alarmRoad').textContent = (r?.id.match(/^nh(\d+)/i) || [, ''])[1] ? `NH ${r.id.match(/^nh(\d+)/i)[1]}` : 'NH';
+  $('alarmSignLabel').textContent = U().nextStop;
+  $('alarmSignName').textContent = stop.name[S.lang] || stop.name.en;
+  $('alarmSignKm').textContent = `${stop.distanceKm} km`;
+}
+// desktop: a stop name stays on one line, shrinking a little if it must
+function fitSignName() {
+  const el = $('signName');
+  el.style.fontSize = '';
+  if (!matchMedia('(min-width: 1100px)').matches) return;
+  let px = parseFloat(getComputedStyle(el).fontSize);
+  while (el.scrollWidth > el.clientWidth + 1 && px > 20) { px -= 2; el.style.fontSize = `${px}px`; }
+}
 function renderLogHeaders() {
   const cols = U().logCols;
   if (cols) document.querySelectorAll('#log thead th').forEach((th, i) => { if (cols[i]) th.textContent = cols[i]; });
@@ -1212,7 +1247,7 @@ function renderLogHeaders() {
 function renderSign(tr) {
   const r = route();
   const km = kmTravelled(Date.now() - tr.startedAt, T());
-  const stop = S.phase === 'trip' ? nextStop(r, km) : null;
+  const stop = S.phase === 'trip' ? (S.heldStop || nextStop(r, km)) : null;
   const sign = $('nextSign');
   sign.hidden = !stop;
   $('routeCard').hidden = !stop;
@@ -1248,12 +1283,12 @@ function fillSign(stop, nm, r) {
   $('signLabel').textContent = U().nextStop;
   $('signName').textContent = nm;
   $('signName').lang = S.lang;
+  fitSignName();
   // the same rounded km the voice says (nextStop().distanceKm); frozen while a question or the alarm is live
   const txt = `${stop.distanceKm} km`;
   const kmEl = $('signKm');
-  const frozen = (S.inCheckin || S.trip?.alarm) && kmEl.textContent && kmEl.dataset.stop === nm;
   kmEl.dataset.stop = nm;
-  if (!frozen && kmEl.textContent !== txt && (!T().demo || !S.kmAt || Date.now() - S.kmAt > 2000)) {
+  if (kmEl.textContent !== txt) { // same formula and timing as the route list; held while a question/alarm is open
     S.kmAt = Date.now();
     kmEl.textContent = txt;
     kmEl.classList.remove('tick'); void kmEl.offsetWidth; kmEl.classList.add('tick');
@@ -1282,7 +1317,7 @@ function renderTick() {
   }
   const live = !tr.pausedUntil && S.phase === 'trip' && (S.inCheckin || (tr.calibDone >= 2 && remaining <= 1000)); // never "0:00"
   $('nextLabel').textContent = label;
-  $('nextCountdown').textContent = live ? U().now : remaining > 0 && !(tr.calibDone < 2 && !tr.pausedUntil) ? mmss(remaining) : '';
+  $('nextCountdown').textContent = !navigator.onLine && !S.inCheckin && !tr.pausedUntil ? U().offlinePaused : live ? U().now : remaining > 0 && !(tr.calibDone < 2 && !tr.pausedUntil) ? mmss(remaining) : '';
   if (live) remaining = 0;
   if (tr.pausedUntil && S.voiceState !== 'speaking' && S.voiceState !== 'listening' && remaining > 0) $('caption').textContent = fill(U().breakCaption, { t: mmss(remaining) });
   $('nextRow').classList.toggle('paused', Boolean(tr.pausedUntil));
@@ -1341,19 +1376,23 @@ function goOffline(why) {
   if (!S.offline) { S.offline = true; S.offlineSince = Date.now(); event('offline', { why }); }
   banner('net', 'bad', 'Offline', U().offlineBanner);
   if (S.trip?.alarm && (!S.esc || S.esc.state === 'sending')) { S.esc = { state: 'offline' }; renderEsc(); }
-  if (S.trip && !S.trip.alarm && !S.saidOfflineTrip) { S.saidOfflineTrip = true; V.cancelSpeech(); say(L().offlinePause).catch(() => {}); }
+  // the "I'll hold the questions" line is only said when no question is open (an open question finishes its ladder)
+  if (S.trip && !S.trip.alarm && !S.inCheckin && !S.saidOfflineTrip) { S.saidOfflineTrip = true; V.cancelSpeech(); say(L().offlinePause).catch(() => {}); }
 }
 function goOnline() {
   if (!S.offline) return banner('net');
   S.offline = false; S.saidOfflineTrip = false; S.onlineAt = Date.now() + 4000;
   banner('net');
   if (S.trip) event('online');
-  if (S.esc?.state === 'offline') { S.esc = null; renderEsc(); }
+  // an SMS that came due while offline goes now (same alert id: the server never double-sends)
+  const a = S.trip?.alarm;
+  if (a && a.escalated && S.esc?.state === 'offline') escalate(a.reason, a.alertId);
+  else if (a && !a.escalated && S.esc?.state === 'offline') { S.esc = null; renderEsc(); }
 }
-// a recogniser network error with the browser still online is re-tried after 20 s
 function offlineHold(now) {
-  if (S.offline && navigator.onLine && now - S.offlineSince > 20000) goOnline();
-  return S.offline || (S.onlineAt && now < S.onlineAt);
+  if (S.offline && navigator.onLine) goOnline(); // missed 'online' event
+  if (!S.inCheckin && !S.trip?.alarm && !navigator.onLine && !S.offline) goOffline('browser');
+  return !navigator.onLine || Boolean(S.onlineAt && now < S.onlineAt);
 }
 window.addEventListener('offline', () => goOffline('browser'));
 window.addEventListener('online', goOnline);
@@ -1529,8 +1568,8 @@ async function boot() {
     showScreen('screenError');
     return;
   }
-  fetch('/api/config').then((r) => r.json()).then((c) => { S.sms = c.sms === 'twilio' ? 'Twilio configured' : 'key not set'; renderProfileMeta(); }).catch(() => {});
-  setDemo(S.demo);
+  fetch('/api/config').then((r) => r.json()).then((c) => { S.sms = c.sms === 'twilio' ? 'Twilio configured' : 'key not set'; S.demoContact = Boolean(c.demoContact); renderProfileMeta(); }).catch(() => {});
+  setDemo(S.demo, { persist: false }); // ?demo=1 is for this visit only; only the log toggle remembers
   const sup = V.support();
   if (!sup.recognition) return showFatal('unsupported');
   if (!sup.secure) return showFatal('insecure');
