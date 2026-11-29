@@ -98,11 +98,13 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
     // soft shoulder edges: fade in from the vanishing point, never a hard stray line
     ctx.strokeStyle = edgeFill; ctx.lineWidth = 2;
     for (const side of [-1.75, 1.75]) { const [xa, ya] = proj(side, ZFAR), [xb, yb] = proj(side, 1); ctx.beginPath(); ctx.moveTo(xa, ya); ctx.lineTo(xb, yb); ctx.stroke(); }
-    // lane dashes (length 1.2, gap 1.8)
+    // lane dashes (length 1.2, gap 1.8) on two lane dividers; none behind the centre text column / orb
     ctx.fillStyle = '#C9C2B4';
-    for (let z0 = 3 - (dist % 3) + 0.2; z0 < 40; z0 += 3) {
+    const vxNow = W * 0.5 + Math.sin(t * 0.05) * W * 0.01;
+    for (const lx of [-0.62, 0.62]) for (let z0 = 3 - (dist % 3) + 0.2; z0 < 40; z0 += 3) {
       const z1 = z0 + 1.2;
-      const [ax, ay, s] = proj(-0.03, z0), [bx] = proj(0.03, z0), [cx, cy] = proj(0.03, z1), [dx] = proj(-0.03, z1);
+      const [ax, ay, s] = proj(lx - 0.03, z0), [bx] = proj(lx + 0.03, z0), [cx, cy] = proj(lx + 0.03, z1), [dx] = proj(lx - 0.03, z1);
+      if (Math.abs((ax + bx) / 2 - vxNow) < W * 0.08 && ay > H * HORIZON + 20) continue;
       // fade the nearest dashes so none draws through the orb at the bottom
       const near = ay > H * 0.8 ? Math.max(0, 1 - (ay - H * 0.8) / (H * 0.2)) : 1;
       ctx.globalAlpha = Math.min(0.42, 0.08 + 0.3 * s * 8) * near;
@@ -154,9 +156,17 @@ export function createScene(canvas, { reducedMotion = false } = {}) {
     }
   }
 
+  let lastRaf = 0, slowRafSince = 0;
+  const rafDeltas = [];
   function frame(now, once = false) {
     if (!once) {
       raf = requestAnimationFrame(frame);
+      // whole-frame budget: if the page's own frames run slower than 45 ms for 1 s, drop detail and go to 24 fps
+      if (lastRaf) { rafDeltas.push(now - lastRaf); if (rafDeltas.length > 30) rafDeltas.shift(); }
+      lastRaf = now;
+      const avgRaf = rafDeltas.length ? rafDeltas.reduce((a, b) => a + b, 0) / rafDeltas.length : 0;
+      if (!degraded && avgRaf > 45) { if (!slowRafSince) slowRafSince = now; else if (now - slowRafSince > 1000) { degraded = true; stats.degraded = true; interval = 41; seed(); } }
+      else if (avgRaf <= 45) slowRafSince = 0;
       if (now - last < interval) return;
     }
     const dt = Math.min(1 / 15, (now - last) / 1000 || 0);

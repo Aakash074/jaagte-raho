@@ -461,8 +461,9 @@ main { flex: 1; display: flex; }
 }
 
 .caption.ready-cue { font-family: var(--font-display); font-size: 32px; color: var(--lvl-warn); }
-#startNote { color: var(--text-2); text-shadow: 0 1px 6px rgba(7,9,12,.9), 0 0 2px rgba(7,9,12,.9); }
-.hero-en, .hero-sub { text-shadow: 0 1px 8px rgba(7,9,12,.85); }
+#startNote { color: var(--text-2); }
+:root:not([data-theme="day"]) #startNote { text-shadow: 0 1px 6px rgba(7,9,12,.9), 0 0 2px rgba(7,9,12,.9); }
+:root:not([data-theme="day"]) .hero-en, :root:not([data-theme="day"]) .hero-sub { text-shadow: 0 1px 8px rgba(7,9,12,.85); }
 @media (max-height: 700px) {
   .dial { width: min(200px, 31vh); margin-top: 0; }
   .next { display: none; }
@@ -546,3 +547,46 @@ main { flex: 1; display: flex; }
   .screen-start .hero-en { font-size: 14px; }
   .screen-start .lang-pick button { min-height: 52px; }
 }
+
+/* r4 design */
+.sr-only { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.details summary { min-height: 44px; }
+.check-reason { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 420px) { .caption { -webkit-line-clamp: 3; } }
+.odo .odo-text { font-size: 20px; line-height: 1.3; white-space: normal; text-align: center; max-width: 9em; }
+.next.paused .next-label { visibility: visible; }
+@media (max-height: 700px) { .next.paused { display: grid; } .nh-sign { padding-top: 6px; } .nh-name { line-height: 1.4; } }
+.nh-name { line-height: 1.3; }
+:root[data-theme="dim"] { --text-3: #8F8B82; --lvl-alarm: #D85A50; --lvl-alarm-text: #E86A5E; }
+:root[data-theme="dim"] .nh-note { opacity: 1; }
+/* alarm: the ring lives in the mic area and never crosses the headline or buttons; the SMS box keeps its space */
+.alarm > .alarm-ring { display: none; }
+.alarm-mic { width: 96px; height: 96px; position: relative; }
+.alarm-mic::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 3px solid rgba(232,86,74,.8); animation: ring-mic var(--alarm-period, 1s) ease-out infinite; }
+@keyframes ring-mic { from { transform: scale(0.75); opacity: .85; } to { transform: scale(1.12); opacity: 0; } }
+.alarm-contact[hidden] { display: flex !important; visibility: hidden; }
+.alarm-contact { min-height: 120px; }
+@media (max-height: 700px) { .alarm-mic { width: 64px; height: 64px; } .alarm-contact { min-height: 104px; } }
+@media (prefers-reduced-motion: reduce) { .alarm-mic::after { animation: none; opacity: .6; } }
+/* P0: landscape phone live screen */
+@media (orientation: landscape) and (max-height: 500px) {
+  :root { --t-score: 38px; }
+  .screen-live { padding: var(--s2) var(--s4) 0; }
+  .screen-live .col-left { display: none; }
+  .screen-live .col-main { display: grid; max-width: none; grid-template-columns: min(56vh, 230px) minmax(0, 1fr) auto; grid-auto-rows: min-content;
+    column-gap: var(--s4); row-gap: 6px; align-items: start; text-align: left; }
+  .screen-live .dial { grid-column: 1; grid-row: 1 / span 6; width: min(56vh, 230px); margin: 0; }
+  .screen-live .col-main > :not(.dial):not(.orb-zone) { grid-column: 2; justify-self: stretch; max-width: none; text-align: left; }
+  .screen-live .level-line { justify-content: flex-start; }
+  .screen-live .orb-zone { grid-column: 3; grid-row: 1 / span 6; position: static; background: none; align-self: center; padding: 0; margin: 0; }
+  .screen-live .orb-btn, .screen-live .orb-canvas { width: 88px; height: 88px; }
+  .screen-live .caption { font-size: 17px; -webkit-line-clamp: 2; }
+  .screen-live .next { display: grid; max-width: none; }
+  .screen-live .check-row { max-width: none; }
+  .odo-wrap { top: 52%; }
+  .dial-word { font-size: 11px; }
+}
+.odo[data-mode="text"] { height: auto; display: block; text-align: center; }
+.odo[data-mode="text"] .odo-text { display: block; margin: 0 auto; max-width: 8.5em; }
+/* the sticky orb is for phones only; on tablets/laptops it sits after the text and never covers the question */
+@media (min-width: 701px) { .orb-zone { position: static; background: none; } }

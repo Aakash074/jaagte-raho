@@ -105,7 +105,12 @@ const CHEST = ['seene', 'seena', 'सीने', 'सीना', 'chhati', 'chha
 const ACHE = ['dard', 'दर्द', 'ਦਰਦ', 'வலி', 'வலிக்குது', 'pain'].map(normalize);
 const BREATH = ['saans nahi aa rahi', 'saans nahi aa raha', 'सांस नहीं आ रही', 'साँस नहीं आ रही', "can't breathe", 'cannot breathe', 'ਸਾਹ ਨਹੀਂ ਆ ਰਿਹਾ', 'ਸਾਹ ਨਹੀਂ', 'மூச்சு விட முடியல', 'மூச்சு திணறுது'];
 const BODY = ['kamar', 'कमर', 'sir', 'सिर', 'pet', 'पेट', 'back', 'head', 'stomach', 'ਸਿਰ', 'ਕਮਰ', 'தலை', 'முதுகு'].map(normalize);
-export const isMedical = (tt) => (tt.some((t) => CHEST.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a)))) || BREATH.some((p) => phraseScore(tt, p) >= 0.9);
+// "no chest pain" / "koi dard nahi" is not a request: a negation outside the breathing phrase blocks it
+export const isMedical = (tt) => {
+  if (BREATH.some((p) => phraseScore(tt, p) >= 0.9)) return true;
+  if (tt.some((t) => NEGATION.has(t))) return false;
+  return tt.some((t) => CHEST.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a)));
+};
 const PAIN = ACHE;
 // About someone else ("my helper is sleeping", "वो सो रहा है", "my son is sleeping") is not about him.
 const THIRD = ['helper', 'हेल्पर', 'ਹੈਲਪਰ', 'ஹெல்பர்', 'he', 'she', 'wo', 'woh', 'वो', 'वह', 'uska', 'उसका', 'baccha', 'बच्चा', 'passenger', 'son', 'daughter',
@@ -401,14 +406,28 @@ export function parseRoute(transcript) {
 }
 
 // Find a bundled route preset whose cities both appear in what he said.
+// The preset in the direction he said it: "Hyderabad to Nagpur" matches NH44 reversed, with the stops
+// re-ordered and their km measured from Hyderabad (total - km), and the label read in that order.
 export function matchRoute(parsed, presets) {
-  const said = tokens(`${parsed.from || ''} ${parsed.to || ''} ${parsed.text || ''}`);
+  const hit = (names, text) => names.some((n) => phraseScore(tokens(text || ''), n, { fuzzySingle: true }) >= 0.75);
+  const said = `${parsed.from || ''} ${parsed.to || ''} ${parsed.text || ''}`;
   for (const r of presets) {
-    const fromHit = r.fromNames.some((n) => phraseScore(said, n, { fuzzySingle: true }) >= 0.75);
-    const toHit = r.toNames.some((n) => phraseScore(said, n, { fuzzySingle: true }) >= 0.75);
-    if (fromHit && toHit) return r;
+    if (!(hit(r.fromNames, said) && hit(r.toNames, said))) continue;
+    const reversed = parsed.from ? hit(r.toNames, parsed.from) && !hit(r.fromNames, parsed.from) : false;
+    return reversed ? orientRoute(r, true) : r;
   }
   return null;
+}
+
+export function orientRoute(r, reversed) {
+  if (!r || !reversed) return r;
+  const flip = (label) => { const m = /^(.*?)\s*→\s*(.*?)(\s*\(.*\))?$/.exec(label); return m ? `${m[2]} → ${m[1]}${m[3] || ''}` : label; };
+  return {
+    ...r, reversed: true,
+    label: Object.fromEntries(Object.entries(r.label).map(([k, v]) => [k, flip(v)])),
+    fromNames: r.toNames, toNames: r.fromNames,
+    stops: [...r.stops].reverse().map((s) => ({ ...s, km: r.km - s.km })),
+  };
 }
 
 export function nextStop(route, km) {

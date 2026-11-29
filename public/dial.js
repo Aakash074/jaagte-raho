@@ -16,6 +16,7 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
   let size = 300, dpr = 1, base = null;
   let x = 0, vel = 0, target = 0, k = 120, raf = 0, last = 0, color = '#8FB0C8', shown = false;
   let labels = ['Take a break', 'Slower', 'No change'];
+  let active = -1; // the zone word that names the current level is bright and bold
   let font = 'system-ui, sans-serif';
   let pal = {};
 
@@ -60,7 +61,8 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     ];
     for (const p of place) {
       const z = ZONES[p.i][2];
-      g.fillStyle = pal[z]; g.globalAlpha = 0.9;
+      g.fillStyle = pal[z]; g.globalAlpha = active < 0 || active === p.i ? 0.95 : 0.5;
+      g.font = `${active === p.i ? 700 : 600} ${fs}px ${font}`;
       g.textAlign = p.align;
       g.fillText(labels[p.i], p.r * Math.cos(p.ang), p.r * Math.sin(p.ang), p.align === 'center' ? size * 0.4 : side);
     }
@@ -91,7 +93,7 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
     for (let i = 0; i < SEGMENTS; i++) {
       const lit = Math.max(0, Math.min(1, (v - i * per) / per));
       if (lit <= 0) break;
-      const segColor = pal[zoneOf((i + 0.5) * per)]; // each segment keeps its own zone colour
+      const segColor = color; // lit segments wear the current level colour: a healthy 100 never shows red
       for (const [grow, a] of [[1.9, 0.10], [1.35, 0.22], [1, 0.95]]) {
         ctx.globalAlpha = a * lit;
         ctx.fillStyle = segColor;
@@ -140,13 +142,14 @@ export function createDial(canvas, { reducedMotion = false } = {}) {
       kick();
     },
     setLabels(words) { labels = words; resize(); },
+    setActiveZone(i) { if (i !== active) { active = i; resize(); } },
     // once per session: sweep up and back, about 1.1 s
     wake() {
       if (reducedMotion) return;
       try { if (sessionStorage.getItem('jr.wake')) return; sessionStorage.setItem('jr.wake', '1'); } catch { /* fine */ }
       const keep = { target, shown };
       shown = true; color = pal.ok; target = 100; k = 120; kick();
-      setTimeout(() => { target = keep.target; shown = keep.shown; kick(); }, 550);
+      setTimeout(() => { target = keep.target; shown = keep.shown; k = 200; kick(); setTimeout(() => { k = 120; }, 600); }, 420); // back within ~1.1 s
     },
     refreshTheme() { resize(); },
     setReducedMotion(r) { reducedMotion = r; },

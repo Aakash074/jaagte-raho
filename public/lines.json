@@ -835,7 +835,9 @@
     "callDirect": "No SMS was sent. Call:"
    },
    "redTwice": "Slow twice in a row — stop",
-   "sampleReading": "sample"
+   "sampleReading": "sample",
+   "backIn": "Back in",
+   "minLeft": "{n} min left"
   },
   "hi": {
    "start": "शुरू करो",
@@ -919,7 +921,9 @@
     "callDirect": "SMS नहीं गया। फ़ोन करें:"
    },
    "redTwice": "दो बार लगातार धीमे — रुको",
-   "sampleReading": "नमूना"
+   "sampleReading": "नमूना",
+   "backIn": "वापसी",
+   "minLeft": "{n} मिनट बाकी"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1003,7 +1007,9 @@
     "callDirect": "SMS ਨਹੀਂ ਗਿਆ। ਫ਼ੋਨ ਕਰੋ:"
    },
    "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
-   "sampleReading": "ਨਮੂਨਾ"
+   "sampleReading": "ਨਮੂਨਾ",
+   "backIn": "ਵਾਪਸੀ",
+   "minLeft": "{n} ਮਿੰਟ ਬਾਕੀ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1087,7 +1093,9 @@
     "callDirect": "SMS போகல. போன் பண்ணுங்க:"
    },
    "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
-   "sampleReading": "மாதிரி"
+   "sampleReading": "மாதிரி",
+   "backIn": "திரும்ப",
+   "minLeft": "இன்னும் {n} நிமிஷம்"
   }
  },
  "questions": {

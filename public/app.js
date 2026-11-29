@@ -9,7 +9,7 @@ import { createDial } from './dial.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
-import { matchIntent, alarmDecision, parseYesNo, parseConfirm, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
+import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -45,6 +45,7 @@ const name = () => S.profile?.name || '';
 // ---------------------------------------------------------------- UI primitives
 function showScreen(id) {
   for (const s of ['screenStart', 'screenError', 'screenLive']) $(s).hidden = s !== id;
+  scrollTo(0, 0);
 }
 function setCaption(text) {
   const el = $('caption');
@@ -78,6 +79,10 @@ function setLevel(level) {
   const shown = level === 'calibrating' || level === 'paused' ? 'setup' : level;
   if (g.dataset.level !== shown) { g.dataset.level = shown; S.dialColor = levelColor(shown); orb?.setTint(shown === 'amber' || shown === 'red' ? 'warn' : 'ok'); }
   $('levelWord').textContent = level === 'red' && S.trip?.redTwice ? U().redTwice : U()[level] || '';
+  // steady and amber are already named by the bright zone word on the dial: keep the level word for screen readers only
+  $('levelWord').classList.toggle('sr-only', level === 'steady' || level === 'amber');
+  dial?.setActiveZone(level === 'red' ? 0 : level === 'amber' ? 1 : level === 'steady' ? 2 : -1);
+  if (level === 'paused') $('levelWord').textContent = '';
   $('dialWord').textContent = U().alertLabel;
   document.querySelector('meta[name="theme-color"]').content = level === 'red' ? '#1A0705' : '#0B0F14';
 }
@@ -210,7 +215,8 @@ async function hear({ quiet = false, ...opts } = {}) {
   }
   if (S.trip && backoff === 0) event('listening-error', { error: r.error });
   backoff = Math.min(4000, backoff ? backoff * 2 : 1000);
-  await sleep(backoff);
+  // never sleep past the caller's deadline: errors must not delay the alarm or the SMS
+  await sleep(opts.deadline ? Math.max(0, Math.min(backoff, opts.deadline - performance.now())) : backoff);
   if (S.stopped) throw STOP;
   return r;
 }
@@ -220,14 +226,19 @@ async function hearUntil(deadline, opts = {}) {
   for (;;) {
     const left = deadline - performance.now();
     if (left < 300) return { status: 'silence', transcript: '' };
-    const r = await hear({ maxWaitMs: left, ...opts });
+    const r = await hear({ maxWaitMs: left, deadline, ...opts });
     if (r.status !== 'error') return r;
   }
 }
 
+// Every yes/no has a ~20 s deadline, so failing recognition can never freeze the flow.
+const CONFIRM_DEADLINE_MS = 20_000;
 async function askYesNo() {
+  const end = performance.now() + CONFIRM_DEADLINE_MS;
   for (let i = 0; i < 2; i++) {
-    const r = await hear({ maxWaitMs: 7000 });
+    const left = end - performance.now();
+    if (left < 500) return null;
+    const r = await hear({ maxWaitMs: Math.min(7000, left), deadline: end });
     if (r.status === 'error') { i--; continue; }
     if (r.status === 'speech') {
       const yn = parseYesNo(r.transcript, S.data.yes, S.data.no);
@@ -241,8 +252,11 @@ async function askYesNo() {
 // Action confirm (send SMS, start a break, consent): yes only for an explicit yes/send, any negation is no,
 // anything else is asked once more and then returns null (callers treat it as no; consent waits).
 async function askConfirm() {
+  const end = performance.now() + CONFIRM_DEADLINE_MS; // timeout counts as no and the trip resumes
   for (let i = 0; i < 2; i++) {
-    const r = await hear({ maxWaitMs: 7000 });
+    const left = end - performance.now();
+    if (left < 500) return null;
+    const r = await hear({ maxWaitMs: Math.min(7000, left), deadline: end });
     if (r.status === 'error') { i--; continue; }
     if (r.status === 'speech') {
       const c = parseConfirm(r.transcript);
@@ -337,10 +351,10 @@ async function runSetup() {
       const p = parseRoute(t);
       const m = matchRoute(p, S.stops.routes);
       const label = m ? m.label[S.lang] : p.text;
-      return { ok: p.ok, value: { id: m?.id || null, label, en: m ? m.label.en : p.text }, show: label, read: label.replace(/\s*\(.*\)/, '').replace(/\s*→\s*/, S.lang === 'en' ? ' to ' : ', ') };
+      return { ok: p.ok, value: { id: m?.id || null, reversed: Boolean(m?.reversed), label, en: m ? m.label.en : p.text }, show: label, read: label.replace(/\s*\(.*\)/, '').replace(/\s*→\s*/, S.lang === 'en' ? ' to ' : ', ') };
     },
   });
-  S.profile = { name: driverName, contact, lang: S.lang, routeId: route.id, routeLabel: route.label, routeEn: route.en, consentAt };
+  S.profile = { name: driverName, contact, lang: S.lang, routeId: route.id, routeReversed: route.reversed, routeLabel: route.label, routeEn: route.en, consentAt };
   store.set('jr.profile', S.profile);
   store.del('jr.draft');
   return waitForStart();
@@ -383,7 +397,14 @@ async function waitForStart({ quick = false } = {}) {
 }
 
 // ---------------------------------------------------------------- trip
-const route = () => S.stops?.routes.find((r) => r.id === S.profile?.routeId) || null;
+let routeCache = null;
+const route = () => {
+  const base = S.stops?.routes.find((r) => r.id === S.profile?.routeId) || null;
+  if (!base) return null;
+  const key = `${base.id}:${Boolean(S.profile.routeReversed)}`;
+  if (routeCache?.key !== key) routeCache = { key, r: orientRoute(base, S.profile.routeReversed) };
+  return routeCache.r;
+};
 const persist = () => { if (S.trip) store.set('jr.trip', { trip: S.trip, profile: S.profile }); };
 
 function event(type, data = {}) {
@@ -447,6 +468,7 @@ async function driveLoop() {
     if (tr.pausedUntil) {
       if (now < tr.pausedUntil) { await idle(Math.min(tr.pausedUntil - now, 8000)); continue; }
       tr.pausedUntil = 0; tr.lastBreakAt = now; tr.forceAt = now + 1500;
+      { const last = [...tr.log].reverse().find((e) => e.kind !== 'calibration' || e.missed); if (last) setDial(last.score); else setDial(null, '---'); }
       event('break-end');
       await say(L().breakOver);
       continue;
@@ -467,7 +489,7 @@ async function driveLoop() {
 // Between questions the mic listens only for commands; other speech (radio, passenger) is ignored.
 async function idle(ms) {
   if (ms < 700) return sleep(Math.max(ms, 50));
-  setCaption(S.trip.pausedUntil ? U().paused : '');
+  setCaption(''); // the break is named once, on the dial
   const r = await hear({ maxWaitMs: ms, quiet: true });
   if (r.status === 'speech') await handleCommand(r.transcript, ['break', 'help', 'ok']);
 }
@@ -636,6 +658,7 @@ async function onMiss({ question, askedAt, calibrating, levelBefore }) {
   const tr = S.trip;
   const lv = applyMiss(tr);
   tr.level = lv.level; tr.midStreak = 0;
+  tr.redTwice = false;
   const entry = {
     n: tr.log.length + 1, kind: calibrating ? 'calibration' : 'check-in', at: new Date(askedAt).toISOString(),
     question, reasked: true, transcript: '', latencyMs: null, words: 0, wps: 0, score: 0,
@@ -680,7 +703,7 @@ async function alarmTick() {
   if (Date.now() >= a.nagAt) {
     V.stopAlarm();
     await say(`${name()} ${hon()}! ${U().sayOk}`, { loud: true });
-    V.startAlarm({ rampSec: 2 });
+    V.startAlarm({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     a.nagAt = Date.now() + 12000;
   }
   const r = await hear({ maxWaitMs: 2500, silenceMs: 1200 });
@@ -694,8 +717,8 @@ async function alarmTick() {
   if (d === 'not-ok') {
     event('alarm-reply', { heard: r.transcript, kept: true });
     V.stopAlarm();
-    await say(fill(L().redWarning, { name: name() }), { loud: true });
-    V.startAlarm({ rampSec: 2 });
+    await say(fill(L().redWarning, { name: name() }), { loud: true }); // beeps ducked while speaking
+    V.startAlarm({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     a.nagAt = Date.now() + 12000;
   }
 }
@@ -767,6 +790,7 @@ function showAlarm(on) {
     $('alarm').style.setProperty('--alarm-period', '1s');
   }
   orb?.setState(on ? 'alarm' : S.voiceState || 'idle');
+  orb?.setPaused(on); // the orb is hidden under the alarm: no frames spent on it
   syncSceneMode();
 }
 
@@ -817,6 +841,7 @@ function setTheme(t) {
   $('themeBtn').title = `Screen: ${t}`;
   S.dialColor = levelColor($('gauge').dataset.level);
   dial?.refreshTheme();
+  startDial?.refreshTheme();
   S.sceneMode = null; syncSceneMode();
 }
 
@@ -1097,14 +1122,20 @@ function renderTick() {
   syncSceneMode();
   renderSign(tr);
   let label = U().next, remaining = 0, span = 1;
-  if (tr.pausedUntil) { label = U().paused; remaining = tr.pausedUntil - now; span = T().chaiBreak; }
+  if (tr.pausedUntil) {
+    label = U().backIn; remaining = tr.pausedUntil - now; span = T().chaiBreak;
+    // the dial shows the break and the minutes left (never 0/100)
+    const mins = Math.max(1, Math.ceil(remaining / (T().unit)));
+    renderOdo(`${U().paused} · ${fill(U().minLeft, { n: mins })}`);
+  }
   else if (S.phase === 'trip') {
     remaining = dueAt() - now;
     span = tr.calibDone < 2 ? Math.max(T().calibAt[0], 1500) : intervalFor(tr.level, new Date(), T());
     if (tr.calibDone < 2) label = U().calib;
   }
   $('nextLabel').textContent = label;
-  $('nextCountdown').textContent = remaining > 0 ? mmss(remaining) : '—';
+  $('nextCountdown').textContent = remaining > 0 && !(tr.calibDone < 2 && !tr.pausedUntil) ? mmss(remaining) : '';
+  $('nextRow').classList.toggle('paused', Boolean(tr.pausedUntil));
   const k = Math.max(0, Math.min(1, 1 - remaining / span));
   $('laneFill').style.clipPath = `inset(0 ${((1 - k) * 100).toFixed(1)}% 0 0)`;
   $('nextRow').classList.toggle('calib', tr.calibDone < 2 && !tr.pausedUntil);
@@ -1116,6 +1147,8 @@ function renderTick() {
     if (age > 20 && !a.fast) { a.fast = true; $('alarm').style.setProperty('--alarm-period', '0.667s'); V.startAlarm({ rampSec: 1, hz: 1.5 }); }
     if (!a.fast) $('alarm').style.setProperty('--alarm-period', '1s');
     if (now - (S.lastBuzz || 0) > 1000) { S.lastBuzz = now; navigator.vibrate?.([400, 600]); }
+    // the SMS timer runs on the wall clock, independent of listening or confirms
+    if (!a.escalated && now >= a.escalateAt) { a.escalated = true; persist(); escalate(a.reason, a.alertId); }
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
     $('alarmEscalate').classList.toggle('done', a.escalated);
     $('alarmEscHi').textContent = fill(U().escIn, { n: left });
@@ -1163,9 +1196,9 @@ function toggleLog(force) {
   if (open) renderLog();
 }
 
-function setDemo(on) {
+function setDemo(on, { persist = true } = {}) {
   S.demo = on;
-  store.set('jr.demo', on);
+  if (persist) store.set('jr.demo', on);
   $('demoBadge').hidden = !on;
   $('demoToggle').checked = on;
   renderProfileMeta();
@@ -1240,6 +1273,7 @@ function bootStartScreen() {
   $('startBtn').disabled = false;
   S.phase = 'start';
   showScreen('screenStart');
+  S.resume = resumable ? saved : null;
   return resumable ? saved : null;
 }
 
@@ -1328,13 +1362,17 @@ async function boot() {
     banner('net', 'bad', 'Offline', 'No internet. Web Speech recognition needs the network.');
     $('startNote').textContent = 'Setup needs internet: Chrome speech recognition is an online service.';
   }
-  let resume = bootStartScreen();
-  $('startBtn').onclick = () => begin(resume);
+  bootStartScreen();
+  // read the saved trip at tap time (S.resume is refreshed by bootStartScreen, also after End trip)
+  $('startBtn').onclick = () => begin(S.resume);
   $('demoDriverBtn').hidden = false; // the 2-minute demo is always one tap away
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);
   $('langSelect').onchange = (e) => setLang(e.target.value);
-  $('demoDriverBtn').onclick = () => { store.del('jr.trip'); setDemo(true); begin(null, { demoDriver: true }); };
-  $('newTripBtn').onclick = () => { store.del('jr.trip'); resume = bootStartScreen(); };
+  // the demo link turns demo timers on for this session only
+  $('demoDriverBtn').onclick = () => { store.del('jr.trip'); setDemo(true, { persist: false }); begin(null, { demoDriver: true }); };
+  $('newTripBtn').onclick = () => { store.del('jr.trip'); bootStartScreen(); };
+  // a refresh during an alarm resumes the alarm (and its SMS timer) without waiting for a tap
+  if (S.resume?.trip?.alarm) { begin(S.resume); addEventListener('pointerdown', () => V.audioContext(), { once: true }); }
   $('retryBtn').onclick = () => location.reload();
   $('logBtn').onclick = () => toggleLog();
   $('closeLogBtn').onclick = () => toggleLog(false);

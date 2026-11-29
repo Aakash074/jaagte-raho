@@ -31,6 +31,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
   const ctx = canvas.getContext('2d');
   let size = 160, dpr = 1;
   let state = 'idle';
+  let paused = false;
   let tint = 'ok';
   const col = [...COLORS.ok];
   let alpha = 0.5, amp = 0.02, speed = 0.15;
@@ -57,7 +58,8 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
   function frame(now) {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(1 / 20, (now - last) / 1000);
-    if (now - last < 31) return; // ~30 fps
+    if (paused) return;
+    if (now - last < (state === 'idle' ? 66 : 31)) return; // ~30 fps, ~15 fps when idle
     last = now;
     t += dt;
     // mic level: asymmetric smoothing, -60..-15 dB -> 0..1
@@ -109,7 +111,9 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     ctx.beginPath();
     for (let i = 0; i <= 96; i++) {
       const th = (i / 96) * TAU;
-      const r = R * (1 + amp * 4 * noise2(Math.cos(th) * 1.4 + 10, Math.sin(th) * 1.4 + t * speed));
+      // smooth 2-octave noise, deformation capped at 0.06 so the outline stays round and convex
+      const n = 0.75 * noise2(Math.cos(th) * 0.9 + 10, Math.sin(th) * 0.9 + t * speed) + 0.25 * noise2(Math.cos(th) * 1.8 + 30, Math.sin(th) * 1.8 + t * speed * 1.3);
+      const r = R * (1 + Math.min(0.06, amp * 1.5) * 2 * n);
       const x = cx + r * Math.cos(th), y = cy + r * Math.sin(th);
       i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
     }
@@ -162,6 +166,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
 
   return {
     setState(s) { if (STATE[s]) state = s; },
+    setPaused(p) { paused = p; },
     setTint(level) { tint = level === 'warn' ? 'warn' : 'ok'; },
     kick() { envKick = Math.min(0.5, envKick + 0.3); },
     press() { catchA = 0.6; navigator.vibrate?.(8); },
