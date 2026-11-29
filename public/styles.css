@@ -527,3 +527,10 @@ main { flex: 1; display: flex; }
 @media (max-height: 700px) {
   .dial-mini { width: min(140px, 21vh); }
 }
+
+/* start hero: sample reading in the meter centre; the sign sits clear of the bezel */
+.start-readout { top: 46%; animation: fade-in var(--d-base) var(--ease-out); }
+.start-readout .odo { font-size: calc(var(--t-score) * 0.85); }
+.start-sample { font-size: 12px; color: var(--text-3); border: 1px solid var(--hairline); border-radius: 4px; padding: 0 6px; margin-top: 2px; }
+.start-hero { gap: var(--s4); }
+.start-hero .nh-mini { margin-top: var(--s2); } /* 16 px gap + 8 px, minus the 7 px bezel ring = ~17 px clear */

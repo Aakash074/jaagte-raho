@@ -50,7 +50,13 @@
   <!-- Start / resume / error states: one primary action each -->
   <section id="screenStart" class="screen screen-start" hidden>
     <div class="start-hero" aria-hidden="true">
-      <div class="dial dial-mini" data-level="steady"><canvas id="startDial" class="dial-canvas"></canvas></div>
+      <div class="dial dial-mini" data-level="steady"><canvas id="startDial" class="dial-canvas"></canvas>
+        <div id="startReadout" class="odo-wrap start-readout" hidden>
+          <span class="odo-row"><span class="odo start-num">86</span><span class="odo-unit">/100</span></span>
+          <span id="startWord" class="dial-word">Alertness</span>
+          <small id="startSample" class="start-sample">sample</small>
+        </div>
+      </div>
       <div class="nh-sign nh-mini">
         <p class="nh-top"><span class="nh-road">NH 44</span><span>▸</span><span id="previewLabel" class="nh-label">Next stop</span></p>
         <p class="nh-main"><span id="previewName" class="nh-name">Apna Dhaba</span><span class="nh-km">12 km</span></p>

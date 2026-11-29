@@ -811,7 +811,8 @@
     "limit": "SMS limit reached — call directly",
     "callDirect": "No SMS was sent. Call:"
    },
-   "redTwice": "Slow twice in a row — stop"
+   "redTwice": "Slow twice in a row — stop",
+   "sampleReading": "sample"
   },
   "hi": {
    "start": "शुरू करो",
@@ -894,7 +895,8 @@
     "limit": "SMS की सीमा पूरी — सीधे फ़ोन करें",
     "callDirect": "SMS नहीं गया। फ़ोन करें:"
    },
-   "redTwice": "दो बार लगातार धीमे — रुको"
+   "redTwice": "दो बार लगातार धीमे — रुको",
+   "sampleReading": "नमूना"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -977,7 +979,8 @@
     "limit": "SMS ਦੀ ਹੱਦ ਪੂਰੀ — ਸਿੱਧਾ ਫ਼ੋਨ ਕਰੋ",
     "callDirect": "SMS ਨਹੀਂ ਗਿਆ। ਫ਼ੋਨ ਕਰੋ:"
    },
-   "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ"
+   "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
+   "sampleReading": "ਨਮੂਨਾ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1060,7 +1063,8 @@
     "limit": "SMS வரம்பு முடிஞ்சது — நேரா போன் பண்ணுங்க",
     "callDirect": "SMS போகல. போன் பண்ணுங்க:"
    },
-   "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க"
+   "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
+   "sampleReading": "மாதிரி"
   }
  },
  "questions": {

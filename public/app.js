@@ -1189,6 +1189,8 @@ function applyTexts() {
   $('heroSub').textContent = u.heroSub;
   $('previewLabel').textContent = u.nextStop;
   $('previewNote').textContent = u.sampleStop;
+  $('startWord').textContent = u.alertLabel; $('startWord').lang = S.lang;
+  $('startSample').textContent = u.sampleReading; $('startSample').lang = S.lang;
   if (S.stops) { const st = S.stops.routes[0].stops[0]; $('previewName').textContent = st.name[S.lang] || st.name.en; $('previewName').lang = S.lang; }
   $('startBtn').textContent = S.resumable ? u.resume : u.start;
   $('newTripBtn').textContent = u.newTrip;
@@ -1350,6 +1352,7 @@ async function boot() {
   startDial.setLabels(['', '', '']);
   startDial.set(100, levelColor('steady'));
   setTimeout(() => startDial.set(86, levelColor('steady')), rm ? 0 : 750);
+  setTimeout(() => { $('startReadout').hidden = false; }, rm ? 0 : 1500); // the sample number shows once the sweep settles
   dial.setLabels([U().zoneBreak, U().zoneSlower, U().zoneNormal]);
   V.onBoundary(() => orb.kick());
   reduceMQ.addEventListener?.('change', (e) => { scene.setReducedMotion(e.matches); orb.setReducedMotion(e.matches); dial.setReducedMotion(e.matches); });
