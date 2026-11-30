@@ -4,7 +4,7 @@ A voice check-in app for solo night truck drivers, in English, Hindi, Punjabi or
 
 ![Jaagte Raho demo](docs/demo.gif)
 
-**Video:** <YouTube link> · **Live (Chrome, SMS off):** [jaagte-raho-mu.vercel.app](https://jaagte-raho-mu.vercel.app) · **Theme:** Livelihoods & small business
+**Video:** [youtu.be/FJQoub2fSII](https://youtu.be/FJQoub2fSII) · **Live (Chrome, SMS off):** [jaagte-raho-mu.vercel.app](https://jaagte-raho-mu.vercel.app) · **Theme:** Livelihoods & small business
 
 **Quickstart (one command):** `docker compose up --build`, then open **http://localhost:3000** in **Google Chrome** and tap **2-minute demo**.
 No keys or `.env` needed. **Status:** prototype; not yet tested with drivers.
