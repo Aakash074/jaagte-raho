@@ -13,6 +13,7 @@ import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, says
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
+import { speechRate } from './lib/speech.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -213,7 +214,7 @@ async function say(text, { loud = false, re = null } = {}) {
   setVoiceState('speaking');
   const voiced = V.hasVoice(code());
   if (!voiced && V.voicesReadyNow()) V.chime(); // no voice (pa/ta on desktop): a chime at the start of the line, not after it
-  const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: loud ? 0.9 : 1 });
+  const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: speechRate(code(), { loud }) });
   if (!r.spoken && V.voicesReadyNow()) {
     banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
     if (voiced) V.chime(); // a voice existed but failed: chime now

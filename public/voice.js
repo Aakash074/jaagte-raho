@@ -2,6 +2,8 @@
 // Only one recognition session is alive at a time, and it is always stopped
 // before the app speaks, so the app never hears itself.
 
+import { pickVoiceFrom, speechRate } from './lib/speech.js';
+
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
 
@@ -22,15 +24,7 @@ export function voicesReady(timeoutMs = 1500) {
   });
 }
 
-export function pickVoice(langCode) {
-  const norm = (l) => String(l || '').replace('_', '-').toLowerCase();
-  const want = norm(langCode);
-  const base = want.split('-')[0];
-  return voices.find((v) => norm(v.lang) === want && /google/i.test(v.name))
-    || voices.find((v) => norm(v.lang) === want)
-    || voices.find((v) => norm(v.lang).startsWith(base + '-'))
-    || null;
-}
+export const pickVoice = (langCode) => pickVoiceFrom(voices, langCode);
 
 export const hasVoice = (langCode) => Boolean(synth && pickVoice(langCode));
 export const voicesReadyNow = () => voices.length > 0;
@@ -43,7 +37,7 @@ export const isSpeaking = () => speaking;
 
 // Resolves when the line has been spoken (or, with no voice for that language,
 // after the time it takes to read it on screen). Returns { spoken, endAt }.
-export async function speak(text, langCode, { volume = 1, rate = 0.95 } = {}) {
+export async function speak(text, langCode, { volume = 1, rate = speechRate(langCode) } = {}) {
   await stopListening();
   const readMs = Math.min(1500 + text.length * 55, 8000);
   const voice = synth && pickVoice(langCode);

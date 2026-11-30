@@ -498,13 +498,13 @@
   "en": {
    "parkedFirst": "Hello bhai! Please do this setup only while the truck is parked.",
    "askName": "What's your name, bhai?",
-   "askContact": "If something goes wrong, who should I message? Give me a family or owner's number, one digit at a time.",
+   "askContact": "If anything goes wrong, who do I message? Tell me a family or owner's number, one digit at a time.",
    "contactTell": "Please tell them a message may come at night.",
    "askRoute": "Where are you driving today, from where to where?",
    "confirm": "{value}. Is that right?",
    "yesNoAgain": "Just say yes or no, bhai.",
    "notUnderstood": "Sorry bhai, I didn't catch that. Say it once more.",
-   "badNumber": "The number didn't come through fully. Say all ten digits slowly, one at a time.",
+   "badNumber": "I didn't get the full number. Say all ten digits, slowly, one at a time.",
    "savedProfile": "{name} bhai, same number and route as last time?",
    "routeKnown": "{route}. I've got some dhabas on this route.",
    "routeUnknown": "Okay, {route}.",
@@ -564,7 +564,7 @@
    "helpDeclined": "Okay, no message. I'm with you.",
    "restOffer": "Sounds like you need rest.",
    "alreadySent": "Message already sent at {time}. Stop the truck, then call them yourself.",
-   "offlinePause": "No internet, bhai. No questions till it comes back, but I'll still tell you when it's chai time. If you need help, stop the truck and call home."
+   "offlinePause": "No internet, bhai. No questions till it's back, but I'll still tell you when it's chai time. If you need help, stop the truck and call home."
   },
   "hi": {
    "askName": "भाई, नाम क्या है आपका?",
@@ -635,7 +635,7 @@
    "helpDeclined": "ठीक है, मैसेज नहीं भेजा। मैं साथ हूँ।",
    "restOffer": "लगता है आराम चाहिए।",
    "alreadySent": "मैसेज {time} बजे भेज दिया है। गाड़ी रोको, फिर खुद फ़ोन कर लो।",
-   "offlinePause": "नेट नहीं चल रहा भाई। नेटवर्क आने तक सवाल रोक रहा हूँ। ब्रेक की याद दिलाता रहूँगा। मदद चाहिए तो गाड़ी रोककर फ़ोन करो।"
+   "offlinePause": "नेट नहीं चल रहा भाई। नेटवर्क आने तक सवाल रोक रहा हूँ, पर ब्रेक की याद दिलाता रहूँगा। मदद चाहिए तो गाड़ी रोककर फ़ोन करो।"
   },
   "pa": {
    "askName": "ਵੀਰੇ, ਨਾਂ ਕੀ ਆ ਤੁਹਾਡਾ?",
@@ -644,7 +644,7 @@
    "confirm": "{value}। ਸਹੀ ਹੈ?",
    "yesNoAgain": "ਬੱਸ ਹਾਂ ਜਾਂ ਨਾ ਕਹਿ ਦਿਓ, ਵੀਰੇ।",
    "notUnderstood": "ਸਮਝ ਨਹੀਂ ਆਈ ਵੀਰੇ, ਇੱਕ ਵਾਰ ਫੇਰ ਬੋਲੋ।",
-   "badNumber": "ਨੰਬਰ ਪੂਰਾ ਨਹੀਂ ਆਇਆ। ਪੂਰੇ ਦਸ ਨੰਬਰ ਹੌਲੀ-ਹੌਲੀ ਇੱਕ-ਇੱਕ ਕਰਕੇ ਬੋਲੋ।",
+   "badNumber": "ਨੰਬਰ ਪੂਰਾ ਨਹੀਂ ਆਇਆ। ਪੂਰੇ ਦਸ ਨੰਬਰ, ਹੌਲੀ-ਹੌਲੀ ਇੱਕ-ਇੱਕ ਕਰਕੇ ਬੋਲੋ।",
    "savedProfile": "{name} ਵੀਰੇ, ਪਿਛਲੀ ਵਾਰ ਵਾਲਾ ਨੰਬਰ ਤੇ ਰੂਟ ਹੀ ਰੱਖਾਂ?",
    "routeKnown": "{route}। ਇਸ ਰੂਟ ਦੇ ਕੁਝ ਢਾਬੇ ਮੇਰੇ ਕੋਲ ਨੇ।",
    "routeUnknown": "ਠੀਕ ਹੈ, {route}।",
@@ -705,7 +705,7 @@
    "helpDeclined": "ਠੀਕ ਆ, ਮੈਸੇਜ ਨਹੀਂ ਭੇਜਿਆ। ਮੈਂ ਨਾਲ ਹਾਂ।",
    "restOffer": "ਲੱਗਦਾ ਆਰਾਮ ਚਾਹੀਦਾ।",
    "alreadySent": "ਮੈਸੇਜ {time} ਵਜੇ ਭੇਜ ਦਿੱਤਾ ਹੈ। ਗੱਡੀ ਰੋਕੋ, ਫਿਰ ਆਪ ਫ਼ੋਨ ਕਰ ਲਓ।",
-   "offlinePause": "ਨੈੱਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ ਵੀਰੇ। ਨੈੱਟਵਰਕ ਆਉਣ ਤੱਕ ਸਵਾਲ ਰੋਕ ਰਿਹਾ ਹਾਂ। ਬ੍ਰੇਕ ਦੀ ਯਾਦ ਦਿਵਾਉਂਦਾ ਰਹਾਂਗਾ। ਮਦਦ ਚਾਹੀਦੀ ਹੋਵੇ ਤਾਂ ਗੱਡੀ ਰੋਕ ਕੇ ਫ਼ੋਨ ਕਰੋ।"
+   "offlinePause": "ਨੈੱਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ ਵੀਰੇ। ਨੈੱਟਵਰਕ ਆਉਣ ਤੱਕ ਸਵਾਲ ਰੋਕ ਰਿਹਾ ਹਾਂ, ਪਰ ਬ੍ਰੇਕ ਦੀ ਯਾਦ ਦਿਵਾਉਂਦਾ ਰਹਾਂਗਾ। ਮਦਦ ਚਾਹੀਦੀ ਹੋਵੇ ਤਾਂ ਗੱਡੀ ਰੋਕ ਕੇ ਫ਼ੋਨ ਕਰੋ।"
   },
   "ta": {
    "askName": "அண்ணா, உங்க பேர் என்ன?",
@@ -775,7 +775,7 @@
    "helpDeclined": "சரி, மெசேஜ் அனுப்பல. நான் கூடவே இருக்கேன்.",
    "restOffer": "ஓய்வு வேணும் போல.",
    "alreadySent": "மெசேஜ் {time}-க்கு அனுப்பியாச்சு. வண்டிய நிறுத்திட்டு, நீங்களே போன் பண்ணுங்க.",
-   "offlinePause": "நெட் இல்ல அண்ணா. சிக்னல் வர்ற வரைக்கும் கேள்வி கேக்க மாட்டேன். டீ பிரேக் நேரம் வந்தா சொல்லுவேன். உதவி வேணும்னா வண்டிய நிறுத்திட்டு போன் பண்ணுங்க."
+   "offlinePause": "நெட் இல்ல அண்ணா. சிக்னல் வர்ற வரைக்கும் கேள்வி கேக்க மாட்டேன், ஆனா டீ பிரேக் நேரம் வந்தா சொல்லுவேன். உதவி வேணும்னா வண்டிய நிறுத்திட்டு போன் பண்ணுங்க."
   }
  },
  "ui": {
