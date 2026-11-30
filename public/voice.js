@@ -65,10 +65,12 @@ export async function speak(text, langCode, { volume = 1, rate = speechRate(lang
     u.onerror = (e) => finish(e.error === 'interrupted' || e.error === 'canceled');
     // Chrome sometimes never fires onend; never let the app hang on it. But while the
     // voice is still audibly speaking (long lines such as consent), keep waiting, so the
-    // mic never opens over the app's own voice. Hard cap: 60 s.
+    // mic never opens over the app's own voice. Cap scales with line length (max 60 s), so a
+    // stuck synth never delays a short check-in much.
     const started = performance.now();
+    const cap = Math.min(60000, Math.max(readMs * 2 + 4000, 8000 + (text.length * 100) / rate));
     const check = () => {
-      if (synth.speaking && performance.now() - started < 60000) { guard = setTimeout(check, 500); return; }
+      if (synth.speaking && performance.now() - started < cap) { guard = setTimeout(check, 500); return; }
       finish(true);
     };
     guard = setTimeout(check, readMs * 2 + 4000);

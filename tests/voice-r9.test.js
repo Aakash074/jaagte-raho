@@ -65,8 +65,9 @@ test('never hears itself: listening stops before speaking, onend guard and read 
   assert.match(speak, /^[^\n]*\n\s*await stopListening\(\);/); // the first thing speak() does
   assert.match(speak, /const readMs = Math\.min\(1500 \+ text\.length \* 55, 8000\);/);
   assert.match(speak, /guard = setTimeout\(check, readMs \* 2 \+ 4000\);/);
-  // the backup timer never ends speak() while the voice is still speaking (consent line is 25-29 s), capped at 60 s
-  assert.match(speak, /if \(synth\.speaking && performance\.now\(\) - started < 60000\) \{ guard = setTimeout\(check, 500\); return; \}/);
+  // the backup timer never ends speak() while the voice is still speaking (consent line is 25-29 s), capped by line length, at most 60 s
+  assert.match(speak, /const cap = Math\.min\(60000, Math\.max\(readMs \* 2 \+ 4000, 8000 \+ \(text\.length \* 100\) \/ rate\)\);/);
+  assert.match(speak, /if \(synth\.speaking && performance\.now\(\) - started < cap\) \{ guard = setTimeout\(check, 500\); return; \}/);
   assert.match(speak, /synth\.cancel\(\);/);
   assert.match(voice, /export function cancelSpeech\(\) \{ if \(synth\) synth\.cancel\(\); pendingRead\?\.\(\); speaking = false; \}/); // barge-in
   // the no-answer ladder is counted from the end of the question, so a faster voice does not move it
