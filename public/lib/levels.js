@@ -5,7 +5,7 @@
 //   Amber:  steady band -> steady; a second mid in a row, or bad -> red.
 //   Red:    steady band -> amber; anything lower stays red.
 //   A missed reply (no answer by the alarm deadline) -> red from any level.
-// During calibration the level does not change (but a miss still goes red: safety first).
+// During calibration the level does not change (but a miss still goes red, always).
 
 export const LEVELS = ['steady', 'amber', 'red'];
 export const RANK = { steady: 0, amber: 1, red: 2 };

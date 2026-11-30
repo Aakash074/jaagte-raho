@@ -158,4 +158,4 @@ tests/               node:test unit tests (npm test)
 
 ## Built during Round 2 (27–30 Nov 2026) with AI coding tools
 
-This repository was written during Round 2 with AI coding assistance (Claude Code), directed and reviewed by the team. It was not adapted from a template. Fonts come from Google Fonts, with system fallbacks.
+This repository was written during Round 2 with AI coding assistance (Claude Code), directed and reviewed by Aakash Kumar. It was not adapted from a template. Fonts come from Google Fonts, with system fallbacks.
