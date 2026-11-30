@@ -54,6 +54,7 @@ export async function speak(text, langCode, { volume = 1, rate = speechRate(lang
     const u = new SpeechSynthesisUtterance(text);
     u.voice = voice; u.lang = voice.lang; u.volume = volume; u.rate = rate;
     let done = false;
+    let guard;
     const finish = (spoken) => {
       if (done) return;
       done = true; speaking = false; clearTimeout(guard);
@@ -62,8 +63,15 @@ export async function speak(text, langCode, { volume = 1, rate = speechRate(lang
     u.onend = () => finish(true);
     u.onboundary = () => boundaryHandlers.forEach((fn) => fn());
     u.onerror = (e) => finish(e.error === 'interrupted' || e.error === 'canceled');
-    // Chrome sometimes never fires onend; never let the app hang on it.
-    const guard = setTimeout(() => finish(true), readMs * 2 + 4000);
+    // Chrome sometimes never fires onend; never let the app hang on it. But while the
+    // voice is still audibly speaking (long lines such as consent), keep waiting, so the
+    // mic never opens over the app's own voice. Hard cap: 60 s.
+    const started = performance.now();
+    const check = () => {
+      if (synth.speaking && performance.now() - started < 60000) { guard = setTimeout(check, 500); return; }
+      finish(true);
+    };
+    guard = setTimeout(check, readMs * 2 + 4000);
     speaking = true;
     synth.speak(u);
   });
