@@ -11,7 +11,7 @@ import { initialState, applyBand, applyMiss, dialTone, stepsDown, levelWordKey }
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
 import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, relativeLoudness, answerShape } from './lib/signals.js';
-import { assessReply, noisePolicy, noiseRobust, decideReply } from './lib/vad.js';
+import { assessReply, noisePolicy, noiseRobust } from './lib/vad.js';
 import { mountNoiseMeter } from './noise-meter.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -759,9 +759,12 @@ async function runCheckinInner() {
   let r2 = null;
   const reasked = !reply;
   if (!reply) {
-    // a loud cab ate his reply twice in a row: the loud, simple yes/no line (lib/vad.js noisePolicy)
+    // the loud, simple yes/no line when a loud cab ate his reply twice in a row (lib/vad.js noisePolicy),
+    // or when the mic heard voice but the recogniser got no words. Voice without words is never an
+    // answer: if the re-ask also gets no words, the ladder goes on to the alarm and the SMS.
     const n1 = V.meterRunning() ? assessReply(V.framesBetween(t0 - 8000, performance.now()), { questionEnd: t0, start: t0, end: performance.now() }) : null;
-    const yesNo = noisePolicy({ snrDb: n1 && (n1.onset != null || r1.status === 'speech') ? n1.snrDb : null, noisyStreak: tr.noisyStreak || 0 }).reask === 'loud-yesno';
+    const yesNo = noisePolicy({ snrDb: n1 && (n1.onset != null || r1.status === 'speech') ? n1.snrDb : null, noisyStreak: tr.noisyStreak || 0 }).reask === 'loud-yesno'
+      || (n1?.onset != null && !wordCount(r1.transcript));
     const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + (yesNo ? L().reaskYesNo : pick(L().reask));
     if (S.ladderQ) S.ladderQ.reaskAt = Date.now();
     await say(simple, { loud: true });
@@ -769,9 +772,6 @@ async function runCheckinInner() {
     if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
-    // no words, but sustained speech-shaped voice in a loud cab: he answered, the noise ate the words
-    const n2 = !reply && V.meterRunning() ? assessReply(V.framesBetween(t0 - 8000, performance.now()), { questionEnd: t0, start: r2.startedAt, end: performance.now() }) : null;
-    if (n2 && decideReply({ words: 0, voiceSeg: n2.seg, snrDb: n2.snrDb }).kind === 'voice-only') reply = { ...r2, status: 'speech', transcript: '', speechAt: n2.seg.start, lastAt: n2.seg.end, voiceOnly: true };
   }
   // finale audit P0-5: speech service unreachable while online: the mic level decides (lib/listen.js deadZoneDecision).
   // Voice in the first listen window = answered (not scored, no miss); no voice or no meter = a miss, so the ladder goes on.
@@ -815,9 +815,9 @@ async function runCheckinInner() {
     loudness: V.meterRunning() ? relativeLoudness(frames, thr, speechStart, reply.lastAt, floor) : null, // x above the cab floor
     confidence: reply.confidence, short: shape.short, onTopic: shape.onTopic, reasked,
     noiseFloor: Math.round(floor * 10000) / 10000,
-    snrDb: nz?.snrDb ?? null, floorDb: nz?.floor?.floorDb ?? null, voiceOnly: Boolean(reply.voiceOnly),
+    snrDb: nz?.snrDb ?? null, floorDb: nz?.floor?.floorDb ?? null,
     typed: reply.source === 'typed', // typed / tapped: counts as answered, never timed
-  }, policy.noisy || Boolean(reply.voiceOnly));
+  }, policy.noisy);
   if (m.typed) { m.latencyMs = null; m.wps = 0; m.peaksPerSec = null; m.pauseRatio = null; m.longestPauseMs = 0; m.loudness = null; }
   // sleepy during the start-of-trip questions: never part of his baseline; offer the break, then start the baseline over
   if (calibrating && saysNotOk(reply.transcript)) {

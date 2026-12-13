@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  VAD, toDb, fromDb, trackFloor, segments, speechOnset, replySnr, assessReply, voiceHeard,
+  VAD, DEAD_ZONE, toDb, fromDb, trackFloor, segments, speechOnset, replySnr, assessReply, voiceHeard, deadZoneEvidence,
   noisePolicy, noiseRobust, decideReply, meterState, meterLine, bandsFromPower, powerFromAnalyserDb, BLACKMAN_SUMSQ_PER_N,
 } from '../public/lib/vad.js';
 import { scoreReply, DEFAULT_BASELINE } from '../public/lib/scoring.js';
@@ -135,15 +135,32 @@ test('assessReply: floor at question end, onset, longest segment, SNR', () => {
   assert.equal(assessReply([], { questionEnd: 0, start: 0, end: 10 }).floor, null);
 });
 
-test('voiceHeard: speech yes; steady noise, bumps and transients no', () => {
-  const speech = fr([cab(3000), [600, -24, -30], cab(1000)]);
+test('voiceHeard (dead-zone evidence): 2+ syllable segments and 600+ ms of voice; noise never', () => {
+  assert.deepEqual({ ...DEAD_ZONE }, { minSegments: 2, minVoiceMs: 600, shapeMarginDb: 0, minTonal: 0.35, maxSteady2: 0.7 });
+  const speech = fr([cab(3000), [360, -24, -30], [150, -40, -30], [360, -22, -30], cab(1000)]);
   assert.equal(voiceHeard(speech), true);
   assert.equal(voiceHeard(speech, trackFloor(speech, 2990)), true);
+  const ev = deadZoneEvidence(speech, trackFloor(speech, 2990));
+  assert.equal(ev.segments, 2); assert.ok(ev.voiceMs >= 600);
+  // one long burst is not enough (one segment), however long
+  assert.equal(voiceHeard(fr([cab(3000), [1500, -24, -30], cab(1000)])), false);
+  // two short syllables under 600 ms total: not enough
+  assert.equal(voiceHeard(fr([cab(3000), [210, -24, -30], [150, -40, -30], [210, -22, -30], cab(1000)])), false);
+  // two held-pitch blasts (horn): rejected as tonal, never heard
+  assert.equal(voiceHeard(fr([cab(3000), [450, -18, -30, { peakHz: 437.5 }], [300, -40, -30], [450, -18, -30, { peakHz: 437.5 }], cab(1000)])), false);
+  // muted frames (alarm beep, our own voice) never count
+  assert.equal(voiceHeard(fr([cab(3000), [360, -24, -30, { muted: true }], [150, -40, -30], [360, -22, -30, { muted: true }], cab(1000)])), false);
+  // stricter shape in the dead zone: out-of-band rising 2+ dB more than the voice band is not voice here
+  assert.equal(voiceHeard(fr([cab(3000), [360, -24, -12], [150, -40, -30], [360, -24, -12], cab(1000)])), false);
+  // flat hiss (rain): voice-band power spread evenly, not harmonic
+  assert.equal(voiceHeard(fr([cab(3000), [360, -24, -30, { tonal: 0.2 }], [150, -40, -30], [360, -22, -30, { tonal: 0.2 }], cab(1000)])), false);
+  // two-tone horn: peak alternates between two bins
+  const twoTone = fr([cab(3000), [450, -18, -30], [300, -40, -30], [450, -18, -30], cab(1000)]).map((f, i) => (f.voiceBand > 0.05 ? { ...f, peakHz: i % 2 ? 418.75 : 518.75 } : f));
+  assert.equal(voiceHeard(twoTone), false);
   assert.equal(voiceHeard(fr([cab(5000, -20)])), false); // loud but steady: noise, not voice
   assert.equal(voiceHeard(fr([cab(3000), [90, -10, -30], cab(1000)])), false);
-  assert.equal(voiceHeard(fr([cab(3000), [400, -25, 0], cab(1000)])), false);
   assert.equal(voiceHeard([]), false);
-  assert.equal(voiceHeard(speech, null, { from: 3700 }), false);
+  assert.equal(voiceHeard(speech, null, { from: 3400 }), false); // only the second syllable left
 });
 
 test('low-SNR policy: under 6 dB is noisy; two in a row -> loud yes/no re-ask', () => {
@@ -176,16 +193,14 @@ test('NEVER escalate on noise alone: a noisy reply with normal latency stays ste
   assert.equal(scoreReply(noiseRobust({ ...m, latencyMs: 7000 }, true), base).band, 'mid');
 });
 
-test('decideReply: words answer; noise alone is silence; speech-shaped voice in noise is voice-only', () => {
-  assert.equal(decideReply({ words: 2, snrDb: 3 }).kind, 'answer');
-  assert.equal(decideReply({ words: 2, snrDb: 3 }).noisy, true);
-  assert.equal(decideReply({ words: 0, voiceSeg: null, snrDb: 2 }).kind, 'silence');
-  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 900, reject: 'shape' }, snrDb: 4 }).kind, 'silence');
-  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 300, reject: null }, snrDb: 4 }).kind, 'silence'); // < 400 ms
-  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 900, reject: null }, snrDb: 9 }).kind, 'voice-only');
-  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 900, reject: null }, snrDb: 25 }).kind, 'silence'); // quiet cab: not a noise problem
-  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 900, reject: null }, snrDb: null }).kind, 'silence');
-  assert.equal(VAD.minAnswerMs, 400);
+test('decideReply: online, voice without words is NEVER an answer; dead zone needs strict evidence', () => {
+  const strong = { answered: true, segments: 4, voiceMs: 1400 };
+  assert.equal(decideReply({ words: 2 }).kind, 'answer');
+  assert.equal(decideReply({ words: 0, evidence: strong }).kind, 'silence'); // recogniser working: re-ask, then ladder
+  assert.equal(decideReply({ words: 0, evidence: strong, deadZone: false }).kind, 'silence');
+  assert.equal(decideReply({ words: 0, evidence: strong, deadZone: true }).kind, 'voice-only');
+  assert.equal(decideReply({ words: 0, evidence: { answered: false, segments: 1, voiceMs: 2000 }, deadZone: true }).kind, 'silence');
+  assert.equal(decideReply({ words: 0, deadZone: true }).kind, 'silence');
 });
 
 test('loudness is relative to the cab floor', () => {
@@ -236,37 +251,76 @@ test('bandsFromPower: Parseval-calibrated, a 1 kHz sine is voice band, 100 Hz is
   assert.ok(Math.abs(p[0] - 0.25) < 1e-9); assert.equal(p[1], 0);
 });
 
-// Regression (coordinator): with the VAD in place, TRUE SILENCE still walks the whole ladder:
-// 8 s louder re-ask -> 16 s alarm -> 46 s SMS. Cab noise alone (any level) is silence, never an answer.
+// Regression (coordinator, hard rule): SILENCE MUST ALWAYS ESCALATE. A silent driver in a cab full of
+// horns or rain still gets re-ask 8 s -> alarm 16 s -> SMS 46 s, online and in the dead zone.
+// The horn and rain here are the generated audio of scripts/noise-fixtures.mjs run through the
+// simulated capture chain, not hand-made frames.
 import { timings } from '../public/lib/schedule.js';
 import { ladderState } from '../public/lib/ladder.js';
+import { deadZoneDecision } from '../public/lib/listen.js';
 import { readFileSync } from 'node:fs';
+import { SR, rng, NOISES, norm, toFrames } from '../scripts/noise-fixtures.mjs';
 
-test('true silence still fires the ladder: re-ask 8 s, alarm 16 s, SMS 46 s', () => {
+// One check-in with a silent driver: the question ends at 4 s, he never says a word.
+// Returns the ladder rungs reached, using the same decisions the app makes.
+function silentCheckIn(noise, seed, { deadZone }) {
+  const frames = toFrames(norm(NOISES[noise](24 * SR, rng(seed)), 0.05));
+  const t = timings(false), t0 = 4000;
+  const rungs = [];
+  // window 1 (0-8 s): no words. Online: voice without words -> re-ask. Dead zone: the mic decides.
+  const w1 = deadZone
+    ? deadZoneDecision(frames, { from: t0, to: t0 + t.repeatAt, ambient: frames.filter((f) => f.t < t0) })
+    : decideReply({ words: 0, deadZone: false, evidence: deadZoneEvidence(frames, trackFloor(frames, t0), { from: t0, to: t0 + t.repeatAt }) }).kind;
+  if (w1 === 'answered' || w1 === 'voice-only') return { rungs: ['answered'], frames };
+  rungs.push('reask');
+  // window 2 (8-16 s): no words again
+  const w2 = decideReply({ words: 0, deadZone, evidence: deadZoneEvidence(frames, trackFloor(frames, t0), { from: t0 + t.repeatAt, to: t0 + t.alarmAt }) }).kind;
+  if (w2 === 'voice-only') return { rungs: [...rungs, 'answered'], frames };
+  // no reply -> onMiss -> alarm at 16 s; the alarm clock reaches the SMS step at 46 s
+  const alarm = { since: t.alarmAt, escalateAt: t.escalateAt, reason: 'no-answer' };
+  if (ladderState({ now: t.alarmAt + 1, askedAt: 0, reaskAt: t.repeatAt, alarm }, t).stage === 'alarm') rungs.push('alarm');
+  if (ladderState({ now: t.escalateAt, askedAt: 0, reaskAt: t.repeatAt, alarm }, t).stage === 'sms') rungs.push('sms');
+  return { rungs, frames };
+}
+
+test('the ladder clock is unchanged: re-ask 8 s, alarm 16 s, SMS 46 s', () => {
   const t = timings(false);
   assert.equal(t.repeatAt, 8_000); assert.equal(t.alarmAt, 16_000); assert.equal(t.escalateAt, 46_000);
-  // a silent cab and a loud steady cab: no accepted voice in the reply window -> 'silence'
+});
+
+for (const deadZone of [false, true]) {
+  const mode = deadZone ? 'dead zone (offline / speech-down)' : 'online';
+  test(`horn bursts every 2-3 s + driver silent => alarm at 16 s and SMS step reached [${mode}]`, () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) {
+      const { rungs, frames } = silentCheckIn('horn bursts', seed, { deadZone });
+      // the fixture really has horns in the reply windows
+      assert.ok(frames.filter((f) => f.t > 4000 && f.peakHz > 400 && f.peakHz < 560 && f.voiceBand > 0.02).length > 10, `seed ${seed}: horns present`);
+      assert.deepEqual(rungs, ['reask', 'alarm', 'sms'], `seed ${seed}`);
+    }
+  });
+  test(`rain + driver silent => alarm at 16 s and SMS step reached [${mode}]`, () => {
+    for (const seed of [1, 2, 3, 4, 5, 6]) assert.deepEqual(silentCheckIn('rain (pink bursts)', seed, { deadZone }).rungs, ['reask', 'alarm', 'sms'], `seed ${seed}`);
+  });
+}
+
+test('silent driver in every other cab noise => alarm and SMS, online and dead zone', () => {
+  for (const noise of ['engine idle', 'highway', 'dhaba music']) for (const deadZone of [false, true]) {
+    assert.deepEqual(silentCheckIn(noise, 7, { deadZone }).rungs, ['reask', 'alarm', 'sms'], `${noise} ${deadZone}`);
+  }
+  // hand-made: silent cab at any level, bumps, a horn tap
   for (const db of [-70, -40, -15]) {
     const f = fr([cab(4000, db), cab(16000, db)]);
-    const a = assessReply(f, { questionEnd: 3990, start: 4000, end: 20000 });
-    assert.equal(a.seg, null, `cab at ${db} dBFS`);
-    assert.equal(decideReply({ words: 0, voiceSeg: a.seg, snrDb: a.snrDb }).kind, 'silence');
-    assert.equal(voiceHeard(f, null, { from: 4000 }), false);
+    assert.equal(voiceHeard(f, null, { from: 4000 }), false, `cab at ${db} dBFS`);
   }
-  // bumps and horn taps in the window are not an answer either
-  const bumpy = fr([cab(4000), [90, -10, -30], cab(3000), [400, -25, 0], cab(8000)]);
-  const b = assessReply(bumpy, { questionEnd: 3990, start: 4000, end: 20000 });
-  assert.equal(decideReply({ words: 0, voiceSeg: b.seg, snrDb: b.snrDb }).kind, 'silence');
-  // the ladder display still steps through every rung on the same clock
-  const askedAt = 0;
-  assert.equal(ladderState({ now: 1000, askedAt }, t).stage, 'ask');
-  assert.equal(ladderState({ now: 9000, askedAt, reaskAt: 8000 }, t).stage, 'reask');
-  assert.equal(ladderState({ now: 17000, askedAt, reaskAt: 8000, alarm: { since: 16000, escalateAt: 46000, reason: 'no-answer' } }, t).stage, 'alarm');
-  assert.equal(ladderState({ now: 46000, askedAt, reaskAt: 8000, alarm: { since: 16000, escalateAt: 46000, reason: 'no-answer' } }, t).stage, 'sms');
-  // app.js: no reply -> onMiss (alarm + SMS); the only new way out of a miss is decideReply 'voice-only'
+});
+
+test('app.js: no words online never stops the ladder', () => {
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(!reply\) return onMiss\(/);
-  assert.match(app, /decideReply\(\{ words: 0, voiceSeg: n2\.seg, snrDb: n2\.snrDb \}\)\.kind === 'voice-only'/);
+  assert.doesNotMatch(app, /voiceOnly|voice-only/); // the online voice-without-words answer is gone
   assert.match(app, /(let|const) r1 = await hearUntil\(t0 \+ t\.repeatAt\);/);
   assert.match(app, /r2 = await hearUntil\(Math\.max\(t0 \+ t\.alarmAt, performance\.now\(\) \+ 2500\)\);/);
+  // voice heard without words -> the loud yes/no re-ask (still a re-ask, then the ladder)
+  assert.match(app, /\|\| \(n1\?\.onset != null && !wordCount\(r1\.transcript\)\);/);
+  assert.match(app, /L\(\)\.reaskYesNo/);
 });

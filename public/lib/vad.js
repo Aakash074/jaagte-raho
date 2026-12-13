@@ -18,7 +18,6 @@ export const VAD = Object.freeze({
   transientMs: 120,   // shorter segments are bumps / clicks / a horn tap: rejected
   minFloorDb: -75,    // a floor never reads lower than this (digital silence would give absurd SNRs)
   noisySnrDb: 6,      // a reply under this SNR is "noisy": judge it on latency, not loudness / pace
-  minAnswerMs: 400,   // voice with no words counts only when it lasts this long (see decideReply)
   shapeMarginDb: 6,   // out-of-band must rise this much MORE than the voice band to be called a thump
   steadyMax: 0.6,     // a segment whose strongest bin stays put in 60%+ of frames is a horn / held note
   steadyMinFrames: 6, // ...judged only on segments of 6+ frames (short ones look steady by chance)
@@ -93,11 +92,14 @@ export function segments(frames, floor, opts = {}) {
     const peaks = s.frames.map((f) => f.peakHz).filter((x) => x != null);
     const cnt = new Map(); for (const h of peaks) cnt.set(h, (cnt.get(h) || 0) + 1);
     const steady = peaks.length ? Math.max(...cnt.values()) / peaks.length : null;
+    // ...and the share held by its two most common bins (a two-tone horn alternates between them)
+    const top2 = [...cnt.values()].sort((x, y) => y - x).slice(0, 2).reduce((x, y) => x + y, 0);
+    const steady2 = peaks.length ? top2 / peaks.length : null;
     let reject = null;
     if (durMs < transientMs) reject = 'transient';
     else if (outRiseDb != null && outRiseDb > voiceRiseDb + shapeMarginDb) reject = 'shape';
     else if (steady != null && peaks.length >= steadyMinFrames && steady >= steadyMax) reject = 'tonal';
-    return { start: s.firstT, end: s.lastT, durMs, voiceRiseDb: round1(voiceRiseDb), outRiseDb: outRiseDb == null ? null : round1(outRiseDb), tonal: tonal == null ? null : Math.round(tonal * 100) / 100, steady: steady == null ? null : Math.round(steady * 100) / 100, reject };
+    return { start: s.firstT, end: s.lastT, durMs, voiceRiseDb: round1(voiceRiseDb), outRiseDb: outRiseDb == null ? null : round1(outRiseDb), tonal: tonal == null ? null : Math.round(tonal * 100) / 100, steady: steady == null ? null : Math.round(steady * 100) / 100, steady2: steady2 == null ? null : Math.round(steady2 * 100) / 100, frames: peaks.length, reject };
   });
 }
 
@@ -132,15 +134,31 @@ export function assessReply(frames, { questionEnd, start, end, opts = {} } = {})
   return { floor, snrDb: replySnr(frames, floor, onset ?? start, end), onset, seg, segments: segs };
 }
 
-// Simple yes/no for other lanes (offline dead-zone mode, speech-service-down mode): did he speak?
-// True when at least one accepted (not transient, speech-shaped) voice segment of minMs or more
-// lies in frames (optionally from..to). floor: from trackFloor(); when null it is taken from the
-// frames themselves. Noise alone, however loud, is never "heard".
-export function voiceHeard(frames, floor = null, { from = -Infinity, to = Infinity, minMs = VAD.transientMs, ...opts } = {}) {
-  if (!frames?.length) return false;
+// Dead-zone evidence (offline / speech service down): the recogniser cannot hear him, so the mic
+// decides. Stricter than plain detection, because a wrong "answered" here stops the alarm:
+//   - at least DEAD_ZONE.minSegments separate accepted segments (syllable-like bursts),
+//   - at least DEAD_ZONE.minVoiceMs of accepted voice in total,
+//   - none of them a held pitch (horn / music note) or out-of-band shaped (rejected segments never
+//     count), and only frames that were not muted (our voice, alarm beeps, chime + 250 ms tail),
+//   - a stricter shape test: the voice band must rise at least as much as the out-of-band,
+//   - harmonic, not hiss: 35%+ of the voice-band power in its 4 strongest bins (rain is flat),
+//   - no two-tone hold: the 2 most common peak bins under 70% of frames (a two-tone horn).
+export const DEAD_ZONE = Object.freeze({ minSegments: 2, minVoiceMs: 600, shapeMarginDb: 0, minTonal: 0.35, maxSteady2: 0.7 });
+
+export function deadZoneEvidence(frames, floor = null, { from = -Infinity, to = Infinity, ...opts } = {}) {
+  const none = { answered: false, segments: 0, voiceMs: 0 };
+  if (!frames?.length) return none;
   const fl = floor || trackFloor(frames, frames[frames.length - 1].t, { windowMs: Infinity, ...opts });
-  return segments(frames, fl, { ...opts, from, to }).some((x) => !x.reject && x.durMs >= minMs);
+  if (!fl) return none;
+  const ok = segments(frames, fl, { shapeMarginDb: DEAD_ZONE.shapeMarginDb, ...opts, from, to })
+    .filter((x) => !x.reject && (x.tonal == null || x.tonal >= DEAD_ZONE.minTonal) && (x.steady2 == null || x.frames < VAD.steadyMinFrames || x.steady2 < DEAD_ZONE.maxSteady2));
+  const voiceMs = ok.reduce((a, x) => a + x.durMs, 0);
+  return { answered: ok.length >= DEAD_ZONE.minSegments && voiceMs >= DEAD_ZONE.minVoiceMs, segments: ok.length, voiceMs };
 }
+
+// Simple yes/no for the dead-zone lanes (offline, speech-down): did he answer by voice?
+// Uses the strict dead-zone evidence above. Noise alone, however loud, is never "heard".
+export const voiceHeard = (frames, floor = null, opts = {}) => deadZoneEvidence(frames, floor, opts).answered;
 
 // ---------- low-SNR policy ----------
 
@@ -160,23 +178,18 @@ export function noiseRobust(m, noisy) {
   return { ...m, noisy: true, loudness: null, peaksPerSec: null, pauseRatio: null, longestPauseMs: 0 };
 }
 
-// What to do with one listen window, given what the recogniser and the VAD each heard.
-//   words      : recognised word count
-//   voiceSeg   : longest accepted VAD segment in the window ({durMs}) or null
-//   snrDb      : reply SNR
-// Returns { kind: 'answer' | 'voice-only' | 'silence', noisy }.
-//   'voice-only' : sustained (>= minAnswerMs), speech-shaped voice in a loud cab (SNR under
-//                  threshold + 6 dB) but no words -> he responded and the noise ate the words:
-//                  not a miss, judged on latency alone. A clean reply with no words is not this
-//                  (the recogniser failing in a quiet cab is not a noise problem).
-//   'silence'    : nothing speech-shaped at all -> the normal no-answer ladder.
-// Noise by itself (no accepted voice) is always 'silence': it never counts as an answer, and
-// it never counts as a reason to escalate either; only the missing reply does.
-export function decideReply({ words = 0, voiceSeg = null, snrDb = null, minAnswerMs = VAD.minAnswerMs, threshold = VAD.noisySnrDb } = {}) {
-  const noisy = snrDb != null && snrDb < threshold;
-  if (words > 0) return { kind: 'answer', noisy };
-  if (voiceSeg && !voiceSeg.reject && voiceSeg.durMs >= minAnswerMs && snrDb != null && snrDb < threshold + 6) return { kind: 'voice-only', noisy };
-  return { kind: 'silence', noisy };
+// What to do with one listen window, given what the recogniser and the mic each heard.
+//   words    : recognised word count
+//   deadZone : true only when the recogniser cannot work (offline / speech service down)
+//   evidence : deadZoneEvidence() for the window
+// Returns { kind: 'answer' | 'voice-only' | 'silence' }.
+// HARD RULE: silence must always escalate. With the recogniser working, voice without words is
+// NEVER an answer (a horn or rain can look like voice): it goes to the re-ask and then the normal
+// ladder (alarm, SMS). Only in dead-zone mode can strict voice evidence count as 'voice-only'.
+export function decideReply({ words = 0, deadZone = false, evidence = null } = {}) {
+  if (words > 0) return { kind: 'answer' };
+  if (deadZone && evidence?.answered) return { kind: 'voice-only' };
+  return { kind: 'silence' };
 }
 
 // ---------- meter ----------

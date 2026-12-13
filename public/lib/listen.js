@@ -1,5 +1,6 @@
 // What one listen (or a whole listen window) means for the no-answer ladder.
 import { noiseFloor, voiceThreshold, voiceOnset } from './signals.js';
+import { voiceHeard, trackFloor } from './vad.js';
 
 // Finale audit P0-5: Chrome returns error 'network' when its speech service is unreachable even though the
 // browser is online (captive or flaky venue wifi, Brave). Nobody heard him, so it must not count as
@@ -33,6 +34,9 @@ export function deadZoneDecision(frames, { from, to, ambient = [], meterRunning 
   if (!meterRunning || !Array.isArray(frames)) return 'miss';
   const win = frames.filter((f) => f.t >= from && f.t <= to);
   if (win.length < 10) return 'miss';
+  // band frames from the cab-noise chain: the strict dead-zone evidence of lib/vad.js (2+ syllable-like
+  // segments, 600+ ms of voice, no held pitch, alarm beeps and our own voice excluded)
+  if (win.some((f) => f.voiceBand != null)) return voiceHeard(frames, trackFloor(frames, from), { from, to }) ? 'answered' : 'miss';
   const floor = noiseFloor(ambient.length >= 10 ? ambient : win);
   const thr = voiceThreshold(floor, ambient.length >= 10 ? ambient : null);
   return voiceOnset(win, thr, { from, minRunMs: minVoiceMs }) != null ? 'answered' : 'miss';
