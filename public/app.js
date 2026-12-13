@@ -2243,7 +2243,11 @@ async function boot() {
   let langAsking = false;
   document.getElementById('langPill')?.addEventListener('click', async () => {
     const ls = Object.keys(S.data.langs);
-    if (!V.support().recognition || S.trip || S.phase === 'setup') { setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); return; }
+    if (S.trip || S.phase === 'setup') { setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); return; }
+    // a tap opens the visible language list (the ☰ sheet); "bhasha badlo" by voice still asks
+    const sheetBtn = $('settingsBtn');
+    if (sheetBtn) { sheetBtn.click(); setTimeout(() => document.querySelector('#settingsSheet [data-lang], #settingsSheet .lang-pick button')?.focus?.(), 60); return; }
+    if (!V.support().recognition) { setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); return; }
     if (langAsking) return;
     langAsking = true; document.body.classList.add('lang-asking');
     try { await askLanguage(); } catch { /* no mic: the sheet still has every language */ } finally { langAsking = false; document.body.classList.remove('lang-asking'); }
