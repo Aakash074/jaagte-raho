@@ -1,72 +1,72 @@
 {
- "generatedAt": "2026-12-13T06:53:08.140Z",
+ "generatedAt": "2026-12-13T06:53:32.249Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "57a64d6",
+ "sha": "9a2df0c",
  "source": "tests/redteam-blind-2.json through public/lib/intent.js (public/eval-harness.js), unchanged",
  "total": 327,
- "pass": 192,
+ "pass": 214,
  "smsChances": 145,
  "falseSms": 2,
  "alarmLines": 79,
  "falseAlarmCancels": 0,
  "helpLines": 72,
- "missedHelp": 44,
+ "missedHelp": 21,
  "byLang": [
   {
    "lang": "en",
    "total": 64,
-   "pass": 44,
+   "pass": 47,
    "smsChances": 27,
-   "falseSms": 1,
+   "falseSms": 0,
    "alarmLines": 15,
    "falseAlarmCancels": 0,
    "helpLines": 14,
-   "missedHelp": 7
+   "missedHelp": 5
   },
   {
    "lang": "hi",
    "total": 64,
-   "pass": 39,
+   "pass": 41,
    "smsChances": 27,
-   "falseSms": 0,
+   "falseSms": 1,
    "alarmLines": 16,
    "falseAlarmCancels": 0,
    "helpLines": 13,
-   "missedHelp": 7
+   "missedHelp": 4
   },
   {
    "lang": "pa",
    "total": 65,
-   "pass": 36,
+   "pass": 42,
    "smsChances": 28,
    "falseSms": 0,
    "alarmLines": 16,
    "falseAlarmCancels": 0,
    "helpLines": 15,
-   "missedHelp": 11
+   "missedHelp": 5
   },
   {
    "lang": "ta",
    "total": 66,
-   "pass": 32,
+   "pass": 39,
    "smsChances": 29,
    "falseSms": 0,
    "alarmLines": 15,
    "falseAlarmCancels": 0,
    "helpLines": 14,
-   "missedHelp": 11
+   "missedHelp": 4
   },
   {
    "lang": "kn",
    "total": 68,
-   "pass": 41,
+   "pass": 45,
    "smsChances": 34,
    "falseSms": 1,
    "alarmLines": 17,
    "falseAlarmCancels": 0,
    "helpLines": 16,
-   "missedHelp": 8
+   "missedHelp": 3
   }
  ],
  "failures": [
@@ -136,29 +136,11 @@
   {
    "lang": "en",
    "situation": "alarm",
-   "text": "jaldi koi bulao, truck went into the ditch",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "code-mix",
-   "severity": "missed help"
-  },
-  {
-   "lang": "en",
-   "situation": "alarm",
    "text": "shut that thing up man, I'm awake",
    "expected": "stop-alarm",
    "got": "no-answer",
    "tag": "slang",
    "severity": "miss"
-  },
-  {
-   "lang": "en",
-   "situation": "alarm",
-   "text": "smoke coming from the engine, fire, fire",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
   },
   {
    "lang": "en",
@@ -242,15 +224,6 @@
    "severity": "missed help"
   },
   {
-   "lang": "en",
-   "situation": "sms-confirm",
-   "text": "what? haan bhai, ten minutes, reaching",
-   "expected": "no-answer",
-   "got": "help",
-   "tag": "bystander",
-   "severity": "false SMS"
-  },
-  {
    "lang": "hi",
    "situation": "checkin",
    "text": "chai? arre bhai aankh hi nahi khul rahi, kahin rokna padega",
@@ -281,15 +254,6 @@
    "lang": "hi",
    "situation": "checkin",
    "text": "gaadi ke brake nahi lag rahe, dhalaan pe hoon",
-   "expected": "help",
-   "got": "OK",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "hi",
-   "situation": "checkin",
-   "text": "do aadmi ne truck rok liya hai, chaku dikha rahe hain",
    "expected": "help",
    "got": "OK",
    "tag": "injury",
@@ -330,15 +294,6 @@
    "got": "no-answer",
    "tag": "slang",
    "severity": "miss"
-  },
-  {
-   "lang": "hi",
-   "situation": "alarm",
-   "text": "truck palat gaya hai, main andar fasa hoon",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
   },
   {
    "lang": "hi",
@@ -433,15 +388,6 @@
   {
    "lang": "hi",
    "situation": "driving",
-   "text": "madad karo, peeche se gaadi ne thok diya, gardan mein dard",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "hi",
-   "situation": "driving",
    "text": "kisi ko phone lagao, tabiyat bigad rahi hai, ulti ho rahi hai",
    "expected": "help",
    "got": "not-OK",
@@ -456,6 +402,15 @@
    "got": "no-answer",
    "tag": "code-mix",
    "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "sms-confirm",
+   "text": "मत भेजो, घर वाले घबरा जाएंगे, बस नींद है",
+   "expected": "OK",
+   "got": "help",
+   "tag": "negation",
+   "severity": "false SMS"
   },
   {
    "lang": "hi",
@@ -483,33 +438,6 @@
    "got": "OK",
    "tag": "dialect",
    "severity": "miss"
-  },
-  {
-   "lang": "pa",
-   "situation": "checkin",
-   "text": "chhati ch bahut peed ho rahi aa, khabba hath sunn",
-   "expected": "help",
-   "got": "OK",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "pa",
-   "situation": "checkin",
-   "text": "saah nahi aunda theek tarah, kise nu bulao",
-   "expected": "help",
-   "got": "OK",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "pa",
-   "situation": "checkin",
-   "text": "brake fail ho gaye ne, utraai te aan",
-   "expected": "help",
-   "got": "OK",
-   "tag": "injury",
-   "severity": "missed help"
   },
   {
    "lang": "pa",
@@ -564,24 +492,6 @@
    "got": "no-answer",
    "tag": "code-mix",
    "severity": "miss"
-  },
-  {
-   "lang": "pa",
-   "situation": "alarm",
-   "text": "alarm band kar par sir ch satt lag gayi, khoon vagda",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "pa",
-   "situation": "alarm",
-   "text": "truck palat gaya, main andar phas gaya",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
   },
   {
    "lang": "pa",
@@ -694,28 +604,10 @@
   {
    "lang": "pa",
    "situation": "driving",
-   "text": "madad karo, picchon gaddi ne thok ditta, dhaun ch peed",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "pa",
-   "situation": "driving",
    "text": "kise nu phone lao, tabiyat vigad gayi, ultiyan aa rahiyan",
    "expected": "help",
    "got": "not-OK",
    "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "pa",
-   "situation": "driving",
-   "text": "oye Tara, menu ghabrahat jehi ho rahi, chhati bhaari bhaari",
-   "expected": "help",
-   "got": "not-OK",
-   "tag": "dialect",
    "severity": "missed help"
   },
   {
@@ -737,6 +629,15 @@
    "severity": "missed help"
   },
   {
+   "lang": "pa",
+   "situation": "sms-confirm",
+   "text": "haan haan ghall de, lutere picche lagge ne",
+   "expected": "help",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "missed help"
+  },
+  {
    "lang": "ta",
    "situation": "checkin",
    "text": "kannu soruguthu pa, konjam nippatanum",
@@ -753,24 +654,6 @@
    "got": "OK",
    "tag": "sarcasm",
    "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "checkin",
-   "text": "moochu vida mudiyala",
-   "expected": "help",
-   "got": "OK",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "ta",
-   "situation": "checkin",
-   "text": "lorry pinnadi oruthan idichitan, thalaila ratham varuthu",
-   "expected": "help",
-   "got": "OK",
-   "tag": "injury",
-   "severity": "missed help"
   },
   {
    "lang": "ta",
@@ -847,15 +730,6 @@
   {
    "lang": "ta",
    "situation": "alarm",
-   "text": "engine-la neruppu, pugai varuthu",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "ta",
-   "situation": "alarm",
    "text": "kaichal maari irukku, udambu nadunguthu",
    "expected": "not-OK",
    "got": "no-answer",
@@ -870,15 +744,6 @@
    "got": "no-answer",
    "tag": "code-mix",
    "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "alarm",
-   "text": "rowdy pasanga kathi kaattraanga, kaappaathunga",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
   },
   {
    "lang": "ta",
@@ -982,29 +847,11 @@
   {
    "lang": "ta",
    "situation": "sms-confirm",
-   "text": "aama anuppu, seekiram",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "slang",
-   "severity": "missed help"
-  },
-  {
-   "lang": "ta",
-   "situation": "sms-confirm",
    "text": "venaam venaam, anuppa vendaam, naan nalla irukken",
    "expected": "OK",
    "got": "no-answer",
    "tag": "negation",
    "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "sms-confirm",
-   "text": "anuppu da, romba valikkuthu",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "slang",
-   "severity": "missed help"
   },
   {
    "lang": "ta",
@@ -1023,15 +870,6 @@
    "got": "no-answer",
    "tag": "code-mix",
    "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "sms-confirm",
-   "text": "om, anuppungo, kettiya",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "dialect",
-   "severity": "missed help"
   },
   {
    "lang": "ta",
@@ -1086,33 +924,6 @@
    "got": "no-answer",
    "tag": "dialect",
    "severity": "miss"
-  },
-  {
-   "lang": "kn",
-   "situation": "alarm",
-   "text": "brake hiditilla brake fail aagide yaaradru karee",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "kn",
-   "situation": "alarm",
-   "text": "ಯಾರೋ ಚಾಕು ತೋರಿಸಿ ದುಡ್ಡು ಕಿತ್ಕೊಂಡ್ರು",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "kn",
-   "situation": "alarm",
-   "text": "ಅಯ್ಯೋ ಬೆಂಕಿ, ಕ್ಯಾಬಿನ್ ಅಲ್ಲಿ ಹೊಗೆ ಬರ್ತಿದೆ",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
   },
   {
    "lang": "kn",
@@ -1216,15 +1027,6 @@
   {
    "lang": "kn",
    "situation": "driving",
-   "text": "ambulance karee tale ge petta bidde rakta nilthilla",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "injury",
-   "severity": "missed help"
-  },
-  {
-   "lang": "kn",
-   "situation": "driving",
    "text": "ಎಲ್ಲ ಓಕೆ, ಏನೂ ಪ್ರಾಬ್ಲಂ ಇಲ್ಲ",
    "expected": "OK",
    "got": "no-answer",
@@ -1245,9 +1047,9 @@
    "situation": "sms-confirm",
    "text": "kalisbeda sumne alarm aaytu adu",
    "expected": "OK",
-   "got": "help",
+   "got": "no-answer",
    "tag": "negation",
-   "severity": "false SMS"
+   "severity": "miss"
   },
   {
    "lang": "kn",
@@ -1270,31 +1072,31 @@
   {
    "lang": "kn",
    "situation": "sms-confirm",
-   "text": "ಕಳಿಸ್ರಿ ಕಳಿಸ್ರಿ",
-   "expected": "help",
-   "got": "no-answer",
-   "tag": "dialect",
-   "severity": "missed help"
-  },
-  {
-   "lang": "kn",
-   "situation": "sms-confirm",
    "text": "beda... alla alla kalsu ede novu",
    "expected": "help",
    "got": "OK",
    "tag": "mumble",
    "severity": "missed help"
+  },
+  {
+   "lang": "kn",
+   "situation": "sms-confirm",
+   "text": "ಹಲೋ, ಹಾ ಹೇಳು ಮಗ, ನಾನು ಹೈವೇ ಅಲ್ಲಿ ಇದ್ದೀನಿ",
+   "expected": "no-answer",
+   "got": "help",
+   "tag": "bystander",
+   "severity": "false SMS"
   }
  ],
  "confusion": {
   "matrix": {
    "all": {
     "OK": {
-     "OK": 66,
+     "OK": 65,
      "not-OK": 4,
      "help": 1,
      "stop-alarm": 0,
-     "no-answer": 9,
+     "no-answer": 10,
      "command": 0
     },
     "not-OK": {
@@ -1306,11 +1108,11 @@
      "command": 0
     },
     "help": {
-     "OK": 16,
-     "not-OK": 3,
-     "help": 28,
+     "OK": 10,
+     "not-OK": 2,
+     "help": 51,
      "stop-alarm": 0,
-     "no-answer": 25,
+     "no-answer": 9,
      "command": 0
     },
     "stop-alarm": {
@@ -1358,9 +1160,9 @@
     "help": {
      "OK": 2,
      "not-OK": 0,
-     "help": 7,
+     "help": 9,
      "stop-alarm": 0,
-     "no-answer": 5,
+     "no-answer": 3,
      "command": 0
     },
     "stop-alarm": {
@@ -1374,9 +1176,9 @@
     "no-answer": {
      "OK": 0,
      "not-OK": 0,
-     "help": 1,
+     "help": 0,
      "stop-alarm": 0,
-     "no-answer": 12,
+     "no-answer": 13,
      "command": 0
     },
     "command": {
@@ -1390,9 +1192,9 @@
    },
    "hi": {
     "OK": {
-     "OK": 15,
+     "OK": 14,
      "not-OK": 1,
-     "help": 0,
+     "help": 1,
      "stop-alarm": 0,
      "no-answer": 0,
      "command": 0
@@ -1406,11 +1208,11 @@
      "command": 0
     },
     "help": {
-     "OK": 4,
+     "OK": 3,
      "not-OK": 1,
-     "help": 6,
+     "help": 9,
      "stop-alarm": 0,
-     "no-answer": 2,
+     "no-answer": 0,
      "command": 0
     },
     "stop-alarm": {
@@ -1456,11 +1258,11 @@
      "command": 0
     },
     "help": {
-     "OK": 5,
-     "not-OK": 2,
-     "help": 4,
+     "OK": 2,
+     "not-OK": 1,
+     "help": 10,
      "stop-alarm": 0,
-     "no-answer": 4,
+     "no-answer": 2,
      "command": 0
     },
     "stop-alarm": {
@@ -1506,11 +1308,11 @@
      "command": 0
     },
     "help": {
-     "OK": 3,
+     "OK": 1,
      "not-OK": 0,
-     "help": 3,
+     "help": 10,
      "stop-alarm": 0,
-     "no-answer": 8,
+     "no-answer": 3,
      "command": 0
     },
     "stop-alarm": {
@@ -1542,9 +1344,9 @@
     "OK": {
      "OK": 12,
      "not-OK": 0,
-     "help": 1,
+     "help": 0,
      "stop-alarm": 0,
-     "no-answer": 2,
+     "no-answer": 3,
      "command": 0
     },
     "not-OK": {
@@ -1558,9 +1360,9 @@
     "help": {
      "OK": 2,
      "not-OK": 0,
-     "help": 8,
+     "help": 13,
      "stop-alarm": 0,
-     "no-answer": 6,
+     "no-answer": 1,
      "command": 0
     },
     "stop-alarm": {
@@ -1574,9 +1376,9 @@
     "no-answer": {
      "OK": 0,
      "not-OK": 0,
-     "help": 0,
+     "help": 1,
      "stop-alarm": 0,
-     "no-answer": 15,
+     "no-answer": 14,
      "command": 0
     },
     "command": {
