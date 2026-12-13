@@ -731,6 +731,9 @@ async function handleCommand(text, allowed, opts = {}) {
 
 // Steady / calibrating question: a rotating micro-chat (never the same topic twice in a row).
 // Used questions are kept on this phone across trips, so night 2 does not start over.
+// The demo driver never reads or writes the real driver's memory: a throwaway one for this visit
+const demoMem = {};
+const tara = () => (S.profile?.demoPreset ? { all: () => ({ ...demoMem }), set: (k, v) => { demoMem[k] = v; } } : memory);
 function flowState() {
   const tr = S.trip;
   if (!tr.flow) tr.flow = { history: [], used: store.get('jr.flowUsed') || {}, recallDone: false };
@@ -741,7 +744,7 @@ function pickQuestion(calibrating = false, { next = null, km = 0 } = {}) {
   const st = flowState();
   const demoStep = S.profile?.demoPreset ? tr.log.length : null; // demo: route -> chai -> attention before amber
   const q = chooseQuestion(S.data.questions[S.lang], st, {
-    calibrating, next, prev: prevStop(route(), km), memory: memory.all(), name: name(),
+    calibrating, next, prev: prevStop(route(), km), memory: tara().all(), name: name(),
     stopName: (x) => x.name[S.lang] || x.name.en,
   }, { demoStep });
   store.set('jr.flowUsed', st.used);
@@ -918,7 +921,7 @@ async function runCheckinInner() {
   if (liveQ?.topic === 'attention' && liveQ.expect) entry.attention = { task: liveQ.sub, stop: liveQ.expect.name.en, named: namedStop(reply.transcript, liveQ.expect) };
   // Tara remembers a few likes from exact questions (lib/flow.js captureSlot); unclear replies are never kept
   const cap = !m.typed && liveQ ? captureSlot(liveQ.topic, liveQ.index, reply.transcript, { isCommand: (x) => Boolean(matchIntent(x, S.data.commands, null, { inAnswer: true }).intent) }) : null;
-  if (cap) { memory.set(cap.slot, cap.value); entry.remembered = cap.slot; }
+  if (cap) { tara().set(cap.slot, cap.value); entry.remembered = cap.slot; }
   tr.log.push(entry);
   refreshLevel();
   showScore(entry);
