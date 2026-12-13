@@ -56,5 +56,5 @@ test('P2: demo hrefs never carry the preset number; ?demo=1 is session-only; the
   assert.match(app, /setDemo\(S\.demo, \{ persist: false \}\);/);
   assert.match(body('async function raiseAlarm'), /re: warn/);
   assert.match(app, /say\(L\(\)\.alarmCancelled, \{ re: /);
-  assert.match(app, /!navigator\.onLine && !S\.inCheckin && !tr\.pausedUntil \? U\(\)\.offlinePaused/);
+  assert.match(app, /!navigator\.onLine && !S\.dz && !S\.inCheckin && !tr\.pausedUntil \? U\(\)\.offlinePaused/); // depth: never 'Paused' in a dead zone (check-ins go on)
 });

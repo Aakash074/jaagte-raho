@@ -14,6 +14,11 @@ import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, pea
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
 import { speechRate } from './lib/speech.js';
+// finale depth: demo Try-it simulations, dead-zone mode, live answer gauge (logic in lib/, tests in tests/depth.test.js)
+import { initialSim, armSim, takeNext, simulateSlow, simAllowed, SIM_LOG } from './lib/simulate.js';
+import { createAnswerBar } from './answerbar.js';
+import { createTryIt } from './tryit.js';
+import { inputMode, isNetworkFailure, countsAsAnswer, offlineMeasures, scoreOffline, offlineBreakdown, ALARM_RUN_MS } from './lib/offline.js';
 import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
 import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
@@ -41,6 +46,7 @@ const S = {
   profile: null, trip: null,
   phase: 'boot', running: false, stopped: false,
   sms: 'key not set', esc: null, wakeLock: null, banners: new Map(),
+  sim: initialSim(), // demo Try-it controls (lib/simulate.js)
 };
 const T = () => timings(S.demo);
 const L = () => S.data.lines[S.lang];
@@ -265,12 +271,24 @@ let backoff = 0;
 // Before a trip exists, a denied or missing mic is a setup error screen.
 async function hear({ quiet = false, ...opts } = {}) {
   if (S.stopped) throw STOP;
-  if (S.typed) return hearTyped({ quiet, ...opts });
+  // one precedence (lib/offline.js inputMode): dead zone (mic level + tap chips) > tap/type > recogniser
+  const mode = inputMode({ typedWhy: S.typed, online: navigator.onLine, dz: S.dz, now: Date.now(), micOk: V.meterRunning(), inTrip: Boolean(S.trip) });
+  if (mode === 'typed') return hearTyped({ quiet, ...opts });
   setVoiceState(quiet ? 'idle' : 'listening');
   if (!quiet) setHeard('');
-  const r = await V.listen({ lang: code(), silenceMs: T().silenceMs, ...opts, onInterim: quiet ? null : setHeard });
+  if (mode === 'dead-zone' && !S.dz) enterDeadZone(navigator.onLine ? 'speech' : 'offline');
+  const voiceOnly = mode === 'dead-zone';
+  const r = voiceOnly ? await hearDeadZone({ quiet, ...opts })
+    : await V.listen({ lang: code(), silenceMs: T().silenceMs, ...opts, onInterim: quiet ? null : setHeard });
   if (S.stopped) throw STOP;
+  if (!voiceOnly && S.dz?.why === 'speech' && r.status !== 'error') leaveDeadZone(); // the speech service is back
   setVoiceState(quiet ? 'idle' : 'thinking');
+  // speech service unreachable (offline or venue Wi-Fi): enter the dead zone and decide this same listen from the mic level
+  if (S.trip && !voiceOnly && isNetworkFailure(r)) {
+    enterDeadZone(navigator.onLine ? 'speech' : 'offline');
+    const left = opts.deadline ? opts.deadline - performance.now() : null;
+    return hear({ quiet, ...opts, ...(left != null ? { maxWaitMs: Math.max(300, Math.min(opts.maxWaitMs ?? left, left)) } : {}) });
+  }
   if (r.status !== 'error') {
     S.errRun = 0; S.lastSource = 'voice';
     if (backoff) { backoff = 0; banner('mic'); banner('net'); if (S.trip) event('listening-restored'); }
@@ -647,7 +665,7 @@ async function driveLoop() {
     }
     const due = dueAt();
     // offline: scheduled check-ins wait (recognition needs the network); break reminders above still run
-    if (offlineHold(now)) { await sleep(1000); continue; }
+    if (offlineHold(now) && !deadZoneOn()) { await sleep(1000); continue; } // dead zone: check-ins keep going
     if (now >= due) { await runCheckin(); continue; }
     await idle(Math.min(due - now, tr.calibDone >= 2 ? breakDueAt() - now : Infinity, 8000));
   }
@@ -710,13 +728,14 @@ function pickQuestion(calibrating = false) {
 
 async function runCheckin() {
   S.inCheckin = true;
-  try { await runCheckinInner(); } finally { S.inCheckin = false; S.ladderQ = null; S.ladderArm = false; if (!S.trip?.alarm) S.heldStop = null; }
+  try { await runCheckinInner(); } finally { S.inCheckin = false; S.ladderQ = null; S.ladderArm = false; if (!S.trip?.alarm) S.heldStop = null; if (S.dz?.why === 'simulated' && !S.trip?.alarm) leaveDeadZone(); }
 }
 async function runCheckinInner() {
   const tr = S.trip;
   const t = T();
   const calibrating = tr.calibDone < 2;
   tr.forceAt = 0;
+  const sim = simKind(); // demo Try-it: 'silence' | 'network' for this check-in, else null
   hideScore();
   const levelBefore = tr.level;
   const km = tripKm();
@@ -733,6 +752,8 @@ async function runCheckinInner() {
     if (stop) question = fill(L().amberDhaba, { km: stop.distanceKm, stop: stopName });
     else pre.push(L().amberNoStop);
   }
+  if (sim === 'network') enterDeadZone('simulated');
+  if (S.dz && !S.dz.said) { S.dz.said = true; pre.unshift(L().deadZoneSay); } // once per dead zone: questions go on, answer out loud
   const loud = tr.level === 'red';
   const qStart = performance.now();
   for (const line of pre) await say(line, { loud });
@@ -742,15 +763,19 @@ async function runCheckinInner() {
   S.ladderArm = true; // display only: the ladder starts its clock when this question ends
   let { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
+  answerBar?.start(t0, calibrating ? null : tr.baseline);
+  if (S.profile.demoPreset && tr.log.length === 0) toast(U().tryTip);
+  // demo "Silence": his reply is not used, so the real re-ask -> alarm -> SMS ladder runs
+  const hearAnswer = sim === 'silence' ? simSilence : hearUntil;
 
   // No-answer ladder: 8 s repeat louder in simpler words -> 16 s alarm -> 46 s SMS.
-  let r1 = await hearUntil(t0 + t.repeatAt);
+  let r1 = await hearAnswer(t0 + t.repeatAt);
   // finale audit P1-6: "what?" / "phir se bolo" / "dobara": say the same question again and listen again, unscored (once)
   if (r1.status === 'speech' && isRepeatRequest(r1.transcript)) {
     event('repeat-asked', { heard: r1.transcript });
     await say(L().repeatLead);
     ({ endAt: t0 } = await say(re(), { loud, re }));
-    r1 = await hearUntil(t0 + t.repeatAt);
+    r1 = await hearAnswer(t0 + t.repeatAt);
   }
   if (r1.status === 'speech' && matchIntent(r1.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
     await handleCommand(r1.transcript, ['help', 'break'], { inAnswer: true });
@@ -758,17 +783,20 @@ async function runCheckinInner() {
     return;
   }
   let reply = isUnclear(r1) ? null : r1;
+  if (!reply && r1.offline && countsAsAnswer(r1)) reply = r1; // dead zone: a voice heard counts as answered (lib/offline.js)
   let r2 = null;
   const reasked = !reply;
   if (!reply) {
     const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + pick(L().reask);
     if (S.ladderQ) S.ladderQ.reaskAt = Date.now();
     await say(simple, { loud: true });
-    r2 = await hearUntil(Math.max(t0 + t.alarmAt, performance.now() + 2500));
+    r2 = await hearAnswer(Math.max(t0 + t.alarmAt, performance.now() + 2500));
     if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
+    else if (r2.offline && countsAsAnswer(r2)) reply = r2; // dead zone
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
+  answerBar?.stop();
   // finale audit P0-5: speech service unreachable while online: the mic level decides (lib/listen.js deadZoneDecision).
   // Voice in the first listen window = answered (not scored, no miss); no voice or no meter = a miss, so the ladder goes on.
   if (!reply && !countsAsMiss((r2 || r1).status)) {
@@ -777,7 +805,9 @@ async function runCheckinInner() {
     event('speech-down', { question, decision: dz });
     if (dz === 'answered') { await say(L().speechDownHeard); tr.lastEnd = Date.now(); persist(); return; }
   }
+  if (!reply) answerBar?.hide();
   if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
+  if (reply.offline) return finishOffline({ reply, t0, qStart, question, askedAt, calibrating, levelBefore, reasked }); // dead zone: scored on delay + loudness
   // finale audit P0-3: help / break said after the re-ask gets the same path as a first reply
   if (reply !== r1 && matchIntent(reply.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
     await handleCommand(reply.transcript, ['help', 'break'], { inAnswer: true });
@@ -810,6 +840,7 @@ async function runCheckinInner() {
     typed: reply.source === 'typed', // typed / tapped: counts as answered, never timed
   };
   if (m.typed) { m.latencyMs = null; m.wps = 0; m.peaksPerSec = null; m.pauseRatio = null; m.longestPauseMs = 0; m.loudness = null; }
+  if (S.sim.slow && !calibrating && simAllowed(S)) { Object.assign(m, simulateSlow(m)); event('simulated', { kind: SIM_LOG.slow }); }
   // sleepy during the start-of-trip questions: never part of his baseline; offer the break, then start the baseline over
   if (calibrating && saysNotOk(reply.transcript)) {
     event('calibration-sleepy', { heard: reply.transcript });
@@ -836,13 +867,14 @@ async function runCheckinInner() {
     n: tr.log.length + 1, kind: calibrating ? 'calibration' : 'check-in', at: new Date(askedAt).toISOString(),
     question, reasked, transcript: reply.transcript, ...m, baseline: tr.baseline,
     score: res.score, parts: res.parts, band: res.band, latencyRatio: res.latencyRatio, paceRatio: res.paceRatio,
-    loudnessRatio: res.loudnessRatio, reason: reasonText, breakdown: breakdownText(res, m),
+    loudnessRatio: res.loudnessRatio, reason: reasonText, breakdown: breakdownText(res, m) + (m.simulated ? ` · ${SIM_LOG.slow}` : ''),
     levelBefore, levelAfter: tr.level, missed: false, source: reply.source || 'voice',
   };
   tr.log.push(entry);
   refreshLevel();
   showScore(entry);
   showHeardChip(`${entry.typed ? U().heardChip.typed : U().heardChip.heard}: “${reply.transcript}”`, replyLine(entry));
+  answerBar?.result(entry, tr.baseline);
   persist(); renderLog();
 
   // he said he is sleepy/tired/unwell: never 'no change noticed' — at least amber, then offer a confirmed break
@@ -937,9 +969,10 @@ async function alarmTick() {
   }
   // listen continuously until the next scheduled action (nag or SMS): no gaps for a reply to fall into
   const until = Math.min(a.nagAt, a.escalated ? Infinity : a.escalateAt) - Date.now();
-  const r = await hear({ maxWaitMs: Math.max(2500, Math.min(12000, until)), silenceMs: 1200, ctx: 'alarm' });
+  const r = await hear({ maxWaitMs: Math.max(2500, Math.min(12000, until)), silenceMs: 1200, ctx: 'alarm', minRunMs: ALARM_RUN_MS });
   if (tr.alarm?.manual) return cancelAlarm('(tapped)');
   if (!tr.alarm || r.status !== 'speech') return;
+  if (r.offline) { await cancelAlarm(U().deadZoneHeard); return; } // dead zone: any voice (longer than a beep) cancels
   // lib/intent.js alarmDecision: "मैं ठीक हूँ" / "ठीक है" / "I'm not sleeping" cancel; a 3+ word reply
   // that sounds like him also cancels; "नींद आ रही है" / "I am sleepy" keep the alarm and repeat the warning.
   const d = alarmDecision(r.transcript, S.data.commands);
@@ -988,6 +1021,7 @@ async function cancelAlarm(heard) {
     if (heard === '(tapped)') showHeardChip(how, tail);
     else showHeardChip(`${S.lastSource === 'typed' ? hc.typed : hc.heard}: “${heard}”`, `${how} · ${tail}`);
   }
+  if (S.dz?.why === 'simulated') leaveDeadZone();
   await say(L().alarmCancelled, { re: () => L().alarmCancelled });
   tr.forceAt = Date.now() + 1000; // a fresh measured check-in right away
   persist();
@@ -1010,11 +1044,13 @@ async function escalate(reason, alertId) {
   };
   let out;
   try {
+    if (S.dz?.why === 'simulated') throw new Error('simulated network drop'); // demo: nothing leaves the device
     const res = await fetch('/api/alert', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     out = await res.json();
   } catch {
     out = !navigator.onLine || S.offline ? { state: 'offline', reason: 'No internet' } : { state: 'failed', reason: 'Could not reach the app server' };
   }
+  if (S.dz?.why === 'simulated') out = { state: 'offline', reason: 'No internet (simulated)' };
   // a send that failed for a network reason (app server or Twilio unreachable) stays pending: retried with the same id
   if (out.state === 'offline' || (out.state === 'failed' && /network|reach/i.test(out.reason || ''))) out.pending = true;
   S.esc = { ...out, at: Date.now() };
@@ -1304,6 +1340,7 @@ function eventText(ev) {
     case 'alarm': return `alarm — ${r.reason === 'no-answer' ? 'no answer within 16 s' : 'answers much slower than at the start'}`;
     case 'command': return `command “${r.intent}” — heard “${r.heard}”`;
     case 'break-reminder': return `2-hour break reminder${r.stop ? ` — ${r.stop}` : ''}`;
+    case 'simulated': return `${r.kind} (demo control)`;
     case 'trip-start': return `trip started${r.route ? ` — ${r.route}` : ''}${r.demo ? ' (demo timers)' : ''}`;
     default: return type.replace(/-/g, ' ') + (Object.keys(r).length ? ' · ' + Object.entries(r).filter(([, v]) => v != null && v !== '' && v !== false).map(([k, v]) => `${k}: ${v}`).join(', ') : '');
   }
@@ -1539,7 +1576,7 @@ function renderTick() {
   }
   const live = !tr.pausedUntil && S.phase === 'trip' && (S.inCheckin || (tr.calibDone >= 2 && remaining <= 1000)); // never "0:00"
   $('nextLabel').textContent = label;
-  $('nextCountdown').textContent = !navigator.onLine && !S.inCheckin && !tr.pausedUntil ? U().offlinePaused : live ? U().now : remaining > 0 && !(tr.calibDone < 2 && !tr.pausedUntil) ? mmss(remaining) : '';
+  $('nextCountdown').textContent = !navigator.onLine && !S.dz && !S.inCheckin && !tr.pausedUntil ? U().offlinePaused : live ? U().now : remaining > 0 && !(tr.calibDone < 2 && !tr.pausedUntil) ? mmss(remaining) : '';
   if (live) remaining = 0;
   if (tr.pausedUntil && S.voiceState !== 'speaking' && S.voiceState !== 'listening' && remaining > 0) $('caption').textContent = fill(U().breakCaption, { t: mmss(remaining) });
   $('nextRow').classList.toggle('paused', Boolean(tr.pausedUntil));
@@ -1636,10 +1673,9 @@ document.addEventListener('visibilitychange', () => {
 // running continues (tap to cancel) and says SMS cannot go. Back online: resume after a short delay.
 function goOffline(why) {
   if (!S.offline) { S.offline = true; S.offlineSince = Date.now(); event('offline', { why }); }
-  banner('net', 'bad', UB().offline, U().offlineBanner);
+  if (S.trip) enterDeadZone('offline'); // dead zone: check-ins go on by voice loudness (lib/offline.js)
+  else banner('net', 'bad', UB().offline, U().offlineBanner);
   if (S.trip?.alarm && (!S.esc || S.esc.state === 'sending')) { S.esc = { state: 'offline' }; renderEsc(); }
-  // the "I'll hold the questions" line is only said when no question is open (an open question finishes its ladder)
-  if (S.trip && !S.trip.alarm && !S.inCheckin && !S.saidOfflineTrip) { S.saidOfflineTrip = true; V.cancelSpeech(); say(L().offlinePause).catch(() => {}); }
 }
 // An SMS that came due offline, or failed for a network reason, goes again (same alert id; the server never
 // double-sends). Called on 'online', on resume after a refresh, and every 15 s from the tick while pending.
@@ -1651,6 +1687,7 @@ function retryPendingSms() {
   escalate(a.reason, a.alertId).finally(() => { S.smsRetrying = false; });
 }
 function goOnline() {
+  if (S.dz?.why === 'offline' || S.dz?.why === 'speech') leaveDeadZone();
   if (!S.offline) { banner('net'); retryPendingSms(); return; }
   S.offline = false; S.saidOfflineTrip = false; S.onlineAt = Date.now() + 4000;
   banner('net');
@@ -1952,6 +1989,118 @@ async function boot() {
   setLevel('setup');
   setInterval(renderTick, 250);
   renderLog();
+  mountDepth();
+}
+
+// ---------------------------------------------------------------- finale depth: Try-it panel, live answer gauge
+let answerBar = null, tryIt = null;
+function simKind() {
+  if (!simAllowed(S)) return null;
+  const { kind, state } = takeNext(S.sim);
+  S.sim = state;
+  if (kind) event('simulated', { kind: SIM_LOG[kind] });
+  return kind;
+}
+// "Silence": the mic keeps running but nothing he says is used until the deadline
+async function simSilence(deadline) {
+  setVoiceState('listening');
+  while (performance.now() < deadline - 50) { if (S.stopped) throw STOP; await sleep(Math.min(200, deadline - performance.now())); }
+  setVoiceState('thinking');
+  return { status: 'silence', transcript: '' };
+}
+function tapSim(kind) {
+  S.sim = armSim(S.sim, kind);
+  const tr = S.trip;
+  // ask the next check-in now, so the viewer sees the effect straight away
+  if (tr && !tr.alarm && !tr.pausedUntil && !S.inCheckin && tr.calibDone >= 2 && (kind === 'slow' ? S.sim.slow : S.sim.next)) { tr.forceAt = Date.now(); V.stopListening(); }
+  renderDepth();
+}
+function renderDepth() {
+  tryIt?.render(S.sim, Boolean(S.trip && S.phase === 'trip' && simAllowed(S)));
+  if (S.tested) {
+    const t = fill(U().testedLine, { n: S.tested.total.toLocaleString('en-IN'), langs: S.tested.languages, fs: S.tested.falseSms, date: S.tested.dateLabel });
+    for (const a of document.querySelectorAll('.tested-link')) if (a.textContent !== t) { a.textContent = t; a.lang = S.lang; }
+  }
+  if (S.dz && !S.banners.has('net')) dzBanner();
+}
+
+// Dead zone: S.dz = { why: 'offline' | 'speech' | 'simulated', since }. Check-ins, the re-ask -> alarm
+// ladder and alarm cancel keep running on mic loudness; the SMS queues until the network is back.
+function dzBanner() { banner('net', 'bad', UB().offline, U().deadZoneBanner + (S.dz?.why === 'simulated' ? ' (simulated)' : '')); }
+function enterDeadZone(why) {
+  if (S.dz?.why === why) { S.dz.since = Date.now(); return; }
+  if (S.dz?.why === 'simulated' && why !== 'offline') return;
+  S.dz = { why, since: Date.now(), said: Boolean(S.dz?.said) };
+  if (S.trip) event('dead-zone', { why: why === 'speech' ? 'speech service unreachable' : why === 'simulated' ? SIM_LOG.network : 'offline' });
+  dzBanner();
+}
+function leaveDeadZone() {
+  if (!S.dz) return;
+  S.dz = null;
+  banner('net');
+  if (!S.typed) { TI.cancel(); $('typedBox').hidden = true; } // the extra tap chips go with the dead zone
+  if (S.trip) event('dead-zone-end');
+  retryPendingSms(); // a queued SMS goes now (same alert id)
+}
+// Dead-zone listen: the mic level decides; the tap chips stay up, and whichever answers first wins.
+async function hearDeadZone({ quiet = false, ...opts }) {
+  const voice = V.listenVoiceOnly({ silenceMs: T().silenceMs, ...opts });
+  if (quiet) return voice;
+  renderTypedBox(S.trip?.alarm ? 'alarm' : opts.ctx || 'answer');
+  const tap = TI.listen({ maxWaitMs: opts.maxWaitMs ?? 8000 }).then((x) => (x.status === 'speech' ? x : voice));
+  const r = await Promise.race([voice, tap]);
+  if (r.source === 'typed') { await V.stopListening(); S.lastSource = 'typed'; setHeard(r.transcript); }
+  else TI.cancel();
+  return r;
+}
+function deadZoneOn() {
+  if (S.trip && !navigator.onLine && !S.dz) enterDeadZone('offline');
+  return Boolean(S.dz);
+}
+// A voice-only answer: scored on latency and loudness only (lib/offline.js), then the same level rules.
+async function finishOffline({ reply, t0, qStart, question, askedAt, calibrating, levelBefore, reasked }) {
+  const tr = S.trip;
+  const frames = V.framesBetween(qStart - 3500, reply.lastAt + 300);
+  const m = { ...offlineMeasures(frames, { questionEnd: t0, speechAt: reply.speechAt, lastAt: reply.lastAt, threshold: reply.threshold ?? 0.02 }), reasked };
+  if (S.sim.slow && !calibrating && simAllowed(S)) { Object.assign(m, simulateSlow(m)); event('simulated', { kind: SIM_LOG.slow }); }
+  const res = scoreOffline(m, calibrating ? null : tr.baseline);
+  if (calibrating) { tr.samples.push(m); tr.calibDone++; if (tr.calibDone === 2) tr.baseline = computeBaseline(tr.samples); }
+  const lv = applyBand({ level: tr.level, midStreak: tr.midStreak }, res.band, { calibrating });
+  tr.redTwice = lv.level === 'red' && levelBefore === 'amber' && res.band === 'mid';
+  tr.level = lv.level; tr.midStreak = lv.midStreak;
+  const entry = {
+    n: tr.log.length + 1, kind: calibrating ? 'calibration' : 'check-in', at: new Date(askedAt).toISOString(),
+    question, reasked, transcript: `(${U().deadZoneHeard})`, ...m, baseline: tr.baseline,
+    score: res.score, parts: res.parts, band: res.band, latencyRatio: res.latencyRatio, paceRatio: null, loudnessRatio: res.loudnessRatio,
+    reason: reasonLine(res, m, calibrating), breakdown: offlineBreakdown(res, m) + (m.simulated ? ` · ${SIM_LOG.slow}` : ''),
+    levelBefore, levelAfter: tr.level, missed: false,
+  };
+  tr.log.push(entry);
+  setHeard(U().deadZoneHeard);
+  refreshLevel();
+  showScore(entry);
+  answerBar?.result(entry, tr.baseline);
+  persist(); renderLog();
+  if (!calibrating && tr.level === 'red' && res.band !== 'steady') await raiseAlarm('red-level');
+  else if (lv.improved) await say(L().improved);
+  else if (calibrating && tr.calibDone === 2) await say(L().calibDone);
+  else await say(pick(L().ack));
+  tr.lastEnd = Date.now();
+  persist();
+}
+function mountDepth() {
+  answerBar = createAnswerBar($('heard'), { framesBetween: V.framesBetween, strings: U });
+  tryIt = createTryIt(document.querySelector('.col-main'), { strings: U, onTap: tapSim });
+  // "Checked against N spoken answers": computed by scripts/build-tested.mjs, linked to /eval.html
+  fetch('tested.json').then((r) => r.json()).then((t) => {
+    S.tested = t;
+    for (const host of [$('startNote'), $('liveCard')]) {
+      const a = document.createElement('a'); a.className = 'tested-link'; a.href = 'eval.html'; a.lang = S.lang;
+      host.after(a);
+    }
+    renderDepth();
+  }).catch(() => {});
+  setInterval(renderDepth, 500);
 }
 
 boot();

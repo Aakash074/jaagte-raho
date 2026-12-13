@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0F14">
+<title>Jaagte Raho — Tested</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500&family=Noto+Sans+Gurmukhi:wght@400;500&family=Noto+Sans+Tamil:wght@400;500&display=swap">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="depth.css">
+</head>
+<body class="eval-page">
+<header class="bar">
+  <a class="brand eval-brand" href="./" aria-label="Jaagte Raho: back to the app">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="16" cy="16" r="4.5" class="brand-dot"/></svg>
+    <span class="brand-name">JAAGTE RAHO</span>
+  </a>
+  <a class="secondary eval-back" href="./">Back to the app</a>
+</header>
+<main class="eval-main">
+  <p class="eval-kicker">How the voice logic was tested</p>
+  <h1 id="evHead" class="eval-title">Loading…</h1>
+  <p id="evSub" class="eval-sub"></p>
+  <section class="eval-tiles" id="evTiles" aria-label="Headline numbers"></section>
+
+  <section class="card eval-card">
+    <h2>By language</h2>
+    <div class="eval-scroll"><table class="eval-table" id="evLang"></table></div>
+    <p class="eval-foot">Hindi includes Haryanvi, Bhojpuri and Hindi typed in Latin letters. “Mixed” lines switch languages mid-sentence. A false SMS chance is any line heard during the alarm or at the “message your contact?” question.</p>
+  </section>
+
+  <section class="card eval-card">
+    <h2>By moment in the trip</h2>
+    <div class="eval-scroll"><table class="eval-table" id="evCtx"></table></div>
+  </section>
+
+  <section class="card eval-card">
+    <h2>Five tricky lines, and how the app read them</h2>
+    <ol class="eval-tricky" id="evTricky"></ol>
+  </section>
+
+  <section class="card eval-card">
+    <details>
+      <summary id="evMissSum">Misses</summary>
+      <p class="eval-foot">Lines the app read differently from the reviewer's expectation. None of them sends an SMS or stops an alarm.</p>
+      <div class="eval-scroll"><table class="eval-table" id="evMiss"></table></div>
+    </details>
+  </section>
+  <p class="eval-foot eval-method" id="evMethod"></p>
+</main>
+<script type="module" src="eval.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // What one listen (or a whole listen window) means for the no-answer ladder.
-import { noiseFloor, voiceThreshold, voiceOnset } from './signals.js';
+import { heardVoice, offlineThreshold } from './offline.js'; // the one voice-above-floor check (dead-zone mode)
 
 // Finale audit P0-5: Chrome returns error 'network' when its speech service is unreachable even though the
 // browser is online (captive or flaky venue wifi, Brave). Nobody heard him, so it must not count as
@@ -33,7 +33,7 @@ export function deadZoneDecision(frames, { from, to, ambient = [], meterRunning 
   if (!meterRunning || !Array.isArray(frames)) return 'miss';
   const win = frames.filter((f) => f.t >= from && f.t <= to);
   if (win.length < 10) return 'miss';
-  const floor = noiseFloor(ambient.length >= 10 ? ambient : win);
-  const thr = voiceThreshold(floor, ambient.length >= 10 ? ambient : null);
-  return voiceOnset(win, thr, { from, minRunMs: minVoiceMs }) != null ? 'answered' : 'miss';
+  // unified with dead-zone mode: the same heardVoice() decides (lib/offline.js), so offline and speech-down agree
+  const thr = offlineThreshold(ambient.length >= 10 ? ambient : win);
+  return heardVoice(win, { from, threshold: thr, minRunMs: minVoiceMs }).first ? 'answered' : 'miss';
 }
