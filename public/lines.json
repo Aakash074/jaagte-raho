@@ -1065,7 +1065,11 @@
     "Screen on",
     "Keep the screen on, or this phone may sleep and miss the check-in."
    ],
-   "screenOnRetry": "Keep it on"
+   "screenOnRetry": "Keep it on",
+   "quietMic": [
+    "Voice is faint",
+    "Your voice is coming through faint. Keep the phone closer."
+   ]
   },
   "hi": {
    "start": "शुरू करो",
@@ -1333,7 +1337,11 @@
     "स्क्रीन चालू रखें",
     "स्क्रीन चालू रखें, वरना फ़ोन सो सकता है और सवाल छूट सकता है।"
    ],
-   "screenOnRetry": "चालू रखो"
+   "screenOnRetry": "चालू रखो",
+   "quietMic": [
+    "आवाज़ कम है",
+    "आवाज़ कम है, फ़ोन पास रखें।"
+   ]
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1601,7 +1609,11 @@
     "ਸਕ੍ਰੀਨ ਚਾਲੂ ਰੱਖੋ",
     "ਸਕ੍ਰੀਨ ਚਾਲੂ ਰੱਖੋ, ਨਹੀਂ ਤਾਂ ਫ਼ੋਨ ਸੌਂ ਸਕਦਾ ਹੈ ਤੇ ਸਵਾਲ ਛੁੱਟ ਸਕਦਾ ਹੈ।"
    ],
-   "screenOnRetry": "ਚਾਲੂ ਰੱਖੋ"
+   "screenOnRetry": "ਚਾਲੂ ਰੱਖੋ",
+   "quietMic": [
+    "ਆਵਾਜ਼ ਘੱਟ ਹੈ",
+    "ਆਵਾਜ਼ ਘੱਟ ਹੈ, ਫ਼ੋਨ ਨੇੜੇ ਰੱਖੋ।"
+   ]
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1869,7 +1881,11 @@
     "ஸ்கிரீன் ஆன்ல வைங்க",
     "ஸ்கிரீனை ஆன்ல வைங்க, இல்லைன்னா போன் தூங்கி கேள்வி தவறலாம்."
    ],
-   "screenOnRetry": "ஆன்ல வை"
+   "screenOnRetry": "ஆன்ல வை",
+   "quietMic": [
+    "குரல் கம்மியா இருக்கு",
+    "குரல் கம்மியா வருது, போனை பக்கத்துல வைங்க."
+   ]
   }
  },
  "questions": {

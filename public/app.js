@@ -78,6 +78,15 @@ function setHeard(text) {
   $('heard').textContent = text || '';
   if (text) { S.heardUntil = 0; $('heardChip').hidden = true; } // never both: live words replace the chip
 }
+// Mic level far below his own start-of-trip loudness for 3 replies in a row: "आवाज़ कम है, फ़ोन पास रखें".
+// Only when loudness was measured (no meter or a typed answer: skipped). Display only; the score is unchanged.
+const QUIET_RATIO = 0.4, QUIET_REPLIES = 3;
+function quietCheck(ratio) {
+  if (ratio == null) return;
+  S.quietRun = ratio < QUIET_RATIO ? (S.quietRun || 0) + 1 : 0;
+  if (S.quietRun >= QUIET_REPLIES) { const [t, b] = U().quietMic; banner('quiet', 'warn', t, b); }
+  else if (S.quietRun === 0) banner('quiet');
+}
 // The heard chip: what it heard (or read) and what that did, for 8 s. Display only.
 function showHeardChip(line1, line2) {
   setHeard('');
@@ -936,6 +945,7 @@ async function runCheckinInner() {
   showScore(entry);
   showHeardChip(`${entry.typed ? U().heardChip.typed : U().heardChip.heard}: “${reply.transcript}”`, replyLine(entry));
   answerBar?.result(entry, tr.baseline);
+  quietCheck(res.loudnessRatio);
   persist(); renderLog();
 
   // he said he is sleepy/tired/unwell: never 'no change noticed' — at least amber, then offer a confirmed break

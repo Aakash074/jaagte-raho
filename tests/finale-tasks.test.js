@@ -44,3 +44,16 @@ test('3: no wake lock (missing or released) shows "screen on" with a one-tap ret
   for (const l of LANGS) { assert.equal(D.ui[l].screenOn.length, 2); assert.ok(D.ui[l].screenOnRetry); }
   assert.equal(D.ui.hi.screenOn[0], 'स्क्रीन चालू रखें');
 });
+
+test('4: a faint voice for 3 replies in a row shows "keep the phone closer"; mic-blocked copy is in his language', () => {
+  const q = fn('quietCheck');
+  assert.match(q, /if \(ratio == null\) return;/); // not measurable: skipped
+  assert.match(app, /const QUIET_RATIO = 0\.4, QUIET_REPLIES = 3;/);
+  assert.match(app, /quietCheck\(res\.loudnessRatio\);/);
+  for (const l of LANGS) assert.equal(D.ui[l].quietMic.length, 2);
+  assert.equal(D.ui.hi.quietMic[1], 'आवाज़ कम है, फ़ोन पास रखें।');
+  for (const l of ['hi', 'pa', 'ta']) for (const k of ['mic', 'micUnavailable', 'micLost', 'micAllow']) {
+    assert.ok(D.ui[l].banners[k] && D.ui[l].banners[k] !== D.ui.en.banners[k], `${l}.banners.${k}`);
+  }
+  for (const l of ['hi', 'pa', 'ta']) assert.notEqual(D.ui[l].errors['mic-denied'][1], D.ui.en.errors['mic-denied'][1]);
+});
