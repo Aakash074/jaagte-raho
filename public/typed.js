@@ -58,6 +58,15 @@ export function chipsFor(ctx, ui) {
 }
 
 // Recognition errors that mean "voice will not work here": go to tap / type straight away.
-export const NO_VOICE_ERRORS = new Set(['unsupported', 'mic-denied', 'no-mic']);
+export const NO_VOICE_ERRORS = new Set(['unsupported', 'mic-denied', 'no-mic', 'dictation-off']);
+
+// Which banner line explains it: the advice must match the cause (an iPhone with Dictation off is not a mic permission problem).
+export function bannerKey(why, ua = '') {
+  const ios = /iPhone|iPad|iPod/.test(ua);
+  if (why === 'network') return 'netBanner';
+  if (why === 'dictation-off') return 'dictationBanner';
+  if (why === 'unsupported' && ios) return 'iosBanner';
+  return 'banner';
+}
 // Anything else (network, language, busy, restart): after this many failures in a row.
 export const ERRORS_BEFORE_TYPED = 2;

@@ -16,7 +16,7 @@ import { plainBreakdown, ARROW } from './lib/plain.js';
 import { speechRate } from './lib/speech.js';
 import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
 import { traceRows, verdict } from './lib/trace.js';
-import { createTypedInput, chipsFor, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
+import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
 import { recordTrip, openTrips } from './trips.js';
 
 const $ = (id) => document.getElementById(id);
@@ -310,7 +310,7 @@ function enterTyped(why) {
   document.body.classList.add('typed-mode');
   V.stopListening();
   const t = U().typed;
-  banner('typed', 'warn', t.bannerTitle, why === 'network' ? t.netBanner : t.banner);
+  banner('typed', 'warn', t.bannerTitle, t[bannerKey(why, navigator.userAgent)]);
   banner('mic');
   if (S.trip) event('typed-mode', { why });
 }

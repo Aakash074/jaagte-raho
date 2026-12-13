@@ -82,7 +82,7 @@ test('typed answers count as answered but are never timed', () => {
 });
 
 test('no dead end: unsupported, mic denied and no mic all go to tap / type, never to the error screen', () => {
-  assert.deepEqual([...NO_VOICE_ERRORS].sort(), ['mic-denied', 'no-mic', 'unsupported']);
+  assert.deepEqual([...NO_VOICE_ERRORS].sort(), ['dictation-off', 'mic-denied', 'no-mic', 'unsupported']);
   assert.equal(ERRORS_BEFORE_TYPED, 2);
   assert.doesNotMatch(app, /showFatal\('unsupported'\)/);
   assert.doesNotMatch(app, /throw new Fatal\('unsupported'\)/);
@@ -96,4 +96,19 @@ test('no dead end: unsupported, mic denied and no mic all go to tap / type, neve
   assert.match(app, /source: reply\.source \|\| 'voice'/);
   assert.match(app, /typed: reply\.source === 'typed'/);
   for (const id of ['typedBox', 'typedChips', 'typedForm', 'typedInput', 'typedSend', 'alarmTypedSlot']) assert.match(html, new RegExp(`id="${id}"`));
+});
+
+test('the banner advice matches the cause: Dictation off on iPhone, Chrome on iPhone, network', async () => {
+  const { bannerKey } = await import('../public/typed.js');
+  const voice = readFileSync(new URL('../public/voice.js', import.meta.url), 'utf8');
+  assert.match(voice, /'service-not-allowed': 'dictation-off'/); // not "allow the microphone"
+  assert.ok(NO_VOICE_ERRORS.has('dictation-off'));
+  const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/126.0 Mobile/15E148 Safari/604.1';
+  assert.equal(bannerKey('dictation-off', iphone), 'dictationBanner');
+  assert.equal(bannerKey('unsupported', iphone), 'iosBanner');
+  assert.equal(bannerKey('unsupported', 'Mozilla/5.0 (X11; Linux x86_64) Firefox/128.0'), 'banner');
+  assert.equal(bannerKey('mic-denied', iphone), 'banner');
+  assert.equal(bannerKey('network', iphone), 'netBanner');
+  for (const l of LANGS) for (const k of ['dictationBanner', 'iosBanner']) assert.ok(D.ui[l].typed[k], `${l}.${k}`);
+  assert.match(D.ui.en.typed.dictationBanner, /Settings → General → Keyboard/);
 });
