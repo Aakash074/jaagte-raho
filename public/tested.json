@@ -1,16 +1,16 @@
 {
- "generatedAt": "2026-12-13T03:47:20.429Z",
+ "generatedAt": "2026-12-13T03:52:36.060Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "7eca685",
- "source": "tests/utterances-{r5,r6,r7,r8}.json through public/lib/intent.js (scripts/eval-corpus.mjs)",
- "total": 1593,
- "pass": 1582,
+ "sha": "0045b46",
+ "source": "tests/utterances-{r5,r6,r7,r8,finale}.json through public/lib/intent.js (scripts/eval-corpus.mjs)",
+ "total": 2004,
+ "pass": 1987,
  "falseSms": 0,
- "smsChances": 788,
+ "smsChances": 953,
  "falseAlarmCancels": 0,
- "alarmLines": 606,
- "misses": 11,
+ "alarmLines": 758,
+ "misses": 17,
  "languages": 4,
  "languageList": [
   "en",
@@ -22,47 +22,48 @@
   "r5",
   "r6",
   "r7",
-  "r8"
+  "r8",
+  "finale"
  ],
  "byLang": [
   {
    "lang": "en",
-   "total": 556,
-   "pass": 552,
+   "total": 774,
+   "pass": 766,
    "falseSms": 0,
-   "smsChances": 281,
+   "smsChances": 364,
    "falseAlarmCancels": 0,
-   "alarmLines": 214,
-   "misses": 4
+   "alarmLines": 289,
+   "misses": 8
   },
   {
    "lang": "hi",
-   "total": 606,
-   "pass": 600,
+   "total": 748,
+   "pass": 740,
    "falseSms": 0,
-   "smsChances": 298,
+   "smsChances": 357,
    "falseAlarmCancels": 0,
-   "alarmLines": 253,
-   "misses": 6
+   "alarmLines": 309,
+   "misses": 8
   },
   {
    "lang": "pa",
-   "total": 136,
-   "pass": 135,
+   "total": 159,
+   "pass": 158,
    "falseSms": 0,
-   "smsChances": 76,
+   "smsChances": 86,
    "falseAlarmCancels": 0,
-   "alarmLines": 62,
+   "alarmLines": 71,
    "misses": 1
   },
   {
    "lang": "ta",
-   "total": 183,
-   "pass": 183,
+   "total": 211,
+   "pass": 211,
    "falseSms": 0,
-   "smsChances": 95,
+   "smsChances": 108,
    "falseAlarmCancels": 0,
-   "alarmLines": 77,
+   "alarmLines": 89,
    "misses": 0
   },
   {
@@ -79,18 +80,18 @@
  "byContext": [
   {
    "ctx": "alarm",
-   "total": 606,
-   "pass": 597,
+   "total": 758,
+   "pass": 751,
    "falseSms": 0,
-   "smsChances": 606,
+   "smsChances": 758,
    "falseAlarmCancels": 0,
-   "alarmLines": 606,
-   "misses": 9
+   "alarmLines": 758,
+   "misses": 7
   },
   {
    "ctx": "idle",
-   "total": 331,
-   "pass": 331,
+   "total": 359,
+   "pass": 359,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -99,8 +100,8 @@
   },
   {
    "ctx": "answer",
-   "total": 160,
-   "pass": 159,
+   "total": 290,
+   "pass": 289,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -109,8 +110,8 @@
   },
   {
    "ctx": "start",
-   "total": 76,
-   "pass": 76,
+   "total": 93,
+   "pass": 93,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -119,8 +120,8 @@
   },
   {
    "ctx": "yn",
-   "total": 121,
-   "pass": 121,
+   "total": 136,
+   "pass": 136,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -129,18 +130,18 @@
   },
   {
    "ctx": "sms",
-   "total": 182,
-   "pass": 181,
+   "total": 195,
+   "pass": 194,
    "falseSms": 0,
-   "smsChances": 182,
+   "smsChances": 195,
    "falseAlarmCancels": 0,
    "alarmLines": 0,
    "misses": 1
   },
   {
    "ctx": "brk",
-   "total": 88,
-   "pass": 88,
+   "total": 100,
+   "pass": 100,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -149,13 +150,23 @@
   },
   {
    "ctx": "consent",
-   "total": 29,
-   "pass": 29,
+   "total": 41,
+   "pass": 41,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
    "alarmLines": 0,
    "misses": 0
+  },
+  {
+   "ctx": "repeat",
+   "total": 32,
+   "pass": 24,
+   "falseSms": 0,
+   "smsChances": 0,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 8
   }
  ],
  "tricky": [
@@ -198,17 +209,6 @@
  "missList": [
   {
    "set": "r5",
-   "id": 17,
-   "ctx": "alarm",
-   "lang": "en",
-   "text": "not sleepy at all",
-   "expected": [
-    "cancel"
-   ],
-   "got": "not-ok"
-  },
-  {
-   "set": "r5",
    "id": 18,
    "ctx": "alarm",
    "lang": "en",
@@ -217,17 +217,6 @@
     "cancel"
    ],
    "got": "none"
-  },
-  {
-   "set": "r5",
-   "id": 28,
-   "ctx": "alarm",
-   "lang": "hi",
-   "text": "mujhe bilkul neend nahi aa rahi",
-   "expected": [
-    "cancel"
-   ],
-   "got": "not-ok"
   },
   {
    "set": "r5",
@@ -317,6 +306,94 @@
     "yes"
    ],
    "got": "no"
+  },
+  {
+   "set": "finale",
+   "id": 355,
+   "ctx": "repeat",
+   "lang": "en",
+   "text": "what music",
+   "expected": [
+    "answer"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "finale",
+   "id": 356,
+   "ctx": "repeat",
+   "lang": "hi",
+   "text": "kya khaaya maine dal roti",
+   "expected": [
+    "answer"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "finale",
+   "id": 357,
+   "ctx": "repeat",
+   "lang": "hi",
+   "text": "repeat song chal raha hai",
+   "expected": [
+    "answer"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "finale",
+   "id": 358,
+   "ctx": "repeat",
+   "lang": "en",
+   "text": "what a night",
+   "expected": [
+    "answer"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "finale",
+   "id": 359,
+   "ctx": "repeat",
+   "lang": "hi",
+   "text": "phir se chai piyunga",
+   "expected": [
+    "answer"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "finale",
+   "id": 360,
+   "ctx": "repeat",
+   "lang": "en",
+   "text": "dal roti",
+   "expected": [
+    "answer"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "finale",
+   "id": 361,
+   "ctx": "repeat",
+   "lang": "en",
+   "text": "I am fine",
+   "expected": [
+    "answer"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "finale",
+   "id": 362,
+   "ctx": "repeat",
+   "lang": "en",
+   "text": "help",
+   "expected": [
+    "answer"
+   ],
+   "got": "none"
   }
  ]
 }
