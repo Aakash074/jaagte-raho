@@ -65,3 +65,13 @@ test('5: End trip shows #tripEnd (thanks, time driven, stops, alarms) before My 
   assert.match(fn('showTripEnd'), /\$\('tripEndTrips'\)\.onclick = \(\) => \{ showScreen\('screenStart'\); openTrips\(\{ ended \}\); \};/);
   for (const l of LANGS) for (const k of ['title', 'time', 'stops', 'alarms', 'trips', 'close']) assert.ok(D.ui[l].tripEnd[k], `${l}.${k}`);
 });
+
+test('6: #tripTimer shows elapsed time; End trip by tap needs a second tap within 5 s', () => {
+  assert.match(html, /<p id="tripTimer"[^>]*hidden><\/p>/);
+  assert.match(fn('renderClock'), /fill\(U\(\)\.tripTimer, \{ t: txt \}\)/);
+  assert.match(app, /\$\('endTripBtn'\)\.onclick = tapEndTrip;/);
+  const t = fn('tapEndTrip');
+  assert.match(t, /Date\.now\(\) - S\.endArmedAt < END_TAP_MS\) \{[^}]*return endTrip\(\);/);
+  assert.match(app, /const END_TAP_MS = 5000;/);
+  for (const l of LANGS) { assert.match(D.ui[l].tripTimer, /\{t\}/); assert.ok(D.ui[l].endTripTapAgain); }
+});

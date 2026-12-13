@@ -551,7 +551,7 @@
    "langSet": "Okay, we will talk in English.",
    "voiceChanged": "Okay, this is my other voice.",
    "themeSet": "Done, screen changed.",
-   "endConfirm": "End the trip now? Yes or no.",
+   "endConfirm": "End the trip now? Say yes or no.",
    "endKept": "Okay, the trip goes on.",
    "contactSaved": "New number saved.",
    "repeatLead": "Okay, once more.",
@@ -601,7 +601,6 @@
    "deadZoneSay": "No network here, bhai. I'll keep asking. Just answer out loud — I can't read the words, but I can still hear your voice.",
    "taraIntro": "I'm Tara. I'll ride along the whole way. Say 'chai break' to stop, 'help' for help. Keep the phone on the charger.",
    "memoryConsent": "Tara remembers your name, home town and a few likes on this phone, and in your account if you sign in.",
-   "endConfirm": "End the trip now? Say yes or no.",
    "endDeclined": "Okay, we keep going.",
    "tripEnded": "Trip ended. Rest well, {name} bhai.",
    "hintAgain": "Remember, say 'chai break' any time you want to stop."
@@ -638,7 +637,7 @@
    "langSet": "ठीक है, अब हम हिंदी में बात करेंगे।",
    "voiceChanged": "ठीक है, ये मेरी दूसरी आवाज़ है।",
    "themeSet": "हो गया, स्क्रीन बदल दी।",
-   "endConfirm": "ट्रिप अभी खत्म करें? हाँ या ना।",
+   "endConfirm": "सफ़र खत्म करें? हाँ या ना बोलो।",
    "endKept": "ठीक है, ट्रिप चालू है।",
    "contactSaved": "नया नंबर रख लिया।",
    "repeatLead": "ठीक है, फिर से पूछता हूँ।",
@@ -690,7 +689,6 @@
    "deadZoneSay": "यहाँ नेटवर्क नहीं है भाई। सवाल चलते रहेंगे। बस ज़ोर से जवाब दो — शब्द नहीं पढ़ पाऊँगा, पर आवाज़ सुन लूँगा।",
    "taraIntro": "मैं तारा हूँ। पूरे सफ़र साथ चलूँगी। रुकना हो तो 'चाय ब्रेक' बोलना, मदद चाहिए तो 'मदद'। फ़ोन चार्जर पे लगा रहने दो।",
    "memoryConsent": "तारा आपका नाम, शहर और कुछ पसंद इसी फ़ोन पे याद रखेगी, साइन इन करो तो आपके अकाउंट में भी।",
-   "endConfirm": "सफ़र खत्म करें? हाँ या ना बोलो।",
    "endDeclined": "ठीक है, चलते रहते हैं।",
    "tripEnded": "सफ़र खत्म। अच्छे से आराम करना, {name} भाई।",
    "hintAgain": "याद रखना, रुकना हो तो कभी भी 'चाय ब्रेक' बोल देना।"
@@ -726,7 +724,7 @@
    "langSet": "ਠੀਕ ਆ, ਹੁਣ ਆਪਾਂ ਪੰਜਾਬੀ ਵਿੱਚ ਗੱਲ ਕਰਾਂਗੇ।",
    "voiceChanged": "ਠੀਕ ਆ, ਇਹ ਮੇਰੀ ਦੂਜੀ ਆਵਾਜ਼ ਹੈ।",
    "themeSet": "ਹੋ ਗਿਆ, ਸਕ੍ਰੀਨ ਬਦਲ ਦਿੱਤੀ।",
-   "endConfirm": "ਟ੍ਰਿਪ ਹੁਣੇ ਖ਼ਤਮ ਕਰੀਏ? ਹਾਂ ਜਾਂ ਨਾ।",
+   "endConfirm": "ਸਫ਼ਰ ਖ਼ਤਮ ਕਰੀਏ? ਹਾਂ ਜਾਂ ਨਾ ਬੋਲੋ।",
    "endKept": "ਠੀਕ ਆ, ਟ੍ਰਿਪ ਚੱਲਦਾ ਰਹੇਗਾ।",
    "contactSaved": "ਨਵਾਂ ਨੰਬਰ ਰੱਖ ਲਿਆ।",
    "repeatLead": "ਠੀਕ ਆ, ਫੇਰ ਪੁੱਛਦਾ ਹਾਂ।",
@@ -778,7 +776,6 @@
    "deadZoneSay": "ਇੱਥੇ ਨੈੱਟਵਰਕ ਨਹੀਂ ਹੈ ਵੀਰੇ। ਸਵਾਲ ਚੱਲਦੇ ਰਹਿਣਗੇ। ਬੱਸ ਉੱਚੀ ਜਵਾਬ ਦਿਓ — ਸ਼ਬਦ ਨਹੀਂ ਪੜ੍ਹ ਸਕਾਂਗਾ, ਪਰ ਆਵਾਜ਼ ਸੁਣ ਲਵਾਂਗਾ।",
    "taraIntro": "ਮੈਂ ਤਾਰਾ ਆਂ। ਸਾਰੇ ਸਫ਼ਰ ਨਾਲ ਚੱਲਾਂਗੀ। ਰੁਕਣਾ ਹੋਵੇ ਤਾਂ 'ਚਾਹ ਬ੍ਰੇਕ' ਕਹਿਣਾ, ਮਦਦ ਚਾਹੀਦੀ ਹੋਵੇ ਤਾਂ 'ਮਦਦ'। ਫ਼ੋਨ ਚਾਰਜਰ ਤੇ ਲੱਗਾ ਰਹਿਣ ਦਿਓ।",
    "memoryConsent": "ਤਾਰਾ ਤੁਹਾਡਾ ਨਾਂ, ਸ਼ਹਿਰ ਤੇ ਕੁਝ ਪਸੰਦ ਇਸੇ ਫ਼ੋਨ ਤੇ ਯਾਦ ਰੱਖੂ, ਸਾਈਨ ਇਨ ਕਰੋ ਤਾਂ ਤੁਹਾਡੇ ਖਾਤੇ ਵਿੱਚ ਵੀ।",
-   "endConfirm": "ਸਫ਼ਰ ਖ਼ਤਮ ਕਰੀਏ? ਹਾਂ ਜਾਂ ਨਾ ਬੋਲੋ।",
    "endDeclined": "ਠੀਕ ਆ, ਚੱਲਦੇ ਰਹਿੰਦੇ ਆਂ।",
    "tripEnded": "ਸਫ਼ਰ ਖ਼ਤਮ। ਚੰਗਾ ਆਰਾਮ ਕਰਿਓ, {name} ਵੀਰੇ।",
    "hintAgain": "ਯਾਦ ਰੱਖਿਓ, ਰੁਕਣਾ ਹੋਵੇ ਤਾਂ ਕਦੇ ਵੀ 'ਚਾਹ ਬ੍ਰੇਕ' ਕਹਿ ਦਿਓ।"
@@ -814,7 +811,7 @@
    "langSet": "சரி, இனிமே தமிழ்ல பேசலாம்.",
    "voiceChanged": "சரி, இது என் இன்னொரு குரல்.",
    "themeSet": "ஆச்சு, ஸ்கிரீன் மாத்திட்டேன்.",
-   "endConfirm": "ட்ரிப்பை இப்போ முடிக்கலாமா? ஆமா இல்லன்னா வேண்டாம்னு சொல்லுங்க.",
+   "endConfirm": "பயணத்த முடிக்கலாமா? ஆமா இல்ல இல்லன்னு சொல்லுங்க.",
    "endKept": "சரி, ட்ரிப் தொடருது.",
    "contactSaved": "புது நம்பர் சேவ் பண்ணிட்டேன்.",
    "repeatLead": "சரி, மறுபடியும் கேக்கறேன்.",
@@ -866,7 +863,6 @@
    "deadZoneSay": "இங்க நெட்வொர்க் இல்ல அண்ணா. கேள்விகள் தொடரும். சத்தமா பதில் சொல்லுங்க — வார்த்தைகள் படிக்க முடியாது, ஆனா உங்க குரல் கேட்கும்.",
    "taraIntro": "நான் தாரா. பயணம் முழுக்க கூடவே வருவேன். நிறுத்தணும்னா 'டீ பிரேக்'னு சொல்லுங்க, உதவி வேணும்னா 'உதவி'. போனை சார்ஜர்ல போட்டு வைங்க.",
    "memoryConsent": "தாரா உங்க பேரு, ஊரு, சில விருப்பங்கள இந்த போன்ல ஞாபகம் வச்சுக்கும், சைன் இன் பண்ணா உங்க அக்கவுண்ட்லயும்.",
-   "endConfirm": "பயணத்த முடிக்கலாமா? ஆமா இல்ல இல்லன்னு சொல்லுங்க.",
    "endDeclined": "சரி, தொடர்ந்து போவோம்.",
    "tripEnded": "பயணம் முடிஞ்சது. நல்லா ரெஸ்ட் எடுங்க, {name} அண்ணா.",
    "hintAgain": "ஞாபகம் வச்சுக்கோங்க, நிறுத்தணும்னா எப்போ வேணும்னாலும் 'டீ பிரேக்'னு சொல்லுங்க."
@@ -994,7 +990,10 @@
    "speechUnreachable": "Can't catch your words right now",
    "offlinePaused": "Paused",
    "banners": {
-    "callPause": ["Call in progress", "paused"],
+    "callPause": [
+     "Call in progress",
+     "paused"
+    ],
     "noVoice": [
      "No voice",
      "No {lang} voice on this device. Lines are shown on screen."
@@ -1152,7 +1151,9 @@
     "alarms": "Alarms: {n}",
     "trips": "My trips",
     "close": "Close"
-   }
+   },
+   "tripTimer": "On the road: {t}",
+   "endTripTapAgain": "Tap again to end the trip"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1275,7 +1276,10 @@
    "speechUnreachable": "आपकी बात अभी समझ नहीं आ रही",
    "offlinePaused": "सवाल बंद",
    "banners": {
-    "callPause": ["कॉल चल रही है", "रुका हुआ"],
+    "callPause": [
+     "कॉल चल रही है",
+     "रुका हुआ"
+    ],
     "noVoice": [
      "आवाज़ नहीं",
      "इस फ़ोन में {lang} आवाज़ नहीं है। बातें स्क्रीन पे लिखी आएँगी।"
@@ -1433,7 +1437,9 @@
     "alarms": "अलार्म: {n}",
     "trips": "मेरे सफ़र",
     "close": "बंद करो"
-   }
+   },
+   "tripTimer": "सफ़र में: {t}",
+   "endTripTapAgain": "सफ़र खत्म करने के लिए फिर से दबाओ"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1556,7 +1562,10 @@
    "speechUnreachable": "ਤੁਹਾਡੀ ਗੱਲ ਹੁਣ ਸਮਝ ਨਹੀਂ ਆ ਰਹੀ",
    "offlinePaused": "ਸਵਾਲ ਬੰਦ",
    "banners": {
-    "callPause": ["ਕਾਲ ਚੱਲ ਰਹੀ ਹੈ", "ਰੁਕਿਆ ਹੋਇਆ"],
+    "callPause": [
+     "ਕਾਲ ਚੱਲ ਰਹੀ ਹੈ",
+     "ਰੁਕਿਆ ਹੋਇਆ"
+    ],
     "noVoice": [
      "ਆਵਾਜ਼ ਨਹੀਂ",
      "ਇਸ ਫ਼ੋਨ ਵਿੱਚ {lang} ਆਵਾਜ਼ ਨਹੀਂ। ਗੱਲਾਂ ਸਕਰੀਨ ਤੇ ਲਿਖੀਆਂ ਆਉਣਗੀਆਂ।"
@@ -1714,7 +1723,9 @@
     "alarms": "ਅਲਾਰਮ: {n}",
     "trips": "ਮੇਰੇ ਸਫ਼ਰ",
     "close": "ਬੰਦ ਕਰੋ"
-   }
+   },
+   "tripTimer": "ਸਫ਼ਰ ਵਿੱਚ: {t}",
+   "endTripTapAgain": "ਸਫ਼ਰ ਖਤਮ ਕਰਨ ਲਈ ਫਿਰ ਦਬਾਓ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1837,7 +1848,10 @@
    "speechUnreachable": "நீங்க பேசறது இப்போ புரியல",
    "offlinePaused": "கேள்வி இல்ல",
    "banners": {
-    "callPause": ["அழைப்பு நடக்குது", "நிறுத்தி வெச்சிருக்கு"],
+    "callPause": [
+     "அழைப்பு நடக்குது",
+     "நிறுத்தி வெச்சிருக்கு"
+    ],
     "noVoice": [
      "குரல் இல்ல",
      "இந்த போன்ல {lang} குரல் இல்ல. பேசறது ஸ்க்ரீன்ல எழுத்தா வரும்."
@@ -1995,7 +2009,9 @@
     "alarms": "அலாரம்: {n}",
     "trips": "என் பயணங்கள்",
     "close": "மூடு"
-   }
+   },
+   "tripTimer": "பயணத்துல: {t}",
+   "endTripTapAgain": "பயணத்தை முடிக்க மறுபடி அழுத்துங்க"
   }
  },
  "questions": {

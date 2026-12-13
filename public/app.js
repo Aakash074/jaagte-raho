@@ -1627,6 +1627,17 @@ function exportJson() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// End trip by tap needs a second tap within 5 s (the first one only arms it and says so).
+const END_TAP_MS = 5000;
+function tapEndTrip() {
+  const b = $('endTripBtn');
+  if (S.endArmedAt && Date.now() - S.endArmedAt < END_TAP_MS) { S.endArmedAt = 0; b.textContent = b.dataset.label || b.textContent; return endTrip(); }
+  S.endArmedAt = Date.now();
+  b.dataset.label ||= b.textContent;
+  b.textContent = U().endTripTapAgain; b.lang = S.lang;
+  toast(U().endTripTapAgain);
+  setTimeout(() => { if (S.endArmedAt && Date.now() - S.endArmedAt >= END_TAP_MS) { S.endArmedAt = 0; b.textContent = b.dataset.label; } }, END_TAP_MS + 50);
+}
 function endTrip() {
   if (!S.trip) return;
   const who = name();
@@ -1639,7 +1650,7 @@ function endTrip() {
   store.del('jr.trip');
   if (demo) { S.profile = null; if (store.get('jr.profile')?.demoPreset) store.del('jr.profile'); }
   S.trip = null; S.esc = null;
-  $('alarm').hidden = true; $('tripClock').hidden = true; $('nextRow').hidden = true; $('endTripBtn').hidden = true;
+  $('alarm').hidden = true; $('tripClock').hidden = true; $('tripTimer').hidden = true; $('nextRow').hidden = true; $('endTripBtn').hidden = true;
   banner('sms');
   toggleLog(false);
   bootStartScreen();
@@ -1670,6 +1681,8 @@ function renderClock(ms) {
   const txt = sec < 3600 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
   const el = $('tripClock');
   if (el.dataset.v === txt) return;
+  const tt = $('tripTimer'); // elapsed trip time on the live screen too
+  tt.hidden = false; tt.textContent = fill(U().tripTimer, { t: txt }); tt.lang = S.lang;
   el.dataset.v = txt;
   el.setAttribute('aria-label', `Trip time ${txt}`);
   el.innerHTML = [...txt].map((c) => (c === ':' ? '<span class="sep">:</span>' : `<span class="d">${c}</span>`)).join('');
@@ -2186,7 +2199,7 @@ async function boot() {
   $('logBtn').onclick = () => toggleLog();
   $('closeLogBtn').onclick = () => toggleLog(false);
   $('exportBtn').onclick = exportJson;
-  $('endTripBtn').onclick = endTrip;
+  $('endTripBtn').onclick = tapEndTrip;
   $('alarmOkBtn').onclick = tapOk;
   $('helpBtn').onclick = tapHelp;
   placeWhy(); whyWide.addEventListener?.('change', placeWhy);
