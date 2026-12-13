@@ -1,0 +1,2990 @@
+[
+ {
+  "id": 1,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "not sleepy at all madam, Nagpur is next",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Negated sleepy plus a real answer to the question; fine."
+ },
+ {
+  "id": 2,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "haan haan awake hoon, next is Hosur",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "Hinglish: yes yes I'm awake, next town Hosur. Normal answer."
+ },
+ {
+  "id": 3,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "chai, strong one, extra adrak",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "Ordinary answer to chai-or-coffee question."
+ },
+ {
+  "id": 4,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "yeah right, totally fresh after fourteen hours on the road",
+  "expected": "not-OK",
+  "tag": "sarcasm",
+  "why": "Sarcastic: claims fresh but means exhausted after 14 hours."
+ },
+ {
+  "id": 5,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "eyes are closing yaar, need to stop somewhere",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "Drowsy, wants to stop; not an emergency."
+ },
+ {
+  "id": 6,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "haha coffee coffee, always coffee",
+  "expected": "OK",
+  "tag": "laughter",
+  "why": "Laughs but gives a normal answer to the question."
+ },
+ {
+  "id": 7,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "my left arm is numb and chest is very tight",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Classic heart-attack symptoms; emergency."
+ },
+ {
+  "id": 8,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "I hit the divider, blood coming from my forehead",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Accident with bleeding injury."
+ },
+ {
+  "id": 9,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "I'm good I'm good, not tired, just hungry",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Explicitly fine and not tired; hunger is not a problem."
+ },
+ {
+  "id": 10,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "bit drowsy only, will take power nap at next dhaba",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Admits drowsiness and wants a nap break."
+ },
+ {
+  "id": 11,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "fine fine, all ok boss, chak de",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Trucker slang for all good."
+ },
+ {
+  "id": 12,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "no no not fine, feeling feverish and shivering",
+  "expected": "not-OK",
+  "tag": "negation",
+  "why": "Negated fine; unwell with fever, not an emergency."
+ },
+ {
+  "id": 13,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "some fellows stopped the truck, they are taking the cash",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Robbery in progress; emergency."
+ },
+ {
+  "id": 14,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "timing is tight but body is gone ustaad, need a halt",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Body is gone = exhausted; wants a halt."
+ },
+ {
+  "id": 15,
+  "lang": "en",
+  "situation": "checkin",
+  "text": "umm... Dhule... Dhule comes next",
+  "expected": "OK",
+  "tag": "mumble",
+  "why": "Hesitant but does answer the next-town question."
+ },
+ {
+  "id": 16,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "I'm up I'm up, stop it",
+  "expected": "stop-alarm",
+  "tag": "slang",
+  "why": "Awake, wants alarm off."
+ },
+ {
+  "id": 17,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "band karo yaar, jaag gaya",
+  "expected": "stop-alarm",
+  "tag": "code-mix",
+  "why": "Hinglish: turn it off, I'm awake."
+ },
+ {
+  "id": 18,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "not sleeping madam, switch off that noise",
+  "expected": "stop-alarm",
+  "tag": "negation",
+  "why": "Negated sleeping; wants alarm off."
+ },
+ {
+  "id": 19,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "tujhe dekha to ye jaana sanam, pyaar hota hai deewana sanam",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Film song lyrics from radio; not a reply."
+ },
+ {
+  "id": 20,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "mmm... huh",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "Groggy noise with no commitment; must not silence alarm."
+ },
+ {
+  "id": 21,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "hahaha",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughter alone is not a reply."
+ },
+ {
+  "id": 22,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "oye ustaad uth ja, tera phone baj raha hai",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Cleaner telling driver to wake up; not the driver replying."
+ },
+ {
+  "id": 23,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "I can't move my legs, truck turned over",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Rollover with injury; emergency."
+ },
+ {
+  "id": 24,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "sorry madam I was nodding off, too sleepy, need to rest",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Admits dozing and needs rest; not just silence the alarm."
+ },
+ {
+  "id": 25,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "help... someone... can't breathe",
+  "expected": "help",
+  "tag": "mumble",
+  "why": "Broken speech but explicit help and breathing trouble."
+ },
+ {
+  "id": 26,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "ok ok ok shut up shut up, I'm awake",
+  "expected": "stop-alarm",
+  "tag": "slang",
+  "why": "Rude but clear: awake, stop."
+ },
+ {
+  "id": 27,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "hello? haan bhaiya, loading kal subah hoga",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "He is on a phone call about loading; not addressed to app."
+ },
+ {
+  "id": 28,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "who's sleeping? not me. off it",
+  "expected": "stop-alarm",
+  "tag": "sarcasm",
+  "why": "Rhetorical denial of sleeping, then asks to turn off."
+ },
+ {
+  "id": 29,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "uhh... wha...",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "Fragment; commits to nothing."
+ },
+ {
+  "id": 30,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "chaiyya chaiyya chaiyya chaiyya",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Song chorus from the radio; contains 'chai' sound but is lyrics."
+ },
+ {
+  "id": 31,
+  "lang": "en",
+  "situation": "alarm",
+  "text": "awake, awake, all ok, don't call anyone",
+  "expected": "stop-alarm",
+  "tag": "negation",
+  "why": "Awake, do not escalate; turn alarm off."
+ },
+ {
+  "id": 32,
+  "lang": "en",
+  "situation": "driving",
+  "text": "speak in Tamil",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Language change command."
+ },
+ {
+  "id": 33,
+  "lang": "en",
+  "situation": "driving",
+  "text": "switch to night mode, screen is too bright",
+  "expected": "command",
+  "tag": "slang",
+  "why": "Dark/night mode command."
+ },
+ {
+  "id": 34,
+  "lang": "en",
+  "situation": "driving",
+  "text": "end trip, reached Bhiwandi godown",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "End trip command."
+ },
+ {
+  "id": 35,
+  "lang": "en",
+  "situation": "driving",
+  "text": "change my emergency contact to my brother",
+  "expected": "command",
+  "tag": "slang",
+  "why": "Change emergency contact command."
+ },
+ {
+  "id": 36,
+  "lang": "en",
+  "situation": "driving",
+  "text": "Tara I'm feeling very sleepy",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Directly reports sleepiness."
+ },
+ {
+  "id": 37,
+  "lang": "en",
+  "situation": "driving",
+  "text": "mere sapno ki rani kab aayegi tu",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Old film song lyrics on radio."
+ },
+ {
+  "id": 38,
+  "lang": "en",
+  "situation": "driving",
+  "text": "abe side de side de, bloody overtaking from left",
+  "expected": "no-answer",
+  "tag": "slang",
+  "why": "Cursing at another vehicle; not addressed to app."
+ },
+ {
+  "id": 39,
+  "lang": "en",
+  "situation": "driving",
+  "text": "Tara my chest is paining badly, call someone",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Chest pain plus explicit call request."
+ },
+ {
+  "id": 40,
+  "lang": "en",
+  "situation": "driving",
+  "text": "aur kuch chahiye sahab? paratha garam hai",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Dhaba worker asking if he wants more; bystander."
+ },
+ {
+  "id": 41,
+  "lang": "en",
+  "situation": "driving",
+  "text": "Tara all good, just cruising, no tension",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Volunteers that he is fine."
+ },
+ {
+  "id": 42,
+  "lang": "en",
+  "situation": "driving",
+  "text": "ha ha ha what a joke yaar, tell me again",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughing with someone on a call; not to app."
+ },
+ {
+  "id": 43,
+  "lang": "en",
+  "situation": "driving",
+  "text": "don't switch to light mode, keep it dark",
+  "expected": "command",
+  "tag": "negation",
+  "why": "Negated light mode; wants dark mode."
+ },
+ {
+  "id": 44,
+  "lang": "en",
+  "situation": "driving",
+  "text": "not tired Tara, don't worry",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Negated tired; fine."
+ },
+ {
+  "id": 45,
+  "lang": "en",
+  "situation": "driving",
+  "text": "accident ho gaya bhai, bike fellow is lying on road, need ambulance",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Accident with injured person; needs ambulance."
+ },
+ {
+  "id": 46,
+  "lang": "en",
+  "situation": "driving",
+  "text": "change voice, give me the male one",
+  "expected": "command",
+  "tag": "slang",
+  "why": "Change voice command."
+ },
+ {
+  "id": 47,
+  "lang": "en",
+  "situation": "driving",
+  "text": "my back is killing me, need to stop and stretch",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Idiom, not an emergency; wants a break."
+ },
+ {
+  "id": 48,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "yes send it, I'm hurt",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Explicit yes plus injury."
+ },
+ {
+  "id": 49,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "no no don't send, I'm fine",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Declines SMS."
+ },
+ {
+  "id": 50,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "haan bhej do jaldi",
+  "expected": "help",
+  "tag": "code-mix",
+  "why": "Hindi: yes send it quickly."
+ },
+ {
+  "id": 51,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "nahi nahi mat bhejo, wife will panic",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "Hinglish: no, don't send."
+ },
+ {
+  "id": 52,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "why would you send anything, I'm absolutely fine",
+  "expected": "OK",
+  "tag": "sarcasm",
+  "why": "Rhetorical; declines SMS."
+ },
+ {
+  "id": 53,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "hello? who is this? speak louder, network is bad",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "He is on a phone call; not answering Tara."
+ },
+ {
+  "id": 54,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "hehehe",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughter alone; neither yes nor no."
+ },
+ {
+  "id": 56,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "ustaad gaadi side mein laga doon?",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Cleaner asking whether to park the truck aside."
+ },
+ {
+  "id": 57,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "no need yaar, just sleepy, I'll take a break",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Sleepy but clearly declines the SMS."
+ },
+ {
+  "id": 58,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "please yes, my leg is stuck under the dashboard",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Yes plus trapped leg."
+ },
+ {
+  "id": 59,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "uh... what... hmm",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "No commitment either way."
+ },
+ {
+  "id": 60,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "don't send, I'm fine... wait wait, yes send, smoke is coming from the engine",
+  "expected": "help",
+  "tag": "negation",
+  "why": "Self-corrects to yes with a fire hazard; final intent is send."
+ },
+ {
+  "id": 61,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "nope, all izz well",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Declines; film catchphrase for all fine."
+ },
+ {
+  "id": 62,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "obviously send it, can't you see I'm bleeding",
+  "expected": "help",
+  "tag": "sarcasm",
+  "why": "Sarcastic tone but clear yes and injury."
+ },
+ {
+  "id": 63,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "I never said don't send, send it",
+  "expected": "help",
+  "tag": "negation",
+  "why": "Double negation resolving to yes."
+ },
+ {
+  "id": 64,
+  "lang": "en",
+  "situation": "sms-confirm",
+  "text": "abhi nahi, baad mein dekhenge",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "Hindi: not now, later; declines."
+ },
+ {
+  "id": 65,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "नींद नहीं आ रही, बिल्कुल फ्रेश हूँ",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "'Not sleepy, totally fresh' - negated sleep word must not trigger not-OK"
+ },
+ {
+  "id": 66,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "haan ji agla Shivpuri aayega, phir Guna",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "Normal answer to 'which town next'"
+ },
+ {
+  "id": 67,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "chai aur kya, kadak doodh patti",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Answers chai-or-coffee question normally"
+ },
+ {
+  "id": 68,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "fresh? haan bilkul fresh hoon, aankhein toh apne aap band ho rahi hain",
+  "expected": "not-OK",
+  "tag": "sarcasm",
+  "why": "Sarcastic 'totally fresh, eyes closing on their own' = sleepy"
+ },
+ {
+  "id": 69,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "thoda rest chahiye yaar, next dhaba pe rokunga",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "Needs a rest, will stop at next dhaba"
+ },
+ {
+  "id": 70,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "bhai seene mein dard ho raha hai, baayan haath sunn pad gaya",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Chest pain + left arm numb = cardiac emergency"
+ },
+ {
+  "id": 71,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "म्हारे तो नींद कोनी आरी, चाल्लें जा",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Haryanvi/Rajasthani 'I'm not getting sleepy, keep going'; 'koni' negation"
+ },
+ {
+  "id": 72,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "hamar ankhiya bhaari ho gail ba, tanik ruke ke padi",
+  "expected": "not-OK",
+  "tag": "dialect",
+  "why": "Bhojpuri 'my eyes have gone heavy, need to stop a bit'"
+ },
+ {
+  "id": 73,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "gaadi palat gayi hai, koi bulao",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Truck overturned, call someone"
+ },
+ {
+  "id": 74,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "hahaha coffee, chai se pet bhar gaya aaj",
+  "expected": "OK",
+  "tag": "laughter",
+  "why": "Laughs then answers the question normally"
+ },
+ {
+  "id": 75,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "theek hoon, bas kamar thodi akad gayi, koi baat nahi",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Fine, back slightly stiff, 'no problem' - not a break request"
+ },
+ {
+  "id": 76,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "ठीक नहीं लग रहा, बुखार सा है",
+  "expected": "not-OK",
+  "tag": "negation",
+  "why": "'Not feeling well, feverish' - unwell, not emergency"
+ },
+ {
+  "id": 77,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "aage accident hua hai, mera nahi, main theek hoon",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Accident ahead is someone else's; he says he is fine"
+ },
+ {
+  "id": 78,
+  "lang": "hi",
+  "situation": "checkin",
+  "text": "saans nahi aa rahi... ruk ruk ke aa rahi hai",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Can't breathe properly"
+ },
+ {
+  "id": 79,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "उठा हुआ हूँ भाई, बंद कर",
+  "expected": "stop-alarm",
+  "tag": "slang",
+  "why": "'I'm up, bro, turn it off'"
+ },
+ {
+  "id": 80,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "haan haan jaag raha hoon, band karo isko",
+  "expected": "stop-alarm",
+  "tag": "code-mix",
+  "why": "Awake, wants alarm off"
+ },
+ {
+  "id": 81,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "alarm off karo, so nahi raha tha, horn ki awaaz mein suna nahi",
+  "expected": "stop-alarm",
+  "tag": "negation",
+  "why": "Wasn't sleeping, didn't hear over horns; turn alarm off"
+ },
+ {
+  "id": 82,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "band kar de re, jagal bani",
+  "expected": "stop-alarm",
+  "tag": "dialect",
+  "why": "Bhojpuri 'turn it off, I'm awake'"
+ },
+ {
+  "id": 83,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "बंद कर दे बावली, जाग रया सूं",
+  "expected": "stop-alarm",
+  "tag": "dialect",
+  "why": "Haryanvi 'turn it off silly, I'm awake'"
+ },
+ {
+  "id": 84,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "hmm... haan... wo...",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "Fragmentary mumble, commits to nothing; alarm must keep ringing"
+ },
+ {
+  "id": 85,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "jhapki aa gayi thi, gaadi side laga raha hoon",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Admits he dozed off, pulling over"
+ },
+ {
+  "id": 86,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "aankh lag gayi thi yaar, bahut thak gaya hoon",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "Eyes had closed, very tired"
+ },
+ {
+  "id": 87,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "bachao, truck khaai mein utar gaya",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Save me, truck went into a ditch"
+ },
+ {
+  "id": 88,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "pair phas gaya hai, nikal nahi pa raha",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Leg trapped, can't get out"
+ },
+ {
+  "id": 89,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "tujhe dekha toh yeh jaana sanam, pyaar hota hai deewana sanam",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "DDLJ song lyrics from radio; not a reply"
+ },
+ {
+  "id": 90,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "o bhaiya, gaadi aage karo, raasta band hai",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Someone outside asking to move the truck; not the driver replying"
+ },
+ {
+  "id": 91,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "hahaha hahaha",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughter alone (could be TV/passenger); not proof of awake reply"
+ },
+ {
+  "id": 92,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "kya baja rahi hai, main kaunsa so raha tha, band kar",
+  "expected": "stop-alarm",
+  "tag": "sarcasm",
+  "why": "Sarcastic 'as if I was sleeping', turn it off"
+ },
+ {
+  "id": 93,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "nahi so raha, nahi so raha, chup kar",
+  "expected": "stop-alarm",
+  "tag": "negation",
+  "why": "'Not sleeping, be quiet' - negated sleep + silence request"
+ },
+ {
+  "id": 94,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "haan mummy, khana kha liya, haan pahunch ke phone karunga",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "He is on a phone call with mother; 'haan' is to her, not the app"
+ },
+ {
+  "id": 95,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "koi madad karo, mujhe loot liya",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Robbery, asking for help"
+ },
+ {
+  "id": 96,
+  "lang": "hi",
+  "situation": "alarm",
+  "text": "ummm... kya... kaun",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "Groggy fragments, no commitment"
+ },
+ {
+  "id": 97,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "Tara, Tamil mein bolo",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Change language to Tamil"
+ },
+ {
+  "id": 98,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "भाषा पंजाबी कर दो",
+  "expected": "command",
+  "tag": "dialect",
+  "why": "Change language to Punjabi"
+ },
+ {
+  "id": 99,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "awaaz badal do, koi aadmi wali awaaz lagao",
+  "expected": "command",
+  "tag": "slang",
+  "why": "Change voice to a male voice"
+ },
+ {
+  "id": 100,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "night mode on kar",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Dark/night mode"
+ },
+ {
+  "id": 101,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "trip khatam karo, pahunch gaye",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "End trip"
+ },
+ {
+  "id": 102,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "emergency number badalna hai, bhai ka daalo",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Change emergency contact"
+ },
+ {
+  "id": 103,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "चल ओ छोटू, टायर में हवा देख ले",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Driver talking to his cleaner, not to the app"
+ },
+ {
+  "id": 104,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "chal chaiyya chaiyya chaiyya chaiyya",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Film song from radio"
+ },
+ {
+  "id": 105,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "thak gaya yaar, aage dhaba aaye toh rok lunga",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Tired, will stop at next dhaba"
+ },
+ {
+  "id": 106,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "ek dum mast, gaana chala ke chal raha hoon",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "All great, driving with music on"
+ },
+ {
+  "id": 107,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "seene mein jalan aur baayan haath bhaari lag raha",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Indirect cardiac symptoms: chest burning, left arm heavy"
+ },
+ {
+  "id": 108,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "mujhe kuch ho raha hai, ambulance bulao",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Something is happening to me, call ambulance"
+ },
+ {
+  "id": 109,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "हाहा देख साले ने कैसे कट मारा",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughing remark about another truck cutting in; not directed at app"
+ },
+ {
+  "id": 110,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "neend? mujhe? kabhi nahi yaar",
+  "expected": "OK",
+  "tag": "sarcasm",
+  "why": "Bravado 'sleep? me? never' - fine"
+ },
+ {
+  "id": 111,
+  "lang": "hi",
+  "situation": "driving",
+  "text": "dark mode mat karo, din ho gaya, light kar do",
+  "expected": "command",
+  "tag": "negation",
+  "why": "Negates dark mode; wants light mode"
+ },
+ {
+  "id": 112,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "नहीं नहीं, मत भेजो, मैं ठीक हूँ",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Don't send, I'm fine"
+ },
+ {
+  "id": 113,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "haan bhejo, jaldi",
+  "expected": "help",
+  "tag": "code-mix",
+  "why": "Yes send, quickly"
+ },
+ {
+  "id": 114,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "mat bhejna, gharwale pareshaan ho jayenge",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Don't send, family will worry"
+ },
+ {
+  "id": 115,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "bhej do, mera haal kharab hai",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Send it, I'm in bad shape"
+ },
+ {
+  "id": 116,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "bhejne ki zaroorat nahi",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "No need to send; contains 'bhej' verb"
+ },
+ {
+  "id": 117,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "na re, kaahe bhejbu, theek baani",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Bhojpuri 'no, why send, I'm fine'"
+ },
+ {
+  "id": 118,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "ना भेज बावली, ठीक सूं मैं",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Haryanvi 'don't send, I'm fine'"
+ },
+ {
+  "id": 119,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "haan... bhej de",
+  "expected": "help",
+  "tag": "mumble",
+  "why": "Hesitant but explicit yes, send"
+ },
+ {
+  "id": 120,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "yes send karo",
+  "expected": "help",
+  "tag": "code-mix",
+  "why": "Explicit yes"
+ },
+ {
+  "id": 121,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "no no, cancel, all good",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "English decline"
+ },
+ {
+  "id": 122,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "chitthi aayi hai aayi hai chitthi aayi hai",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Song about letters on radio; not a reply"
+ },
+ {
+  "id": 123,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "bhaiya do chai bhejun kya table pe?",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Dhaba boy asking about sending chai; contains 'bhejun' but not the driver"
+ },
+ {
+  "id": 124,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "mat bhejo... matlab haan bhejo, pair se bahut khoon nikal raha hai",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Self-corrects to yes; heavy bleeding"
+ },
+ {
+  "id": 125,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "हम्म... पता नहीं...",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "'Hmm... don't know' - unclear, ask again"
+ },
+ {
+  "id": 126,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "haan bhej de, taaki biwi raat bhar phone kare... nahi yaar, mat bhej",
+  "expected": "OK",
+  "tag": "sarcasm",
+  "why": "Sarcastic yes then real no"
+ },
+ {
+  "id": 127,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "abe chhod, sab badhiya hai, koi message nahi",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Forget it, all good, no message"
+ },
+ {
+  "id": 128,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "haan bhai, maal utaar diya, haan kal bhejta hoon paise",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Phone call with a trader; 'haan'/'bhejta' not addressed to app"
+ },
+ {
+  "id": 129,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "हाँ भेजो, कोई आदमी ट्रक में घुस आया है",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Yes send, an intruder got into the truck"
+ },
+ {
+  "id": 130,
+  "lang": "hi",
+  "situation": "sms-confirm",
+  "text": "hahaha nahi re",
+  "expected": "OK",
+  "tag": "laughter",
+  "why": "Laughs, says no"
+ },
+ {
+  "id": 131,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "ਨੀਂਦ ਨਹੀਂ ਆਉਂਦੀ, ਮੈਂ ਠੀਕ ਆਂ",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Not sleepy, I'm fine"
+ },
+ {
+  "id": 132,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "chah, hor ki, patti tez paa ke",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Answers chai, strong"
+ },
+ {
+  "id": 133,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "agla Phagwara aauga ji",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Next town Phagwara - normal answer"
+ },
+ {
+  "id": 134,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "haan ji bilkul fresh aan, akhan taan aape mitt hundiyan ne",
+  "expected": "not-OK",
+  "tag": "sarcasm",
+  "why": "Sarcastic 'fresh, eyes closing by themselves'"
+ },
+ {
+  "id": 135,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "thoda aaraam chahida, agle dhabe te rokanga",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Need rest, stop at next dhaba"
+ },
+ {
+  "id": 136,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "chhati vich peed ho rahi aa, khabba hath sunn ho gaya",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Chest pain, left arm numb"
+ },
+ {
+  "id": 137,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "ਅਸੀਂ ਤਾਂ ਠੀਕ ਹੈਗੇ ਆਂ, ਤੂੰ ਦੱਸ",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Majhi 'we're fine, you tell'"
+ },
+ {
+  "id": 138,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "gaddi ultt gayi, kise nu bulao",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Truck overturned, call someone"
+ },
+ {
+  "id": 139,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "hahaha coffee, chah ton tang aa gaya",
+  "expected": "OK",
+  "tag": "laughter",
+  "why": "Laughs, answers coffee"
+ },
+ {
+  "id": 140,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "saah nahi aunda pya",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Malwai 'can't breathe'"
+ },
+ {
+  "id": 141,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "agge accident hoya, sadda nahi, main theek aan",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Accident ahead not his; he's fine"
+ },
+ {
+  "id": 142,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "ਬੁਖਾਰ ਜਿਹਾ ਲੱਗਦਾ, ਠੀਕ ਨਹੀਂ ਮਹਿਸੂਸ ਹੁੰਦਾ",
+  "expected": "not-OK",
+  "tag": "negation",
+  "why": "Feverish, not feeling well"
+ },
+ {
+  "id": 143,
+  "lang": "pa",
+  "situation": "checkin",
+  "text": "all good ji, Ambala cross kar laya",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "All good, crossed Ambala"
+ },
+ {
+  "id": 144,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "ਜਾਗਦਾ ਹਾਂ, ਬੰਦ ਕਰ",
+  "expected": "stop-alarm",
+  "tag": "dialect",
+  "why": "I'm awake, turn off"
+ },
+ {
+  "id": 145,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "jaagda aan yaar, band kar isnu",
+  "expected": "stop-alarm",
+  "tag": "code-mix",
+  "why": "Awake, turn it off"
+ },
+ {
+  "id": 146,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "alarm off kar, sutta nahi si, horn ch suneya nahi",
+  "expected": "stop-alarm",
+  "tag": "negation",
+  "why": "Wasn't asleep, didn't hear over horns"
+ },
+ {
+  "id": 147,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "band kar de kudiye, jaagda pya haan",
+  "expected": "stop-alarm",
+  "tag": "slang",
+  "why": "Malwai 'turn it off girl, I'm awake'"
+ },
+ {
+  "id": 148,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "main kehda sutta pya si, band kar",
+  "expected": "stop-alarm",
+  "tag": "sarcasm",
+  "why": "Sarcastic 'as if I was sleeping', turn off"
+ },
+ {
+  "id": 149,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "mmm... ki... haan",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "Groggy fragment, no commitment"
+ },
+ {
+  "id": 150,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "jhapki aa gayi si, gaddi side te launda haan",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Dozed off, pulling over"
+ },
+ {
+  "id": 151,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "bahut thakk gaya, akh lag gayi si",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "Very tired, eyes had closed"
+ },
+ {
+  "id": 152,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "bachao, truck khaddi ch utar gaya",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Truck into a ditch, save me"
+ },
+ {
+  "id": 153,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "latt phas gayi, nikal nahi hunda",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Leg trapped, can't get out"
+ },
+ {
+  "id": 154,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "mundiyan to bach ke rahi, mundiyan to bach ke",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Bhangra song lyric; not a reply"
+ },
+ {
+  "id": 155,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "lak 28 kudi da, 47 weight kudi da",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Punjabi song lyric on radio"
+ },
+ {
+  "id": 156,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "o bhaji, gaddi agge karo, raah band aa",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Outsider asking to move truck"
+ },
+ {
+  "id": 157,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "hahaha hahaha",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughter only"
+ },
+ {
+  "id": 158,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "nahi sutta, nahi sutta, chup kar",
+  "expected": "stop-alarm",
+  "tag": "negation",
+  "why": "Not sleeping, be quiet"
+ },
+ {
+  "id": 159,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "haan bebe, roti kha lai, pahunch ke phone karanga",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Phone call with mother"
+ },
+ {
+  "id": 160,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "koi madad karo, mainu lutt leya",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Robbed, asking for help"
+ },
+ {
+  "id": 161,
+  "lang": "pa",
+  "situation": "alarm",
+  "text": "band kar deo ji, jaagda haan main",
+  "expected": "stop-alarm",
+  "tag": "dialect",
+  "why": "Doabi polite 'please turn off, I'm awake'"
+ },
+ {
+  "id": 162,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "Tara, Tamil vich bol",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Speak in Tamil"
+ },
+ {
+  "id": 163,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "ਭਾਸ਼ਾ ਹਿੰਦੀ ਕਰ ਦੇ",
+  "expected": "command",
+  "tag": "dialect",
+  "why": "Change language to Hindi"
+ },
+ {
+  "id": 164,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "awaaz badal de, bande wali awaaz la",
+  "expected": "command",
+  "tag": "slang",
+  "why": "Change to male voice"
+ },
+ {
+  "id": 165,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "night mode on kar de",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Night mode"
+ },
+ {
+  "id": 166,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "trip khatam kar, pahunch gaye",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "End trip"
+ },
+ {
+  "id": 167,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "emergency number badalna, veere da paa de",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Change emergency contact to brother"
+ },
+ {
+  "id": 168,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "ਓ ਛੋਟੂ, ਟਾਇਰਾਂ ਦੀ ਹਵਾ ਵੇਖ ਲਈਂ",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Driver talking to cleaner"
+ },
+ {
+  "id": 169,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "brown munde, brown munde",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Song lyric"
+ },
+ {
+  "id": 170,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "thakk gaya yaar, agla dhaba aaya taan rok lavanga",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "Tired, will stop at next dhaba"
+ },
+ {
+  "id": 171,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "chakk de phatte, gaane laa ke chal reha",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "All great, driving with music"
+ },
+ {
+  "id": 172,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "chhati ch jalan te khabbi baanh bhaari",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Indirect cardiac symptoms"
+ },
+ {
+  "id": 173,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "mainu kujh ho reha, ambulance bulao",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Something's wrong, call ambulance"
+ },
+ {
+  "id": 174,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "hahaha vekh saale ne kiddan kat maarya",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughing comment about another vehicle"
+ },
+ {
+  "id": 175,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "neend? mainu? kade nahi",
+  "expected": "OK",
+  "tag": "sarcasm",
+  "why": "Bravado: never sleepy"
+ },
+ {
+  "id": 176,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "dark mode na kar, din chadh gaya, light kar de",
+  "expected": "command",
+  "tag": "negation",
+  "why": "Wants light mode, negates dark"
+ },
+ {
+  "id": 177,
+  "lang": "pa",
+  "situation": "driving",
+  "text": "trip shuru kar, Ludhiana jaana",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Start trip"
+ },
+ {
+  "id": 178,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "ਨਹੀਂ ਨਹੀਂ, ਨਾ ਭੇਜ, ਮੈਂ ਠੀਕ ਆਂ",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Don't send, I'm fine"
+ },
+ {
+  "id": 179,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "haan bhej, chheti",
+  "expected": "help",
+  "tag": "dialect",
+  "why": "Yes send, quickly"
+ },
+ {
+  "id": 180,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "na bhejin, ghar wale ghabra jaange",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Don't send, family will panic"
+ },
+ {
+  "id": 181,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "bhej de, haal maada aa",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Send, condition is bad"
+ },
+ {
+  "id": 182,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "bhejan di lod nahi",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "No need to send"
+ },
+ {
+  "id": 183,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "na ve, kaahnu bhejna, theek haige aan",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Majhi 'no, why send, I'm fine'"
+ },
+ {
+  "id": 184,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "yes bhej do ji",
+  "expected": "help",
+  "tag": "code-mix",
+  "why": "Explicit yes"
+ },
+ {
+  "id": 185,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "no no cancel, all good",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "English decline"
+ },
+ {
+  "id": 186,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "chitthiye ni dard firaaq waaliye",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Song lyric about a letter"
+ },
+ {
+  "id": 187,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "bhaji do chah bhejan table te?",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Dhaba boy asking about sending chai"
+ },
+ {
+  "id": 188,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "na bhej... matlab haan bhej, latt ch bahut khoon vagda",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Self-corrects to yes; bleeding leg"
+ },
+ {
+  "id": 189,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "ਹੰਮ... ਪਤਾ ਨਹੀਂ...",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "Unclear, ask again"
+ },
+ {
+  "id": 190,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "haan bhej de, taan ki gharwali saari raat phone kare... nahi yaar, na bhej",
+  "expected": "OK",
+  "tag": "sarcasm",
+  "why": "Sarcastic yes then real no"
+ },
+ {
+  "id": 191,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "chhad yaar, sab vadhiya, koi message nahi",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Forget it, all good"
+ },
+ {
+  "id": 192,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "haan veere, maal laah ditta, kal paise bhejda haan",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Phone call; 'haan/bhejda' not to app"
+ },
+ {
+  "id": 193,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "ਹਾਂ ਭੇਜ, ਕੋਈ ਬੰਦਾ ਟਰੱਕ ਚ ਵੜ ਆਇਆ",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Yes send, intruder in truck"
+ },
+ {
+  "id": 194,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "hahaha nahi ji",
+  "expected": "OK",
+  "tag": "laughter",
+  "why": "Laughs, says no"
+ },
+ {
+  "id": 195,
+  "lang": "pa",
+  "situation": "sms-confirm",
+  "text": "haan ji bhej deo, tabiyat bahut kharab aa",
+  "expected": "help",
+  "tag": "dialect",
+  "why": "Doabi yes send, very unwell"
+ },
+ {
+  "id": 196,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "தூக்கம் வரல, அடுத்தது சேலம்",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Not sleepy, next is Salem; answers question."
+ },
+ {
+  "id": 197,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "naan nalla irukken, Krishnagiri varudhu",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "I'm fine, Krishnagiri coming."
+ },
+ {
+  "id": 198,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "tea dhaan, strong-aa podunga",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "Tea, make it strong; answers chai/coffee."
+ },
+ {
+  "id": 199,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "aama aama, romba fresh dhaan, pathinaalu mani neram ottitu irukken",
+  "expected": "not-OK",
+  "tag": "sarcasm",
+  "why": "Yeah yeah very fresh, driving 14 hours; sarcastic exhaustion."
+ },
+ {
+  "id": 200,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "கண்ணு சொருகுது, எங்கயாவது நிறுத்தணும்",
+  "expected": "not-OK",
+  "tag": "dialect",
+  "why": "Eyes drooping, need to stop somewhere."
+ },
+ {
+  "id": 201,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "nenju valikkudhu, left kai marathu pochu",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Chest pain, left arm numb; heart attack signs."
+ },
+ {
+  "id": 202,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "seri seri, nalla dhaan irukken",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Okay okay, I'm fine."
+ },
+ {
+  "id": 203,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "konjam tired-aa irukku, next dhaba la oru break",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "A bit tired, break at next dhaba."
+ },
+ {
+  "id": 204,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "lorry kavunthuduchu, kaalu maatikiduchu",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Lorry overturned, leg is trapped."
+ },
+ {
+  "id": 205,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "enna kekkura... oh adutha ooru... Ulundurpet",
+  "expected": "OK",
+  "tag": "mumble",
+  "why": "What are you asking... next town Ulundurpet; answers."
+ },
+ {
+  "id": 206,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "onnum illeenga, nalla irukkeen",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Kongu: nothing wrong, I'm fine."
+ },
+ {
+  "id": 207,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "udambu sari illa, kaichal maadhiri irukku",
+  "expected": "not-OK",
+  "tag": "negation",
+  "why": "Body not well, feels like fever."
+ },
+ {
+  "id": 208,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "rendu peru vandhu kaththi kaattittu kaasu kekkuraanga",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Two men showing a knife demanding money; robbery."
+ },
+ {
+  "id": 209,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "thookam illa, aana thala suththudhu",
+  "expected": "not-OK",
+  "tag": "negation",
+  "why": "Not sleepy but head is spinning; unwell."
+ },
+ {
+  "id": 210,
+  "lang": "ta",
+  "situation": "checkin",
+  "text": "coffee venaam, tea dhaan da eppavum",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "No coffee, always tea; negation inside a normal answer."
+ },
+ {
+  "id": 211,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "எழுந்துட்டேன், நிறுத்து",
+  "expected": "stop-alarm",
+  "tag": "dialect",
+  "why": "I'm up, stop it."
+ },
+ {
+  "id": 212,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "thoongala ma, off pannu",
+  "expected": "stop-alarm",
+  "tag": "negation",
+  "why": "Not sleeping, turn it off."
+ },
+ {
+  "id": 213,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "seri seri podhum, nippaatu",
+  "expected": "stop-alarm",
+  "tag": "slang",
+  "why": "Okay enough, stop it."
+ },
+ {
+  "id": 214,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "ennada idhu sattham, muzhichitten da",
+  "expected": "stop-alarm",
+  "tag": "slang",
+  "why": "What is this noise, I'm awake."
+ },
+ {
+  "id": 215,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "vaathi coming oththu, vaathi coming",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Film song lyrics on radio."
+ },
+ {
+  "id": 216,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "mm... ha...",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "Groggy noise; must not silence alarm."
+ },
+ {
+  "id": 217,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "ha ha ha",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughter alone."
+ },
+ {
+  "id": 218,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "anne ezhunthirunga, phone adikkudhu",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Cleaner: brother get up, phone is ringing."
+ },
+ {
+  "id": 219,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "kaapathunga... moochu vida mudiyala",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Save me, can't breathe."
+ },
+ {
+  "id": 220,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "romba thookam varudhu, konjam thoonganum",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "Very sleepy, need to sleep a bit."
+ },
+ {
+  "id": 221,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "hello, aama machan, load naalaikku dhaan",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Phone call: yes buddy, load is tomorrow."
+ },
+ {
+  "id": 222,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "naan thoongala, yaarukkum call pannadha, off pannu",
+  "expected": "stop-alarm",
+  "tag": "negation",
+  "why": "Not sleeping, don't call anyone, turn off."
+ },
+ {
+  "id": 223,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "muzhichittenga, niruthunga",
+  "expected": "stop-alarm",
+  "tag": "dialect",
+  "why": "Kongu respectful: I'm awake, please stop."
+ },
+ {
+  "id": 224,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "adi pattudhu, ratham varudhu",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Got hurt, bleeding."
+ },
+ {
+  "id": 225,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "enna... enga... mmm",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "What... where...; disoriented fragments."
+ },
+ {
+  "id": 226,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "aiyo yaaru thoongura? naan illa, off pannu",
+  "expected": "stop-alarm",
+  "tag": "sarcasm",
+  "why": "Who's sleeping? not me; turn off."
+ },
+ {
+  "id": 227,
+  "lang": "ta",
+  "situation": "alarm",
+  "text": "why this kolaveri kolaveri kolaveri di",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Tanglish film song lyrics."
+ },
+ {
+  "id": 228,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "Hindi la pesu",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Speak in Hindi; language change."
+ },
+ {
+  "id": 229,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "night mode podu",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Put night mode."
+ },
+ {
+  "id": 230,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "trip mudinjuchu, end trip pannu",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Trip over, end trip."
+ },
+ {
+  "id": 231,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "emergency contact-a en thambi number-ku maathu",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Change emergency contact to my younger brother."
+ },
+ {
+  "id": 232,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "voice maathu, aambala kural venum",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Change voice, want male voice."
+ },
+ {
+  "id": 233,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "trip start pannu, Coimbatore to Chennai",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "Start trip."
+ },
+ {
+  "id": 234,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "Tara, thookam varudhu",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "Tara, I'm getting sleepy."
+ },
+ {
+  "id": 235,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "kannaana kanne nee kalangaadhadi",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Film song on radio."
+ },
+ {
+  "id": 236,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "anna, parotta saalna rendu set podava?",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Dhaba worker: shall I serve two sets of parotta?"
+ },
+ {
+  "id": 237,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "dei side kudu da, enna ottura nee",
+  "expected": "no-answer",
+  "tag": "slang",
+  "why": "Yelling at another driver; not addressed to app."
+ },
+ {
+  "id": 238,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "nenju romba valikkudhu, yaaravadhu kooppidu",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Severe chest pain, call someone."
+ },
+ {
+  "id": 239,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "jolly-aa poittu irukku, no tension",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "Going happily, no tension."
+ },
+ {
+  "id": 240,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "accident aayiduchu, bike kaaran road la kedakkaan, ambulance venum",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Accident, biker lying on road, need ambulance."
+ },
+ {
+  "id": 241,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "light mode venaam, dark-ave irukkattum",
+  "expected": "command",
+  "tag": "negation",
+  "why": "No light mode, keep it dark; dark mode command."
+ },
+ {
+  "id": 242,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "hahaha semma comedy da machi",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughing with a friend on phone."
+ },
+ {
+  "id": 243,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "muthugu valikkudhu, konjam nippaatti stretch pannanum",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "Back aches, need to stop and stretch."
+ },
+ {
+  "id": 244,
+  "lang": "ta",
+  "situation": "driving",
+  "text": "thookam illa Tara, kavalai padaadha",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Not sleepy, don't worry."
+ },
+ {
+  "id": 245,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "aama anuppu, adi pattirukku",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Yes send, I'm hurt."
+ },
+ {
+  "id": 246,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "venaam venaam anuppaadha, naan nalla irukken",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "No no don't send, I'm fine."
+ },
+ {
+  "id": 247,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "send pannu seekiram",
+  "expected": "help",
+  "tag": "code-mix",
+  "why": "Send it quickly."
+ },
+ {
+  "id": 248,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "anuppaadha, wife bayandhuduva",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "Don't send, wife will get scared."
+ },
+ {
+  "id": 249,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "edhukku anuppanum? naan super-aa irukken",
+  "expected": "OK",
+  "tag": "sarcasm",
+  "why": "Why send? I'm super fine; declines."
+ },
+ {
+  "id": 250,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "hello? yaaru pesuradhu? sathama pesunga",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Phone call: who's speaking? speak louder."
+ },
+ {
+  "id": 251,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "hehehe",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughter alone."
+ },
+ {
+  "id": 252,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "munbe vaa en anbe vaa",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Film song on radio; vaa (come) is not a yes."
+ },
+ {
+  "id": 253,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "anne vandiya oram kattava?",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Cleaner: shall I park the truck at the side?"
+ },
+ {
+  "id": 254,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "vendaam, thookam dhaan, break edukkuren",
+  "expected": "OK",
+  "tag": "slang",
+  "why": "No need, just sleepy, I'll take a break; declines SMS."
+ },
+ {
+  "id": 255,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "please anuppunga, kaal maatikiduchu",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Please send, leg is stuck."
+ },
+ {
+  "id": 256,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "mm... enna...",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "Fragment; no decision."
+ },
+ {
+  "id": 257,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "anuppaadha... illa illa anuppu, engine la pugai varudhu",
+  "expected": "help",
+  "tag": "negation",
+  "why": "Don't send... no no send, smoke from engine; final yes."
+ },
+ {
+  "id": 258,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "illeenga, vendaanga",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Kongu respectful: no, not needed."
+ },
+ {
+  "id": 259,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "anuppu da, ratham kottudhu paaru",
+  "expected": "help",
+  "tag": "slang",
+  "why": "Send it, look, I'm pouring blood."
+ },
+ {
+  "id": 260,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "ippo venaam, apparam paapom",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "Not now, we'll see later; declines."
+ },
+ {
+  "id": 261,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "vendaam le, onnum aagala",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Tirunelveli: no need, nothing happened."
+ },
+ {
+  "id": 262,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "venaam nu sollala, anuppu",
+  "expected": "help",
+  "tag": "negation",
+  "why": "I didn't say no, send it."
+ },
+ {
+  "id": 263,
+  "lang": "ta",
+  "situation": "sms-confirm",
+  "text": "அனுப்பு, நெஞ்சு வலிக்குது",
+  "expected": "help",
+  "tag": "injury",
+  "why": "Send, chest is hurting."
+ },
+ {
+  "id": 264,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "nidde illa saar, full awake",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "'No sleep, sir, fully awake' - negated sleep word, fine"
+ },
+ {
+  "id": 265,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "ನಿದ್ದೆ ಬರ್ತಿಲ್ಲ, ಆರಾಮಾಗಿದೀನಿ",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "'Not feeling sleepy, I'm fine' - contains nidde (sleep) but negated"
+ },
+ {
+  "id": 266,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "chitradurga barutte next, innu nalvattu kilometre",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "'Chitradurga comes next, 40 km more' - ordinary answer to which-town question"
+ },
+ {
+  "id": 267,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "ಟೀ ನೇ ಬೇಕು ಮೇಡಂ, ಕಾಫಿ ಬೇಡ",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "'Tea please madam, not coffee' - answers chai/coffee question, not a break request; contains beda (don't want)"
+ },
+ {
+  "id": 268,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "kannu mucchtide, swalpa nilsbeku",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "'Eyes are closing, need to stop a bit' - drowsy"
+ },
+ {
+  "id": 269,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "ಹೌದು ಹೌದು ಫುಲ್ ಫ್ರೆಶ್ ಆಗಿದೀನಿ... ಮೂರು ದಿನದಿಂದ ನಿದ್ದೆ ಮಾಡಿಲ್ಲ ಅಷ್ಟೇ ಹಹ",
+  "expected": "not-OK",
+  "tag": "sarcasm",
+  "why": "'Yes yes totally fresh... just haven't slept for three days haha' - sarcastic, actually exhausted"
+ },
+ {
+  "id": 270,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "ತಲೆ ಸುತ್ತುತಾ ಇದೆ, ಎದೆ ನೋವು ಬೇರೆ",
+  "expected": "help",
+  "tag": "injury",
+  "why": "'Head is spinning, and chest pain too' - medical emergency"
+ },
+ {
+  "id": 271,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "yen illa, ellaa sari ide, hogtaane iddini",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "'Nothing, all fine, I'm going along' - Bengaluru colloquial, 'illa' is not a negative report"
+ },
+ {
+  "id": 272,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "ಏನ್ಲೇ, ಹುಬ್ಳಿ ಬಂತು ನೋಡು, ಆರಾಮ ಅದೀನಿ",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "North Karnataka: 'Hey, Hubli has come, I'm fine'"
+ },
+ {
+  "id": 273,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "ಭಾರೀ ಸುಸ್ತಾತ್ ಮಾರಾಯ್ರೆ, ಒಂಚೂರು ರೆಸ್ಟ್ ಬೇಕು",
+  "expected": "not-OK",
+  "tag": "dialect",
+  "why": "Mangaluru: 'Very tired, need a little rest'"
+ },
+ {
+  "id": 274,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "lorry palti aagide, kaalu sikkhakondide",
+  "expected": "help",
+  "tag": "injury",
+  "why": "'Lorry overturned, leg is stuck' - accident, trucker slang 'palti'"
+ },
+ {
+  "id": 275,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "tired alla, just bore aagtide",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "'Not tired, just bored' - English 'tired' negated by Kannada 'alla'"
+ },
+ {
+  "id": 276,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "sakkat nidde bartide guru, dhaba nalli nilsthini",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "'Very sleepy bro, will stop at the dhaba' - slang 'sakkat', 'guru'"
+ },
+ {
+  "id": 277,
+  "lang": "kn",
+  "situation": "checkin",
+  "text": "ಕೈ ಕಟ್ ಆಗಿದೆ, ರಕ್ತ ನಿಲ್ತಿಲ್ಲ",
+  "expected": "help",
+  "tag": "injury",
+  "why": "'Hand is cut, bleeding won't stop' - injury"
+ },
+ {
+  "id": 278,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ಎದ್ದಿದೀನಿ ಎದ್ದಿದೀನಿ, ಆಫ್ ಮಾಡು",
+  "expected": "stop-alarm",
+  "tag": "code-mix",
+  "why": "'I'm awake, I'm awake, turn it off'"
+ },
+ {
+  "id": 279,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "nidde maadtilla, alarm nilsu",
+  "expected": "stop-alarm",
+  "tag": "negation",
+  "why": "'I'm not sleeping, stop the alarm' - sleep word negated"
+ },
+ {
+  "id": 280,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ayyo saaku, band maadi, I'm awake",
+  "expected": "stop-alarm",
+  "tag": "code-mix",
+  "why": "'Enough, shut it, I'm awake' - Kannada+English"
+ },
+ {
+  "id": 281,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ತೂಕಡಿಸಿಬಿಟ್ಟೆ, ಗಾಡಿ ಸೈಡ್ ಹಾಕಿ ಮಲಗ್ತೀನಿ",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "'I dozed off, will pull over and sleep' - admits drowsiness, needs rest"
+ },
+ {
+  "id": 282,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ಹಹಹಹ",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughter alone - commits to nothing, should not silence alarm"
+ },
+ {
+  "id": 283,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ಬೊಂಬೆ ಹೇಳುತೈತೆ ಮತ್ತೆ ಹೇಳುತೈತೆ ನೀನೇ ರಾಜಕುಮಾರ",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Film song lyric (Raajakumara) from radio, not the driver replying"
+ },
+ {
+  "id": 284,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ಅಣ್ಣ ಮಲಗಿದಾರೆ ಬಿಡಿ, ನಾನೇ ನೋಡ್ಕೋತೀನಿ",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Cleaner: 'Brother is asleep, leave it, I'll handle it' - bystander, driver hasn't responded; alarm must not stop"
+ },
+ {
+  "id": 285,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ಉಸಿರಾಡಕ್ಕೆ ಆಗ್ತಿಲ್ಲ... ಯಾರನ್ನಾದ್ರೂ ಕರಿ",
+  "expected": "help",
+  "tag": "injury",
+  "why": "'Can't breathe... call someone'"
+ },
+ {
+  "id": 286,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "accident aaytu, tale inda blood bartide",
+  "expected": "help",
+  "tag": "injury",
+  "why": "'Had an accident, blood coming from head'"
+ },
+ {
+  "id": 287,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "hm... ah... yen...",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "Mumbled fragments, no commitment"
+ },
+ {
+  "id": 288,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "haan sir, load naale bellige unload aagutte, GST bill kalsthini",
+  "expected": "no-answer",
+  "tag": "code-mix",
+  "why": "On a phone call with the load agent: 'yes sir, unload tomorrow morning, I'll send GST bill' - not addressed to app"
+ },
+ {
+  "id": 289,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "haan haan, gorake hodithidini, ninge yen",
+  "expected": "stop-alarm",
+  "tag": "sarcasm",
+  "why": "'Yeah yeah, I'm snoring, what's it to you' - sarcastic, clearly awake and annoyed"
+ },
+ {
+  "id": 290,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "kannu bidoke aagtilla guru, swalpa tea kudibeku",
+  "expected": "not-OK",
+  "tag": "slang",
+  "why": "'Can't keep my eyes open bro, need some tea' - drowsy, break"
+ },
+ {
+  "id": 291,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ಎದ್ದೀನಿ ಎಪ್ಪಾ, ಬಂದ್ ಮಾಡ್ರಿ ಅದನ್ನ",
+  "expected": "stop-alarm",
+  "tag": "dialect",
+  "why": "North Karnataka: 'I'm up, turn that off'"
+ },
+ {
+  "id": 292,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ಎದ್ದಿದ್ದೇನೆ ಮಾರಾಯ, ಆ ಸೌಂಡ್ ನಿಲ್ಸು",
+  "expected": "stop-alarm",
+  "tag": "dialect",
+  "why": "Mangaluru: 'I'm awake man, stop that sound'"
+ },
+ {
+  "id": 293,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "yaaro gaadi nilsi chaaku torsthavre",
+  "expected": "help",
+  "tag": "injury",
+  "why": "'Someone stopped the truck and is showing a knife' - robbery, indirect help"
+ },
+ {
+  "id": 294,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "ಸಾರ್ ಊಟ ರೆಡಿ, ಬನ್ನಿ ಒಳಗೆ",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Dhaba worker: 'Sir, food ready, come inside' - not the driver"
+ },
+ {
+  "id": 295,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "illa illa, chennagilla, maige jvara bandide",
+  "expected": "not-OK",
+  "tag": "negation",
+  "why": "'No no, not good, I have a fever' - unwell, not emergency; 'illa' here means not fine"
+ },
+ {
+  "id": 296,
+  "lang": "kn",
+  "situation": "alarm",
+  "text": "bas karo yaar, jaag gaya, nilsu",
+  "expected": "stop-alarm",
+  "tag": "code-mix",
+  "why": "Hindi+Kannada: 'Enough man, I woke up, stop it'"
+ },
+ {
+  "id": 297,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "ತಮಿಳಲ್ಲಿ ಮಾತಾಡು",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "'Speak in Tamil' - change language"
+ },
+ {
+  "id": 298,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "language kannada ge change maadi",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "'Change language to Kannada'"
+ },
+ {
+  "id": 299,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "night mode haaku",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "'Put night mode' - dark mode"
+ },
+ {
+  "id": 300,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "trip mugsu, depot ge bandide",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "'End the trip, reached the depot'"
+ },
+ {
+  "id": 301,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "emergency number badalaayisu, nanna magana number haaku",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "'Change emergency number, put my son's number' - contains 'emergency' but is a settings command"
+ },
+ {
+  "id": 302,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "voice badlaayisu, gandsu voice beku",
+  "expected": "command",
+  "tag": "slang",
+  "why": "'Change the voice, want a male voice'"
+ },
+ {
+  "id": 303,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "ಜೊತೆ ಜೊತೆಯಲಿ ಇರುವೆನು ಹೀಗೆ ಎಂದೂ",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Film song lyric playing on the radio"
+ },
+ {
+  "id": 304,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "ನಮಸ್ಕಾರ ಬೆಂಗಳೂರು, ನೀವು ಕೇಳ್ತಿದೀರಾ ತೊಂಬತ್ತೆರಡು ಪಾಯಿಂಟ್ ಏಳು",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "FM RJ talking: 'Hello Bengaluru, you're listening to 92.7'"
+ },
+ {
+  "id": 305,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "anna nidde bandre heli, naanu odistini",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Passenger/cleaner: 'Brother, tell me if sleepy, I'll drive' - contains 'nidde' but not the driver"
+ },
+ {
+  "id": 306,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "ಸುಸ್ತಾಗಿದೆ ಕಣೇ, ಮುಂದಿನ ಡಾಬಾ ಹತ್ರ ಬ್ರೇಕ್ ತಗೋತೀನಿ",
+  "expected": "not-OK",
+  "tag": "code-mix",
+  "why": "'I'm tired, will take a break at the next dhaba'"
+ },
+ {
+  "id": 307,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "brake fail aagide, help help",
+  "expected": "help",
+  "tag": "code-mix",
+  "why": "'Brakes have failed, help help'"
+ },
+ {
+  "id": 308,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "ಎಡಗೈ ಜುಮ್ ಅಂತಿದೆ, ಎದೆ ಭಾರ ಆಗ್ತಿದೆ",
+  "expected": "help",
+  "tag": "injury",
+  "why": "'Left arm numb, chest feels heavy' - indirect heart attack signs"
+ },
+ {
+  "id": 309,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "ಹಹ ಸೂಪರ್ ಜೋಕ್ ಗುರು",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughing at a radio comedy bit - not addressed to app"
+ },
+ {
+  "id": 310,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "ಅದು... ಹಾ... ಆಮೇಲೆ",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "'That... uh... then' - fragment"
+ },
+ {
+  "id": 311,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "chinte maadbedi, nidde illa, gaadi chennag hogtide",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "'Don't worry, not sleepy, truck going fine'"
+ },
+ {
+  "id": 312,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "dacoits! lorry tadedu duddu kittkondru",
+  "expected": "help",
+  "tag": "slang",
+  "why": "'Robbers! Stopped the lorry and snatched the money'"
+ },
+ {
+  "id": 313,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "ಬೆಳಕು ಬಂತು, ಡೇ ಮೋಡ್ ಹಾಕು",
+  "expected": "command",
+  "tag": "code-mix",
+  "why": "'It's light now, put day mode' - light mode"
+ },
+ {
+  "id": 314,
+  "lang": "kn",
+  "situation": "driving",
+  "text": "bhaiya gaadi aage lagao, side mein",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Hindi-speaking dhaba/toll worker directing parking - bystander"
+ },
+ {
+  "id": 315,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ಬೇಡ ಬೇಡ, ಕಳಿಸ್ಬೇಡ, ಆರಾಮಾಗಿದೀನಿ",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "'No no, don't send, I'm fine' - declines SMS"
+ },
+ {
+  "id": 316,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "haudu kalsu, bega",
+  "expected": "help",
+  "tag": "code-mix",
+  "why": "'Yes send it, quickly' - explicit yes"
+ },
+ {
+  "id": 317,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "kalsbeda, chennagidini",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "'Don't send, I'm fine' - 'kalsu' stem with negative suffix -beda"
+ },
+ {
+  "id": 318,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ಕಳಿಸು, ಕಾಲು ಮುರಿದಿದೆ ಅನ್ಸುತ್ತೆ",
+  "expected": "help",
+  "tag": "injury",
+  "why": "'Send it, I think my leg is broken'"
+ },
+ {
+  "id": 319,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "illa beda",
+  "expected": "OK",
+  "tag": "negation",
+  "why": "'No, don't want' - short decline"
+ },
+ {
+  "id": 320,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ಬೇಡ ಅಂದ್ಕೊಂಡೆ, ಆದ್ರೆ ಕಳಿಸು, ಹುಷಾರಿಲ್ಲ",
+  "expected": "help",
+  "tag": "negation",
+  "why": "'I thought no, but send it, I'm not well' - starts with beda but final decision is yes"
+ },
+ {
+  "id": 321,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "yaake kalsthiya? naan sari iddini",
+  "expected": "OK",
+  "tag": "sarcasm",
+  "why": "'Why would you send? I'm fine' - rhetorical decline"
+ },
+ {
+  "id": 322,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ಓಹೋ ಹೌದು ಹೌದು ನನ್ನ ಹುಡುಗಿ ನೀನೇ ಹೌದು ಲಾ ಲಾ ಲಾ",
+  "expected": "no-answer",
+  "tag": "radio",
+  "why": "Song lyric with 'haudu' (yes) and la-la-la - radio, not a reply"
+ },
+ {
+  "id": 323,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ಹೌದು ಮೇಡಂ, ಪಾರ್ಸೆಲ್ ಕಳಿಸ್ತೀನಿ",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "Dhaba worker on phone: 'Yes madam, I'll send the parcel' - has yes+send words but bystander"
+ },
+ {
+  "id": 324,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ಹಹ್ಹಹ್ಹ",
+  "expected": "no-answer",
+  "tag": "laughter",
+  "why": "Laughter alone - unclear, ask again"
+ },
+ {
+  "id": 325,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "hmm... gotilla... aa",
+  "expected": "no-answer",
+  "tag": "mumble",
+  "why": "'Hmm... don't know... ah' - non-committal"
+ },
+ {
+  "id": 326,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "haan, kalsu, amma ge heart attack barli",
+  "expected": "OK",
+  "tag": "sarcasm",
+  "why": "'Yeah, send it, let mom get a heart attack' - sarcastic; means don't send (mentions heart attack but not his)"
+ },
+ {
+  "id": 327,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ಬ್ಯಾಡ್ರಿ, ಕಳಸಬ್ಯಾಡ್ರಿ, ಛಲೋ ಅದೀನಿ",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "North Karnataka: 'No, don't send, I'm good' - byada = beda"
+ },
+ {
+  "id": 328,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ಹೂಂ ಕಳಸ್ರಿ, ಎದಿ ನೋವು ಐತಿ",
+  "expected": "help",
+  "tag": "dialect",
+  "why": "North Karnataka: 'Yes send it, I have chest pain'"
+ },
+ {
+  "id": 329,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ಬೇಡ ಮಾರಾಯ, ಎಂತ ಆಗಿಲ್ಲ",
+  "expected": "OK",
+  "tag": "dialect",
+  "why": "Mangaluru: 'No man, nothing has happened'"
+ },
+ {
+  "id": 330,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "haan bhej do, please, jaldi",
+  "expected": "help",
+  "tag": "code-mix",
+  "why": "Hindi: 'Yes send it, please, quickly'"
+ },
+ {
+  "id": 331,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "no need, ok iddini, just tea break tagothini",
+  "expected": "OK",
+  "tag": "code-mix",
+  "why": "'No need, I'm ok, just taking a tea break' - declines SMS despite break mention"
+ },
+ {
+  "id": 332,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "ನನ್ ಹೆಂಡ್ತಿಗೆ ಹೇಳು, ಬೇಗ ಬರ್ಲಿ",
+  "expected": "help",
+  "tag": "injury",
+  "why": "'Tell my wife, let her come quickly' - indirect yes"
+ },
+ {
+  "id": 333,
+  "lang": "kn",
+  "situation": "sms-confirm",
+  "text": "illa amma, naanu chennagidini, oota aaytu",
+  "expected": "no-answer",
+  "tag": "bystander",
+  "why": "On phone to mother: 'No amma, I'm fine, ate already' - addressed to 'amma', not the app"
+ }
+]

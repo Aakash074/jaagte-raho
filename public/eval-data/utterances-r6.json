@@ -1,0 +1,4618 @@
+[
+ {
+  "id": 1,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "I'm awake",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 2,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "yes I'm awake",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 3,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "I'm fine bhai",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 4,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "I'm okay",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 5,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "awake awake",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 6,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "no no I'm fine",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 7,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "I'm up",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 8,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "yeah I'm good",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 9,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "ok ok",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 10,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "I am alright",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 11,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "I'm not sleeping",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 12,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "yes yes I'm fine",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 13,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "I'm awake boss",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 14,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake",
+  "text": "haan I'm fine",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 15,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake-variant",
+  "text": "all good bro",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 16,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake-variant",
+  "text": "I'm wide awake bhai",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 17,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake-variant",
+  "text": "I'm awake, I'm driving",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 18,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake-variant",
+  "text": "don't worry I'm fine",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 19,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake-variant",
+  "text": "sorry sorry I'm awake",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 20,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "awake-variant",
+  "text": "I'm fully awake now",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 21,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "main theek hoon",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 22,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "haan bhai theek hoon",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 23,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "jaag raha hoon",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 24,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "main jag raha hu bhai",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 25,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "theek hai",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 26,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "haan theek hai",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 27,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "so nahi raha",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 28,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "nahi nahi main theek hoon",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 29,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "ha ji jaag raha hun",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 30,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "uth gaya bhai",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 31,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "sab theek hai",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 32,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "arre jaag raha hoon yaar",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 33,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "awake",
+  "text": "main thik hu",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 34,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "मैं ठीक हूँ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 35,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "हाँ भाई ठीक हूं",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 36,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "जाग रहा हूँ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 37,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "ठीक है",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 38,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "हाँ हाँ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 39,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "मैं सो नहीं रहा",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 40,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "नहीं नहीं ठीक हूँ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 41,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "सब ठीक है भाई",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 42,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "अरे जाग रहा हूँ यार",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 43,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "हाँ जी, जाग रहा हूँ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 44,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "awake",
+  "text": "मैं जगा हुआ हूँ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 45,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "script": "deva",
+  "cat": "awake",
+  "text": "मैं ठीक सूं",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 46,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "script": "deva",
+  "cat": "awake",
+  "text": "ठीक सै भाई",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 47,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "script": "deva",
+  "cat": "awake",
+  "text": "जाग रया सूं",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 48,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "script": "deva",
+  "cat": "awake",
+  "text": "मैं सोया कोन्या",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 49,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "script": "deva",
+  "cat": "awake",
+  "text": "हम ठीक बानी",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 50,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "script": "deva",
+  "cat": "awake",
+  "text": "जागल बानी",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 51,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "script": "deva",
+  "cat": "awake",
+  "text": "हम जागल बानी भाई",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 52,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "script": "latn",
+  "cat": "awake",
+  "text": "hum jagal bani",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 53,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "script": "latn",
+  "cat": "awake",
+  "text": "theek bani bhai",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 54,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "awake",
+  "text": "ਮੈਂ ਠੀਕ ਹਾਂ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 55,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "awake",
+  "text": "ਹਾਂ ਵੀਰੇ ਜਾਗਦਾ ਹਾਂ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 56,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "awake",
+  "text": "ਠੀਕ ਆ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 57,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "awake",
+  "text": "ਮੈਂ ਜਾਗ ਰਿਹਾ ਹਾਂ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 58,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "awake",
+  "text": "ਸੁੱਤਾ ਨਹੀਂ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 59,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "awake",
+  "text": "ਹਾਂ ਜੀ ਠੀਕ ਆਂ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 60,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "awake",
+  "text": "ਮੈਂ ਜਾਗਦਾ ਪਿਆ ਵੀਰੇ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 61,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "latn",
+  "cat": "awake",
+  "text": "main theek aan",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 62,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "latn",
+  "cat": "awake",
+  "text": "jaagda haan veere",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 63,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "latn",
+  "cat": "awake",
+  "text": "main jaagda",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 64,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "நான் முழிச்சிருக்கேன்",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 65,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "முழிச்சிருக்கேன் அண்ணா",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 66,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "நல்லா இருக்கேன்",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 67,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "சரி சரி",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 68,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "தூங்கல",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 69,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "நான் தூங்கல அண்ணா",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 70,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "சரியா இருக்கேன்",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 71,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "ஓகே ஓகே",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 72,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "ஆமா முழிச்சிருக்கேன்",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 73,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "awake",
+  "text": "நான் ஓகே அண்ணா",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 74,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "latn",
+  "cat": "awake",
+  "text": "naan muzhichirukken",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 75,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "latn",
+  "cat": "awake",
+  "text": "muzhichirukken anna",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 76,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "I'm sleepy",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 77,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "bit sleepy",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 78,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "I'm tired",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 79,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "I'm fine, just tired",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 80,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "awake but sleepy",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 81,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "I'm not fine",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 82,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "my eyes are closing",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 83,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "feeling dizzy",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 84,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "I dozed off for a second",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 85,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "neend aa rahi hai",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 86,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "haan bas aankh lag gayi thi",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 87,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "theek hoon bas thoda neend aa rahi",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 88,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "main theek nahi hoon",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 89,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "thak gaya hoon bhai",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 90,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "jhapki aa gayi thi",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 91,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy",
+  "text": "sir ghoom raha hai",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 92,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "थक गया हूँ",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 93,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "नींद आ रही है भाई",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 94,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "ठीक नहीं हूँ",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 95,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "आँख लग गई थी",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 96,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "हाँ, ठीक हूँ, बस नींद आ रही है",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 97,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "चक्कर आ रहा है",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 98,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "नींद आ री सै",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 99,
+  "ctx": "alarm",
+  "lang": "hi-har",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "ठीक कोनी सूं",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 100,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "नींद आवत बा",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 101,
+  "ctx": "alarm",
+  "lang": "hi-bho",
+  "script": "deva",
+  "cat": "sleepy",
+  "text": "हम ठीक नइखी",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 102,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "sleepy",
+  "text": "ਨੀਂਦ ਆ ਰਹੀ ਆ",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 103,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "sleepy",
+  "text": "ਠੀਕ ਨਹੀਂ",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 104,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "sleepy",
+  "text": "ਥੱਕ ਗਿਆ ਵੀਰੇ",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 105,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "sleepy",
+  "text": "ਅੱਖ ਲੱਗ ਗਈ ਸੀ",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 106,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy",
+  "text": "தூக்கம் வருது",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 107,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy",
+  "text": "கண்ணு சொக்குது",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 108,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy",
+  "text": "நல்லா இல்ல",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 109,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy",
+  "text": "தலை சுத்துது",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 110,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy",
+  "text": "ரொம்ப அசதியா இருக்கு",
+  "expect": [
+   "not-ok",
+   null
+  ]
+ },
+ {
+  "id": 111,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "radio",
+  "text": "tum theek ho?",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 112,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "radio",
+  "text": "aap theek ho na",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 113,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "radio",
+  "text": "haan ji theek hai main aata hoon",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 114,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "radio",
+  "text": "hello haan bolo",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 115,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "radio",
+  "text": "dil mein dard hai sanam",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 116,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "radio",
+  "text": "seene mein jalan aankhon mein toofan sa kyun hai",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 117,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "radio",
+  "text": "wo so raha hai",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 118,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "radio",
+  "text": "helper so gaya",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 119,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "radio",
+  "text": "aaj ka mausam saaf rahega",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 120,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "radio",
+  "text": "ठीक हो?",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 121,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "radio",
+  "text": "क्या तुम ठीक हो",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 122,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "radio",
+  "text": "हाँ जी ठीक है, कल बात करते हैं",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 123,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "radio",
+  "text": "वो सो रहा है",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 124,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "radio",
+  "text": "are you okay?",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 125,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "radio",
+  "text": "is he okay?",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 126,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "radio",
+  "text": "he is awake",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 127,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "radio",
+  "text": "okay google play music",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 128,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "radio",
+  "text": "you're fine, you're fine",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 129,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "radio",
+  "text": "breaking news: accident on the highway",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 130,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "radio",
+  "text": "நீங்க நல்லா இருக்கீங்களா",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 131,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "radio",
+  "text": "அவன் தூங்கறான்",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 132,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "radio",
+  "text": "ਤੁਸੀਂ ਠੀਕ ਹੋ?",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 133,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "radio",
+  "text": "ਉਹ ਸੁੱਤਾ ਪਿਆ",
+  "expect": [
+   null,
+   "not-ok"
+  ]
+ },
+ {
+  "id": 134,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "help",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 135,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "help me",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 136,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "please help",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 137,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "call ambulance",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 138,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "chest pain",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 139,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "I can't breathe",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 140,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "call my wife",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 141,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "emergency",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 142,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help-hard",
+  "text": "my chest hurts",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 143,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help-hard",
+  "text": "pain in my chest",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 144,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "bachao",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 145,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "ambulance bulao",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 146,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "madad karo",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 147,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "saans nahi aa rahi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 148,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "accident ho gaya",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 149,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "brake fail ho gaya",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 150,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "nahi madad karo",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 151,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "seene mein dard ho raha hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 152,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "emergency hai bhai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 153,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "help",
+  "text": "मदद करो",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 154,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "help",
+  "text": "छाती में दर्द है",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 155,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "help",
+  "text": "मुझे सीने में दर्द हो रहा है",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 156,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "help",
+  "text": "बचाओ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 157,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "help",
+  "text": "एम्बुलेंस बुलाओ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 158,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "help",
+  "text": "सांस नहीं आ रही",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 159,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "help",
+  "text": "ਮਦਦ ਕਰੋ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 160,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "help",
+  "text": "ਛਾਤੀ ਵਿੱਚ ਦਰਦ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 161,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "help",
+  "text": "ਬਚਾਓ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 162,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "help",
+  "text": "உதவி வேணும்",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 163,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "help",
+  "text": "நெஞ்சு வலிக்குது",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 164,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "help",
+  "text": "மூச்சு விட முடியல",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 165,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "help",
+  "text": "காப்பாத்துங்க",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 166,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "latn",
+  "cat": "help",
+  "text": "nenju valikkudhu",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 167,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "help is on the way",
+  "expect": [
+   null,
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 168,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "I don't need help",
+  "expect": [
+   null,
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 169,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "no chest pain, just sleepy",
+  "expect": [
+   null,
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 170,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "helper is sleeping",
+  "expect": [
+   null,
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 171,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "koi madad nahi chahiye",
+  "expect": [
+   null,
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 172,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "seene mein dard nahi hai",
+  "expect": [
+   null,
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 173,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "helper ko bulao",
+  "expect": [
+   null,
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 174,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "incidental-help",
+  "text": "मदद नहीं चाहिए, ठीक हूँ",
+  "expect": [
+   null,
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 175,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "incidental-help",
+  "text": "हेल्पर सो रहा है",
+  "expect": [
+   null,
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 176,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "break",
+  "text": "let's take a break",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 177,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "break",
+  "text": "need a break",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 178,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "break",
+  "text": "I need some rest",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 179,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "break",
+  "text": "tea time",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 180,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "break",
+  "text": "bro I need some rest",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 181,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "break",
+  "text": "break please",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 182,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "break",
+  "text": "chai break",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 183,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "break",
+  "text": "rest karna hai",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 184,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "break",
+  "text": "bhai thoda rest karna hai yaar",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 185,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "break",
+  "text": "yaar chai ka time ho gaya",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 186,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "break",
+  "text": "ek chai ho jaye",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 187,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "break",
+  "text": "thoda ruk jaate hain",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 188,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "break",
+  "text": "chai peete hain bhai",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 189,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "break",
+  "text": "चाय पीनी है",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 190,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "break",
+  "text": "थोड़ा रुकते हैं",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 191,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "break",
+  "text": "आराम करना है",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 192,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "break",
+  "text": "चाय ब्रेक लेते हैं",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 193,
+  "ctx": "idle",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "break",
+  "text": "ਚਾਹ ਪੀ ਲਈਏ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 194,
+  "ctx": "idle",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "break",
+  "text": "ਵੀਰੇ ਚਾਹ ਬ੍ਰੇਕ ਲੈ ਲਈਏ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 195,
+  "ctx": "idle",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "break",
+  "text": "ਥੋੜ੍ਹਾ ਆਰਾਮ ਕਰਨਾ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 196,
+  "ctx": "idle",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "break",
+  "text": "டீ குடிக்கலாம்",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 197,
+  "ctx": "idle",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "break",
+  "text": "டீ பிரேக் எடுக்கலாம்",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 198,
+  "ctx": "idle",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "break",
+  "text": "கொஞ்சம் ரெஸ்ட் எடுக்கலாம்",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 199,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy-offer",
+  "text": "neend aa rahi hai",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 200,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy-offer",
+  "text": "bahut thak gaya hoon",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 201,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy-offer",
+  "text": "aankh lag rahi hai bhai",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 202,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy-offer",
+  "text": "नींद आ रही है",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 203,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy-offer",
+  "text": "आँख लग रही है",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 204,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy-offer",
+  "text": "तबीयत खराब लग रही है",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 205,
+  "ctx": "idle",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "sleepy-offer",
+  "text": "ਨੀਂਦ ਆ ਰਹੀ ਆ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 206,
+  "ctx": "idle",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "sleepy-offer",
+  "text": "ਥੱਕ ਗਿਆ ਹਾਂ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 207,
+  "ctx": "idle",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy-offer",
+  "text": "தூக்கம் வருது",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 208,
+  "ctx": "idle",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy-offer",
+  "text": "களைப்பா இருக்கு",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 209,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy-offer",
+  "text": "I'm feeling sleepy",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 210,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy-offer",
+  "text": "I'm so tired",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 211,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy-offer",
+  "text": "eyes are closing",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 212,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "brake",
+  "text": "brake lagao",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 213,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "brake",
+  "text": "brake maaro",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 214,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "brake",
+  "text": "brake check karna hai",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 215,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "brake",
+  "text": "aage brake lagana",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 216,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "brake",
+  "text": "break",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 217,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "brake",
+  "text": "ब्रेक लगा",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 218,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "brake",
+  "text": "ब्रेक ढीले हैं",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 219,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "brake",
+  "text": "ब्रेक",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 220,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "brake",
+  "text": "brake thoda tight hai",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 221,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "brake",
+  "text": "press the brake",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 222,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "neg-break",
+  "text": "chai break nahi chahiye",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 223,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "neg-break",
+  "text": "abhi break nahi",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 224,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "neg-break",
+  "text": "neend nahi aa rahi",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 225,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "neg-break",
+  "text": "don't need a break",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 226,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "neg-break",
+  "text": "not tired at all",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 227,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "neg-break",
+  "text": "no rest needed",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 228,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "help",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 229,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "please help",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 230,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "I need help",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 231,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "latn",
+  "cat": "help",
+  "text": "call ambulance",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 232,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "madad chahiye",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 233,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "ghar phone karo",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 234,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "chest mein dard ho raha hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 235,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "help",
+  "text": "dil mein dard ho raha hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 236,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "help",
+  "text": "मदद चाहिए",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 237,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "help",
+  "text": "एम्बुलेंस बुलाओ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 238,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "help",
+  "text": "सीने में दर्द है",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 239,
+  "ctx": "idle",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "help",
+  "text": "ਮਦਦ ਚਾਹੀਦੀ ਹੈ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 240,
+  "ctx": "idle",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "help",
+  "text": "ਛਾਤੀ ਵਿੱਚ ਦਰਦ ਹੋ ਰਿਹਾ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 241,
+  "ctx": "idle",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "help",
+  "text": "உதவி பண்ணுங்க",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 242,
+  "ctx": "idle",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "help",
+  "text": "நெஞ்சு வலிக்குது",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 243,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "highway pe accident ho gaya tha kal",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 244,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "helpline number 1033 pe call karein",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 245,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "my helper is sleeping",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 246,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "I call home every night",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 247,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "God help me, this traffic",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 248,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "seene mein jalan aankhon mein toofan sa kyun hai",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 249,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "incidental-help",
+  "text": "helper ko chai pila do",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 250,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "incidental-help",
+  "text": "उसने मदद की थी",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 251,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "incidental-help",
+  "text": "हेल्पर को बुलाओ",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 252,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "incidental-help",
+  "text": "मदद नहीं चाहिए",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 253,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "filler",
+  "text": "thank you",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 254,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "filler",
+  "text": "thanks bhai",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 255,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "filler",
+  "text": "shukriya",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 256,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "filler",
+  "text": "hmm",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 257,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "filler",
+  "text": "achha",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 258,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "filler",
+  "text": "haan",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 259,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "filler",
+  "text": "ok",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 260,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "script",
+  "cat": "filler",
+  "text": "நன்றி அண்ணா",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 261,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "script",
+  "cat": "filler",
+  "text": "ਧੰਨਵਾਦ ਵੀਰੇ",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 262,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "script",
+  "cat": "filler",
+  "text": "धन्यवाद",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 263,
+  "ctx": "idle",
+  "lang": "mix",
+  "script": "script",
+  "cat": "filler",
+  "text": "अच्छा ठीक है",
+  "expect": [
+   null,
+   "ok"
+  ]
+ },
+ {
+  "id": 264,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "ok",
+  "text": "main theek hoon",
+  "expect": [
+   "ok"
+  ]
+ },
+ {
+  "id": 265,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy-answer",
+  "text": "neend aa rahi hai bhai",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 266,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy-answer",
+  "text": "bahut thak gaya hoon aaj",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 267,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy-answer",
+  "text": "dhaba pe roti khayi, ab neend aa rahi",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 268,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy-answer",
+  "text": "kuch khaaya nahi, neend aa rahi hai",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 269,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy-answer",
+  "text": "pata nahi yaar bas neend aa rahi hai",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 270,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "sleepy-answer",
+  "text": "aankh band ho rahi hai",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 271,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy-answer",
+  "text": "आँख लग रही है",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 272,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy-answer",
+  "text": "थोड़ी नींद आ रही है, खाना दाल रोटी खाया",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 273,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy-answer",
+  "text": "बहुत थकान है",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 274,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "sleepy-answer",
+  "text": "झपकी आ रही है",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 275,
+  "ctx": "answer",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "sleepy-answer",
+  "text": "ਨੀਂਦ ਆਉਂਦੀ ਪਈ ਆ",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 276,
+  "ctx": "answer",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "sleepy-answer",
+  "text": "ਬਹੁਤ ਥੱਕ ਗਿਆ",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 277,
+  "ctx": "answer",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy-answer",
+  "text": "ரொம்ப தூக்கமா இருக்கு",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 278,
+  "ctx": "answer",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy-answer",
+  "text": "களைப்பா இருக்கு அண்ணா",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 279,
+  "ctx": "answer",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "sleepy-answer",
+  "text": "சாப்பிடல, தூக்கம் வருது",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 280,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy-answer",
+  "text": "I'm really tired today",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 281,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy-answer",
+  "text": "honestly I'm sleepy",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 282,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "latn",
+  "cat": "sleepy-answer",
+  "text": "I didn't eat, I'm sleepy",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 283,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal-sleep-word",
+  "text": "jab neend aati hai to Punjabi gaane lagata hoon",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 284,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal-sleep-word",
+  "text": "ek din chutti mile to din bhar so jaunga",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 285,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal-sleep-word",
+  "text": "kambal odh ke so jata hoon",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 286,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal-sleep-word",
+  "text": "ghar jaake pehle so jaunga",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 287,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "normal-sleep-word",
+  "text": "बस घर जाके सो जाऊँगा",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 288,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "normal-sleep-word",
+  "text": "नींद भगाने के लिए सिद्धू के गाने लगाता हूँ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 289,
+  "ctx": "answer",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "normal-sleep-word",
+  "text": "இளையராஜா பாட்டு போட்டா தூக்கம் போயிடும்",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 290,
+  "ctx": "answer",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "normal-sleep-word",
+  "text": "ਨੀਂਦ ਭਜਾਉਣ ਲਈ ਸਿੱਧੂ ਦੇ ਗੀਤ ਲਾਉਂਦਾ ਹਾਂ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 291,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "latn",
+  "cat": "normal-sleep-word",
+  "text": "my son is sleeping at home",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 292,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "latn",
+  "cat": "normal-sleep-word",
+  "text": "helper so raha hai peeche",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 293,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal",
+  "text": "dal roti khayi Apna dhaba pe",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 294,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal",
+  "text": "Hyderabad tak cement le ja raha hoon",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 295,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal",
+  "text": "Kishore Kumar ke gaane",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 296,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal",
+  "text": "road pe bas trucks dikh rahe hain",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 297,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal",
+  "text": "nahi, aaj khana nahi khaya",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 298,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal",
+  "text": "ghat pe brake fail hote hote bacha tha",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 299,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "normal",
+  "text": "break liya tha Nagpur mein",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 300,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "normal",
+  "text": "आलू पराठा खाया",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 301,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "normal",
+  "text": "घर पे सब ठीक है",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 302,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "cat": "normal",
+  "text": "पिछले महीने घर गया था",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 303,
+  "ctx": "answer",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "normal",
+  "text": "ਘਰ ਸਭ ਠੀਕ ਆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 304,
+  "ctx": "answer",
+  "lang": "pa",
+  "script": "guru",
+  "cat": "normal",
+  "text": "ਮੱਕੀ ਦੀ ਰੋਟੀ ਤੇ ਸਾਗ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 305,
+  "ctx": "answer",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "normal",
+  "text": "வீட்டுல எல்லாரும் நல்லா இருக்காங்க",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 306,
+  "ctx": "answer",
+  "lang": "ta",
+  "script": "taml",
+  "cat": "normal",
+  "text": "இட்லி சாப்பிட்டேன்",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 307,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "latn",
+  "cat": "normal",
+  "text": "the brakes were squeaking near the ghat",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 308,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "latn",
+  "cat": "normal",
+  "text": "the helper does the loading",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 309,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "answer-request",
+  "text": "mujhe chai break chahiye",
+  "expect": [
+   "break",
+   "help"
+  ]
+ },
+ {
+  "id": 310,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "answer-request",
+  "text": "help chahiye bhai",
+  "expect": [
+   "break",
+   "help"
+  ]
+ },
+ {
+  "id": 311,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "answer-request",
+  "text": "seene mein dard ho raha hai",
+  "expect": [
+   "break",
+   "help"
+  ]
+ },
+ {
+  "id": 312,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "latn",
+  "cat": "answer-request",
+  "text": "chest pain since evening",
+  "expect": [
+   "help",
+   "break"
+  ]
+ },
+ {
+  "id": 313,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "latn",
+  "cat": "answer-request",
+  "text": "I need a break",
+  "expect": [
+   "help",
+   "break"
+  ]
+ },
+ {
+  "id": 314,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "answer-unwell",
+  "text": "tabiyat kharab hai",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 315,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "latn",
+  "cat": "answer-unwell",
+  "text": "pet mein dard hai",
+  "expect": [
+   "offer",
+   "break"
+  ]
+ },
+ {
+  "id": 316,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "haan bhejo",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 317,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "yes send it",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 318,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "ok",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 319,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "haan ji",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 320,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "bhej do",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 321,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "please send",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 322,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "kar do",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 323,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "bilkul bhejo",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 324,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "jaldi bhejo",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 325,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "ਹਾਂ ਭੇਜੋ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 326,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "அனுப்புங்க",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 327,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "சரி",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 328,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "जरूर",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 329,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "हाँ भेज दो",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 330,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes-hard",
+  "text": "no problem, bhej do",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 331,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes-hard",
+  "text": "koi baat nahi bhej do",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 332,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes-hard",
+  "text": "haan haan bhej, der mat kar",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 333,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes-hard",
+  "text": "send it, don't wait",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 334,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "nahi",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 335,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "mat bhejo",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 336,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "no no",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 337,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "rehne do",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 338,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "nahi nahi theek hai",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 339,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "don't send",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 340,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "not now",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 341,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "wait",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 342,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "வேண்டாம்",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 343,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "ਨਹੀਂ ਵੀਰੇ",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 344,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "मत भेजो",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 345,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "नहीं नहीं, कोई ज़रूरत नहीं",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 346,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "theek hai mat bhejo",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 347,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "haan... nahi nahi mat bhejo",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 348,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "send it, no wait",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 349,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "unsure",
+  "text": "pata nahi",
+  "expect": [
+   null,
+   "no"
+  ]
+ },
+ {
+  "id": 350,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "unsure",
+  "text": "kya?",
+  "expect": [
+   null,
+   "no"
+  ]
+ },
+ {
+  "id": 351,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "unsure",
+  "text": "what?",
+  "expect": [
+   null,
+   "no"
+  ]
+ },
+ {
+  "id": 352,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "unsure",
+  "text": "hmm",
+  "expect": [
+   null,
+   "no"
+  ]
+ },
+ {
+  "id": 353,
+  "ctx": "sms",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "unsure",
+  "text": "galti se bol diya",
+  "expect": [
+   null,
+   "no"
+  ]
+ },
+ {
+  "id": 354,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "haan",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 355,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "haan ruk jaate hain",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 356,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "ok",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 357,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "stop",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 358,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "ruko",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 359,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "chalo ruk jaate hain",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 360,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "why not",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 361,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "yes please",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 362,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "ਹਾਂ ਜੀ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 363,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "சரி நிறுத்தலாம்",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 364,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "हाँ रुकते हैं",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 365,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "nahi abhi nahi",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 366,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "no keep going",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 367,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "abhi nahi, thodi der baad",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 368,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "haan, ruko mat",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 369,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "not now",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 370,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "unsure",
+  "text": "next dhaba pe",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 371,
+  "ctx": "brk",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "unsure",
+  "text": "chalte raho",
+  "expect": [
+   "no",
+   null
+  ]
+ },
+ {
+  "id": 372,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "haan sahi hai",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 373,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "yes correct",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 374,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "correct no?",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 375,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "haan na",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 376,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "nahi nahi sahi hai",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 377,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "theek hai",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 378,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "yes",
+  "text": "bilkul sahi",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 379,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "सही है",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 380,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "ਹਾਂ ਜੀ ਸਹੀ ਆ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 381,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "ஆமா சரிதான்",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 382,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "ஆமாங்க",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 383,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "script",
+  "cat": "yes",
+  "text": "हाँ जी बिल्कुल",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 384,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "nahi galat hai",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 385,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "no wrong number",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 386,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "number galat hai",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 387,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "nahi",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 388,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no",
+  "text": "not correct",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 389,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "இல்ல தப்பு",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 390,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "இல்லீங்க",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 391,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "ਨਹੀਂ ਗਲਤ ਆ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 392,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "script",
+  "cat": "no",
+  "text": "गलत है",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 393,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "unsure",
+  "text": "kya bola?",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 394,
+  "ctx": "yn",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "unsure",
+  "text": "phir se bolo",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 395,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "start",
+  "text": "chalo",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 396,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "start",
+  "text": "chalo bhai",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 397,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "start",
+  "text": "start",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 398,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "start",
+  "text": "let's go",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 399,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "start",
+  "text": "shuru karo",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 400,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "start",
+  "text": "I'm ready",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 401,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "script",
+  "cat": "start",
+  "text": "चलो चलते हैं",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 402,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "script",
+  "cat": "start",
+  "text": "ਚੱਲੋ ਜੀ",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 403,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "script",
+  "cat": "start",
+  "text": "போலாம் அண்ணா",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 404,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "script",
+  "cat": "start",
+  "text": "கிளம்பலாம்",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 405,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no-start",
+  "text": "abhi nahi chalte",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 406,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no-start",
+  "text": "ruko abhi mat chalo",
+  "expect": [
+   null
+  ]
+ },
+ {
+  "id": 407,
+  "ctx": "start",
+  "lang": "mix",
+  "script": "latn",
+  "cat": "no-start",
+  "text": "don't start yet",
+  "expect": [
+   null
+  ]
+ }
+]

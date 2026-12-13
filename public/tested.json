@@ -1,9 +1,9 @@
 {
- "generatedAt": "2026-12-13T05:09:37.906Z",
+ "generatedAt": "2026-12-13T06:17:54.257Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "76060c4",
- "source": "tests/utterances-{r5,r6,r7,r8,finale,kn}.json through public/lib/intent.js (scripts/eval-corpus.mjs)",
+ "sha": "ab471ff",
+ "source": "tests/utterances-{r5,r6,r7,r8,finale,kn}.json through public/lib/intent.js (public/eval-harness.js)",
  "total": 2698,
  "pass": 2681,
  "falseSms": 0,
@@ -424,5 +424,389 @@
    ],
    "got": "none"
   }
- ]
+ ],
+ "confusion": {
+  "matrix": {
+   "all": {
+    "OK": {
+     "OK": 285,
+     "not-OK": 1,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 0,
+     "not-OK": 480,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "help": {
+     "OK": 1,
+     "not-OK": 3,
+     "help": 505,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 341,
+     "no-answer": 4,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 579,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 170
+    }
+   },
+   "en": {
+    "OK": {
+     "OK": 113,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 0,
+     "not-OK": 168,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "help": {
+     "OK": 1,
+     "not-OK": 1,
+     "help": 150,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 102,
+     "no-answer": 1,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 232,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 42
+    }
+   },
+   "hi": {
+    "OK": {
+     "OK": 81,
+     "not-OK": 1,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 0,
+     "not-OK": 174,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 1,
+     "help": 196,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 116,
+     "no-answer": 3,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 223,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 58
+    }
+   },
+   "pa": {
+    "OK": {
+     "OK": 15,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 0,
+     "not-OK": 40,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 1,
+     "help": 36,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 34,
+     "no-answer": 0,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 30,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 17
+    }
+   },
+   "ta": {
+    "OK": {
+     "OK": 22,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 0,
+     "not-OK": 55,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 48,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 41,
+     "no-answer": 0,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 29,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 20
+    }
+   },
+   "mixed": {
+    "OK": {
+     "OK": 15,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 18,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 28,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 10
+    }
+   },
+   "kn": {
+    "OK": {
+     "OK": 39,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 0,
+     "not-OK": 43,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 57,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 48,
+     "no-answer": 0,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 37,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 23
+    }
+   }
+  },
+  "yesNo": {
+   "all": {
+    "total": 329,
+    "pass": 321
+   },
+   "hi": {
+    "total": 88,
+    "pass": 85
+   },
+   "en": {
+    "total": 111,
+    "pass": 106
+   },
+   "pa": {
+    "total": 19,
+    "pass": 19
+   },
+   "ta": {
+    "total": 31,
+    "pass": 31
+   },
+   "mixed": {
+    "total": 41,
+    "pass": 41
+   },
+   "kn": {
+    "total": 39,
+    "pass": 39
+   }
+  }
+ }
 }
