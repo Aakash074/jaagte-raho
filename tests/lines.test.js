@@ -69,7 +69,7 @@ test('consent line states where audio goes, honestly', () => {
 });
 
 test('sample stops are labelled as sample data and sorted by km', () => {
-  assert.match(stops._note, /SAMPLE DATA/);
+  assert.match(stops._note, /DEMO DATA/);
   for (const r of stops.routes) {
     const kms = r.stops.map((s) => s.km);
     assert.deepEqual(kms, [...kms].sort((a, b) => a - b));

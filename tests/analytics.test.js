@@ -157,5 +157,5 @@ test('My trips copy exists in en/hi/pa/ta with the same keys and no banned words
   const banned = ['c2FmZQ==', 'ZHJvd3M=', 'ZmF0aWd1ZQ==', 'YWxjb2hvbA==', 'ZGl6eg==', 'c2FhdGhp', 'aHVtc2FmYXI=', 'Y28tZHJpdmVy'].map((x) => Buffer.from(x, 'base64').toString());
   for (const w of banned) assert.ok(!all.includes(w), w);
   assert.match(T.en.fleetTitle, /Fleet view \(what a fleet owner sees\)/);
-  assert.match(T.en.sampleToggle, /Sample week \(demo data\)/);
+  assert.match(T.en.sampleToggle, /^Demo week/); // the word "sample" is gone everywhere (user request)
 });

@@ -1,5 +1,5 @@
 {
- "_note": "SAMPLE DATA. Stop names are generic placeholders, not real businesses; km values are illustrative. Production would use a verified stops database + GPS.",
+ "_note": "DEMO DATA. Stop names are generic placeholders, not real businesses; km values are illustrative. Production would use a verified stops database + GPS.",
  "routes": [
   {
    "id": "nh44-ngp-hyd",

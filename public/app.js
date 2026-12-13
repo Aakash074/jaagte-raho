@@ -724,7 +724,7 @@ async function driveLoop() {
     if (tr.calibDone >= 2 && !tr.forceAt && now >= breakDueAt()) {
       tr.lastBreakAt = now;
       const stop = nextStop(route(), tripKm(now));
-      event('break-reminder', { stop: stop ? `${stop.name.en} in ${stop.distanceKm} km (sample)` : null });
+      event('break-reminder', { stop: stop ? `${stop.name.en} in ${stop.distanceKm} km (demo stop)` : null });
       await say(stop ? fill(L().breakReminderStop, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : L().breakReminder);
       continue;
     }
@@ -1994,10 +1994,9 @@ function applyTexts() {
   $('checkTitle').textContent = u.checkins;
   $('sheetClose').textContent = u.close;
   $('routeTitle').textContent = u.routeTitle;
-  $('signNote').textContent = u.sampleStop;
   $('howNormal').textContent = u.howNormal;
   $('detailsLabel').textContent = u.details;
-  for (const id of ['checkTitle', 'routeTitle', 'signNote', 'howNormal', 'detailsLabel', 'dialWord']) $(id).lang = S.lang;
+  for (const id of ['checkTitle', 'routeTitle', 'howNormal', 'detailsLabel', 'dialWord']) if ($(id)) $(id).lang = S.lang;
   if (S.trip?.log.length) {
     const last = S.trip.log[S.trip.log.length - 1];
     if (!(last.kind === 'calibration' && !last.missed)) renderPlain(last);
@@ -2010,9 +2009,7 @@ function applyTexts() {
   refreshLevelSafe();
   $('heroSub').textContent = u.heroSub;
   $('previewLabel').textContent = u.nextStop;
-  $('previewNote').textContent = u.sampleStop;
   $('startWord').textContent = u.alertLabel; $('startWord').lang = S.lang;
-  $('startSample').textContent = u.sampleReading; $('startSample').lang = S.lang;
   if (S.stops) { const st = S.stops.routes[0].stops[0]; $('previewName').textContent = st.name[S.lang] || st.name.en; $('previewName').lang = S.lang; }
   // the demo is the primary door (no setup, no mic prompt first); a saved trip to continue takes the amber button instead
   $('startBtn').textContent = S.resumable ? u.resume : u.startOwn;
