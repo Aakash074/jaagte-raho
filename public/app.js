@@ -227,6 +227,7 @@ const UB = () => (S.data && U().banners) || UB_EN;
 function showFatal(kind) {
   S.stopped = true;
   V.stopAlarm(); V.cancelSpeech(); stopHearing(); // also releases a pending tap / type answer, so begin() is free again
+  banner('sound');
   $('alarm').hidden = true;
   const loc = (S.data && U().errors) || null;
   const [title, body] = (loc && (loc[kind] || loc.error)) || [(ERRORS[kind] || ERRORS.error)[0].en, (ERRORS[kind] || ERRORS.error)[1]];
@@ -1020,6 +1021,7 @@ async function cancelAlarm(heard) {
   const tr = S.trip;
   const a = tr.alarm;
   const smsUnsent = !a.escalated; // the SMS step never fired: nothing was sent or previewed
+  banner('sound'); // the alarm is over: no "tap to resume sound" left behind
   V.stopAlarm();
   tr.alarm = null;
   S.heldStop = null;
@@ -1956,7 +1958,7 @@ async function boot() {
   // a refresh during an alarm resumes the alarm (and its SMS timer) without waiting for a tap
   if (S.resume?.trip?.alarm) {
     begin(S.resume);
-    banner('sound', 'warn', UB().sound, U().tapSound);
+    if (!otherTab()) banner('sound', 'warn', UB().sound, U().tapSound); // never over the "another tab" screen
     addEventListener('pointerdown', () => { V.audioContext(); banner('sound'); }, { once: true });
   }
   $('retryBtn').onclick = () => location.reload();

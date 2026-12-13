@@ -24,3 +24,9 @@ test('P2: the louder re-ask is re-captioned in the new language after a switch',
   assert.match(app, /await say\(simple\(\), \{ loud: true, re: simple \}\);/);
   assert.doesNotMatch(app, /await say\(simple, \{ loud: true \}\);/);
 });
+
+test('P2: the "tap to resume sound" banner never sits over the other-tab screen and clears with the alarm', () => {
+  assert.match(app, /if \(!otherTab\(\)\) banner\('sound', 'warn', UB\(\)\.sound, U\(\)\.tapSound\)/);
+  assert.match(fn('showFatal'), /banner\('sound'\);/);
+  assert.match(fn('cancelAlarm'), /banner\('sound'\);/);
+});
