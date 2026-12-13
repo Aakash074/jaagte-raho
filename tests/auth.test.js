@@ -234,8 +234,9 @@ test('real phone input (paste, autofill, keyboard) with the big keypad writing i
   assert.ok(ui.includes("class: 'auth-pad'") && ui.includes("'123456789'"));
   const key = /\.trips \.auth-key \{([^}]*)\}/.exec(css)[1];
   assert.ok(Number(/min-height: (\d+)px/.exec(key)[1]) >= 64, 'keys >= 64 px');
-  assert.ok(Number(/font-size: (\d+)px/.exec(key)[1]) >= 28, 'key digits >= 28 px');
-  assert.ok(Number(/\.auth-display \{[^}]*font-size: (\d+)px/.exec(css)[1]) >= 28, 'field text >= 28 px');
+  // sizes are type tokens now: --fs-hero is 26-32 px, so digits at hero x1.1 stay >= 28 px
+  assert.match(key, /font-size: calc\(var\(--fs-hero\) \* 1\.1\)/, 'key digits >= 28 px (hero x1.1)');
+  assert.match(css, /\.auth-display \{[^}]*font-size: (var\(--fs-hero\)|calc\(var\(--fs-hero\)[^)]*\))/, 'field text on the hero token');
   assert.ok(ui.includes("import { fill, parsePhone } from './lib/intent.js'"), 'reuses setup parsing');
   const { parsePhone } = await import('../public/lib/intent.js');
   const p = parsePhone('nine eight seven six five double four three two one');

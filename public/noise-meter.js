@@ -5,13 +5,13 @@ import { meterLine } from './lib/vad.js';
 
 const CSS = `
 .noise-meter{display:flex;flex-direction:column;gap:var(--s2);padding-top:var(--s3);border-top:1px solid var(--hairline)}
-.noise-meter__line{margin:0;font-size:var(--t-label);color:var(--text-2);font-variant-numeric:tabular-nums}
+.noise-meter__line{margin:0;font-size: var(--fs-sm);color:var(--text-2);font-variant-numeric:tabular-nums}
 .noise-meter__bar{position:relative;height:6px;border-radius:var(--r-pill);background:var(--surface-3);overflow:hidden}
 .noise-meter__floor,.noise-meter__voice{position:absolute;top:0;bottom:0;left:0;border-radius:var(--r-pill);transition:width var(--d-fast) var(--ease-out)}
 .noise-meter__floor{background:var(--text-3);opacity:.55}
 .noise-meter__voice{background:var(--lvl-ok);mix-blend-mode:normal;opacity:.9}
 .noise-meter.is-noisy .noise-meter__voice{background:var(--lvl-warn)}
-.noise-meter__demo{align-self:flex-start;min-height:40px;padding:0 var(--s4);border-radius:var(--r-pill);border:1px solid var(--hairline);background:var(--surface-2);color:var(--text-1);font:inherit;font-size:var(--t-label);cursor:pointer}
+.noise-meter__demo{align-self:flex-start;min-height:40px;padding:0 var(--s4);border-radius:var(--r-pill);border:1px solid var(--hairline);background:var(--surface-2);color:var(--text-1);font:inherit;font-size: var(--fs-sm);cursor:pointer}
 .noise-meter__demo[aria-pressed="true"]{border-color:var(--lvl-warn);color:var(--lvl-warn)}
 `;
 

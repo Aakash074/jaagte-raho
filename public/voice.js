@@ -63,7 +63,7 @@ function bigCaption(on) {
   if (on && !document.getElementById('voiceCaptionStyle')) {
     const st = document.createElement('style');
     st.id = 'voiceCaptionStyle';
-    st.textContent = 'html.voice-caption #caption{font-size:max(1.3em,22px)!important;font-weight:600;-webkit-line-clamp:unset!important;max-width:30ch}';
+    st.textContent = 'html.voice-caption #caption{font-size: 130% !important;font-weight:600;-webkit-line-clamp:unset!important;max-width:30ch}';
     document.head.append(st);
   }
   document.documentElement.classList.toggle('voice-caption', on);

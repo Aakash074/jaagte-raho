@@ -16,12 +16,12 @@ const CSS = `
 :root:not([data-theme="day"]) .ears{--ears-bg:var(--surface,var(--surface-1,#141B17));--ears-ink:var(--ink,var(--text-1,#F3EFE4));--ears-ink-2:var(--ink-2,var(--text-2,#CFC9BA));
   --ears-ink-3:var(--ink-3,var(--text-3,#A8A293));--ears-line:var(--line-strong,#66736B);--ears-voice:var(--nh-green-line,#3FBF7F);--ears-tara:var(--marigold,var(--lvl-warn,#F2A900));--ears-firm:var(--firm-line,#FFB27A)}
 .ears-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s2,8px);flex-wrap:wrap}
-.ears-title{margin:0;font-family:var(--font-ui,Barlow,sans-serif);font-size:18px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--ears-ink)}
-.ears-unit{font-size:13px;color:var(--ears-ink-3);font-variant-numeric:tabular-nums}
-.ears-sub{margin:0;font-size:14px;color:var(--ears-ink-2)}
+.ears-title{margin:0;font-family:var(--font-ui,Barlow,sans-serif);font-size: var(--fs-lg);font-weight:700;letter-spacing:0;text-transform:none;color:var(--ears-ink)}
+.ears-unit{font-size: var(--fs-sm);color:var(--ears-ink-3);font-variant-numeric:tabular-nums}
+.ears-sub{margin:0;font-size: var(--fs-sm);color:var(--ears-ink-2)}
 .ears-plot{position:relative;height:170px}
 .ears-plot canvas{display:block;width:100%;height:100%}
-.ears-legend{display:flex;flex-wrap:wrap;gap:4px var(--s3,12px);margin:0;padding:0;list-style:none;font-size:13px;color:var(--ears-ink-2)}
+.ears-legend{display:flex;flex-wrap:wrap;gap:4px var(--s3,12px);margin:0;padding:0;list-style:none;font-size: var(--fs-sm);color:var(--ears-ink-2)}
 .ears-legend li{display:inline-flex;align-items:center;gap:6px}
 .ears-legend i{display:inline-block;width:14px;height:3px;border-radius:2px;background:var(--ears-voice)}
 .ears-legend .lg-out{background:var(--ears-ink-3);height:2px}
@@ -33,13 +33,13 @@ const CSS = `
 .ears-stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2,8px) var(--s3,12px);margin:0}
 .ears-watch{grid-column:1 / -1}
 .ears-stat{display:flex;flex-direction:column;gap:2px;min-width:0;margin:0}
-.ears-k{font-size:13px;color:var(--ears-ink-3)}
-.ears-v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ears-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ears-k{font-size: var(--fs-sm);color:var(--ears-ink-3)}
+.ears-v{font-size: var(--fs-lg);font-weight:700;font-variant-numeric:tabular-nums;color:var(--ears-ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ears-v[data-tone="amber"]{color:var(--firm-ink,var(--ears-firm))}
 .ears-v[data-tone="red"]{color:var(--chilli,var(--lvl-alarm-text,#C8102E))}
-.ears-watch .ears-v{font-size:24px}
+.ears-watch .ears-v{font-size: var(--fs-xl)}
 .ears-watch .ears-v[data-running="true"]{color:var(--ears-ink-2)}
-.ears-off{margin:0;font-size:13px;color:var(--ears-ink-2)}
+.ears-off{margin:0;font-size: var(--fs-sm);color:var(--ears-ink-2)}
 `;
 
 const SPAN = EARS.spanMs;

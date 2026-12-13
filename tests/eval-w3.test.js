@@ -70,6 +70,10 @@ test('no app-logic file changed on this branch (evidence only)', (t) => {
   let files;
   // three-dot: only what this branch changed since it last merged master (master's own app changes are not ours)
   const base = 'master...HEAD';
+  // evidence branches only (eval-*): feature branches change app files by design
+  let branch = '';
+  try { branch = execSync('git rev-parse --abbrev-ref HEAD', { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { /* not git */ }
+  if (!/^eval/.test(branch)) { t.skip(`not an eval evidence branch (${branch || 'no git'})`); return; }
   try { files = execSync(`git diff --name-only ${base}`, { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim().split('\n').filter(Boolean); } catch { t.skip('not a git checkout with master'); return; }
   const allowed = [/^public\/eval(\.html|\.js|\.css|-harness\.js)$/, /^public\/eval-data\//, /^public\/(tested|redteam|redteam-2)\.json$/, /^public\/sw\.js$/, /^scripts\/(build-tested|eval-corpus)\.mjs$/, /^tests\/(eval-w3\.test\.js|redteam-blind(-2)?\.json)$/, /^package\.json$/, /^\.github\/workflows\/test\.yml$/];
   const bad = files.filter((f) => !allowed.some((re) => re.test(f)));

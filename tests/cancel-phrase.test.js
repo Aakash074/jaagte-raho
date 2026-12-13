@@ -62,7 +62,7 @@ test('alarm overlay scrolls on short phones instead of squashing its children', 
 test('question is the hero type (24 px phone, 30 px desktop) and the ladder fill has no gradient blend', () => {
   const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
   const tail = css.slice(css.indexOf('the spoken question is the hero type'));
-  assert.match(tail, /\.screen-live \.caption:not\(\.long\):not\(\.xlong\):not\(\.ready-cue\) \{ font-size: 24px;/);
-  assert.match(tail, /font-size: 30px/);
+  assert.match(tail, /\.screen-live \.caption:not\(\.long\):not\(\.xlong\):not\(\.ready-cue\) \{ font-size: var\(--fs-xl\);/); // type tokens: 22-27 px
+  assert.match(tail, /font-size: var\(--fs-hero\)/); // 26-32 px at desktop
   assert.match(tail, /\.lad-fill \{ background: linear-gradient\(90deg, var\(--lvl-warn\) 0 var\(--p2, 53%\), var\(--lvl-alarm\) var\(--p2, 53%\) 100%\); \}/); // hard stops
 });
