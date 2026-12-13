@@ -615,3 +615,7 @@
   :root[data-theme] .alarm-ok { min-height: 112px; }
   :root[data-theme] .nh-alarm { padding: 12px 20px; }
 }
+@media (min-width: 1100px) {
+  :root[data-theme] .alarm-actions { margin-top: 0 !important; }
+  :root[data-theme] .alarm-stop { min-height: 112px; }
+}
