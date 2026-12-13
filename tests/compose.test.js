@@ -24,3 +24,13 @@ test('empty strings from compose are "not set": no SMS, no demo contact, nothing
   assert.equal((await svc.send({ ...base, alertId: 'c2', tripId: 'c2', contact: '9876543210', demo: true })).state, 'demo-off');
   assert.equal(n, 0);
 });
+
+test('Dockerfile copies every local module server.js imports (the container must start)', () => {
+  const docker = readFileSync(new URL('../Dockerfile', import.meta.url), 'utf8');
+  const server = readFileSync(new URL('../server.js', import.meta.url), 'utf8');
+  const copied = [...docker.matchAll(/^COPY\s+(.+?)\s+\S+\s*$/gm)].flatMap((m) => m[1].split(/\s+/));
+  const local = [...server.matchAll(/from '\.\/([^']+)'/g)].map((m) => m[1]);
+  assert.ok(local.length >= 2, 'server.js has local imports');
+  for (const f of local) assert.ok(copied.includes(f) || copied.includes(f.split('/')[0]), `Dockerfile does not copy ${f}`);
+  assert.ok(copied.includes('public'), 'Dockerfile copies public/');
+});

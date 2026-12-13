@@ -23,7 +23,7 @@ export const TIMEOUT_MS = 2000;
 const FACTS_KEY = 'jr.memory';
 const TOKEN_KEY = 'jr.memToken';
 const DIRTY_KEY = 'jr.memDirty';
-const PLAIN = /^[\p{L}\p{M}\p{N} .,'’\-]+$/u;
+const PLAIN = /^[\p{L}\p{M}\p{N} .,'’-]+$/u;
 
 export const slotOf = (s) => { const k = ALIAS[s] || s; return SLOTS.includes(k) ? k : null; };
 export function cleanValue(v) {

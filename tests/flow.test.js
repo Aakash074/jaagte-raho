@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TOPICS, CALIB_TOPICS, DEMO_ORDER, SLEEP_LEX, CAPTURE, availableTopics, pickTopic, chooseQuestion, chooseAmber, prevStop, namedStop, captureSlot } from '../public/lib/flow.js';
+import { CALIB_TOPICS, DEMO_ORDER, SLEEP_LEX, CAPTURE, availableTopics, chooseQuestion, chooseAmber, prevStop, namedStop, captureSlot } from '../public/lib/flow.js';
 import { memory, useBackend, migrateLegacy, SLOTS as MEM_SLOTS } from '../public/lib/memory.js';
 import { matchIntent, nextStop, alarmDecision } from '../public/lib/intent.js';
 import { timings } from '../public/lib/schedule.js';

@@ -215,6 +215,7 @@ const ERRORS = {
 //           startedAt, speechAt, lastAt, error }
 export const listen = (opts = {}) => (cloud ? cloud.listen(listenDevice, opts, { stream: () => micStream }) : listenDevice(opts));
 function listenDevice({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs = 15000, onInterim } = {}) {
+  // eslint-disable-next-line no-async-promise-executor -- kept as shipped; the awaited steps never reject
   return new Promise(async (resolve) => {
     await stopListening();
     const tail = speechEndAt + ECHO_TAIL_MS - performance.now();
@@ -428,6 +429,7 @@ export const truckNoise = { on: truckNoiseOn, start: () => startTruckNoise(audio
 // The voice decision is lib/offline.js heardVoice (via energyStep), which uses the strict dead-zone
 // evidence of lib/vad.js on band frames (2+ syllables, 600+ ms, no horn / hiss, beeps and our voice excluded).
 export function listenVoiceOnly({ maxWaitMs = 8000, silenceMs = 1500, minRunMs } = {}) {
+  // eslint-disable-next-line no-async-promise-executor -- kept as shipped; the awaited steps never reject
   return new Promise(async (resolve) => {
     await stopListening();
     const startedAt = performance.now();

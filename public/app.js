@@ -6,7 +6,7 @@ import * as V from './voice.js';
 import { createScene } from './scene.js';
 import { createOrb } from './orb.js';
 import { createDial } from './dial.js';
-import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
+import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss, dialTone, stepsDown, levelWordKey } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
 import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
@@ -774,7 +774,6 @@ async function voiceCommand(text) {
   }
   switch (c.cmd) {
     case 'lang': if (c.lang) { setLang(c.lang); store.set('jr.langChosen', true); await say(L().langSet); } else await askLanguage(); return true;
-    // TODO(prerender): when cloud-voice.js exports VOICES / setVoice / playSample, cycle VOICES via its setVoice(id) and playSample(id, S.lang)
     case 'voice': setVoice(nextVoice(VOICE_IDS(), S.voiceId || store.get('jr.voice'))); await say(L().voiceChanged); return true;
     case 'theme': chooseTheme(c.theme); await say(L().themeSet); return true;
     case 'end': await say(fill(L().tripEnded, { name: name() })).catch(() => {}); endTrip(); throw STOP; // the one end-trip path (voice)
@@ -1701,7 +1700,7 @@ function fillAlarmSign(stop) {
   box.hidden = !stop;
   if (!stop) return;
   const r = route();
-  $('alarmRoad').textContent = (r?.id.match(/^nh(\d+)/i) || [, ''])[1] ? `NH ${r.id.match(/^nh(\d+)/i)[1]}` : 'NH';
+  $('alarmRoad').textContent = (r?.id.match(/^nh(\d+)/i) || ['', ''])[1] ? `NH ${r.id.match(/^nh(\d+)/i)[1]}` : 'NH';
   $('alarmSignLabel').textContent = U().nextStop;
   $('alarmSignName').textContent = stop.name[S.lang] || stop.name.en;
   $('alarmSignKm').textContent = `${stop.distanceKm} km`;
@@ -1754,7 +1753,7 @@ function renderSign(tr) {
 function fillSign(stop, nm, r) {
   const sign = $('nextSign');
   sign.dataset.stop = nm;
-  $('signRoad').textContent = (r.id.match(/^nh(\d+)/i) || [, ''])[1] ? `NH ${r.id.match(/^nh(\d+)/i)[1]}` : 'NH';
+  $('signRoad').textContent = (r.id.match(/^nh(\d+)/i) || ['', ''])[1] ? `NH ${r.id.match(/^nh(\d+)/i)[1]}` : 'NH';
   $('signLabel').textContent = U().nextStop;
   $('signName').textContent = nm;
   $('signName').lang = S.lang;

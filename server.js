@@ -1,4 +1,4 @@
-// Jaagte Raho - small static server + one escalation endpoint.
+// Jaagte Raho - small static server plus the /api routes (alert, config, tts, stt, memory).
 // Runs with no .env and no keys: /api/alert then answers "SMS not set up"
 // and the browser shows tel:/sms: links instead. No dependencies.
 // Credentials are read from the environment only and never logged or returned.
