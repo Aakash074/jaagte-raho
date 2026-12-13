@@ -9,7 +9,7 @@ import { createDial } from './dial.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss, dialTone, stepsDown, levelWordKey } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
-import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
+import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -19,6 +19,12 @@ import { initialSim, armSim, takeNext, simulateSlow, simAllowed, SIM_LOG } from 
 import { createAnswerBar } from './answerbar.js';
 import { createTryIt } from './tryit.js';
 import { useVoiceOnly, isNetworkFailure, countsAsAnswer, offlineMeasures, scoreOffline, offlineBreakdown, ALARM_RUN_MS } from './lib/offline.js';
+import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
+import { traceRows, verdict } from './lib/trace.js';
+import { alertText } from './lib/smstext.js';
+import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
+import { recordTrip, openTrips } from './trips.js';
+import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +72,28 @@ function setCaption(text) {
   el.classList.add('swap');
   requestAnimationFrame(() => el.classList.remove('swap')); // 150 ms fade-in
 }
-function setHeard(text) { $('heard').textContent = text || ''; }
+function setHeard(text) {
+  $('heard').textContent = text || '';
+  if (text) { S.heardUntil = 0; $('heardChip').hidden = true; } // never both: live words replace the chip
+}
+// The heard chip: what it heard (or read) and what that did, for 8 s. Display only.
+function showHeardChip(line1, line2) {
+  setHeard('');
+  $('hcLine1').textContent = line1; $('hcLine1').lang = S.lang;
+  $('hcLine2').textContent = line2 || ''; $('hcLine2').lang = S.lang;
+  const c = $('heardChip');
+  c.hidden = false;
+  c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter');
+  S.heardUntil = Date.now() + 8000;
+}
+const secs = (ms) => (ms / 1000).toFixed(1);
+function replyLine(e) {
+  const hc = U().heardChip;
+  if (e.typed) return U().typed.notTimed;
+  if (e.latencyMs == null) return '';
+  const usual = e.baseline?.latencyMs;
+  return fill(hc.answeredIn, { s: secs(e.latencyMs) }) + (usual && e.kind !== 'calibration' ? ` · ${fill(hc.usual, { s: secs(usual) })}` : '');
+}
 let scene = null, orb = null, dial = null, startDial = null;
 function setVoiceState(state) {
   $('gauge').dataset.state = state;
@@ -226,6 +253,7 @@ async function say(text, { loud = false, re = null } = {}) {
     if (voiced) V.chime(); // a voice existed but failed: chime now
   }
   setVoiceState('idle');
+  if (S.ladderArm) { S.ladderArm = false; S.ladderQ = { askedAt: Date.now(), reaskAt: null }; }
   if (S.stopped) throw STOP;
   return r;
 }
@@ -239,6 +267,7 @@ let backoff = 0;
 // Before a trip exists, a denied or missing mic is a setup error screen.
 async function hear({ quiet = false, ...opts } = {}) {
   if (S.stopped) throw STOP;
+  if (S.typed) return hearTyped({ quiet, ...opts });
   setVoiceState(quiet ? 'idle' : 'listening');
   if (!quiet) setHeard('');
   // dead zone (offline, speech service down, or the demo Network drop): voice loudness only (lib/offline.js)
@@ -255,12 +284,13 @@ async function hear({ quiet = false, ...opts } = {}) {
     return hear({ quiet, ...opts, ...(left != null ? { maxWaitMs: Math.max(300, Math.min(opts.maxWaitMs ?? left, left)) } : {}) });
   }
   if (r.status !== 'error') {
+    S.errRun = 0; S.lastSource = 'voice';
     if (backoff) { backoff = 0; banner('mic'); banner('net'); if (S.trip) event('listening-restored'); }
     return r;
   }
-  if (r.error === 'unsupported') throw new Fatal('unsupported');
+  // no recognition, mic denied or missing: never a dead end, answers come by tap or text instead
+  if (NO_VOICE_ERRORS.has(r.error)) { enterTyped(r.error); return hearTyped({ quiet, ...opts }); }
   const inTrip = Boolean(S.trip) || S.phase === 'ready';
-  if (!inTrip && (r.error === 'mic-denied' || r.error === 'no-mic')) throw new Fatal(r.error);
   if (r.error === 'network') {
     // only a browser that says it is offline pauses check-ins; a speech-service failure while online is
     // "no answer", so the 8/16/46 s ladder still reaches the alarm and the SMS
@@ -275,6 +305,12 @@ async function hear({ quiet = false, ...opts } = {}) {
     banner('mic', 'bad', UB().mic, UB().micUnavailable);
   }
   if (S.trip && backoff === 0) event('listening-error', { error: r.error });
+  // venue Wi-Fi or a flaky speech service: after repeated failures, tap / type instead of waiting on it
+  if (navigator.onLine && ++S.errRun >= ERRORS_BEFORE_TYPED) {
+    enterTyped('network');
+    await say(U().typed.say).catch((e) => { if (e === STOP) throw e; });
+    return hearTyped({ quiet, ...opts });
+  }
   backoff = Math.min(4000, backoff ? backoff * 2 : 1000);
   // never sleep past the caller's deadline: errors must not delay the alarm or the SMS
   await sleep(opts.deadline ? Math.max(0, Math.min(backoff, opts.deadline - performance.now())) : backoff);
@@ -282,12 +318,56 @@ async function hear({ quiet = false, ...opts } = {}) {
   return r;
 }
 
+// ---------------------------------------------------------------- tap / type fallback (typed.js)
+// Same contract as V.listen(), so every caller (check-in ladder, confirms, alarm, setup) is unchanged
+// and a typed "not OK" or "help" goes through exactly the same guardrails as a spoken one.
+const TI = createTypedInput();
+function enterTyped(why) {
+  if (S.typed) return;
+  S.typed = why;
+  document.body.classList.add('typed-mode');
+  V.stopListening();
+  const t = U().typed;
+  banner('typed', 'warn', t.bannerTitle, t[bannerKey(why, navigator.userAgent)]);
+  banner('mic');
+  if (S.trip) event('typed-mode', { why });
+}
+function renderTypedBox(ctx) {
+  const box = $('typedBox');
+  const host = S.trip?.alarm ? $('alarmTypedSlot') : $('typedSlot');
+  if (box.parentElement !== host) host.append(box);
+  box.hidden = false;
+  box.dataset.ctx = ctx;
+  const u = U();
+  $('typedChips').replaceChildren(...chipsFor(ctx, u).map((c) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = `typed-chip ${c.kind}`; b.textContent = c.label; b.lang = S.lang;
+    b.onclick = () => TI.submit(c.text, 'tap');
+    return b;
+  }));
+  $('typedInput').placeholder = u.typed.placeholder;
+  $('typedSend').textContent = u.typed.send;
+}
+async function hearTyped({ quiet = false, maxWaitMs = 8000, ctx = 'answer' } = {}) {
+  setVoiceState(quiet ? 'idle' : 'listening');
+  if (!quiet) setHeard('');
+  renderTypedBox(quiet ? 'idle' : S.trip?.alarm ? 'alarm' : ctx);
+  const r = await TI.listen({ maxWaitMs });
+  if (S.stopped) throw STOP;
+  setVoiceState(quiet ? 'idle' : 'thinking');
+  if (r.status === 'speech') { setHeard(r.transcript); S.lastSource = 'typed'; }
+  return r;
+}
+function stopHearing() { V.stopListening(); TI.cancel(); }
+
 // Listen until a deadline, retrying through errors. Silence (or a dead mic) returns 'silence'.
 async function hearUntil(deadline, opts = {}) {
+  let last = null;
   for (;;) {
     const left = deadline - performance.now();
-    if (left < 300) return { status: 'silence', transcript: '' };
+    if (left < 300) return windowEnd(last); // finale audit P0-5: a speech-service outage while online is 'speech-down', not silence
     const r = await hear({ maxWaitMs: left, deadline, ...opts });
+    last = classifyListen(r, { online: navigator.onLine });
     if (r.status === 'silence' && deadline - performance.now() > 300) continue; // a silent early end is not final
     if (r.status !== 'error') return r;
   }
@@ -301,7 +381,7 @@ async function askYesNo() {
   for (let i = 0; i < 2; i++) {
     const left = end - performance.now();
     if (left < 500) return null;
-    const r = await hear({ maxWaitMs: Math.min(7000, left), deadline: end });
+    const r = await hear({ maxWaitMs: Math.min(7000, left), deadline: end, ctx: 'yn' });
     if (r.status === 'error') { i--; continue; }
     if (r.status === 'speech') {
       const yn = parseYesNo(r.transcript, S.data.yes.filter((w) => !HMM.has(w)), S.data.no); // a thinking "hmm" is not a yes
@@ -319,7 +399,7 @@ async function askConfirm(mode = 'sms') {
   for (let i = 0; i < 2; i++) {
     const left = end - performance.now();
     if (left < 500) return null;
-    const r = await hear({ maxWaitMs: Math.min(7000, left), deadline: end });
+    const r = await hear({ maxWaitMs: Math.min(7000, left), deadline: end, ctx: 'yn' });
     if (r.status === 'error') { i--; continue; }
     if (r.status === 'speech') {
       const c = parseConfirm(r.transcript, { mode });
@@ -334,7 +414,7 @@ async function askConfirm(mode = 'sms') {
 async function step({ ask, parse, bad }) {
   for (;;) {
     await say(ask);
-    const r = await hear({ maxWaitMs: 10000 });
+    const r = await hear({ maxWaitMs: 10000, ctx: 'free' });
     if (r.status === 'error') continue; // offline / mic: hear() already waited, just ask again
     if (r.status !== 'speech') { await say(L().notUnderstood); continue; }
     const p = parse(r.transcript);
@@ -348,21 +428,24 @@ async function step({ ask, parse, bad }) {
 }
 
 async function stepConsent() {
-  $('consentEn').textContent = S.data.consentEn;
+  // with Sarvam on (the server has its key), replies may also go to Sarvam AI: the consent says so
+  const sarvam = await V.sarvamOn();
+  $('consentEn').textContent = sarvam ? S.data.consentEnSarvam : S.data.consentEn;
   $('consentEn').hidden = false;
+  const consent = () => (sarvam ? L().consentSarvam : L().consent);
   // Silence is never a "no": keep asking, gently. Only two explicit "no" answers end setup.
   let nos = 0;
-  await say(L().consent);
+  await say(consent());
   for (;;) {
     const yn = await askConfirm('consent'); // "fine" / "no problem" are a yes; only a refusal is a no; "hmm" is unsure
     if (yn === 'yes') { $('consentEn').hidden = true; return new Date().toISOString(); }
     if (yn === 'no') {
       if (++nos >= 2) break;
       await say(L().consentRetry);
-      await say(L().consent);
+      await say(consent());
     } else {
       await sleep(3000);
-      await say(L().consent);
+      await say(consent());
     }
   }
   await say(L().consentNo);
@@ -451,7 +534,7 @@ async function waitForStart({ quick = false } = {}) {
     if (S.tapStart) { S.tapStart = false; $('caption').classList.remove('ready-cue'); S.phase = 'trip'; return startTrip(); } // tapped while the line was spoken
     setCaption(U().waiting);
     $('caption').classList.add('ready-cue');
-    const r = await hear({ maxWaitMs: 20000 });
+    const r = await hear({ maxWaitMs: 20000, ctx: 'start' });
     if (S.tapStart || (r.status === 'speech' && matchIntent(r.transcript, S.data.commands, ['start']).intent)) {
       S.tapStart = false;
       $('caption').classList.remove('ready-cue');
@@ -585,7 +668,7 @@ async function handleCommand(text, allowed, opts = {}) {
   const m = matchIntent(text, S.data.commands, allowed, opts);
   if (!m.intent) return false;
   const tr = S.trip;
-  event('command', { intent: m.intent, heard: text });
+  event('command', { intent: m.intent, heard: text, source: S.lastSource || 'voice' });
   if (m.intent === 'break') {
     // "neend aa rahi hai" between check-ins offers a break; every break is confirmed first
     if (m.offered) await say(L().restOffer);
@@ -630,7 +713,7 @@ function pickQuestion(calibrating = false) {
 
 async function runCheckin() {
   S.inCheckin = true;
-  try { await runCheckinInner(); } finally { S.inCheckin = false; if (!S.trip?.alarm) S.heldStop = null; if (S.dz?.why === 'simulated' && !S.trip?.alarm) leaveDeadZone(); }
+  try { await runCheckinInner(); } finally { S.inCheckin = false; S.ladderQ = null; S.ladderArm = false; if (!S.trip?.alarm) S.heldStop = null; if (S.dz?.why === 'simulated' && !S.trip?.alarm) leaveDeadZone(); }
 }
 async function runCheckinInner() {
   const tr = S.trip;
@@ -662,7 +745,8 @@ async function runCheckinInner() {
   const qi = S.liveQ;
   const amberQ = !calibrating && tr.level === 'amber' && stop;
   const re = () => (amberQ ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : S.data.questions[S.lang][qi]);
-  const { endAt: t0 } = await say(question, { loud, re });
+  S.ladderArm = true; // display only: the ladder starts its clock when this question ends
+  let { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
   answerBar?.start(t0, calibrating ? null : tr.baseline);
   if (S.profile.demoPreset && tr.log.length === 0) toast(U().tryTip);
@@ -670,7 +754,14 @@ async function runCheckinInner() {
   const hearAnswer = sim === 'silence' ? simSilence : hearUntil;
 
   // No-answer ladder: 8 s repeat louder in simpler words -> 16 s alarm -> 46 s SMS.
-  const r1 = await hearAnswer(t0 + t.repeatAt);
+  let r1 = await hearAnswer(t0 + t.repeatAt);
+  // finale audit P1-6: "what?" / "phir se bolo" / "dobara": say the same question again and listen again, unscored (once)
+  if (r1.status === 'speech' && isRepeatRequest(r1.transcript)) {
+    event('repeat-asked', { heard: r1.transcript });
+    await say(L().repeatLead);
+    ({ endAt: t0 } = await say(re(), { loud, re }));
+    r1 = await hearAnswer(t0 + t.repeatAt);
+  }
   if (r1.status === 'speech' && matchIntent(r1.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
     await handleCommand(r1.transcript, ['help', 'break'], { inAnswer: true });
     tr.lastEnd = Date.now(); persist();
@@ -682,6 +773,7 @@ async function runCheckinInner() {
   const reasked = !reply;
   if (!reply) {
     const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + pick(L().reask);
+    if (S.ladderQ) S.ladderQ.reaskAt = Date.now();
     await say(simple, { loud: true });
     r2 = await hearAnswer(Math.max(t0 + t.alarmAt, performance.now() + 2500));
     if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
@@ -690,8 +782,24 @@ async function runCheckinInner() {
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
   answerBar?.stop();
-  if (!reply) { answerBar?.hide(); return onMiss({ question, askedAt, calibrating, levelBefore }); }
-  if (reply.offline) return finishOffline({ reply, t0, qStart, question, askedAt, calibrating, levelBefore, reasked });
+  // finale audit P0-5: speech service unreachable while online: the mic level decides (lib/listen.js deadZoneDecision).
+  // Voice in the first listen window = answered (not scored, no miss); no voice or no meter = a miss, so the ladder goes on.
+  if (!reply && !countsAsMiss((r2 || r1).status)) {
+    const fr = V.framesBetween(qStart - 3500, t0 + t.repeatAt);
+    const dz = deadZoneDecision(fr, { from: t0, to: t0 + t.repeatAt, ambient: fr.filter((f) => f.t < qStart), meterRunning: V.meterRunning() });
+    event('speech-down', { question, decision: dz });
+    if (dz === 'answered') { await say(L().speechDownHeard); tr.lastEnd = Date.now(); persist(); return; }
+  }
+  if (!reply) answerBar?.hide();
+  if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
+  if (reply.offline) return finishOffline({ reply, t0, qStart, question, askedAt, calibrating, levelBefore, reasked }); // dead zone: scored on delay + loudness
+  // finale audit P0-3: help / break said after the re-ask gets the same path as a first reply
+  if (reply !== r1 && matchIntent(reply.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
+    await handleCommand(reply.transcript, ['help', 'break'], { inAnswer: true });
+    tr.lastEnd = Date.now(); persist();
+    return;
+  }
+  S.ladderQ = null; // an answer came: the ladder goes back to rest
 
   // Timing signals from the mic RMS frames.
   const firstHeard = r1.status === 'speech' && wordCount(r1.transcript) ? r1 : reply;
@@ -714,7 +822,9 @@ async function runCheckinInner() {
     loudness: V.meterRunning() ? meanVoicedRms(frames, thr, speechStart, reply.lastAt) : null,
     confidence: reply.confidence, short: shape.short, onTopic: shape.onTopic, reasked,
     noiseFloor: Math.round(floor * 10000) / 10000,
+    typed: reply.source === 'typed', // typed / tapped: counts as answered, never timed
   };
+  if (m.typed) { m.latencyMs = null; m.wps = 0; m.peaksPerSec = null; m.pauseRatio = null; m.longestPauseMs = 0; m.loudness = null; }
   if (S.sim.slow && !calibrating && simAllowed(S)) { Object.assign(m, simulateSlow(m)); event('simulated', { kind: SIM_LOG.slow }); }
   // sleepy during the start-of-trip questions: never part of his baseline; offer the break, then start the baseline over
   if (calibrating && saysNotOk(reply.transcript)) {
@@ -743,11 +853,12 @@ async function runCheckinInner() {
     question, reasked, transcript: reply.transcript, ...m, baseline: tr.baseline,
     score: res.score, parts: res.parts, band: res.band, latencyRatio: res.latencyRatio, paceRatio: res.paceRatio,
     loudnessRatio: res.loudnessRatio, reason: reasonText, breakdown: breakdownText(res, m) + (m.simulated ? ` · ${SIM_LOG.slow}` : ''),
-    levelBefore, levelAfter: tr.level, missed: false,
+    levelBefore, levelAfter: tr.level, missed: false, source: reply.source || 'voice',
   };
   tr.log.push(entry);
   refreshLevel();
   showScore(entry);
+  showHeardChip(`${entry.typed ? U().heardChip.typed : U().heardChip.heard}: “${reply.transcript}”`, replyLine(entry));
   answerBar?.result(entry, tr.baseline);
   persist(); renderLog();
 
@@ -843,7 +954,7 @@ async function alarmTick() {
   }
   // listen continuously until the next scheduled action (nag or SMS): no gaps for a reply to fall into
   const until = Math.min(a.nagAt, a.escalated ? Infinity : a.escalateAt) - Date.now();
-  const r = await hear({ maxWaitMs: Math.max(2500, Math.min(12000, until)), silenceMs: 1200, minRunMs: ALARM_RUN_MS });
+  const r = await hear({ maxWaitMs: Math.max(2500, Math.min(12000, until)), silenceMs: 1200, ctx: 'alarm', minRunMs: ALARM_RUN_MS });
   if (tr.alarm?.manual) return cancelAlarm('(tapped)');
   if (!tr.alarm || r.status !== 'speech') return;
   if (r.offline) { await cancelAlarm(U().deadZoneHeard); return; } // dead zone: any voice (longer than a beep) cancels
@@ -878,6 +989,7 @@ async function alarmTick() {
 async function cancelAlarm(heard) {
   const tr = S.trip;
   const a = tr.alarm;
+  const smsUnsent = !a.escalated; // the SMS step never fired: nothing was sent or previewed
   V.stopAlarm();
   tr.alarm = null;
   S.heldStop = null;
@@ -886,7 +998,14 @@ async function cancelAlarm(heard) {
   renderEsc();
   hideScore();
   refreshLevel();
-  event('alarm-cancelled', { afterMs: Date.now() - a.since, heard });
+  event('alarm-cancelled', { afterMs: Date.now() - a.since, heard, source: heard === '(tapped)' ? 'tap' : S.lastSource || 'voice' });
+  {
+    const hc = U().heardChip;
+    const how = heard === '(tapped)' ? hc.alarmOffTap : S.lastSource === 'typed' ? hc.alarmOffTyped : hc.alarmOffVoice;
+    const tail = [`${secs(Date.now() - a.since)} s`, smsUnsent ? hc.noSms : null].filter(Boolean).join(' · ');
+    if (heard === '(tapped)') showHeardChip(how, tail);
+    else showHeardChip(`${S.lastSource === 'typed' ? hc.typed : hc.heard}: “${heard}”`, `${how} · ${tail}`);
+  }
   if (S.dz?.why === 'simulated') leaveDeadZone();
   await say(L().alarmCancelled, { re: () => L().alarmCancelled });
   tr.forceAt = Date.now() + 1000; // a fresh measured check-in right away
@@ -985,8 +1104,8 @@ function showNearest() {
 function tapOrb() {
   orb?.press();
   if (S.trip?.alarm) return;
-  if (S.phase === 'ready') { S.tapStart = true; V.stopListening(); return; }
-  if (S.trip && S.phase === 'trip' && !S.inCheckin) { S.trip.forceAt = Date.now(); V.stopListening(); }
+  if (S.phase === 'ready') { S.tapStart = true; stopHearing(); return; }
+  if (S.trip && S.phase === 'trip' && !S.inCheckin) { S.trip.forceAt = Date.now(); stopHearing(); }
 }
 
 // ---------------------------------------------------------------- scenery, theme, motion
@@ -1050,7 +1169,7 @@ function tapOk() {
   // instant: overlay gone and beeps stopped on the tap itself; the loop then finishes the cancel
   V.stopAlarm();
   V.cancelSpeech();
-  V.stopListening();
+  stopHearing();
   showAlarm(false);
   event('alarm-tap', { afterMs: Date.now() - a.since });
 }
@@ -1212,9 +1331,56 @@ function eventText(ev) {
   }
 }
 
+// "Why": the last decisions as rows, from the trip log and events (lib/trace.js). Display only.
+const whyWide = matchMedia('(min-width: 1100px)');
+function placeWhy() {
+  const w = $('why');
+  const host = whyWide.matches ? $('checkPanel') : $('whyPhoneSlot');
+  const cc = $('contactCard');
+  if (whyWide.matches) { if (w.nextElementSibling !== cc || cc.nextElementSibling !== $('liveCard')) $('liveCard').before(w, cc); }
+  else if (w.parentElement !== host) host.append(w, cc);
+  if (!S.whyTouched) w.open = whyWide.matches; // open in the desktop column, a closed "Why?" toggle on the phone
+}
+// "What your contact receives": the exact SMS text and the ladder step that sends it. Display only.
+function renderContactCard() {
+  const p = S.profile;
+  const card = $('contactCard');
+  card.hidden = !S.trip || !p;
+  if (card.hidden) return;
+  const c = U().contactCard;
+  $('ccTitle').textContent = c.title; $('ccTitle').lang = S.lang;
+  $('ccTag').textContent = c.preview; $('ccTag').lang = S.lang;
+  $('ccSms').textContent = alertText({ name: p.name, reason: 'no-answer', route: p.routeEn || p.routeLabel || '', km: Math.round(tripKm()), time: Date.now() });
+  $('ccStep').textContent = fill(c.step, { s: Math.round(T().escalateAt / 1000), ok: U().okBtn }); $('ccStep').lang = S.lang;
+  $('ccNote').textContent = p.demoPreset ? c.demoNote : fill(c.realNote, { who: maskPhone(p.contact) }); $('ccNote').lang = S.lang;
+}
+function renderWhy() {
+  renderContactCard();
+  const rows = traceRows(S.trip, { limit: 5 });
+  $('whyVerdict').textContent = verdict(rows);
+  $('whyRows').replaceChildren(...rows.map((r) => {
+    const li = document.createElement('li');
+    li.className = 'why-row';
+    if (r.level) li.dataset.level = r.level;
+    const time = document.createElement('time'); time.textContent = fmtTime(r.at);
+    const dl = document.createElement('dl');
+    const heard = r.heard ? `“${r.heard}”` : r.source === 'tap' ? '(button)' : '(no answer)';
+    for (const [k, v, cls] of [['Heard', heard, r.source === 'typed' ? 'typed' : ''], ...(r.reply ? [['Reply', r.reply, 'reply']] : []), ['Read as', r.readAs], ['Rule', r.rule, 'rule'], ['Action', r.action]]) {
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = v; if (cls) dd.className = cls;
+      if (k === 'Heard' && r.heard) dd.lang = S.lang;
+      if (k === 'Heard' && r.source === 'typed') { const tag = document.createElement('span'); tag.className = 'why-tag'; tag.textContent = 'typed'; dd.append(' ', tag); }
+      dl.append(dt, dd);
+    }
+    li.append(time, dl);
+    return li;
+  }));
+}
+
 function renderLog() {
   renderProfileMeta();
   renderLive(S.trip);
+  renderWhy();
   const tr = S.trip || store.get('jr.lastTrip')?.trip;
   const body = $('logBody');
   if (!tr || !tr.log.length) {
@@ -1273,6 +1439,7 @@ function endTrip() {
   V.stopAlarm(); V.cancelSpeech(); V.stopListening();
   const demo = Boolean(S.profile?.demoPreset);
   if (demo) store.del('jr.lastTrip'); else store.set('jr.lastTrip', { trip: S.trip, profile: S.profile });
+  const ended = recordTrip(S.trip, S.profile); // My trips: compact summary on this phone
   store.del('jr.trip');
   if (demo) { S.profile = null; if (store.get('jr.profile')?.demoPreset) store.del('jr.profile'); }
   S.trip = null; S.esc = null;
@@ -1280,6 +1447,7 @@ function endTrip() {
   banner('sms');
   toggleLog(false);
   bootStartScreen();
+  if (ended) openTrips({ ended }); // the end-of-trip view
 }
 
 // ---------------------------------------------------------------- render loop
@@ -1377,6 +1545,8 @@ function renderTick() {
   refreshLevel();
   syncSceneMode();
   renderSign(tr);
+  renderLadder(now);
+  if (S.heardUntil && now > S.heardUntil) { S.heardUntil = 0; $('heardChip').hidden = true; }
   let label = U().next, remaining = 0, span = 1;
   if (tr.pausedUntil) {
     label = U().backIn; remaining = tr.pausedUntil - now; span = T().chaiBreak;
@@ -1414,6 +1584,44 @@ function renderTick() {
     $('alarmEscalate').classList.toggle('done', a.escalated);
     $('alarmEscHi').textContent = fill(U().escIn, { n: left });
     $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to your contact in ${left} s unless you answer`;
+  }
+}
+
+// ---------------------------------------------------------------- the escalation ladder (display only)
+// question -> louder re-ask -> alarm -> SMS. Painted from renderTick (the existing 250 ms loop) with a
+// linear CSS transition, so it moves smoothly without a timer of its own. Reads lib/ladder.js only.
+const LADDER_ICON = {
+  ask: '<path d="M4 5h16v10H10l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/>',
+  reask: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  alarm: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2"/>',
+  sms: '<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="2"/>',
+};
+function buildLadder(el, t) {
+  const labels = U().ladder || {};
+  const nodes = ladderNodes(t);
+  el.dataset.built = `${S.lang}|${t.escalateAt}`;
+  el.style.setProperty('--p1', `${(nodes[1].at / t.escalateAt) * 100}%`);
+  el.style.setProperty('--p2', `${(nodes[2].at / t.escalateAt) * 100}%`);
+  el.innerHTML = `<div class="lad-rail"><div class="lad-track"></div><div class="lad-fill"></div>
+    <div class="lad-cur"><span class="lad-chip"></span></div>
+    ${nodes.map((n) => `<div class="lad-node" data-key="${n.key}" data-state="todo" style="left:${(n.at / t.escalateAt) * 100}%">
+      <span class="lad-t">${Math.round(n.at / 1000)}<small>s</small></span>
+      <span class="lad-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${LADDER_ICON[n.key]}</svg></span>
+      <span class="lad-lab" lang="${S.lang}">${labels[n.key] || ''}</span></div>`).join('')}</div>`;
+  el.setAttribute('aria-label', nodes.map((n) => `${labels[n.key] || n.key} ${Math.round(n.at / 1000)} s`).join(', '));
+}
+function renderLadder(now = Date.now()) {
+  const t = T();
+  const r = ladderState({ now, askedAt: S.ladderQ?.askedAt ?? null, reaskAt: S.ladderQ?.reaskAt ?? null, alarm: S.trip?.alarm || null }, t);
+  for (const el of [$('ladder'), $('alarmLadder')]) {
+    if (!el) continue;
+    el.hidden = !S.trip;
+    if (!S.trip) continue;
+    if (el.dataset.built !== `${S.lang}|${t.escalateAt}`) buildLadder(el, t);
+    el.dataset.stage = r.stage || '';
+    el.style.setProperty('--k', r.frac.toFixed(4));
+    el.querySelectorAll('.lad-node').forEach((n, i) => { if (n.dataset.state !== r.nodes[i].state) n.dataset.state = r.nodes[i].state; });
+    el.querySelector('.lad-chip').textContent = cursorText(r.elapsedMs);
   }
 }
 
@@ -1535,9 +1743,13 @@ function applyTexts() {
   $('startWord').textContent = u.alertLabel; $('startWord').lang = S.lang;
   $('startSample').textContent = u.sampleReading; $('startSample').lang = S.lang;
   if (S.stops) { const st = S.stops.routes[0].stops[0]; $('previewName').textContent = st.name[S.lang] || st.name.en; $('previewName').lang = S.lang; }
-  $('startBtn').textContent = S.resumable ? u.resume : u.start;
+  // the demo is the primary door (no setup, no mic prompt first); a saved trip to continue takes the amber button instead
+  $('startBtn').textContent = S.resumable ? u.resume : u.startOwn;
+  $('startBtn').className = S.resumable ? 'primary' : 'secondary start-own';
+  $('demoDriverBtn').className = S.resumable ? 'secondary demo-cta' : 'primary demo-cta';
   $('newTripBtn').textContent = u.newTrip;
-  $('demoDriverBtn').textContent = u.demoDriver;
+  $('demoCtaMain').textContent = u.demoCta; $('demoCtaMain').lang = S.lang;
+  $('demoCtaSub').textContent = u.demoSub; $('demoCtaSub').lang = S.lang;
   $('retryBtn').textContent = u.retry;
   $('langSelect').value = S.lang;
   $('langSelect').setAttribute('aria-label', u.langLabel);
@@ -1564,6 +1776,7 @@ function setLang(lang) {
   setHeard('');
   if (S.captionRe) { const re = S.captionRe; try { setCaption(re()); S.captionRe = re; } catch { /* line no longer applies */ } }
   renderLogHeaders();
+  renderLadder();
   banner('voice');
   if (V.voicesReadyNow() && !V.hasVoice(code())) banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
 }
@@ -1586,6 +1799,7 @@ function bootStartScreen() {
 // The mic track can end mid-trip (phone call, Bluetooth switch). Keep the trip running and
 // reopen the mic with backoff; meanwhile the signals show n/a and silence still alarms.
 V.onMicLost(async () => {
+  if (S.typed) return; // tap / type mode: nothing to reconnect
   banner('mic', 'bad', UB().mic, UB().micLost);
   if (S.trip) event('mic-lost');
   for (let wait = 1000; !S.stopped; wait = Math.min(wait * 2, 8000)) {
@@ -1614,6 +1828,12 @@ function renderTabLock() {
   else $('startNote').textContent = U().chromeNote;
 }
 
+// iOS Safari: speechSynthesis and Web Audio are only unlocked by a call made synchronously inside the tap.
+function unlockAudio() {
+  try { if ('speechSynthesis' in window) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 })); } catch { /* no TTS */ }
+  try { V.audioContext(); } catch { /* no Web Audio */ }
+}
+
 async function begin(resume, opts = {}) {
   if (!S.running && otherTab()) { showFatal('other-tab'); return; }
   if (S.running) return; // rapid taps
@@ -1624,7 +1844,9 @@ async function begin(resume, opts = {}) {
   try {
     V.audioContext();
     const hint = setTimeout(() => banner('mic', 'warn', UB().mic, UB().micAllow), 1500);
-    try { await V.openMic(); } finally { clearTimeout(hint); banner('mic'); }
+    try { if (!S.typed) await V.openMic(); }
+    catch (e) { if (NO_VOICE_ERRORS.has(e?.code)) enterTyped(e.code); else throw e; } // denied / no mic: tap or type
+    finally { clearTimeout(hint); banner('mic'); }
     await V.voicesReady();
     if (!V.hasVoice(code())) banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
     requestWakeLock();
@@ -1662,7 +1884,7 @@ async function boot() {
   fetch('/api/config').then((r) => r.json()).then((c) => { S.smsMode = c.publicDemo ? 'public' : c.sms === 'twilio' ? 'twilio' : 'none'; S.demoContact = Boolean(c.demoContact); renderProfileMeta(); }).catch(() => {});
   setDemo(S.demo, { persist: false }); // ?demo=1 is for this visit only; only the log toggle remembers
   const sup = V.support();
-  if (!sup.recognition) return showFatal('unsupported');
+  if (!sup.recognition) enterTyped('unsupported'); // no speech recognition (iOS in-app browsers, Firefox): tap / type
   // Safari / Firefox / other engines: a soft note with a copy-link button (the app is built on Chrome's speech service)
   const chromium = Boolean(window.chrome) || /CriOS|Chrome\/|Edg\//.test(navigator.userAgent);
   if (!chromium) {
@@ -1678,6 +1900,8 @@ async function boot() {
   }
   bootStartScreen();
   // read the saved trip at tap time (S.resume is refreshed by bootStartScreen, also after End trip)
+  // iOS: unlock speech and sound first, inside the tap itself, before any await
+  for (const id of ['startBtn', 'demoDriverBtn']) $(id).addEventListener('click', unlockAudio);
   $('startBtn').onclick = () => begin(S.resume);
   $('demoDriverBtn').hidden = false; // the 2-minute demo is always one tap away
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);
@@ -1700,6 +1924,10 @@ async function boot() {
   $('exportBtn').onclick = exportJson;
   $('endTripBtn').onclick = endTrip;
   $('alarmOkBtn').onclick = tapOk;
+  placeWhy(); whyWide.addEventListener?.('change', placeWhy);
+  $('why').querySelector('summary').addEventListener('click', () => { S.whyTouched = true; });
+  $('typedForm').onsubmit = (e) => { e.preventDefault(); const i = $('typedInput'); if (TI.submit(i.value, 'typed')) i.value = ''; };
+  $('typedInput').oninput = () => TI.keystroke();
   $('demoToggle').onchange = (e) => setDemo(e.target.checked);
   $('themeBtn').onclick = () => {
     const next = THEMES[(THEMES.indexOf(document.documentElement.dataset.theme) + 1) % THEMES.length];

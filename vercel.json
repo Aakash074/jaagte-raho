@@ -7,7 +7,10 @@
   "trailingSlash": false,
   "functions": {
     "api/config.js": { "maxDuration": 5 },
-    "api/alert.js": { "maxDuration": 20 }
+    "api/alert.js": { "maxDuration": 20 },
+    "api/voice-config.js": { "maxDuration": 5 },
+    "api/tts.js": { "maxDuration": 10, "includeFiles": "public/lines.json" },
+    "api/stt.js": { "maxDuration": 10 }
   },
   "headers": [
     { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }, { "key": "X-Content-Type-Options", "value": "nosniff" }] },

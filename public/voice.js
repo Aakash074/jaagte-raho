@@ -2,7 +2,8 @@
 // Only one recognition session is alive at a time, and it is always stopped
 // before the app speaks, so the app never hears itself.
 
-import { pickVoiceFrom, speechRate } from './lib/speech.js';
+import { cloud } from './cloud-voice.js'; // Sarvam voice, only when the server has a key
+import { pickVoiceFrom, speechRate, speechPitch, LOUD_RATE, chunkText, guardTimes, planSpeech, langKey, FALLBACK } from './lib/speech.js';
 import { energyStep } from './lib/offline.js';
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -25,58 +26,125 @@ export function voicesReady(timeoutMs = 1500) {
   });
 }
 
-export const pickVoice = (langCode) => pickVoiceFrom(voices, langCode);
+const online = () => typeof navigator === 'undefined' || navigator.onLine !== false;
+export const pickVoice = (langCode) => pickVoiceFrom(voices, langCode, { online: online() });
+const voiceForKey = (k) => (synth ? pickVoice(lineData?.langs?.[k]?.code || `${k}-IN`) : null);
 
-export const hasVoice = (langCode) => Boolean(synth && pickVoice(langCode));
+// lines.json, so a Punjabi or Tamil line can be found and spoken in Hindi / English when the
+// phone has no voice for it (lib/speech.js planSpeech). Loaded once; the browser caches it.
+let lineData = null;
+export const setLineData = (d) => { if (d) lineData = d; };
+if (typeof fetch === 'function' && typeof window !== 'undefined' && window.location) {
+  fetch(new URL('./lines.json', import.meta.url)).then((r) => r.json()).then(setLineData).catch(() => {});
+}
+
+// true when the app can say something aloud in this language: its own voice, or the same line
+// in the fallback language (FALLBACK in lib/speech.js)
+export const hasVoice = (langCode) => Boolean(cloud?.canSpeak(langCode)) || Boolean(synth && (pickVoice(langCode)
+  || (FALLBACK[langKey(langCode)] || []).some((k) => voiceForKey(k))));
 export const voicesReadyNow = () => voices.length > 0;
 
 let speaking = false;
 let pendingRead = null;
 const boundaryHandlers = [];
 export const onBoundary = (fn) => boundaryHandlers.push(fn);
-export const isSpeaking = () => speaking;
+// true once /api/voice-config said Sarvam is on (false with ?voice=device or no key)
+export const sarvamOn = async () => Boolean(cloud && (await cloud.config) && cloud.enabledNow());
+export const isSpeaking = () => speaking || Boolean(cloud?.isPlaying());
+
+// No voice at all for a line: a beep and the caption shown big while it is read.
+function bigCaption(on) {
+  if (typeof document === 'undefined') return;
+  if (on && !document.getElementById('voiceCaptionStyle')) {
+    const st = document.createElement('style');
+    st.id = 'voiceCaptionStyle';
+    st.textContent = 'html.voice-caption #caption{font-size:max(1.3em,22px)!important;font-weight:600;-webkit-line-clamp:unset!important;max-width:30ch}';
+    document.head.append(st);
+  }
+  document.documentElement.classList.toggle('voice-caption', on);
+}
 
 // Resolves when the line has been spoken (or, with no voice for that language,
-// after the time it takes to read it on screen). Returns { spoken, endAt }.
+// after the time it takes to read it on screen). Returns { spoken, endAt, mode }.
+// A long line is spoken as several utterances (lib/speech.js chunkText) with short pauses; the
+// promise resolves only after the LAST one has ended, so the mic never opens while it speaks.
 export async function speak(text, langCode, { volume = 1, rate = speechRate(langCode) } = {}) {
   await stopListening();
-  const readMs = Math.min(1500 + text.length * 55, 8000);
-  const voice = synth && pickVoice(langCode);
+  pendingRead?.(); // end any line still in progress (incl. one paused between chunks)
+  if (cloud) { // Sarvam voice; null -> the browser voice below. cancelSpeech() stops it via pendingRead.
+    const stopCloud = (pendingRead = () => cloud.stop());
+    const viaCloud = await cloud.speak(text, langCode, { volume, rate });
+    if (pendingRead === stopCloud) pendingRead = null;
+    if (viaCloud) return viaCloud;
+  }
+  const loud = volume >= 1 && rate === LOUD_RATE;
+  const key = langKey(langCode);
+  const plan = synth ? planSpeech(text, key, voiceForKey, lineData) : { mode: 'caption' };
+  const voice = plan.mode === 'native' ? pickVoice(langCode) : plan.mode === 'fallback' ? voiceForKey(plan.lang) : null;
   if (!voice) {
-    // no voice for this language: the line stays on screen for its reading time (cancellable)
+    // no voice for this line: beep (only if the app did not already), big caption for its reading time (cancellable)
+    const readMs = Math.min(1500 + text.length * 55, 8000);
+    const covered = hasVoice(langCode); // a fallback voice exists, so app.js did not chime
+    if (covered) { try { chime(); } catch { /* no audio context yet */ } }
     speaking = true;
+    bigCaption(true);
     await new Promise((r) => { const t = setTimeout(r, readMs); pendingRead = () => { clearTimeout(t); r(); }; });
     pendingRead = null;
+    bigCaption(false);
     speaking = false;
-    return { spoken: false, endAt: performance.now() };
+    return { spoken: covered, endAt: performance.now(), mode: 'caption' };
   }
+  const say = plan.mode === 'fallback' ? plan.text : text;
+  const sayLang = plan.mode === 'fallback' ? plan.lang : key;
+  const r = loud ? LOUD_RATE : plan.mode === 'fallback' ? speechRate(sayLang) : rate;
+  const pitch = speechPitch(sayLang, { loud });
+  const chunks = chunkText(say);
   return new Promise((resolve) => {
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.voice = voice; u.lang = voice.lang; u.volume = volume; u.rate = rate;
+    const keep = []; // hold every utterance: Chrome drops onend for one it garbage-collects
     let done = false;
-    let guard;
+    let guard, gap;
     const finish = (spoken) => {
       if (done) return;
-      done = true; speaking = false; clearTimeout(guard);
-      resolve({ spoken, endAt: performance.now() });
+      done = true; speaking = false; clearTimeout(guard); clearTimeout(gap);
+      if (pendingRead === stop) pendingRead = null;
+      resolve({ spoken, endAt: performance.now(), mode: plan.mode });
     };
-    u.onend = () => finish(true);
-    u.onboundary = () => boundaryHandlers.forEach((fn) => fn());
-    u.onerror = (e) => finish(e.error === 'interrupted' || e.error === 'canceled');
-    // Chrome sometimes never fires onend; never let the app hang on it. But while the
-    // voice is still audibly speaking (long lines such as consent), keep waiting, so the
-    // mic never opens over the app's own voice. Cap scales with line length (max 60 s), so a
-    // stuck synth never delays a short check-in much.
-    const started = performance.now();
-    const cap = Math.min(60000, Math.max(readMs * 2 + 4000, 8000 + (text.length * 100) / rate));
-    const check = () => {
-      if (synth.speaking && performance.now() - started < cap) { guard = setTimeout(check, 500); return; }
-      finish(true);
+    const stop = () => finish(true); // cancelSpeech / barge-in
+    pendingRead = stop;
+    const next = (i) => {
+      if (done) return;
+      if (i >= chunks.length) return finish(true);
+      const c = chunks[i];
+      const u = new SpeechSynthesisUtterance(c.text);
+      keep.push(u);
+      u.voice = voice; u.lang = voice.lang; u.volume = volume; u.rate = r; u.pitch = pitch;
+      let ended = false;
+      const end = () => {
+        if (ended || done) return;
+        ended = true; clearTimeout(guard);
+        if (c.pause && i < chunks.length - 1) gap = setTimeout(() => next(i + 1), c.pause);
+        else next(i + 1);
+      };
+      u.onend = end;
+      u.onboundary = () => boundaryHandlers.forEach((fn) => fn());
+      u.onerror = (e) => { ended = true; finish(e.error === 'interrupted' || e.error === 'canceled'); };
+      // Chrome sometimes never fires onend; never let the app hang on it. But while the
+      // voice is still audibly speaking, keep waiting, so the mic never opens over the app's
+      // own voice. Per chunk: first look at guardTimes().firstCheck, then every 500 ms while
+      // synth.speaking, up to a cap that scales with the chunk length (max 60 s).
+      const { firstCheck, cap } = guardTimes(c.text, r);
+      const started = performance.now();
+      const check = () => {
+        if (ended || done) return;
+        if (synth.speaking && performance.now() - started < cap) { guard = setTimeout(check, 500); return; }
+        end();
+      };
+      guard = setTimeout(check, firstCheck);
+      synth.speak(u);
     };
-    guard = setTimeout(check, readMs * 2 + 4000);
     speaking = true;
-    synth.speak(u);
+    next(0);
   });
 }
 
@@ -93,7 +161,7 @@ export function stopListening() {
 
 const ERRORS = {
   'not-allowed': 'mic-denied',
-  'service-not-allowed': 'mic-denied',
+  'service-not-allowed': 'dictation-off', // iOS: Siri & Dictation turned off, not a mic permission
   'audio-capture': 'no-mic',
   network: 'network',
   'language-not-supported': 'language',
@@ -104,7 +172,8 @@ const ERRORS = {
 //  silenceMs : reply is over after this much quiet once speech started (spec: 1.5 s)
 // Returns { status: 'speech'|'silence'|'error'|'cancelled', transcript, confidence,
 //           startedAt, speechAt, lastAt, error }
-export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs = 15000, onInterim } = {}) {
+export const listen = (opts = {}) => (cloud ? cloud.listen(listenDevice, opts, { stream: () => micStream }) : listenDevice(opts));
+function listenDevice({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs = 15000, onInterim } = {}) {
   return new Promise(async (resolve) => {
     await stopListening();
     if (!SR) return resolve({ status: 'error', error: 'unsupported', transcript: '' });
