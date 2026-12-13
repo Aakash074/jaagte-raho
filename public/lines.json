@@ -998,7 +998,10 @@
    },
    "demoCta": "Watch the 2-minute demo",
    "demoSub": "Raju · Nagpur → Hyderabad · no setup",
-   "startOwn": "Start my own trip"
+   "startOwn": "Start my own trip",
+   "installApp": "Install app",
+   "installIos": "Install: Share → Add to Home Screen",
+   "newVersion": "New version, tap to reload"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1219,7 +1222,10 @@
    },
    "demoCta": "2 मिनट का डेमो देखो",
    "demoSub": "राजू · नागपुर → हैदराबाद · कोई सेटअप नहीं",
-   "startOwn": "अपना सफ़र शुरू करो"
+   "startOwn": "अपना सफ़र शुरू करो",
+   "installApp": "ऐप इंस्टॉल करें",
+   "installIos": "इंस्टॉल करें: Share → Add to Home Screen",
+   "newVersion": "नया वर्ज़न, रीलोड के लिए टैप करें"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1440,7 +1446,10 @@
    },
    "demoCta": "2 ਮਿੰਟ ਦਾ ਡੈਮੋ ਵੇਖੋ",
    "demoSub": "ਰਾਜੂ · ਨਾਗਪੁਰ → ਹੈਦਰਾਬਾਦ · ਕੋਈ ਸੈੱਟਅੱਪ ਨਹੀਂ",
-   "startOwn": "ਆਪਣਾ ਸਫ਼ਰ ਸ਼ੁਰੂ ਕਰੋ"
+   "startOwn": "ਆਪਣਾ ਸਫ਼ਰ ਸ਼ੁਰੂ ਕਰੋ",
+   "installApp": "ਐਪ ਇੰਸਟਾਲ ਕਰੋ",
+   "installIos": "ਇੰਸਟਾਲ ਕਰੋ: Share → Add to Home Screen",
+   "newVersion": "ਨਵਾਂ ਵਰਜ਼ਨ, ਰੀਲੋਡ ਲਈ ਟੈਪ ਕਰੋ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1661,7 +1670,10 @@
    },
    "demoCta": "2 நிமிட டெமோ பாருங்க",
    "demoSub": "ராஜு · நாக்பூர் → ஹைதராபாத் · செட்அப் தேவையில்ல",
-   "startOwn": "உங்க பயணத்தை தொடங்குங்க"
+   "startOwn": "உங்க பயணத்தை தொடங்குங்க",
+   "installApp": "ஆப்பை இன்ஸ்டால் செய்",
+   "installIos": "இன்ஸ்டால் செய்ய: Share → Add to Home Screen",
+   "newVersion": "புது வெர்ஷன், ரீலோட் செய்ய தட்டவும்"
   }
  },
  "questions": {
