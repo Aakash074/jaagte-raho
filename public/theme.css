@@ -625,8 +625,7 @@
   :root[data-theme] .alarm-contact { order: 11; }
 }
 
-/* =====================================================================================================
-   CONTRAST PASS: no dark-filled controls in the light theme (only marigold / NH-green primaries, AA text)
+/* ==============================================================================================   CONTRAST PASS: no dark-filled controls in the light theme (only marigold / NH-green primaries, AA text)
    ===================================================================================================== */
 :root[data-theme] .auth-next:not(:disabled) { background: var(--nh-green) !important; color: #FFFFFF !important; }
 :root[data-theme] .banner-action { background: var(--surface); color: var(--ink); border: 2px solid var(--ink); }
@@ -638,3 +637,6 @@
 :root[data-theme] .ctl.text-ctl { background: var(--surface); color: var(--ink); }
 :root[data-theme] :focus-visible { outline: 3px solid var(--marigold-edge); outline-offset: 2px; }
 :root[data-theme="night"] :focus-visible { outline-color: var(--marigold); }
+=======
+/* Tara's golden orb has eyes that carry her state (orb.js): no glyph over her face; the bottom bar keeps the mic/speaker glyph */
+:root[data-theme] .orb-btn::after { display: none !important; }
