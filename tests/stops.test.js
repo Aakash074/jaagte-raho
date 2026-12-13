@@ -48,3 +48,31 @@ test('trip-end time uses the localised unit, never "min" inside a Hindi trip', (
   assert.match(app, /fill\(c\.mins, \{ m \}\)/);
   assert.doesNotMatch(app, /`\$\{m\} min`/);
 });
+
+test('the stop a check-in names is one he cannot pass before its alarm could end (demo: 7.5 km ahead)', async () => {
+  const { stopForCheckin } = await import('../public/lib/stops.js');
+  const { timings, kmTravelled } = await import('../public/lib/schedule.js');
+  const t = timings(true);
+  const lead = kmTravelled(t.escalateAt, t);
+  assert.equal(lead, 7.5);
+  const first = route.stops[0];
+  const km = first.km - 4; // 4 km short of the first stop: it would be passed during the re-ask at demo speed
+  const s = stopForCheckin(route, km, lead);
+  assert.equal(s.name.en, route.stops[1].name.en);
+  // and through the whole ladder (30 s) that stop stays on the plate
+  const atSms = heldStopNow(s, route, km + lead);
+  assert.equal(atSms.name.en, s.name.en);
+  // real timers: 46 s at 45 km/h is about 0.6 km, so a 4 km stop is still named
+  const r = timings(false);
+  assert.equal(stopForCheckin(route, km, kmTravelled(r.escalateAt, r)).name.en, first.name.en);
+  assert.match(app, /const stop = stopForCheckin\(route\(\), km, kmTravelled\(t\.escalateAt, t\)\);/);
+});
+
+test('bug-bash 3 P2: the SMS text drops "approx km 0" at trip start (server and preview agree)', async () => {
+  const { alertText: server } = await import('../alerts.js');
+  const { alertText: preview } = await import('../public/lib/smstext.js');
+  const a = { name: 'Raju', reason: 'no-answer', route: 'Nagpur → Hyderabad', km: 0.2, time: Date.UTC(2026, 11, 12, 21, 40) };
+  assert.doesNotMatch(server(a), /approx km/);
+  assert.equal(server(a), preview(a));
+  assert.match(server({ ...a, km: 12.6 }), /approx km 13/);
+});

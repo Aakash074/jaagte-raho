@@ -23,7 +23,7 @@ import { createAnswerBar } from './answerbar.js';
 import { createTryIt } from './tryit.js';
 import { inputMode, isNetworkFailure, countsAsAnswer, offlineMeasures, scoreOffline, offlineBreakdown, ALARM_RUN_MS } from './lib/offline.js';
 import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
-import { heldStopNow } from './lib/stops.js';
+import { heldStopNow, stopForCheckin } from './lib/stops.js';
 import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
@@ -880,7 +880,7 @@ async function runCheckinInner() {
   hideScore();
   const levelBefore = tr.level;
   const km = tripKm();
-  const stop = nextStop(route(), km);
+  const stop = stopForCheckin(route(), km, kmTravelled(t.escalateAt, t)); // one he cannot pass before this check-in's alarm could end
   S.heldStop = stop; // the sign holds this exact stop and km while the question is open
   const stopName = stop && (stop.name[S.lang] || stop.name.en);
   const steadyNow = calibrating || tr.level === 'steady';
