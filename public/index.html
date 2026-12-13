@@ -49,6 +49,7 @@
     <span id="voicePath" class="voice-path" hidden aria-live="off"></span>
   </div>
   <div class="bar-actions">
+    <button id="authBtn" class="ctl text-ctl auth-btn" type="button">Sign in</button>
     <select id="langSelect" class="ctl lang-select" aria-label="Language">
       <option value="en">EN</option><option value="hi">हि</option><option value="pa">ਪੰ</option><option value="ta">த</option>
     </select>
@@ -96,6 +97,8 @@
     <button id="demoDriverBtn" class="primary demo-cta" type="button"><span id="demoCtaMain">Watch the 2-minute demo</span><small id="demoCtaSub">Raju · Nagpur → Hyderabad · no setup</small></button>
     <button id="startBtn" class="secondary start-own" type="button">Start my own trip</button>
     <button id="tripsBtn" class="link-btn trips-link" type="button">My trips</button>
+    <button id="signInBtn" class="link-btn" type="button">Sign in</button>
+    <p id="authWho" class="fine auth-who" hidden></p>
     <p class="hero-en" lang="en">A voice check-in app for solo night drivers. It chats with you through the night, notices when your answers slow down, and gets you to stop at the next dhaba.</p>
     <button id="newTripBtn" class="link-btn" type="button" hidden>New trip</button>
     <p id="startNote" class="fine">Works best in Chrome (desktop or Android)</p>
@@ -259,5 +262,6 @@
 
 <script src="pwa.js" defer></script>
 <script type="module" src="app.js"></script>
+<script type="module" src="auth.js"></script>
 </body>
 </html>

@@ -108,6 +108,10 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 - Desktop Chrome often has no Punjabi or Tamil voice. The line is then shown large on screen with a chime. English and Hindi work end to end first.
 - The browser tab must stay open and in front: the app uses Wake Lock and warns when the tab is hidden. The production target is an Android app with a foreground service.
 
+## What is stored
+
+- **Sign-in (optional):** the mobile number and a hashed PIN (PBKDF2-SHA256, 100k rounds, random salt) are stored on this phone only, in the browser's local storage. Nothing is sent to any server, and there is no SMS OTP yet. The demo and "Start my own trip" work without signing in.
+
 ## Environment variables (all optional)
 
 Copy `.env.example` to `.env` to enable real SMS through Twilio. Compose reads `.env` automatically for variable interpolation; without it every value is empty, which means "not set".
