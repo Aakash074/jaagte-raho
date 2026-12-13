@@ -344,6 +344,23 @@ function wholeReplyIsState(tt) {
   return false;
 }
 
+// ---------------------------------------------------------------- "what?" / "phir se bolo" (finale audit P1-6)
+// The whole first reply asks to hear the question again: the app says it again and listens again, unscored.
+const REPEAT_PHRASES = ['what', 'what was that', 'what did you say', 'what is the question', 'say again', 'say that again', 'come again', 'repeat', 'repeat that', 'repeat the question',
+  'pardon', 'sorry', 'once more', 'one more time', 'again', 'did not hear', 'did not get that', 'huh', 'eh',
+  'kya', 'kya bola', 'kya kaha', 'kya bole', 'kya poocha', 'phir se', 'fir se', 'phir se bolo', 'fir se bolo', 'phir se puchho', 'dobara', 'dubara', 'dobara bolo', 'ek baar aur', 'ek baar phir', 'sunai nahi diya', 'samjha nahi',
+  'क्या', 'क्या बोला', 'क्या कहा', 'क्या पूछा', 'फिर से', 'फिर से बोलो', 'दोबारा', 'दोबारा बोलो', 'एक बार और', 'एक बार फिर', 'सुनाई नहीं दिया', 'समझा नहीं',
+  'ਕੀ', 'ਕੀ ਕਿਹਾ', 'ਕੀ ਪੁੱਛਿਆ', 'ਫੇਰ ਬੋਲੋ', 'ਫਿਰ ਬੋਲੋ', 'ਦੁਬਾਰਾ', 'ਦੁਬਾਰਾ ਬੋਲੋ', 'ਸੁਣਿਆ ਨਹੀਂ',
+  'என்ன', 'என்ன சொன்னீங்க', 'என்ன கேட்டீங்க', 'மறுபடி', 'மறுபடியும்', 'மறுபடியும் சொல்லுங்க', 'திரும்ப சொல்லுங்க', 'கேக்கல', 'புரியல'].map(tokens).sort((a, b) => b.length - a.length);
+const REPEAT_FILLER = new Set(['please', 'plz', 'bhai', 'भाई', 'ਵੀਰੇ', 'அண்ணா', 'ji', 'जी', 'ਜੀ', 'sir', 'boss', 'yaar', 'यार', 'can', 'could', 'you', 'say', 'it', 'that', 'the', 'question',
+  'bolo', 'बोलो', 'bol', 'बोल', 'na', 'ना', 'haan', 'हाँ', 'हां', 'arre', 'अरे', 'sorry', 'hmm', 'umm', 'ਬੋਲੋ', 'சொல்லுங்க', 'again', 'once', 'more', 'ek', 'baar', 'बार', 'एक', 'mujhe', 'मुझे', 'i', 'me'].map(normalize));
+export function isRepeatRequest(transcript) {
+  const tt = tokens(transcript);
+  if (!tt.length || tt.length > 6) return false;
+  const [rest, hit] = dropRuns(tt, REPEAT_PHRASES);
+  return hit && rest.every((t) => REPEAT_FILLER.has(t));
+}
+
 // ---------------------------------------------------------------- alarm stop (finale audit P0-1)
 // "stop", "band karo", "बंद करो", "ruko", "நிறுத்து", "turn it off", "I can hear you": asking the alarm to stop
 // is itself a sign he is awake. The WHOLE reply must be stop / hear phrases plus filler or a state phrase

@@ -9,7 +9,7 @@ import { createDial } from './dial.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss, dialTone, stepsDown, levelWordKey } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
-import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
+import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -646,11 +646,18 @@ async function runCheckinInner() {
   const qi = S.liveQ;
   const amberQ = !calibrating && tr.level === 'amber' && stop;
   const re = () => (amberQ ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : S.data.questions[S.lang][qi]);
-  const { endAt: t0 } = await say(question, { loud, re });
+  let { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
 
   // No-answer ladder: 8 s repeat louder in simpler words -> 16 s alarm -> 46 s SMS.
-  const r1 = await hearUntil(t0 + t.repeatAt);
+  let r1 = await hearUntil(t0 + t.repeatAt);
+  // finale audit P1-6: "what?" / "phir se bolo" / "dobara": say the same question again and listen again, unscored (once)
+  if (r1.status === 'speech' && isRepeatRequest(r1.transcript)) {
+    event('repeat-asked', { heard: r1.transcript });
+    await say(L().repeatLead);
+    ({ endAt: t0 } = await say(re(), { loud, re }));
+    r1 = await hearUntil(t0 + t.repeatAt);
+  }
   if (r1.status === 'speech' && matchIntent(r1.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
     await handleCommand(r1.transcript, ['help', 'break'], { inAnswer: true });
     tr.lastEnd = Date.now(); persist();

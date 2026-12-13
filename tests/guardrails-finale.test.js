@@ -179,3 +179,20 @@ test('P0-5: app.js wires it: hearUntil ends a window as speech-down, the mic dec
   assert.ok(hold > 0 && hold < dz && dz < miss, 'speech-down -> dead-zone decision -> otherwise onMiss');
   assert.doesNotMatch(src, /SPEECH_DOWN_RETRY_MS/); // no pause-forever retry loop
 });
+
+// ---------------------------------------------------------------- P1-6: "what?" / "phir se bolo" re-asks, unscored
+const REPEAT = ['what', 'what?', 'What was that?', 'say again', 'repeat', 'repeat please', 'sorry?', 'kya', 'kya?', 'kya bola', 'phir se bolo', 'fir se bolo bhai', 'dobara', 'dobara bolo',
+  'क्या', 'क्या बोला?', 'फिर से बोलो', 'दोबारा बोलो', 'ਕੀ', 'ਕੀ ਕਿਹਾ', 'ਫੇਰ ਬੋਲੋ', 'என்ன', 'என்ன சொன்னீங்க', 'மறுபடியும் சொல்லுங்க'];
+const NOT_REPEAT = ['what music', 'kya khaaya maine dal roti', 'repeat song chal raha hai', 'what a night', 'phir se chai piyunga', 'dal roti', 'I am fine', 'help', ''];
+test('P1-6: repeat requests are recognised in all 4 languages', async () => {
+  const { isRepeatRequest } = await import('../public/lib/intent.js');
+  assert.deepEqual(REPEAT.filter((t) => !isRepeatRequest(t)), []);
+  assert.deepEqual(NOT_REPEAT.filter((t) => isRepeatRequest(t)), []);
+});
+test('P1-6: app.js says the same question again and listens again before scoring; repeatLead exists in hi/en/pa/ta', () => {
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const i = src.indexOf("r1.status === 'speech' && isRepeatRequest(r1.transcript)");
+  assert.ok(i > 0 && i < src.indexOf('let reply = isUnclear(r1)'));
+  assert.match(src.slice(i, i + 400), /say\(re\(\), \{ loud, re \}\)/);
+  for (const l of ['hi', 'en', 'pa', 'ta']) assert.ok(D.lines[l].repeatLead, l);
+});
