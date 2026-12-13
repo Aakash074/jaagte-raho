@@ -9,7 +9,7 @@ import { createDial } from './dial.js';
 import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss, dialTone, stepsDown, levelWordKey } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
-import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
+import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -18,6 +18,7 @@ import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
 import { traceRows, verdict } from './lib/trace.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
 import { recordTrip, openTrips } from './trips.js';
+import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -344,10 +345,12 @@ function stopHearing() { V.stopListening(); TI.cancel(); }
 
 // Listen until a deadline, retrying through errors. Silence (or a dead mic) returns 'silence'.
 async function hearUntil(deadline, opts = {}) {
+  let last = null;
   for (;;) {
     const left = deadline - performance.now();
-    if (left < 300) return { status: 'silence', transcript: '' };
+    if (left < 300) return windowEnd(last); // finale audit P0-5: a speech-service outage while online is 'speech-down', not silence
     const r = await hear({ maxWaitMs: left, deadline, ...opts });
+    last = classifyListen(r, { online: navigator.onLine });
     if (r.status === 'silence' && deadline - performance.now() > 300) continue; // a silent early end is not final
     if (r.status !== 'error') return r;
   }
@@ -720,11 +723,18 @@ async function runCheckinInner() {
   const amberQ = !calibrating && tr.level === 'amber' && stop;
   const re = () => (amberQ ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : S.data.questions[S.lang][qi]);
   S.ladderArm = true; // display only: the ladder starts its clock when this question ends
-  const { endAt: t0 } = await say(question, { loud, re });
+  let { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
 
   // No-answer ladder: 8 s repeat louder in simpler words -> 16 s alarm -> 46 s SMS.
-  const r1 = await hearUntil(t0 + t.repeatAt);
+  let r1 = await hearUntil(t0 + t.repeatAt);
+  // finale audit P1-6: "what?" / "phir se bolo" / "dobara": say the same question again and listen again, unscored (once)
+  if (r1.status === 'speech' && isRepeatRequest(r1.transcript)) {
+    event('repeat-asked', { heard: r1.transcript });
+    await say(L().repeatLead);
+    ({ endAt: t0 } = await say(re(), { loud, re }));
+    r1 = await hearUntil(t0 + t.repeatAt);
+  }
   if (r1.status === 'speech' && matchIntent(r1.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
     await handleCommand(r1.transcript, ['help', 'break'], { inAnswer: true });
     tr.lastEnd = Date.now(); persist();
@@ -742,7 +752,21 @@ async function runCheckinInner() {
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
+  // finale audit P0-5: speech service unreachable while online: the mic level decides (lib/listen.js deadZoneDecision).
+  // Voice in the first listen window = answered (not scored, no miss); no voice or no meter = a miss, so the ladder goes on.
+  if (!reply && !countsAsMiss((r2 || r1).status)) {
+    const fr = V.framesBetween(qStart - 3500, t0 + t.repeatAt);
+    const dz = deadZoneDecision(fr, { from: t0, to: t0 + t.repeatAt, ambient: fr.filter((f) => f.t < qStart), meterRunning: V.meterRunning() });
+    event('speech-down', { question, decision: dz });
+    if (dz === 'answered') { await say(L().speechDownHeard); tr.lastEnd = Date.now(); persist(); return; }
+  }
   if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
+  // finale audit P0-3: help / break said after the re-ask gets the same path as a first reply
+  if (reply !== r1 && matchIntent(reply.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
+    await handleCommand(reply.transcript, ['help', 'break'], { inAnswer: true });
+    tr.lastEnd = Date.now(); persist();
+    return;
+  }
   S.ladderQ = null; // an answer came: the ladder goes back to rest
 
   // Timing signals from the mic RMS frames.

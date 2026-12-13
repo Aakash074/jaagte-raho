@@ -63,7 +63,7 @@ test('"ठीक है" cancels only the alarm; idle chatter does not force a c
 });
 
 test('negation guard for ok, break and start, and for the 3-word alarm cancel', () => {
-  assert.equal(idle('ठीक नहीं हूँ भाई'), null);
+  assert.notEqual(idle('ठीक नहीं हूँ भाई'), 'ok'); // finale audit P0-2: it is not-ok now (a confirmed break offer)
   assert.equal(start('चलो नहीं'), null);
   assert.ok(hasNegation('main theek nahi hoon'));
   assert.ok(hasNegation('ਠੀਕ ਨਹੀਂ ਹਾਂ'));
