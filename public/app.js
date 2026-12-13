@@ -547,7 +547,8 @@ async function runSetup() {
 // Consent is still shown on screen; every reply after this is still live voice.
 async function demoDriver() {
   const r = S.stops.routes[0];
-  S.profile = { name: S.data.demoName[S.lang], contact: '9876543210', lang: S.lang, routeId: r.id, routeLabel: r.label[S.lang], routeEn: r.label.en, consentAt: new Date().toISOString(), demoPreset: true };
+  V.warmClips(code()); // Tara's pre-rendered clips for this language: cached before the first question
+  S.profile = { name: S.data.demoName[S.lang], contact: '9876543210', lang: S.lang, routeId: r.id, routeLabel: r.label[S.lang], routeEn: r.label.en, consentAt: new Date().toISOString(), demoPreset: true, contactName: S.data.demoContactName?.[S.lang] };
   $('consentEn').textContent = fill(U().demoConsent, { name: S.profile.name });
   $('consentEn').classList.add('flash-line');
   $('consentEn').hidden = false;
@@ -695,10 +696,34 @@ async function driveLoop() {
 
 // Between questions the mic listens only for commands; other speech (radio, passenger) is ignored.
 async function idle(ms, allowed = ['break', 'help', 'ok']) {
+  if (S.helpAsked) return askedHelp();
   if (ms < 700) return sleep(Math.max(ms, 50));
   if (!S.trip?.pausedUntil) setCaption(''); // on a break the caption shows "Chai break · back in m:ss"
   const r = await hear({ maxWaitMs: ms, quiet: true });
+  if (S.helpAsked) return askedHelp();
   if (r.status === 'speech') await handleCommand(r.transcript, allowed);
+}
+// The Help button runs the same path as saying "madad": the spoken confirm first, never an SMS without a yes.
+function askedHelp() { S.helpAsked = false; return handleCommand(S.data.commands.help[0], ['help']); }
+function tapHelp() {
+  if (!S.trip || S.trip.alarm || S.phase !== 'trip') return;
+  S.helpAsked = true;
+  if (S.inCheckin) toast(U().helpQueued); else stopHearing(); // between questions: right now
+}
+const contactName = () => S.profile?.contactName || U().yourContact;
+// "Call 112" and "Call <contact>" sit next to the help confirm (the demo preset number and 112 are never dialled from the demo)
+function showHelpCalls(on) {
+  const panel = $('helpPanel');
+  panel.hidden = !on;
+  if (!on) return;
+  const demo = Boolean(S.profile?.demoPreset);
+  const links = contactLinks(S.profile?.contact, '');
+  const a112 = $('call112'), ac = $('callContact');
+  a112.textContent = U().call112; a112.lang = S.lang;
+  if (demo) a112.removeAttribute('href'); else a112.href = 'tel:112';
+  ac.textContent = fill(U().callContact, { who: contactName() }); ac.lang = S.lang;
+  ac.hidden = !links;
+  if (links && !demo) ac.href = links.tel; else ac.removeAttribute('href');
 }
 
 async function handleCommand(text, allowed, opts = {}) {
@@ -721,12 +746,15 @@ async function handleCommand(text, allowed, opts = {}) {
     await say(fill(L().chaiBreak, { min: 20 }));
   } else if (m.intent === 'help') {
     // outside the alarm an SMS always needs a spoken yes (radio, songs, stories cannot send it)
-    await say(fill(L().helpConfirm, { name: name() }));
-    const yn = await askConfirm();
-    if (yn !== 'yes') { event('help-declined', { heard: text }); await say(L().helpDeclined); persist(); return true; }
-    await say(fill(L().help, { name: name() }));
-    const out = await escalate('help', `${tr.id}-h${++tr.alertSeq}`);
-    await say(out.state === 'sent' ? L().alertSent : L().alertNotSent);
+    showHelpCalls(true);
+    try {
+      await say(fill(L().helpConfirm, { name: name() }));
+      const yn = await askConfirm();
+      if (yn !== 'yes') { event('help-declined', { heard: text }); await say(L().helpDeclined); persist(); return true; }
+      await say(fill(L().help, { name: name() }));
+      const out = await escalate('help', `${tr.id}-h${++tr.alertSeq}`);
+      await say(out.state === 'sent' ? L().alertSent : L().alertNotSent);
+    } finally { showHelpCalls(false); }
   } else if (m.intent === 'ok') {
     tr.forceAt = Date.now(); // "main theek hoon" outside an alarm = an extra check-in now
   }
@@ -1405,7 +1433,7 @@ function renderContactCard() {
   $('ccTag').textContent = c.preview; $('ccTag').lang = S.lang;
   $('ccSms').textContent = alertText({ name: p.name, reason: 'no-answer', route: p.routeEn || p.routeLabel || '', km: Math.round(tripKm()), time: Date.now() });
   $('ccStep').textContent = fill(c.step, { s: Math.round(T().escalateAt / 1000), ok: U().okBtn }); $('ccStep').lang = S.lang;
-  $('ccNote').textContent = p.demoPreset ? c.demoNote : fill(c.realNote, { who: maskPhone(p.contact) }); $('ccNote').lang = S.lang;
+  $('ccNote').textContent = p.demoPreset ? `${contactName()} · ${c.demoNote}` : fill(c.realNote, { who: p.contactName ? `${p.contactName} (${maskPhone(p.contact)})` : maskPhone(p.contact) }); $('ccNote').lang = S.lang;
 }
 function renderWhy() {
   renderContactCard();
@@ -1599,6 +1627,7 @@ function renderTick() {
   syncSceneMode();
   renderSign(tr);
   renderLadder(now);
+  { const hb = $('helpBtn'); hb.hidden = !(S.phase === 'trip' && !tr.alarm); if (hb.textContent !== U().helpBtn) { hb.textContent = U().helpBtn; hb.lang = S.lang; } }
   if (S.heardUntil && now > S.heardUntil) { S.heardUntil = 0; $('heardChip').hidden = true; }
   let label = U().next, remaining = 0, span = 1;
   if (tr.pausedUntil) {
@@ -1635,8 +1664,9 @@ function renderTick() {
     if (!a.escalated && now >= a.escalateAt) { a.escalated = true; persist(); escalate(a.reason, a.alertId); }
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
     $('alarmEscalate').classList.toggle('done', a.escalated);
-    $('alarmEscHi').textContent = fill(U().escIn, { n: left });
-    $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to your contact in ${left} s unless you answer`;
+    // the same countdown, now naming who gets it ("13 सेकंड में मुन्नी को SMS जाएगा")
+    $('alarmSmsLine').textContent = fill(U().escInTo, { n: left, who: contactName() }); $('alarmSmsLine').lang = S.lang;
+    $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to ${S.profile?.contactName || 'your contact'} in ${left} s unless you answer`;
   }
 }
 
@@ -1689,8 +1719,19 @@ function micLoop() {
 
 // ---------------------------------------------------------------- environment states
 async function requestWakeLock() {
-  try { if ('wakeLock' in navigator && document.visibilityState === 'visible') S.wakeLock = await navigator.wakeLock.request('screen'); }
-  catch { /* not granted: the banner below still asks to keep the tab open */ }
+  if (document.visibilityState !== 'visible') return; // asked again on visibilitychange
+  try {
+    if (!('wakeLock' in navigator)) throw new Error('no wake lock');
+    S.wakeLock = await navigator.wakeLock.request('screen');
+    banner('screen');
+    // released by the system (battery saver, tab hidden): say so while the trip runs
+    S.wakeLock.addEventListener?.('release', () => { S.wakeLock = null; if (S.trip && document.visibilityState === 'visible') screenOnBanner(); });
+  } catch { if (S.trip || S.running) screenOnBanner(); }
+}
+// "Screen on rakhein" with one tap to ask for the wake lock again
+function screenOnBanner() {
+  const [title, text] = U().screenOn;
+  banner('screen', 'warn', title, text, { label: U().screenOnRetry, run: requestWakeLock });
 }
 
 document.addEventListener('visibilitychange', () => {
@@ -1818,7 +1859,7 @@ function setLang(lang) {
   store.set('jr.lang', lang);
   if (S.profile) {
     S.profile.lang = lang;
-    if (S.profile.demoPreset) { S.profile.name = S.data.demoName[lang]; const r = route(); if (r) S.profile.routeLabel = r.label[lang]; }
+    if (S.profile.demoPreset) { S.profile.name = S.data.demoName[lang]; S.profile.contactName = S.data.demoContactName?.[lang]; const r = route(); if (r) S.profile.routeLabel = r.label[lang]; }
     if (S.profile.consentAt && S.phase !== 'setup' && !S.profile.demoPreset) store.set('jr.profile', S.profile); // the demo preset is never saved
   }
   applyTexts();
@@ -2011,6 +2052,7 @@ async function boot() {
   $('exportBtn').onclick = exportJson;
   $('endTripBtn').onclick = endTrip;
   $('alarmOkBtn').onclick = tapOk;
+  $('helpBtn').onclick = tapHelp;
   placeWhy(); whyWide.addEventListener?.('change', placeWhy);
   $('why').querySelector('summary').addEventListener('click', () => { S.whyTouched = true; });
   $('typedForm').onsubmit = (e) => { e.preventDefault(); const i = $('typedInput'); if (TI.submit(i.value, 'typed')) i.value = ''; };

@@ -4,7 +4,7 @@
 // of the release commit, or a date stamp). Vercel runs no build step here, so this string is the
 // cache key: a new value makes browsers install the new worker, precache the new shell and drop
 // the old cache. The page then shows "New version, tap to reload" (it never reloads by itself).
-const VERSION = '2026-12-13j';
+const VERSION = '2026-12-13k';
 const CACHE = `jr-${VERSION}`;
 const FONT_CACHE = 'jr-fonts-1'; // Google Fonts files are immutable; kept across releases
 
@@ -51,6 +51,8 @@ const SHELL = [
   '/eval.js',
   '/tested.json',
   '/lines.json',
+  '/voice/manifest.json',
+  '/lib/voiceclip.js',
   '/stops.json',
   '/manifest.webmanifest',
   '/icon.svg',
@@ -89,6 +91,10 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
     if (isApi(url)) return; // network only
+    // Tara's pre-rendered clips (/voice/<lang>/<hash>.mp3): cache first, stored on first use, not
+    // precached (install stays light). They live in the release cache, so a re-render ships with a
+    // VERSION bump and old clips go with the old cache. manifest.json itself is in SHELL.
+    if (url.pathname.startsWith('/voice/') && url.pathname !== '/voice/manifest.json') { e.respondWith(cacheFirst(req, CACHE)); return; }
     e.respondWith(networkFirst(req));
     return;
   }
@@ -114,11 +120,11 @@ async function networkFirst(req) {
   }
 }
 
-async function cacheFirst(req) {
-  const c = await caches.open(FONT_CACHE);
+async function cacheFirst(req, name = FONT_CACHE) {
+  const c = await caches.open(name);
   const hit = await c.match(req);
   if (hit) return hit;
   const res = await fetch(req);
-  if (res.ok || res.type === 'opaque') c.put(req, res.clone()).catch(() => {});
+  if (res.ok || (res.type === 'opaque' && name === FONT_CACHE)) c.put(req, res.clone()).catch(() => {});
   return res;
 }

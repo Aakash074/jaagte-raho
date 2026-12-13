@@ -51,6 +51,8 @@ let pendingRead = null;
 const boundaryHandlers = [];
 export const onBoundary = (fn) => boundaryHandlers.push(fn);
 // true once /api/voice-config said Sarvam is on (false with ?voice=device or no key)
+// demo start: fetch this language's pre-rendered clips once so the service worker holds them
+export const warmClips = (langCode) => cloud?.warmClips?.(langCode);
 export const sarvamOn = async () => Boolean(cloud && (await cloud.config) && cloud.enabledNow());
 export const isSpeaking = () => speaking || Boolean(cloud?.isPlaying());
 
