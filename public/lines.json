@@ -1127,7 +1127,15 @@
     "close": "Close"
    },
    "tripTimer": "On the road: {t}",
-   "endTripTapAgain": "Tap again to end the trip"
+   "endTripTapAgain": "Tap again to end the trip",
+   "stateOk": "All good",
+   "stateFirm": "Pay attention",
+   "voiceHint": "Answer by voice, or tap the button below",
+   "endTripLabel": "End trip",
+   "settingsTitle": "Settings",
+   "settingsLang": "Language",
+   "settingsDark": "Dark screen",
+   "settingsLog": "Trip log and details"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1413,7 +1421,15 @@
     "close": "बंद करो"
    },
    "tripTimer": "सफ़र में: {t}",
-   "endTripTapAgain": "सफ़र खत्म करने के लिए फिर से दबाओ"
+   "endTripTapAgain": "सफ़र खत्म करने के लिए फिर से दबाओ",
+   "stateOk": "सब ठीक",
+   "stateFirm": "ध्यान दो",
+   "voiceHint": "बोलकर बताओ, या नीचे बटन दबाओ",
+   "endTripLabel": "सफ़र ख़त्म करो",
+   "settingsTitle": "सेटिंग",
+   "settingsLang": "भाषा",
+   "settingsDark": "काली स्क्रीन",
+   "settingsLog": "सफ़र की पूरी जानकारी"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1699,7 +1715,15 @@
     "close": "ਬੰਦ ਕਰੋ"
    },
    "tripTimer": "ਸਫ਼ਰ ਵਿੱਚ: {t}",
-   "endTripTapAgain": "ਸਫ਼ਰ ਖਤਮ ਕਰਨ ਲਈ ਫਿਰ ਦਬਾਓ"
+   "endTripTapAgain": "ਸਫ਼ਰ ਖਤਮ ਕਰਨ ਲਈ ਫਿਰ ਦਬਾਓ",
+   "stateOk": "ਸਭ ਠੀਕ",
+   "stateFirm": "ਧਿਆਨ ਦਿਓ",
+   "voiceHint": "ਬੋਲ ਕੇ ਦੱਸੋ, ਜਾਂ ਹੇਠਾਂ ਬਟਨ ਦਬਾਓ",
+   "endTripLabel": "ਸਫ਼ਰ ਖ਼ਤਮ ਕਰੋ",
+   "settingsTitle": "ਸੈਟਿੰਗ",
+   "settingsLang": "ਭਾਸ਼ਾ",
+   "settingsDark": "ਕਾਲੀ ਸਕਰੀਨ",
+   "settingsLog": "ਸਫ਼ਰ ਦੀ ਪੂਰੀ ਜਾਣਕਾਰੀ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1985,7 +2009,15 @@
     "close": "மூடு"
    },
    "tripTimer": "பயணத்துல: {t}",
-   "endTripTapAgain": "பயணத்தை முடிக்க மறுபடி அழுத்துங்க"
+   "endTripTapAgain": "பயணத்தை முடிக்க மறுபடி அழுத்துங்க",
+   "stateOk": "எல்லாம் சரி",
+   "stateFirm": "கவனமா இருங்க",
+   "voiceHint": "பேசி சொல்லுங்க, அல்லது கீழே பட்டனை அழுத்துங்க",
+   "endTripLabel": "பயணத்தை முடி",
+   "settingsTitle": "அமைப்பு",
+   "settingsLang": "மொழி",
+   "settingsDark": "இருண்ட திரை",
+   "settingsLog": "பயண விவரம்"
   }
  },
  "questions": {

@@ -19,14 +19,22 @@ const TXT = {
 const isDark = () => root.dataset.theme === 'night' || root.dataset.theme === 'dim';
 const lang = () => (TXT[root.lang] ? root.lang : 'en');
 
-const startOrb = $('startOrb') ? createOrb($('startOrb'), { reducedMotion: rm.matches }) : null;
-const alarmOrb = $('alarmOrb') ? createOrb($('alarmOrb'), { reducedMotion: rm.matches }) : null;
+const SPEAKER = { d: 'M4 9h4l5-4v14l-5-4H4z', stroke: 'M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12', color: '#C8102E' };
+const startOrb = $('startOrb') ? createOrb($('startOrb'), { reducedMotion: rm.matches, palette: 'tara' }) : null;
+const alarmOrb = $('alarmOrb') ? createOrb($('alarmOrb'), { reducedMotion: rm.matches, glyph: SPEAKER }) : null;
+// the start orb shows Tara's real voice state (she asks the language aloud on first open)
+const gauge = $('gauge');
+if (gauge && startOrb) new MutationObserver(() => { const st = gauge.dataset.state; startOrb.setState(st === 'speaking' || st === 'listening' || st === 'thinking' ? st : 'idle'); })
+  .observe(gauge, { attributes: true, attributeFilter: ['data-state'] });
 alarmOrb?.setState('alarm');
 rm.addEventListener?.('change', (e) => { startOrb?.setReducedMotion(e.matches); alarmOrb?.setReducedMotion(e.matches); });
 
 // Tara's question, from the same lines the voice speaks (lines.json "langAsk"); Latin Hinglish only before any choice
-let asks = null;
-fetch('lines.json').then((r) => r.json()).then((d) => { asks = Object.fromEntries(Object.entries(d.lines || {}).map(([k, v]) => [k, v.langAsk])); sync(); }).catch(() => {});
+// screen words the theme adds (state words, voice hint, End trip) also come from lines.json "ui", owned by the copy lane
+let asks = null, ui = {};
+fetch('lines.json').then((r) => r.json()).then((d) => { asks = Object.fromEntries(Object.entries(d.lines || {}).map(([k, v]) => [k, v.langAsk])); ui = d.ui || {}; sync(); }).catch(() => {});
+const U = (k) => ui[lang()]?.[k] ?? ui.en?.[k] ?? '';
+const isDemo = () => $('demoBadge') && !$('demoBadge').hidden;
 
 const sheet = $('settingsSheet'), btn = $('settingsBtn');
 function sync() {
@@ -35,12 +43,16 @@ function sync() {
   $('langPill')?.setAttribute('aria-label', `${t.lang}: ${NAMES[l] || l}`);
   const nm = document.querySelector('#taraAsk .tara-name'); if (nm) { nm.textContent = t.tara; nm.lang = l; }
   const at = $('taraAskText'); if (at && asks?.[l]) { at.textContent = asks[l]; at.lang = l; }
-  $('settingsTitle').textContent = t.settings; $('settingsClose').textContent = t.close;
-  $('ssLangLabel').textContent = t.lang; $('ssDarkLabel').textContent = t.dark; $('ssLog').textContent = t.log;
+  $('settingsTitle').textContent = U('settingsTitle') || t.settings; $('settingsClose').textContent = U('close') || t.close;
+  $('ssLangLabel').textContent = U('settingsLang') || t.lang; $('ssDarkLabel').textContent = U('settingsDark') || t.dark; $('ssLog').textContent = U('settingsLog') || t.log;
   for (const id of ['settingsTitle', 'settingsClose', 'ssLangLabel', 'ssDarkLabel', 'ssLog']) $(id).lang = l;
-  // End trip: shown while a trip runs; it presses the app's own End trip (tap twice within 5 s to confirm)
-  const eb = $('endTripBtn'), se = $('ssEnd');
-  if (se && eb) { se.hidden = eb.hidden; se.textContent = eb.dataset.label && eb.textContent !== eb.dataset.label ? eb.textContent : t.end; se.lang = l; }
+  // End trip on the driver screen: presses the app's own End trip (tap twice within 5 s; its "tap again" text shows here)
+  const eb = $('endTripBtn'), el = $('endTripLive');
+  if (eb && el) { el.hidden = eb.hidden; const armed = eb.dataset.label && eb.textContent !== eb.dataset.label; $('endTripLiveText').textContent = armed ? eb.textContent : (U('endTripLabel') || t.end); el.classList.toggle('armed', Boolean(armed)); el.lang = l; }
+  const lw = $('levelWord'); if (lw) { lw.dataset.ok = U('stateOk'); lw.dataset.firm = U('stateFirm'); }
+  const hint = $('taraHint'); if (hint) { hint.textContent = U('voiceHint'); hint.lang = l; }
+  const ah = $('alarmHelp'); if (ah) { $('alarmHelpText').textContent = `${U('helpBtn') || 'Help'} · 112`; ah.lang = l; if (isDemo()) ah.removeAttribute('href'); else ah.href = 'tel:112'; }
+  const ab = $('authBtn'), sa = $('ssAuth'); if (ab && sa) { sa.hidden = false; sa.textContent = ab.textContent; sa.lang = l; }
   btn?.setAttribute('aria-label', t.settings);
   sheet.querySelectorAll('#ssLang [data-lang]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.lang === l)));
   $('themeToggle').checked = isDark();
@@ -62,7 +74,10 @@ $('themeToggle').addEventListener('change', (e) => {
   if (e.target.checked !== isDark()) $('themeBtn').click(); // the app's own toggle (day <-> night)
 });
 $('ssLog').addEventListener('click', () => { open(false); $('logBtn')?.click(); });
-$('ssEnd')?.addEventListener('click', () => { $('endTripBtn')?.click(); sync(); });
+$('endTripLive')?.addEventListener('click', () => { $('endTripBtn')?.click(); sync(); });
+$('ssAuth')?.addEventListener('click', () => { open(false); $('authBtn')?.click(); });
+if ($('alarm')) new MutationObserver(sync).observe($('alarm'), { attributes: true, attributeFilter: ['hidden'] });
+if ($('authBtn')) new MutationObserver(sync).observe($('authBtn'), { childList: true, characterData: true, subtree: true });
 if ($('endTripBtn')) new MutationObserver(sync).observe($('endTripBtn'), { attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true, subtree: true });
 new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme', 'lang'] });
 

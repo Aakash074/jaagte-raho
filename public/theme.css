@@ -12,7 +12,7 @@
   --marigold: #F2A900; --marigold-ink: #1A1300; --marigold-edge: #B37D00; --marigold-text: #8A5A00;
   --nh-green: #0A6B3B; --plate: #0A6B3B;
   --ok-tint: #E3F1E8; --ok-ink: #064A28;
-  --firm: #B93C0A; --firm-tint: #FDE6D6; --firm-ink: #7A2A05;
+  --firm: #D98A00; --firm-tint: #FFF1D6; --firm-ink: #6B4100; --firm-on: #1A1300;
   --chilli: #C8102E; --chilli-deep: #8E0A20; --chilli-btn: #9E0B22;
   --truckart: repeating-linear-gradient(90deg, #F2A900 0 18px, #C8102E 18px 24px, #00727A 24px 42px, #0A6B3B 42px 48px);
   --r-plate: 8px; --r-card: 16px; --r-pill: 999px;
@@ -23,7 +23,7 @@
   --surface-1: var(--surface); --surface-3: #E3DDCE;
   --hairline: var(--line); --hairline-strong: var(--line-strong); --hairline-hi: transparent;
   --text-1: var(--ink); --text-2: var(--ink-2); --text-3: var(--ink-3);
-  --lvl-ok: var(--nh-green); --lvl-warn: var(--firm); --lvl-alarm: var(--chilli); --lvl-alarm-text: #B00D27;
+  --lvl-ok: var(--nh-green); --lvl-warn: #8A5A00; --lvl-alarm: var(--chilli); --lvl-alarm-text: #B00D27;
   --on-amber: #FFFFFF; --on-red: #FFFFFF;
   --sign-green: var(--plate); --sign-text: #FFFFFF;
   --tint-warn: var(--firm-tint); --tint-alarm: #FDE7EA; --tint-ok: var(--ok-tint);
@@ -43,9 +43,9 @@
   --line: #2C3831; --line-strong: #66736B;
   --ink: #F3EFE4; --ink-2: #CFC9BA; --ink-3: #A8A293;
   --marigold-text: #F2B526;
-  --plate: #0C7A44;
+  --plate: #0B4A2C;
   --ok-tint: #10261A; --ok-ink: #8FE0B4;
-  --firm: #B5440F; --firm-tint: #2E1A0C; --firm-ink: #FFB27A;
+  --firm: #D98A00; --firm-tint: #2B2210; --firm-ink: #FFC861; --firm-on: #1A1300;
   --chilli: #B50E29; --chilli-deep: #6E0819;
   --shadow: 0 1px 0 rgba(0,0,0,.5);
   --surface-3: #25302A; --lvl-ok: #3FBF7F; --lvl-warn: #FF9A5C; --lvl-alarm: #FF4D5E; --lvl-alarm-text: #FF6B78;
@@ -190,10 +190,10 @@
 :root[data-theme] .twice-chip { display: none !important; }
 /* steady: the app word "ठीक है" is shown as "सब ठीक" (the DOM keeps the app's word for screen readers) */
 :root[data-theme] .col-main:has(#gauge[data-level="steady"]) .level-word:not(:empty) { font-size: 0 !important; }
-:root[data-theme] .col-main:has(#gauge[data-level="steady"]) .level-word:not(:empty)::after { content: "All good"; font-size: 36px; }
-:root[data-theme]:lang(hi) .col-main:has(#gauge[data-level="steady"]) .level-word:not(:empty)::after { content: "सब ठीक"; }
-:root[data-theme]:lang(pa) .col-main:has(#gauge[data-level="steady"]) .level-word:not(:empty)::after { content: "ਸਭ ਠੀਕ"; }
-:root[data-theme]:lang(ta) .col-main:has(#gauge[data-level="steady"]) .level-word:not(:empty)::after { content: "எல்லாம் சரி"; }
+:root[data-theme] .col-main:has(#gauge[data-level="steady"]) .level-word[data-ok]:not([data-ok=""]):not(:empty) { font-size: 0 !important; }
+:root[data-theme] .col-main:has(#gauge[data-level="steady"]) .level-word[data-ok]:not([data-ok=""]):not(:empty)::after { content: attr(data-ok); font-size: 36px; }
+:root[data-theme] .col-main:has(#gauge[data-level="amber"]) .level-word[data-firm]:not([data-firm=""]):not(:empty) { font-size: 0 !important; }
+:root[data-theme] .col-main:has(#gauge[data-level="amber"]) .level-word[data-firm]:not([data-firm=""]):not(:empty)::after { content: attr(data-firm); font-size: 36px; }
 /* setup (first chat): Tara's star, not a verdict */
 :root[data-theme] .col-main:has(#gauge[data-level="setup"]) .level-line { background: #FFF3D1; }
 :root[data-theme="night"] .col-main:has(#gauge[data-level="setup"]) .level-line { background: #2B2210; }
@@ -444,4 +444,142 @@
   :root[data-theme] .screen-start .start-own { justify-self: stretch; }
   :root[data-theme] #logBtn::after { content: "Log"; font-size: 15px; font-weight: 600; margin-left: 6px; }
   :root[data-theme] #logBtn { width: auto; padding: 0 12px; display: inline-flex; align-items: center; }
+}
+
+/* =====================================================================================================
+   ROUND 2 (review loop round 1 findings)
+   ===================================================================================================== */
+:root[data-theme] {
+  --glyph-eye: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z' fill='none' stroke='black' stroke-width='2.2' stroke-linejoin='round'/%3E%3Ccircle cx='12' cy='12' r='3.2' fill='black'/%3E%3C/svg%3E");
+  --glyph-stop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='5' width='14' height='14' rx='2' fill='black'/%3E%3C/svg%3E");
+}
+/* amber = true amber with dark ink + an eye ("pay attention"), not rust */
+:root[data-theme] .col-main:has(#gauge[data-level="amber"]) .level-line::before { background: var(--firm); }
+:root[data-theme] .col-main:has(#gauge[data-level="amber"]) .level-line::after { background: var(--firm-on); -webkit-mask-image: var(--glyph-eye); mask-image: var(--glyph-eye); -webkit-mask-size: 30px; mask-size: 30px; }
+@media (max-width: 1099px) {
+  :root[data-theme] .col-main:has(#gauge[data-level="amber"]) .orb-label { background: var(--firm); color: var(--firm-on) !important; }
+  :root[data-theme] .col-main:has(#gauge[data-level="amber"]) .orb-label::before { background: var(--firm-on); }
+}
+/* the orb is a solid state icon: white glyph on green, ink glyph on amber */
+:root[data-theme] .orb-btn::after { background: #FFFFFF; width: 40%; height: 40%; }
+:root[data-theme] .col-main:has(#gauge[data-level="amber"]) .orb-btn::after { background: var(--firm-on); }
+:root[data-theme] .col-main:has(#gauge[data-state="listening"]) .orb-btn::after, :root[data-theme] .col-main:has(#gauge[data-state="speaking"]) .orb-btn::after { opacity: 1; }
+/* start: Tara's orb shows her voice state (speaker while she asks, ear while she listens) + a how-to line */
+:root[data-theme] .tara-hero { position: relative; }
+:root[data-theme] .tara-hero::after { content: ""; position: absolute; left: 50%; top: 50%; width: 24%; height: 24%; transform: translate(-50%, -50%); background: var(--marigold-ink); opacity: 0; transition: opacity .3s;
+  -webkit-mask: var(--glyph-speaker) center / contain no-repeat; mask: var(--glyph-speaker) center / contain no-repeat; }
+:root[data-theme] body:has(#gauge[data-state="speaking"]) .tara-hero::after { opacity: 1; }
+:root[data-theme] body:has(#gauge[data-state="listening"]) .tara-hero::after { opacity: 1; -webkit-mask-image: var(--glyph-ear); mask-image: var(--glyph-ear); }
+:root[data-theme] .tara-hint { order: 1; margin: -6px 0 0; font-size: 20px; line-height: 1.35; font-weight: 500; color: var(--ink-2); max-width: 26ch; }
+:root[data-theme] .tara-hint:empty { display: none; }
+:root[data-theme] .screen-start .trips-link { color: var(--ink-2); text-decoration-color: var(--line-strong); font-weight: 500; }
+:root[data-theme] .screen-start { gap: 14px; }
+
+/* header: one menu (☰ holds language, dark screen, trip log, sign in); timer in a capsule */
+:root[data-theme] #logBtn, :root[data-theme] #authBtn { display: none !important; }
+:root[data-theme] #tripClock:not([hidden]) { background: var(--surface-2); border-radius: 12px; height: 48px; padding: 0 14px; align-items: center; color: var(--ink); font-size: 24px; }
+:root[data-theme] .badge { font-size: 12px; align-self: center; }
+
+/* the plate's top line and other secondary text >= 20 px */
+:root[data-theme] .nh-top { font-size: 20px; }
+:root[data-theme] .nh-road { font-size: 20px; }
+
+/* help (64 px, red outline) + End trip (64 px, outlined, ■) on the driver screen */
+:root[data-theme] #helpBtn { min-height: 64px; border: 2px solid var(--chilli); font-size: 22px; }
+:root[data-theme="night"] #helpBtn { border-color: #FF6B78; }
+:root[data-theme] .end-live { display: inline-flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 64px; padding: 0 20px; border-radius: var(--r-card);
+  border: 2px solid var(--ink); background: var(--surface); color: var(--ink); font-family: var(--font-ui); font-size: 22px; font-weight: 700; cursor: pointer; }
+:root[data-theme] .end-live[hidden] { display: none !important; }
+:root[data-theme] .end-live::before { content: ""; flex: none; width: 22px; height: 22px; background: currentColor; -webkit-mask: var(--glyph-stop) center / contain no-repeat; mask: var(--glyph-stop) center / contain no-repeat; }
+:root[data-theme] .end-live.armed { background: var(--ink); color: var(--paper); }
+@media (max-width: 1099px) {
+  :root[data-theme] .col-main > .end-live { order: 9; }
+  :root[data-theme] .col-main > #helpBtn { order: 7; width: 100%; }
+  :root[data-theme] .orb-btn { width: min(50vw, 23vh, 200px) !important; }
+  :root[data-theme] .col-main { gap: 12px; }
+  /* bar = the mic (his side); the orb = Tara's state */
+  :root[data-theme] .screen-live .orb-label::before { -webkit-mask-image: var(--glyph-mic) !important; mask-image: var(--glyph-mic) !important; }
+  :root[data-theme] .col-main:has(#gauge[data-state="speaking"]) .orb-label::before { -webkit-mask-image: var(--glyph-speaker) !important; mask-image: var(--glyph-speaker) !important; }
+  :root[data-theme] .col-main:has(#gauge[data-state="idle"]) .orb-label::before, :root[data-theme] .col-main:has(#gauge[data-state="thinking"]) .orb-label::before { -webkit-mask-image: var(--glyph-star) !important; mask-image: var(--glyph-star) !important; }
+}
+/* night: no glare. Dimmer plate and bar, softer orb (orb.js), mint text stays AA */
+:root[data-theme="night"] .screen-live .orb-label { background: #0B4A2C; }
+:root[data-theme="night"] .nh-sign { box-shadow: inset 0 0 0 4px var(--plate), inset 0 0 0 6px #CFE9DA, var(--shadow); }
+:root[data-theme="night"] .nh-name, :root[data-theme="night"] .nh-km, :root[data-theme="night"] .nh-top { color: #E6F4EC; }
+
+/* alarm: help pill, thicker countdown bar */
+:root[data-theme] .alarm-help { order: 5; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: var(--r-pill);
+  border: 2px solid #FFFFFF; color: #FFFFFF; text-decoration: none; font-family: var(--font-ui); font-size: 22px; font-weight: 700; background: transparent; }
+:root[data-theme] .alarm-help::before { content: ""; width: 22px; height: 22px; background: #FFFFFF; -webkit-mask: var(--glyph-phone) center / contain no-repeat; mask: var(--glyph-phone) center / contain no-repeat; }
+:root[data-theme] .sms-bar { height: 12px; border-radius: 6px; background: rgba(255,255,255,.35); }
+
+/* login: voice first. "नंबर बोलो" is the one filled action; demo login equally large but outlined; no caps eyebrow */
+:root[data-theme] .auth .th-eyebrow { display: none; }
+:root[data-theme] .auth .tr-label { font-size: 20px; color: var(--ink); font-weight: 600; }
+:root[data-theme] .auth-entry { display: flex; flex-direction: column; gap: 14px; background: transparent; border: 0; box-shadow: none; padding-left: 0; padding-right: 0; }
+:root[data-theme] .auth-entry > .auth-say { order: -1; min-height: 72px; width: 100%; background: var(--marigold); color: var(--marigold-ink); border: 0; box-shadow: 0 3px 0 var(--marigold-edge); font-size: 24px; display: inline-flex; align-items: center; justify-content: center; gap: 12px; }
+:root[data-theme] .auth-entry > .auth-say::before { content: ""; width: 26px; height: 26px; background: currentColor; -webkit-mask: var(--glyph-mic) center / contain no-repeat; mask: var(--glyph-mic) center / contain no-repeat; }
+:root[data-theme] .auth-entry > .tr-label { order: -2; }
+:root[data-theme] .auth-next { background: var(--ink) !important; color: var(--paper) !important; box-shadow: none !important; }
+:root[data-theme] .auth-next:disabled { background: #D9D4C7 !important; color: #5A5550 !important; opacity: 1; }
+:root[data-theme="night"] .auth-next:disabled { background: #25302A !important; color: #A8A293 !important; }
+:root[data-theme] .auth-demo .primary { background: var(--surface) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: none !important; min-height: 72px; font-size: 22px; }
+:root[data-theme] .auth-creds { display: block; margin-top: 6px; font-size: 18px; color: var(--ink-2); }
+:root[data-theme] .auth-demo.trips-card { box-shadow: none; }
+
+/* trip end: a 3-up stat row with the numbers large */
+:root[data-theme] #tripEnd .err-card { gap: var(--s3); }
+
+/* JUDGE VIEW (>= 1100): finish */
+@media (min-width: 1100px) {
+  :root[data-theme] #gauge { display: none !important; }
+  :root[data-theme] #trendCard:not(:has(circle)) { display: none !important; }
+  :root[data-theme] .why-verdict { white-space: normal !important; -webkit-line-clamp: 2 !important; line-clamp: 2; }
+  :root[data-theme] .why-eyebrow { text-transform: none; letter-spacing: 0; }
+  :root[data-theme] .end-live { width: auto; min-width: 280px; align-self: center; }
+  :root[data-theme] .col-main > #helpBtn, :root[data-theme] .col-main > .end-live { order: 20; }
+  :root[data-theme] .screen-live .orb-label { position: static; background: none; color: var(--ink) !important; }
+  /* start: headline first; Tara's line sits under her orb on the left */
+  :root[data-theme] .screen-start .hero-title { order: -1; grid-row: 1; }
+  :root[data-theme] .tara-hero { grid-row: 1 / span 5; align-self: end; }
+  :root[data-theme] .screen-start .tara-ask { grid-column: 1; grid-row: 6; justify-self: center; text-align: center; }
+  :root[data-theme] .screen-start .tara-hint { grid-column: 1; grid-row: 7; justify-self: center; text-align: center; }
+  :root[data-theme] .screen-start .tara-ask .tara-name { justify-content: center; }
+  :root[data-theme] .screen-start [class*="tested"] { font-size: 16px; color: var(--ink-2); }
+  :root[data-theme] #startNote { font-size: 16px; color: var(--ink-2); }
+}
+@media (prefers-reduced-motion: reduce) { :root[data-theme] .tara-hero::after { transition: none; } }
+/* phone check-in: help and End trip share one row so everything fits above the Tara bar */
+@media (max-width: 1099px) {
+  :root[data-theme] .col-main { display: grid !important; grid-template-columns: 1fr 1fr; column-gap: 12px; row-gap: 12px; justify-items: center; align-content: start; }
+  :root[data-theme] .col-main > * { grid-column: 1 / -1; }
+  :root[data-theme] .col-main > #helpBtn { grid-column: 1; width: 100%; padding: 0 12px; }
+  :root[data-theme] .col-main > .end-live { grid-column: 2; padding: 0 12px; font-size: 20px; gap: 8px; }
+  :root[data-theme] .col-main > .end-live:only-of-type { grid-column: 1 / -1; }
+  :root[data-theme] body:has(#helpBtn[hidden]) .col-main > .end-live { grid-column: 1 / -1; }
+  :root[data-theme] .col-main > .level-line, :root[data-theme] .col-main > .orb-zone { justify-self: center; }
+  :root[data-theme] .col-main > .heard-chip, :root[data-theme] .col-main > .typed-slot, :root[data-theme] .col-main > #helpPanel { justify-self: stretch; }
+  :root[data-theme] .orb-btn { width: min(44vw, 20vh, 170px) !important; }
+}
+/* phone alarm with the help pill: everything fits in 844 px, I'm awake stays in the thumb zone */
+@media (max-width: 1099px) {
+  :root[data-theme] .alarm-orb { width: min(36vw, 16vh, 140px) !important; }
+  :root[data-theme] .alarm { gap: 10px; padding-top: 20px; }
+  :root[data-theme] .alarm-title { font-size: 40px; }
+  :root[data-theme] .nh-alarm { padding: 14px var(--s5) 16px; }
+  :root[data-theme] .nh-alarm .nh-km { font-size: 52px; }
+  :root[data-theme] .alarm-escalate { padding: 12px 16px 14px; }
+  :root[data-theme] .alarm-ok { min-height: 120px; }
+}
+@media (max-width: 1099px) {
+  :root[data-theme] .col-main > .end-live { white-space: nowrap; padding: 0 8px; gap: 6px; }
+  :root[data-theme] .col-main > .end-live::before { width: 16px; height: 16px; }
+  /* banners on the phone: title + one action in one row (the long sentence is spoken anyway) */
+  :root[data-theme] .banner { flex-wrap: nowrap; padding-top: 10px; padding-bottom: 10px; }
+  :root[data-theme] .banner > span { display: none; }
+  :root[data-theme] .banner-action { margin-left: auto; flex: none; }
+}
+@media (min-width: 1100px) {
+  /* the live answer clock sits on the ladder rail at the fill end, not floating below it */
+  :root[data-theme] .screen-live > .ladder .lad-chip { top: 37px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); }
 }

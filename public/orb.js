@@ -21,8 +21,9 @@ function noise2(x, y) {
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 // palette: [deep, body, warm lobe, orchid lobe, light lobe, halo]
 const PAL = {
-  calm: ['#B86E00', '#F2A900', '#FFD45C', '#E8890C', '#FFF0B3', '#F2A900'].map(hex), // marigold: Tara's own colour
-  warn: ['#6E2304', '#B93C0A', '#E8650F', '#8A2A06', '#F08A4B', '#C2410C'].map(hex), // burnt orange: firmer
+  tara: ['#B37D00', '#F2A900', '#F2A900', '#F2A900', '#F2A900', '#F2A900'].map(hex), // marigold: Tara herself (start)
+  calm: ['#064A28', '#0B6B3A', '#0B6B3A', '#0B6B3A', '#0B6B3A', '#0B6B3A'].map(hex), // NH green: all good
+  warn: ['#8A5A00', '#D98A00', '#D98A00', '#D98A00', '#D98A00', '#D98A00'].map(hex), // amber: pay attention
   alarm: ['#FFFFFF', '#FFFFFF', '#FFE4E0', '#FFD6D1', '#FFFFFF', '#FFFFFF'].map(hex),
 };
 const STATE = {
@@ -33,11 +34,13 @@ const STATE = {
   alarm: { amp: 0.05, speed: 0.5, flow: 0.6 },
 };
 
-export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEdge = null } = {}) {
+export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEdge = null, palette = 'calm', glyph = null } = {}) {
+  // glyph: an SVG path (24-unit box) drawn in the centre, e.g. the speaker on the alarm orb
+  const glyphPath = glyph ? new Path2D(glyph.d) : null;
   const ctx = canvas.getContext('2d');
   let size = 160, dpr = 1;
   let state = 'idle', paused = false, tint = 'ok', dark = false;
-  const pal = PAL.calm.map((c) => [...c]);
+  const pal = (PAL[palette] || PAL.calm).map((c) => [...c]);
   let amp = 0.03, speed = 0.12, flow = 0.15;
   let t = 0, ph = 0, last = performance.now(), lv = 0, smooth = 0, env = 0.5, envKick = 0, swell = 0;
   let rings = [], lastRing = 0, prevEnv = 0, catchA = 0, raf = 0;
@@ -63,7 +66,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     env = Math.min(1, 0.5 + 0.35 * Math.sin(t * TAU * 3.2) * (0.6 + 0.4 * (noise2(t * 1.7, 3.1) + 0.5)) + envKick);
     envKick *= 0.9;
     const k = Math.min(1, dt / 0.35);
-    const target = state === 'alarm' ? PAL.alarm : tint === 'warn' ? PAL.warn : PAL.calm;
+    const target = state === 'alarm' ? PAL.alarm : tint === 'warn' ? PAL.warn : (PAL[palette] || PAL.calm);
     for (let i = 0; i < pal.length; i++) for (let j = 0; j < 3; j++) pal[i][j] += (target[i][j] - pal[i][j]) * k;
     const s = STATE[state] || STATE.idle;
     let a = s.amp, sp = s.speed;
@@ -91,9 +94,8 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     ctx.clearRect(0, 0, S, S);
     let R = 0.28 * S;
     if (reducedMotion) {
-      const g = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
-      g.addColorStop(0, rgba(pal[0], 1)); g.addColorStop(1, rgba(pal[1], 1));
-      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+      ctx.fillStyle = rgba(pal[1], 1); ctx.beginPath(); ctx.arc(cx, cy, R, 0, TAU); ctx.fill();
+      if (glyphPath) drawGlyph(cx, cy, R);
       ctx.strokeStyle = rgba(pal[5], state === 'listening' ? 0.6 : 0.25); ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, TAU); ctx.stroke();
       return;
@@ -103,7 +105,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     R *= 1 + breath + swell + pulse + 0.04 * catchA;
 
     // halo: soft aura behind the body
-    const haloA = (dark ? 0.45 : 0.28) * (state === 'idle' ? 0.75 + 0.25 * Math.sin(t * TAU / 5) : 1);
+    const haloA = (dark ? 0.14 : 0.2) * (state === 'idle' ? 0.75 + 0.25 * Math.sin(t * TAU / 5) : 1);
     const halo = ctx.createRadialGradient(cx, cy, R * 0.5, cx, cy, Math.min(R * 1.7, S / 2));
     halo.addColorStop(0, rgba(pal[5], haloA)); halo.addColorStop(0.55, rgba(pal[5], haloA * 0.3)); halo.addColorStop(1, rgba(pal[5], 0));
     ctx.fillStyle = halo; ctx.fillRect(0, 0, S, S);
@@ -111,7 +113,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     // ripples
     for (const r of rings) {
       const p = (now - r.b) / r.dur, e = 1 - Math.pow(1 - p, 3);
-      ctx.strokeStyle = rgba(pal[state === 'alarm' ? 1 : 1], (dark || state === 'alarm' ? 0.55 : 0.4) * (1 - p));
+      ctx.strokeStyle = rgba(pal[1], (state === 'alarm' ? 0.55 : dark ? 0.3 : 0.4) * (1 - p));
       ctx.lineWidth = 2 * r.w * (1 - p) + 0.5;
       ctx.beginPath(); ctx.arc(cx, cy, R * (1.04 + 0.6 * e), 0, TAU); ctx.stroke();
     }
@@ -119,7 +121,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     // body outline: smooth noise, stays convex
     ctx.save();
     ctx.beginPath();
-    const A = Math.min(0.11, amp);
+    const A = Math.min(0.05, amp); // nearly round: a calm state icon that still moves with his voice
     for (let i = 0; i <= 120; i++) {
       const th = (i / 120) * TAU;
       const n = 0.7 * noise2(Math.cos(th) * 0.9 + 10, Math.sin(th) * 0.9 + t * speed) + 0.3 * noise2(Math.cos(th) * 1.9 + 30, Math.sin(th) * 1.9 + t * speed * 1.4);
@@ -129,32 +131,16 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     }
     ctx.closePath();
     ctx.clip();
-    // base: deep indigo -> violet, rotating slowly
-    const ang = ph * 0.35;
-    const base = ctx.createLinearGradient(cx + R * Math.cos(ang), cy + R * Math.sin(ang), cx - R * Math.cos(ang), cy - R * Math.sin(ang));
-    base.addColorStop(0, rgba(pal[0], 1)); base.addColorStop(1, rgba(pal[1], 1));
-    ctx.fillStyle = base; ctx.fillRect(cx - R * 1.3, cy - R * 1.3, R * 2.6, R * 2.6);
-    // colour lobes flowing inside
-    const lobes = [
-      [pal[2], 0.55, 1.0, 0.0, 0.95], // warm amber
-      [pal[3], 0.6, -0.8, 2.1, 0.85], // orchid
-      [pal[4], 0.5, 0.6, 4.2, 0.8], // light
-    ];
-    for (const [c, rad, dir, off, a] of lobes) {
-      const q = ph * dir + off;
-      const lx = cx + R * 0.48 * Math.cos(q) + R * 0.12 * noise2(q, 1.3);
-      const ly = cy + R * 0.48 * Math.sin(q * 0.9);
-      const g = ctx.createRadialGradient(lx, ly, 0, lx, ly, R * rad * 1.4);
-      g.addColorStop(0, rgba(c, a)); g.addColorStop(1, rgba(c, 0));
-      ctx.fillStyle = g; ctx.fillRect(cx - R * 1.3, cy - R * 1.3, R * 2.6, R * 2.6);
-    }
-    // glass highlight + inner rim shade
-    const hl = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.38, 0, cx - R * 0.3, cy - R * 0.38, R * 0.75);
-    hl.addColorStop(0, 'rgba(255,255,255,0.22)'); hl.addColorStop(1, 'rgba(255,255,255,0)');
-    ctx.fillStyle = hl; ctx.fillRect(cx - R * 1.3, cy - R * 1.3, R * 2.6, R * 2.6);
-    const rim = ctx.createRadialGradient(cx, cy, R * 0.7, cx, cy, R * 1.12);
-    rim.addColorStop(0, 'rgba(90,45,0,0)'); rim.addColorStop(1, state === 'alarm' ? 'rgba(120,0,20,0.04)' : 'rgba(90,45,0,0.16)');
-    ctx.fillStyle = rim; ctx.fillRect(cx - R * 1.3, cy - R * 1.3, R * 2.6, R * 2.6);
+    // one solid state colour (no gradient, no highlight): the shape and ripples carry the motion
+    ctx.fillStyle = rgba(pal[1], 1); ctx.fillRect(cx - R * 1.3, cy - R * 1.3, R * 2.6, R * 2.6);
+    ctx.restore();
+    if (glyphPath) drawGlyph(cx, cy, R);
+  }
+  function drawGlyph(cx, cy, R) {
+    const k = (R * 0.95) / 24; // ~48% of the body
+    ctx.save(); ctx.translate(cx - 12 * k, cy - 12 * k); ctx.scale(k, k);
+    ctx.fillStyle = glyph.color; ctx.strokeStyle = glyph.color; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+    ctx.fill(glyphPath); if (glyph.stroke) ctx.stroke(new Path2D(glyph.stroke));
     ctx.restore();
   }
 
