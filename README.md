@@ -45,14 +45,23 @@ Examples in English, with the Hindi in brackets.
 |---|---|---|
 | Consent | "yes" ("हाँ") | Says and shows: *voice timing and loudness are measured on this device; your audio goes to the browser's speech service (Google, in Chrome) to be transcribed; if you don't answer an alarm, or you ask for help, an SMS with your name, route and approximate place on the route (estimated from time, not GPS) goes to your contact.* Only an explicit yes counts |
 | Name, contact, route | "I am Raju", "nine eight seven…", "Nagpur to Hyderabad" | Each answer is shown large and read back with "Is that right?" ("सही है?"). "No" repeats that step |
-| Start | "start" / "let's go" ("चलो", "शुरू करो") | "Let's go, Raju bhai, I'm with you." |
-| Calibration | answers 2 casual questions | Sets **his own** baseline (latency, words/sec, pauses, loudness) |
-| Check-ins | answers open questions ("Where did you eat tonight?") | Scores each reply against his baseline and shows the reason and breakdown |
-| Amber | answers slowly | Asks sooner. The question names the next stop: "Apna Dhaba is 9 kilometres ahead. What will you have there with your chai?" |
+| Start | "start" / "let's go" ("चलो", "शुरू करो") | Tara introduces herself once ("I'm Tara. I'll ride along the whole way. Say 'chai break' to stop, 'help' for help."), then "Let's go, Raju bhai." |
+| Calibration | answers 2 short questions ("Which town comes up next?", "Chai or coffee tonight?") | Sets **his own** baseline (latency, words/sec, pauses, loudness) |
+| Check-ins | 1–3 words on a new topic each time: the route, the next chai, home, the load, music, the road, or saying the next dhaba's name back | Scores each reply against his baseline and shows the reason and breakdown. Never the same topic twice in a row; no sleep questions while he is steady. Tara remembers a few likes (home town, chai, dhaba, music) on this phone only and brings them up later |
+| Amber | answers slowly | Asks sooner, and only now asks how he feels ("Feeling sleepy? Just say it."), taking turns with the next stop: "Apna Dhaba is 9 kilometres ahead. What will you have there with your chai?" |
 | Red / no answer | silence | 8 s: repeats louder in simpler words. 16 s: a rising alarm and "Stop at the next dhaba or petrol pump and sleep for twenty minutes" ("अगले ढाबे या पेट्रोल पंप पे गाड़ी लगाओ, बीस मिनट सो लो"). Never the road shoulder. 46 s: SMS to his contact |
-| Any time | "take a break" / "I need rest" ("चाय ब्रेक", "आराम करना है"; confirmed by voice) · "I'm fine" / "I'm awake" ("मैं ठीक हूँ"; during the alarm "okay" / "ठीक है" also works) · "help" / "emergency" ("मदद") | Pauses 20 min · cancels the alarm (whole reply only) and asks a fresh question · asks "message your contact?" then alerts them |
+| Any time | "take a break" / "I need rest" ("चाय ब्रेक", "आराम करना है"; confirmed by voice) · "I'm fine" / "I'm awake" ("मैं ठीक हूँ"; during the alarm "okay" / "ठीक है" also works) · "help" / "emergency" ("मदद") · "end the trip" ("सफ़र खत्म"; between check-ins, confirmed by voice) | Pauses 20 min · cancels the alarm (whole reply only) and asks a fresh question · asks "message your contact?" then alerts them · ends the trip |
 
 There is also a break reminder every 2 hours, whatever the score.
+
+### 2-minute demo script (`?demo=1`, tap **2-minute demo**)
+
+1. **0:00** Tara introduces herself. Check-in 1 is about the **route** ("Which town comes up next?"). Say a town.
+2. **0:15** Check-in 2 is about **chai** ("Chai or coffee tonight?"). Say "chai". The baseline is set.
+3. **0:30** Check-in 3 is an **attention task** from the route data ("Next dhaba is Apna Dhaba… Say the name to confirm"). Say the name; the log shows "named the stop". That is three different topics, and no sleep words yet.
+4. **0:45** Tap **Try it → Slow reply** and answer. The level goes **amber**: "Your answers are coming a little slow tonight", then the dhaba nudge. This is the first time sleep is mentioned.
+5. **1:05** Tap **Silence** and say nothing: the louder re-ask at 8 s, the alarm at 16 s, and the SMS preview at 30 s (demo timing).
+6. **1:40** Say "band karo" or "I'm awake" to stop the alarm. Then say "end the trip" and "yes" to end the trip by voice.
 
 ## How the score works
 
