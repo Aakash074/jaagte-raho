@@ -14,3 +14,10 @@ test('one button system: ghost buttons have no underline, secondary uses --r-sm 
   assert.doesNotMatch(html, />Export JSON</); // no developer text on the driver surface
   assert.match(html, /id="exportBtn" class="link-btn"[^>]*>Download trip data</);
 });
+
+test('banner component: tinted, ruled, one at a time', () => {
+  const b = after('banner component (design spec');
+  assert.match(b, /\.banners \.banner:not\(:last-child\) \{ display: none; \}/);
+  for (const tone of ['warn', 'bad']) assert.match(b, new RegExp(`\\.banner\\.${tone} \\{ background: var\\(--tint-`));
+  assert.match(b, /width: 3px; background: var\(--rule\)/);
+});

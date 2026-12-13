@@ -990,3 +990,19 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .primary[disabled], .secondary[disabled], .link-btn[disabled] { opacity: .5; }
 .lang-pick button { min-height: 56px; border-radius: var(--r-sm); border-color: var(--hairline-strong); }
 .lang-pick button[aria-checked="true"] { background: var(--tint-warn); color: var(--text-1); border: 2px solid var(--lvl-warn); }
+
+/* ---------- banner component (design spec §2, fix 9) ----------
+   tinted surface + 3 px rule in the level colour, a 20 px icon, title 15/600, body 14 text-2.
+   At most one at a time: the newest replaces the older ones. */
+.banners { gap: 0; }
+.banners .banner:not(:last-child) { display: none; }
+.banner { position: relative; align-items: flex-start; gap: var(--s3); padding: var(--s3) var(--s4) var(--s3) calc(var(--s4) + 3px); border-bottom: 1px solid var(--hairline); background: var(--tint-ok); --rule: var(--lvl-ok); }
+.banner::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--rule); }
+.banner.warn { background: var(--tint-warn); --rule: var(--lvl-warn); }
+.banner.bad { background: var(--tint-alarm); --rule: var(--lvl-alarm); }
+.banner::before { content: ""; flex: none; width: 20px; height: 20px; margin-top: 1px; background: var(--rule);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.75' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7.5v5.5M12 16.5v.01'/%3E%3C/svg%3E") center / contain no-repeat; }
+.banner b { font-family: var(--font-ui); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-1) !important; }
+.banner span { font-size: 14px; color: var(--text-2); }
+@media (max-width: 420px) { .banner { flex-wrap: wrap; row-gap: 2px; } .banner span { flex-basis: calc(100% - 32px); margin-left: 32px; } }
