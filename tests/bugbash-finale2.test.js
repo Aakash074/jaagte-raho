@@ -19,3 +19,8 @@ test('P1-4: Back mid-trip is held with an "End trip first" toast; closing a runn
   const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
   for (const l of ['en', 'hi', 'pa', 'ta']) assert.ok(D.ui[l].endTripFirst, l);
 });
+
+test('P2: the louder re-ask is re-captioned in the new language after a switch', () => {
+  assert.match(app, /await say\(simple\(\), \{ loud: true, re: simple \}\);/);
+  assert.doesNotMatch(app, /await say\(simple, \{ loud: true \}\);/);
+});

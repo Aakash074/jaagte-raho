@@ -795,9 +795,11 @@ async function runCheckinInner() {
     const n1 = V.meterRunning() ? assessReply(V.framesBetween(t0 - 8000, performance.now()), { questionEnd: t0, start: t0, end: performance.now() }) : null;
     const yesNo = noisePolicy({ snrDb: n1 && (n1.onset != null || r1.status === 'speech') ? n1.snrDb : null, noisyStreak: tr.noisyStreak || 0 }).reask === 'loud-yesno'
       || (n1?.onset != null && !wordCount(r1.transcript));
-    const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + (yesNo ? L().reaskYesNo : pick(L().reask));
+    // built from the current language each time, so a language switch mid re-ask re-captions it (same line index)
+    const ri = Math.floor(Math.random() * L().reask.length);
+    const simple = () => (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + (yesNo ? L().reaskYesNo : L().reask[ri] ?? L().reask[0]);
     if (S.ladderQ) S.ladderQ.reaskAt = Date.now();
-    await say(simple, { loud: true });
+    await say(simple(), { loud: true, re: simple });
     r2 = await hearAnswer(Math.max(t0 + t.alarmAt, performance.now() + 2500));
     if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
     else if (r2.offline && countsAsAnswer(r2)) reply = r2; // dead zone
