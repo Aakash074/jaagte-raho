@@ -775,3 +775,19 @@
 :root[data-theme]:lang(kn) .how-it-works > summary > span:lang(kn) { display: inline; }
 :root[data-theme] .how-it-works .hiw-body { margin-top: 8px; padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); text-align: left; }
 :root[data-theme] .how-it-works .hiw-body > * { display: block !important; margin: 0 0 8px; font-size: 15px !important; color: var(--ink-2); max-width: none; }
+
+/* ---------------------------------------------------------------- cold landing (ui/landing.js) */
+/* light, no shadows; the routes canvas shows through; the app chrome stays out until a session */
+body.has-landing > .bar, body.has-landing > main, body.has-landing > .skip, body.has-landing > #banners { display: none !important; }
+:root[data-theme] .landing { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; box-sizing: border-box; width: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 16px 28px; text-align: center; color: var(--ink); }
+:root[data-theme] .landing[hidden] { display: none; }
+:root[data-theme] .landing * { box-shadow: none !important; }
+:root[data-theme] .landing-brand { margin: 0; font-family: var(--font-display, inherit); font-weight: 700; letter-spacing: .14em; font-size: 14px; color: var(--ink-2); }
+:root[data-theme] .landing-orb { width: min(52vw, 30vh, 240px); display: grid; place-items: center; }
+:root[data-theme] .landing-title { margin: 4px 0 0; font-family: var(--font-display, inherit); font-weight: 700; line-height: 1.1; color: var(--ink); max-width: 18ch; }
+:root[data-theme] .landing-hi { margin: 0; font-family: 'Noto Sans Devanagari', var(--font-body, sans-serif); color: var(--ink-2); }
+:root[data-theme] .landing-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 360px; margin-top: 10px; }
+:root[data-theme] .landing-actions button { width: 100%; min-height: 56px; }
+:root[data-theme] .landing-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; margin: 6px 0 0; }
+:root[data-theme] .landing-links .link-btn { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-2); text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 0 4px; cursor: pointer; }

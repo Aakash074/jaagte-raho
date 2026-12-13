@@ -51,7 +51,12 @@ try {
   await send('Network.setBypassServiceWorker', { bypass: true }); // the swap below must not be served from the sw cache
   await send('Fetch.enable', { patterns: [{ urlPattern: '*firebase-otp.js*' }, { urlPattern: '*/api/firebase-config*' }, { urlPattern: '*gstatic.com/firebasejs*' }] });
   await send('Page.navigate', { url: BASE + '/' });
-  await waitFor(`${sheetOpen} && !!document.getElementById('authNumber')`, 'sign-in landing on a cold visit');
+  const landingOpen = `(() => { const l = document.getElementById('landing'); return l && !l.hidden; })()`;
+  await waitFor(landingOpen, 'landing on a cold visit');
+  assert.ok(!(await ev(sheetOpen)), 'no sheet on a cold visit');
+  assert.equal(await ev(`document.getElementById('landingTitle').textContent`), 'Tara keeps him talking.');
+  await tap('#landingSignIn');
+  await waitFor(`${sheetOpen} && !!document.getElementById('authNumber') && !${landingOpen}`, 'Sign in opens the sheet');
 
   const num = '#authNumber';
   assert.equal(await ev(`(() => { const i = document.getElementById('authNumber'); return [i.type, i.inputMode, i.autocomplete].join(); })()`), 'tel,numeric,tel-national');
@@ -114,7 +119,9 @@ try {
   // no anonymous path: cold -> login (Escape does not close it, no Skip) -> demo tap -> the demo runs
   await ev(`localStorage.clear()`);
   await send('Page.navigate', { url: BASE + '/' });
-  await waitFor(`${sheetOpen} && !!document.getElementById('authDemoDriver')`, 'cold visit lands on login');
+  await waitFor(landingOpen, 'cold visit lands on the landing');
+  await tap('#landingSignIn');
+  await waitFor(`${sheetOpen} && !!document.getElementById('authDemoDriver')`, 'Sign in opens login');
   assert.equal(await ev(`!!document.getElementById('authSkip')`), false, 'no Skip');
   await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
@@ -130,7 +137,16 @@ try {
   // cold -> demo login -> straight into the demo, no extra tap
   await ev(`localStorage.clear()`);
   await send('Page.navigate', { url: BASE + '/' });
-  await waitFor(`${sheetOpen} && !!document.getElementById('authDemoDriver')`, 'cold visit lands on login (2)');
+  await waitFor(landingOpen, 'cold visit lands on the landing (2)');
+  await tap('#landingTry');
+  await waitFor(`!${sheetOpen} && !${landingOpen} && JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true`, 'Try Tara now signs in');
+  await waitFor(`!document.getElementById('screenLive').hidden`, 'demo runs straight after Try Tara now', 30000);
+  // cold -> Sign in -> sheet's demo button -> the demo
+  await ev(`localStorage.clear()`);
+  await send('Page.navigate', { url: BASE + '/' });
+  await waitFor(landingOpen, 'cold visit lands on the landing (3)');
+  await tap('#landingSignIn');
+  await waitFor(sheetOpen, 'sheet (3)');
   await tap('#authDemoDriver');
   await waitFor(`!${sheetOpen} && JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true`, 'demo tap signs in');
   await waitFor(`!document.getElementById('screenLive').hidden`, 'demo runs straight after the demo login', 30000);
@@ -138,6 +154,7 @@ try {
   await ev(`localStorage.clear()`);
   await send('Page.navigate', { url: BASE + '/?demo=1' });
   await waitFor(`JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true && !${sheetOpen}`, '?demo=1 cold: demo session');
+  assert.ok(!(await ev(landingOpen)), '?demo=1: no landing');
   await waitFor(`!document.getElementById('screenLive').hidden`, '?demo=1 demo runs with no tap', 30000);
   assert.equal(await ev(`localStorage.getItem('jr.authSkip')`), null, 'old Skip flag cleared');
   assert.deepEqual(firebaseHits, [], 'no request to Firebase');
