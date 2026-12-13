@@ -1,0 +1,16 @@
+// Finale design spec: display-only checks for the component system.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const after = (marker) => css.slice(css.indexOf(marker));
+
+test('one button system: ghost buttons have no underline, secondary uses --r-sm and the strong hairline', () => {
+  const b = after('one button and radius system');
+  assert.match(b, /\.secondary \{ min-height: 48px;[^}]*border-radius: var\(--r-sm\); border: 1px solid var\(--hairline-strong\)/);
+  assert.match(b, /\.link-btn, \.demo-link \{[^}]*text-decoration: none;/);
+  assert.doesNotMatch(html, />Export JSON</); // no developer text on the driver surface
+  assert.match(html, /id="exportBtn" class="link-btn"[^>]*>Download trip data</);
+});

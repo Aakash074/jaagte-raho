@@ -109,6 +109,10 @@ button, a, select { font: inherit; color: inherit; }
 .trip-clock .d { min-width: 0.66em; text-align: center; padding: 0 2px; background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 3px; line-height: 1.2; }
 .trip-clock .sep { color: var(--text-3); }
 .badge { font-family: var(--font-display); font-weight: 700; font-size: var(--t-label); letter-spacing: 0.12em; padding: 2px var(--s2); border: 1px solid var(--lvl-warn); color: var(--lvl-warn); border-radius: 4px; }
+.voice-path { font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.04em; color: var(--text-3); padding: 2px var(--s2); border: 1px solid var(--hairline); border-radius: var(--r-pill); white-space: nowrap; }
+.voice-path[data-path="cloud"] { color: var(--text-2); }
+.voice-path::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--text-3); }
+.voice-path[data-path="cloud"]::before { background: var(--lvl-ok); }
 .bar-actions { display: flex; gap: var(--s2); align-items: center; }
 .ctl {
   height: 48px; min-width: 48px; border-radius: var(--r-pill); border: 1px solid var(--hairline); background: var(--surface-1); color: var(--text-2);
@@ -828,3 +832,161 @@ body:not(.in-trip) #langSelect { display: none; } /* the start screen has its ow
   .ladder-alarm { max-width: 760px; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .lad-fill, .lad-cur { transition: none; } }
+
+/* ---------- tap / type fallback (no speech recognition, no mic, mic denied, speech service failing) ----------
+   Answer chips per the finale design spec: 2-column grid on phone, one row on desktop, --r-sm, 56 px, 18 px. */
+:root { --hairline-strong: #3A4757; --tint-warn: #2A2113; --tint-alarm: #2A1412; --tint-ok: #16222D; --r-xs: 4px; --touch-cab: 76px; }
+.typed-slot { width: 100%; display: flex; justify-content: center; }
+.typed-slot:empty { display: none; }
+.typed-box { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: var(--s2); }
+.typed-chips { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s2); }
+.typed-chip { min-height: 56px; padding: var(--s2) var(--s3); border-radius: var(--r-sm); border: 1px solid var(--hairline-strong); background: var(--surface-2); color: var(--text-1);
+  font-size: 18px; font-weight: 500; line-height: 1.25; text-align: left; cursor: pointer; transition: transform var(--d-micro) var(--ease-out), border-color var(--d-fast); }
+.typed-chip:hover { border-color: var(--text-3); }
+.typed-chip:active { transform: scale(.97); border: 2px solid var(--lvl-warn); background: var(--tint-warn); }
+.typed-chip.not-ok { color: var(--lvl-alarm-text); }
+.typed-form { display: flex; gap: var(--s2); }
+.typed-input { flex: 1; min-width: 0; min-height: 56px; padding: 0 var(--s3); border-radius: var(--r-sm); border: 1px solid var(--hairline-strong); background: var(--surface-1); color: var(--text-1); font: inherit; font-size: 18px; }
+.typed-input::placeholder { color: var(--text-3); }
+.typed-input:focus-visible { outline: 2px solid var(--lvl-warn); outline-offset: 1px; }
+.typed-send { min-height: 56px; padding: 0 var(--s4); border-radius: var(--r-sm); border: 1px solid var(--hairline-strong); background: var(--surface-1); color: var(--text-1); font-size: 16px; font-weight: 600; cursor: pointer; }
+.typed-send:active { transform: scale(.97); }
+.alarm-typed { max-width: 480px; width: 100%; }
+.alarm-typed .typed-chip.ok { display: none; } /* the big "I'm awake" button already does this */
+.alarm-typed .typed-chips { grid-template-columns: 1fr; }
+.alarm-typed .typed-chip, .alarm-typed .typed-input, .alarm-typed .typed-send { background: rgba(0,0,0,.45); text-align: center; }
+body.typed-mode .alarm-mic { display: none; }
+body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to: the chips take the orb's place */
+.banner.warn { background: var(--tint-warn); }
+@media (min-width: 1100px) { .typed-chips { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } }
+
+/* ---------- heard chip: what it heard and what that did (8 s; replaces the grey quoted line) ---------- */
+.heard-chip { width: 100%; max-width: 480px; display: flex; gap: var(--s3); align-items: center; padding: var(--s3) var(--s4); border-radius: var(--r-md);
+  background: var(--tint-warn); border: 1.5px solid var(--lvl-warn); text-align: left; }
+.heard-chip.enter { animation: hc-in var(--d-fast) var(--ease-out); }
+@keyframes hc-in { from { opacity: 0; transform: translateY(8px); } }
+.hc-disc { flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--lvl-warn); color: var(--on-amber); display: grid; place-items: center; }
+.hc-disc svg { width: 18px; height: 18px; }
+.hc-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hc-line1 { font-size: 18px; color: var(--text-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hc-line2 { font-size: 14px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.hc-line2:empty { display: none; }
+@media (prefers-reduced-motion: reduce) { .heard-chip.enter { animation: none; } }
+
+/* ---------- "Why": the decision trace (native details; open in the desktop column, a toggle on the phone) ---------- */
+.why-slot { width: 100%; max-width: 480px; }
+.why-slot:empty { display: none; }
+.why { padding: 0; text-align: left; margin-bottom: var(--s3); background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: inset 0 1px 0 var(--hairline-hi); }
+.why > summary { list-style: none; min-height: 48px; display: flex; align-items: center; gap: var(--s3); padding: 0 var(--s4); cursor: pointer; }
+.why > summary::-webkit-details-marker { display: none; }
+.why-eyebrow { font-family: var(--font-display); font-size: 13px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-2); flex: none; }
+.why-verdict { flex: 1; min-width: 0; font-size: 15px; color: var(--text-1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.why-chev { width: 16px; height: 16px; flex: none; color: var(--text-2); transition: transform var(--d-fast) var(--ease-out); }
+.why[open] .why-chev { transform: rotate(90deg); }
+.why-note { margin: 0; padding: 0 var(--s4) var(--s2); font-size: 13px; color: var(--text-2); }
+.why-rows { list-style: none; margin: 0; padding: 0; }
+.why-row { padding: var(--s3) var(--s4); border-top: 1px solid var(--hairline); }
+.why-row time { display: block; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; margin-bottom: var(--s1); }
+.why-row dl { margin: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 2px var(--s3); }
+.why-row dt { font-size: 13px; color: var(--text-2); padding-top: 1px; }
+.why-row dd { margin: 0; font-size: 15px; color: var(--text-1); overflow-wrap: anywhere; }
+.why-row dd.rule { font-variant-numeric: tabular-nums; border-left: 2px solid var(--lvl-ok); padding-left: var(--s2); }
+.why-row[data-level="amber"] dd.rule { border-left-color: var(--lvl-warn); }
+.why-row[data-level="red"] dd.rule { border-left-color: var(--lvl-alarm); }
+.why-tag { display: inline-block; font-family: var(--font-display); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; padding: 0 6px; border: 1px solid var(--hairline-strong); border-radius: var(--r-xs); color: var(--text-2); }
+
+/* ---------- start: the demo is the primary door (finale spec fix 1) ---------- */
+.demo-cta.primary { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--s2) var(--s6); width: min(100%, 360px); font-size: 24px; line-height: 1.15; }
+.demo-cta.primary small { font-family: var(--font-ui); font-size: 14px; font-weight: 500; color: var(--on-amber); opacity: .82; }
+.demo-cta.secondary small { display: none; }
+.screen-start .secondary.start-own, .screen-start .secondary.demo-cta { min-height: 48px; padding: 0 var(--s5); border: 1px solid var(--hairline-strong); border-radius: var(--r-sm); font-size: 16px; font-weight: 600; }
+
+/* ---------- phone header on one line (finale spec fix 2, mobile audit P2) ----------
+   48 px round controls, 8 px gaps, the mark instead of the wordmark below 400 px, DEMO badge kept,
+   and during a trip the bar holds brand · clock · DEMO · language · menu (scenery and theme wait for the stop). */
+@media (max-width: 420px) {
+  .bar { gap: var(--s2); padding-inline: max(var(--s3), env(safe-area-inset-left)) max(var(--s3), env(safe-area-inset-right)); }
+  .bar .ctl { height: 48px; min-width: 48px; }
+  .bar .icon-btn { width: 48px; }
+  .bar-actions { gap: var(--s2); }
+  .bar-meta { gap: var(--s2); }
+  .badge { display: inline-block; font-size: 13px; letter-spacing: 0.06em; padding: 1px 6px; }
+  .brand-name { white-space: nowrap; }
+  body.in-trip .bar #sceneryBtn, body.in-trip .bar #themeBtn { display: none; }
+}
+@media (max-width: 399px) {
+  .bar .brand, body.in-trip .bar .brand { display: flex; }
+  .bar .brand-name { display: none; }
+  .bar .brand-mark, body.in-trip .bar .brand-mark { display: block; width: 24px; height: 24px; }
+}
+/* the Why toggle and the answer chips never widen the page */
+.why-slot, .why, .typed-slot, .typed-box, .heard-chip { min-width: 0; max-width: min(480px, 100%); }
+.screen-live .col-main > * { max-width: 100%; }
+.why { width: 100%; overflow: hidden; }
+.why > summary { min-width: 0; }
+.why-verdict { white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+
+/* ---------- alarm at 360×740 (mobile audit P1): it scrolls instead of squashing ---------- */
+.alarm { overflow-y: auto; justify-content: safe center; padding-top: max(var(--s4), env(safe-area-inset-top)); padding-bottom: max(var(--s4), env(safe-area-inset-bottom)); }
+.alarm > * { flex-shrink: 0; }
+.alarm-mic { aspect-ratio: 1; }
+@media (max-height: 760px) { .alarm { justify-content: flex-start; } }
+
+/* ---------- the spoken question is the hero type (finale spec fix 3) ----------
+   24 px on the phone (Tamil 22), 30 px at desktop; long lines still step down instead of being cut. */
+.screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 24px; line-height: 1.4; }
+.screen-live .caption:lang(ta):not(.long):not(.xlong):not(.ready-cue), :lang(ta) .screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 22px; }
+@media (min-width: 1100px) {
+  .screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 30px; max-width: 30ch; }
+  .screen-live .caption:lang(ta):not(.long):not(.xlong):not(.ready-cue), :lang(ta) .screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 27px; }
+  .screen-live .caption.long { font-size: 24px; }
+}
+@media (max-height: 640px) { .screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 20px; } }
+
+/* ---------- ladder per the finale spec: solid amber into the re-ask, red into the alarm; 32 px nodes on the phone ---------- */
+.lad-fill { background: linear-gradient(90deg, var(--lvl-warn) 0 var(--p2, 53%), var(--lvl-alarm) var(--p2, 53%) 100%); }
+.lad-track, .lad-fill { height: 2px; margin-top: -1px; }
+@media (max-width: 1199px) {
+  .lad-rail { height: 36px; }
+  .lad-ring { width: 32px; height: 32px; margin-left: -16px; margin-top: 2px; }
+  .lad-ring svg { width: 18px; height: 18px; }
+  .ladder { padding-inline: 18px; }
+}
+.lad-ring svg path, .lad-ring svg rect { stroke-width: 1.75; }
+.lad-node[data-state="current"] .lad-ring { box-shadow: inset 0 0 0 2px var(--ring, var(--lvl-ok)); }
+.lad-node[data-key="ask"] { --ring: var(--lvl-ok); }
+.why-row dd.reply { font-variant-numeric: tabular-nums; color: var(--text-1); font-weight: 600; }
+
+/* voice-path badge on a narrow phone: just the dot (the full label is in its title) */
+@media (max-width: 420px) {
+  .voice-path { font-size: 0; padding: 4px; letter-spacing: 0; }
+  .voice-path::before { margin-right: 0; }
+}
+
+/* ---------- "What your contact receives" preview card ---------- */
+.contact-card { padding: var(--s4); text-align: left; margin-bottom: var(--s3); background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: inset 0 1px 0 var(--hairline-hi); width: 100%; max-width: min(480px, 100%); min-width: 0; }
+.cc-head { margin: 0 0 var(--s3); display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.cc-title { font-family: var(--font-display); font-size: 13px; font-weight: 500; color: var(--text-2); }
+.cc-title:lang(en) { text-transform: uppercase; letter-spacing: 0.12em; }
+.cc-tag { font-family: var(--font-display); font-size: 13px; padding: 0 6px; border: 1px solid var(--lvl-warn); border-radius: var(--r-xs); color: var(--lvl-warn); }
+.cc-tag:lang(en) { text-transform: uppercase; letter-spacing: 0.06em; }
+.cc-sms { margin: 0; padding: var(--s3); background: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--r-sm) var(--r-sm) var(--r-sm) var(--r-xs); font-size: 15px; color: var(--text-1); overflow-wrap: anywhere; }
+.cc-step { margin: var(--s3) 0 0; display: flex; gap: var(--s2); align-items: flex-start; font-size: 14px; color: var(--text-2); }
+.cc-step svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--text-2); }
+.cc-note { margin: var(--s1) 0 0; font-size: 14px; color: var(--text-2); }
+.typed-box:not(.waiting) .typed-chip, .typed-box:not(.waiting) .typed-send { opacity: .5; cursor: default; }
+
+/* ---------- one button and radius system (finale spec §2, fix 8) ----------
+   primary = amber pill (one per screen); secondary = surface + strong hairline, --r-sm; ghost (.link-btn) = no
+   border, no underline; danger = red outline, End trip only. Pills only for primary, alarm buttons and round icon controls. */
+.primary { min-height: 56px; font-size: 22px; border-radius: var(--r-pill); box-shadow: 0 8px 24px -10px rgba(var(--glow-sodium), .45); }
+@media (min-width: 1100px) { .primary { min-height: 52px; } }
+.secondary { min-height: 48px; padding: 0 var(--s4); border-radius: var(--r-sm); border: 1px solid var(--hairline-strong); background: var(--surface-1); color: var(--text-1); font-size: 16px; font-weight: 600; transition: transform var(--d-micro) var(--ease-out), background-color var(--d-fast); }
+.secondary:hover { background: var(--surface-2); }
+.secondary.danger { background: transparent; border-color: var(--lvl-alarm); color: var(--lvl-alarm-text); }
+.link-btn, .demo-link { min-height: 44px; padding: 0 var(--s3); border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-2); text-decoration: none; font-size: 16px; font-weight: 500; }
+.link-btn:hover { background: var(--surface-2); color: var(--text-1); }
+.primary:active, .secondary:active, .link-btn:active { transform: scale(.97); transition-duration: var(--d-micro); }
+.primary[disabled], .secondary[disabled], .link-btn[disabled] { opacity: .5; }
+.lang-pick button { min-height: 56px; border-radius: var(--r-sm); border-color: var(--hairline-strong); }
+.lang-pick button[aria-checked="true"] { background: var(--tint-warn); color: var(--text-1); border: 2px solid var(--lvl-warn); }

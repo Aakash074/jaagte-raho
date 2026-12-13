@@ -98,10 +98,11 @@ export function isUnclear(reply) {
 /** m: { latencyMs, words, wps, peaksPerSec, pauseRatio, longestPauseMs, loudness, confidence, short, onTopic, reasked }
  *  base: baseline object, or null while calibrating */
 export function scoreReply(m, base = null) {
-  const pr = paceRatio(m, base);
+  // a typed / tapped answer counts as answered but is never timed: typing speed is not talking speed
+  const pr = m.typed ? null : paceRatio(m, base);
   const lr = loudnessRatio(m, base);
   const parts = {
-    latency: latencyPoints(m.latencyMs, base),
+    latency: m.typed ? MAX.latency : latencyPoints(m.latencyMs, base),
     pace: pacePoints(pr),
     pauses: pausePoints(m, base),
     loudness: loudnessPoints(lr),

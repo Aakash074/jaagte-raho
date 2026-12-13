@@ -1,0 +1,113 @@
+// Jaagte Raho service worker: opens the app with no signal, never serves a stale build while online.
+//
+// RELEASE: bump VERSION on every deploy that changes a file in public/ (e.g. the short git SHA
+// of the release commit, or a date stamp). Vercel runs no build step here, so this string is the
+// cache key: a new value makes browsers install the new worker, precache the new shell and drop
+// the old cache. The page then shows "New version, tap to reload" (it never reloads by itself).
+const VERSION = '2026-12-13d';
+const CACHE = `jr-${VERSION}`;
+const FONT_CACHE = 'jr-fonts-1'; // Google Fonts files are immutable; kept across releases
+
+// The app shell. tests/pwa.test.js checks every entry exists in public/.
+const SHELL = [
+  '/',
+  '/index.html',
+  '/styles.css',
+  '/app.js',
+  '/voice.js',
+  '/cloud-voice.js',
+  '/scene.js',
+  '/orb.js',
+  '/dial.js',
+  '/audio-chain.js',
+  '/noise-meter.js',
+  '/pwa.js',
+  '/typed.js',
+  '/trips.js',
+  '/trips.css',
+  '/lib/analytics.js',
+  '/lib/intent.js',
+  '/lib/ladder.js',
+  '/lib/levels.js',
+  '/lib/listen.js',
+  '/lib/plain.js',
+  '/lib/schedule.js',
+  '/lib/scoring.js',
+  '/lib/signals.js',
+  '/lib/sms.js',
+  '/lib/speech.js',
+  '/lib/trace.js',
+  '/lib/vad.js',
+  '/lib/smstext.js',
+  '/lines.json',
+  '/stops.json',
+  '/manifest.webmanifest',
+  '/icon.svg',
+  '/favicon.ico',
+  '/apple-touch-icon.png',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/icon-maskable-512.png',
+];
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap';
+const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    await c.addAll(SHELL.map((u) => new Request(u, { cache: 'reload' })));
+    // Fonts are best effort: offline the app falls back to system fonts.
+    try { const f = await caches.open(FONT_CACHE); await f.add(new Request(FONT_CSS, { mode: 'cors' })); } catch { /* no fonts offline */ }
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith('jr-') && k !== CACHE && k !== FONT_CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+// /api/* (tts, stt, alert, config, health) is network only: never read from or written to a cache.
+function isApi(url) { return url.pathname.startsWith('/api/'); }
+
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return; // POSTs (alerts) go straight to the network
+  const url = new URL(req.url);
+  if (url.origin === self.location.origin) {
+    if (isApi(url)) return; // network only
+    e.respondWith(networkFirst(req));
+    return;
+  }
+  if (FONT_HOSTS.includes(url.hostname)) e.respondWith(cacheFirst(req));
+});
+
+// Network first, cache fallback. A slow network (highway "lie-fi") falls back after 6 s if a cached copy exists.
+async function networkFirst(req) {
+  const c = await caches.open(CACHE);
+  const isNav = req.mode === 'navigate';
+  const cached = () => c.match(req, { ignoreSearch: isNav }).then((r) => r || (isNav ? c.match('/') : undefined));
+  const net = fetch(req).then((res) => {
+    if (res.ok && res.type === 'basic') c.put(isNav ? '/' : req, res.clone()).catch(() => {});
+    return res;
+  });
+  try {
+    return await Promise.race([net, new Promise((_, rej) => setTimeout(() => cached().then((r) => (r ? rej(r) : null)), 6000))]);
+  } catch (r) {
+    if (r instanceof Response) return r;
+    const hit = await cached();
+    if (hit) return hit;
+    throw r;
+  }
+}
+
+async function cacheFirst(req) {
+  const c = await caches.open(FONT_CACHE);
+  const hit = await c.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok || res.type === 'opaque') c.put(req, res.clone()).catch(() => {});
+  return res;
+}

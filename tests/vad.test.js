@@ -267,6 +267,6 @@ test('true silence still fires the ladder: re-ask 8 s, alarm 16 s, SMS 46 s', ()
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(!reply\) return onMiss\(/);
   assert.match(app, /decideReply\(\{ words: 0, voiceSeg: n2\.seg, snrDb: n2\.snrDb \}\)\.kind === 'voice-only'/);
-  assert.match(app, /const r1 = await hearUntil\(t0 \+ t\.repeatAt\);/);
+  assert.match(app, /(let|const) r1 = await hearUntil\(t0 \+ t\.repeatAt\);/);
   assert.match(app, /r2 = await hearUntil\(Math\.max\(t0 \+ t\.alarmAt, performance\.now\(\) \+ 2500\)\);/);
 });

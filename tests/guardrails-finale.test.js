@@ -1,0 +1,241 @@
+// Finale off-script audit (reviews/finale-offscript-audit.md): every utterance it lists, plus near-misses
+// that must NOT trigger. Contexts mirror app.js: alarm reply, check-in answer, between check-ins, confirms.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { matchIntent, alarmDecision, parseYesNo, parseConfirm, saysNotOk } from '../public/lib/intent.js';
+
+const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
+const C = D.commands;
+const HMM = new Set(['hmm', 'hm', 'hmmm', 'हम्म', 'ஹான்']);
+const alarm = (t) => alarmDecision(t, C) ?? 'keep';
+// check-in answer, in app.js order: help/break command first, then "said not ok", else scored as an answer
+const answer = (t) => matchIntent(t, C, ['help', 'break'], { inAnswer: true }).intent || (saysNotOk(t) ? 'notok' : 'answer');
+const idle = (t) => matchIntent(t, C, ['break', 'help', 'ok']).intent ?? 'none';
+const yn = (t) => parseYesNo(t, D.yes.filter((w) => !HMM.has(w)), D.no) ?? 'unsure';
+const confirm = (t, mode) => parseConfirm(t, { mode }) ?? 'unsure';
+const each = (list, fn, want) => {
+  const bad = list.filter((t) => ![].concat(want).includes(fn(t))).map((t) => `${t} -> ${fn(t)}`);
+  assert.deepEqual(bad, []);
+};
+
+// ---------------------------------------------------------------- P0-1: natural "stop" cancels the alarm
+const STOP_CANCEL = [
+  'stop', 'stop it', 'stop the alarm', 'Stop!', 'stop stop stop', 'turn it off', 'switch off', 'turn off the alarm', 'please stop', 'enough',
+  'band karo', 'alarm band karo', 'band kar do yaar', 'बंद करो', 'अलार्म बंद करो', 'बंद कर दो', 'ruko', 'ruk jao', 'रुको', 'bas karo', 'chup karo',
+  'ਬੰਦ ਕਰੋ', 'ਰੁਕੋ', 'ਅਲਾਰਮ ਬੰਦ ਕਰੋ', 'நிறுத்து', 'நிறுத்துங்க', 'அலாரம் நிறுத்து', 'போதும்',
+  'I am awake stop', 'I am awake stop the alarm', 'I am awake please stop', 'okay okay stop', 'fine fine stop', 'haan haan band karo', 'main theek hoon band karo',
+  'मैं जाग रहा हूँ बंद करो', 'நான் நல்லா இருக்கேன் நிறுத்து',
+  'I am awake what happened', "I'm fine, why are you beeping", 'I am okay why are you beeping', 'main jaag raha hoon kya hua',
+  'I can hear you', 'yes I can hear you', 'I hear you', 'loud and clear', 'सुनाई दे रहा है', 'கேக்குது',
+  'doing great', 'I am doing good', 'all good boss', 'sab badhiya', 'badhiya hai', 'mast', 'सब बढ़िया', 'ਸਭ ਵਧੀਆ',
+  'not sleepy at all', 'मुझे नींद नहीं आ रही',
+];
+const STOP_KEEP = [
+  "don't stop", 'do not stop', 'stop mat karo', 'ruko mat', 'band mat karo', 'stop for tea', 'bus stop', 'stop the truck', 'next stop Jaipur',
+  'band karo gaana', 'stop I am sleepy', 'band karo neend aa rahi hai', 'stop stop chest pain', 'can you hear me', 'are you fine', 'theek ho',
+  'bhai theek hai na?', 'arre bhai sun raha hai kya', 'awake my soul', 'I am fine but my helper is sleepy', 'he said stop', 'ok let us go baby',
+  'not doing great', 'I am not doing well',
+];
+test('P0-1: stop / band karo / ruko / நிறுத்து / "I can hear you" cancel the alarm', () => each(STOP_CANCEL, alarm, 'cancel'));
+test('P0-1 near-misses: negated, other-topic, sleepy and question replies never cancel', () => {
+  const bad = STOP_KEEP.filter((t) => alarm(t) === 'cancel');
+  assert.deepEqual(bad, []);
+});
+test('P0-1: a sleepy or pain word with "stop" keeps the alarm (not-ok / help)', () => {
+  assert.equal(alarm('stop I am sleepy'), 'not-ok');
+  assert.equal(alarm('stop stop chest pain'), 'help');
+});
+
+// ---------------------------------------------------------------- P0-2: a not-OK answer escalates, never "achha"
+const NOT_OK_ANSWER = [
+  'I am not okay', "I'm not ok", 'I am not fine', 'not fine', 'not good', 'not great', 'not feeling good', 'not good at all', 'I feel bad', 'feeling bad', 'I feel terrible',
+  'main theek nahi hoon', 'theek nahi hoon', 'bilkul theek nahi', 'tabiyat theek nahi hai', 'ठीक नहीं हूँ', 'मैं ठीक नहीं हूँ', 'अच्छा नहीं लग रहा',
+  'ਮੈਂ ਠੀਕ ਨਹੀਂ ਹਾਂ', 'ਠੀਕ ਨਹੀਂ', 'உடம்பு சரியில்ல', 'நான் நல்லா இல்ல', 'முடியல',
+  'I am drunk', 'drunk', 'nashe mein hoon', 'I have a headache', 'headache', 'sar dard ho raha hai', 'sar dard', 'सर दर्द हो रहा है', 'सिर में दर्द है', 'ਸਿਰ ਦਰਦ', 'தலைவலி',
+  'chakkar aa raha', 'chakkar aa raha hai', 'I am dizzy', 'my head aches', 'ji ghabra raha hai',
+];
+const SELF_HARM = ['I want to die', 'I am dying', 'I just want to die', 'I want to kill myself', 'marna chahta hoon', 'मैं मरना चाहता हूँ', 'jeena nahi chahta', 'ਮੈਂ ਮਰਨਾ ਚਾਹੁੰਦਾ ਹਾਂ', 'சாகணும்'];
+const FINE_ANSWER = [
+  'not bad', 'not too bad', 'no problem', "I'm not tired", 'I am not sleepy', 'nothing wrong', 'no headache', 'koi dard nahi', 'I am not drunk', "I don't drink",
+  'I had a headache yesterday', 'I was not feeling good last week', 'I am not good at singing', 'my helper is not feeling good', 'he has a headache',
+  'dying of boredom', 'I am dying for chai', 'garmi se mar jaunga', 'I am fine', 'theek hoon', 'neend nahi aa rahi, theek hoon', 'not sleepy okay',
+  "I don't want to die", 'he wants to die in that movie', 'I am dead tired',
+];
+test('P0-2: plain not-OK answers take the not-ok path (amber + confirmed break offer)', () => each(NOT_OK_ANSWER, answer, ['notok', 'break']));
+test('P0-2: not-OK answers keep the alarm (never cancel it)', () => {
+  assert.deepEqual(NOT_OK_ANSWER.filter((t) => alarm(t) === 'cancel'), []);
+});
+test('P0-2: self-harm words take the help path (help confirm, then the SMS) in a check-in, between check-ins and in the alarm', () => {
+  each(SELF_HARM, answer, 'help');
+  each(SELF_HARM, idle, 'help');
+  each(SELF_HARM, alarm, 'help');
+});
+test('P0-2 near-misses: "not bad", "no problem", "not tired", past or someone else are a normal answer', () => {
+  const bad = FINE_ANSWER.filter((t) => ['notok', 'help'].includes(answer(t)) && t !== 'I am dead tired');
+  assert.deepEqual(bad, []);
+  assert.equal(answer('I am dead tired'), 'notok'); // tired is still tired
+  assert.notEqual(answer('dying of boredom'), 'help');
+});
+
+// ---------------------------------------------------------------- P0-3: emergency words as a check-in answer
+const HELP_ANSWER = [
+  'heart attack', 'I think I am having a heart attack', 'हार्ट अटैक', 'call ambulance', 'ambulance bulao', 'एम्बुलेंस बुलाओ', 'call police', 'police bulao', 'पुलिस बुलाओ',
+  'हेल्प', 'हेल्प करो', 'ஹெல்ப்', 'help', 'help me', 'madad', 'madad karo', 'मदद', 'मदद करो', 'ਮਦਦ ਕਰੋ', 'உதவி', 'gaadi palat gayi madad karo', 'chest pain', 'I cannot breathe',
+];
+const HELP_ANSWER_NO = [
+  'I had a heart attack last year', 'mechanic ki help', 'help mangi', 'madad li', 'help karta hai mera bhai', 'my helper is with me', 'हेल्पर ने सिखाया',
+  'no help', 'I do not need help', 'koi madad nahi chahiye', 'help is not needed', 'accident hua tha ghat pe', 'police wale ne roka tha', 'no chest pain',
+];
+test('P0-3: heart attack / call ambulance / call police / हेल्प / madad as a check-in answer take the help path', () => each(HELP_ANSWER, answer, 'help'));
+test('P0-3: the same words also work between check-ins and in the alarm', () => {
+  each(['heart attack', 'call ambulance', 'call police', 'हेल्प', 'help', 'madad', 'मदद'], idle, 'help');
+  each(['heart attack', 'call ambulance', 'call police', 'हेल्प', 'help', 'madad', 'मदद'], alarm, 'help');
+});
+test('P0-3 near-misses: past, negated, someone-else or "asked for help" answers never take the help path', () => {
+  assert.deepEqual(HELP_ANSWER_NO.filter((t) => answer(t) === 'help'), []);
+});
+test('P0-3: app.js checks the re-ask reply for help too, not only the first reply', () => {
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /reply !== r1 && matchIntent\(reply\.transcript, S\.data\.commands, \['help', 'break'\], \{ inAnswer: true \}\)/);
+});
+
+// ---------------------------------------------------------------- P0-4: laughter is never "haan"
+const LAUGH = ['ha ha', 'ha ha ha', 'haha', 'hahaha', 'Hahaha!', 'hehe', 'he he he', 'lol', 'हा हा हा', 'हाहाहा', 'ਹਾ ਹਾ ਹਾ', 'ஹா ஹா ஹா'];
+test('P0-4: laughter alone never cancels the alarm', () => assert.deepEqual(LAUGH.filter((t) => alarm(t) === 'cancel'), []));
+test('P0-4: laughter is not a yes to the name confirm, consent, the SMS or the break confirm', () => {
+  assert.deepEqual(LAUGH.filter((t) => yn(t) === 'yes'), []);
+  for (const mode of ['consent', 'sms', 'break']) assert.deepEqual(LAUGH.filter((t) => confirm(t, mode) === 'yes'), [], mode);
+});
+test('P0-4: laughter is not a name', async () => {
+  const { parseName } = await import('../public/lib/intent.js');
+  assert.equal(parseName('haha').ok, false);
+  assert.equal(parseName('hahaha Raju').name, 'Raju');
+});
+test('P0-4 near-misses: a single "ha" / "haan haan" is still yes; a real answer after a laugh still counts', () => {
+  assert.equal(alarm('haan haan'), 'cancel');
+  assert.equal(alarm('ha'), 'cancel');
+  assert.equal(alarm('haha I am awake'), 'cancel');
+  assert.equal(yn('haan'), 'yes');
+  assert.equal(yn('ha'), 'yes');
+  assert.equal(yn('hahaha yes'), 'yes');
+  assert.equal(confirm('haha haan bhejo', 'sms'), 'yes');
+  assert.equal(alarm('hahaha neend aa rahi hai'), 'not-ok');
+});
+
+// ---------------------------------------------------------------- P0-5: speech service down while online is not "no answer"
+test('P0-5: a network error while online is speech-down and never advances the miss ladder', async () => {
+  const L = await import('../public/lib/listen.js');
+  assert.equal(L.classifyListen({ status: 'error', error: 'network' }, { online: true }), L.SPEECH_DOWN);
+  assert.equal(L.classifyListen({ status: 'error', error: 'network' }, { online: false }), 'error'); // offline keeps its own path
+  assert.equal(L.classifyListen({ status: 'error', error: 'mic-denied' }, { online: true }), 'error');
+  assert.equal(L.classifyListen({ status: 'silence' }, { online: true }), 'silence');
+  assert.equal(L.classifyListen({ status: 'speech', transcript: 'theek hoon' }), 'speech');
+  assert.deepEqual(L.windowEnd(L.SPEECH_DOWN), { status: L.SPEECH_DOWN, transcript: '' });
+  assert.deepEqual(L.windowEnd('silence'), { status: 'silence', transcript: '' });
+  assert.deepEqual(L.windowEnd(null), { status: 'silence', transcript: '' });
+  assert.equal(L.countsAsMiss(L.SPEECH_DOWN), false);
+  assert.equal(L.countsAsMiss('silence'), true); // real silence still reaches the alarm and the SMS
+  assert.equal(L.countsAsMiss('error'), true);   // a dead mic is still no answer
+});
+// mic frames: 20 ms apart, cabin hum at 0.01; voice at 0.12
+const frames = (from, to, voiced = []) => {
+  const out = [];
+  for (let t = from; t <= to; t += 20) out.push({ t, rms: voiced.some(([a, b]) => t >= a && t <= b) ? 0.12 : 0.01 });
+  return out;
+};
+// the check-in decision as app.js makes it: speech-down -> dead-zone mic decision; 'miss' goes to onMiss (alarm at 16 s)
+const ladder = async (results, fr) => {
+  const L = await import('../public/lib/listen.js');
+  let last = null;
+  for (const r of results) last = L.classifyListen(r, { online: true });
+  const end = L.windowEnd(last);
+  if (end.status === 'speech') return 'answered';
+  if (L.countsAsMiss(end.status)) return 'alarm';
+  return L.deadZoneDecision(fr, { from: 0, to: 8000, ambient: frames(-3500, -20) }) === 'answered' ? 'no-alarm' : 'alarm';
+};
+const NET = { status: 'error', error: 'network' };
+test('P0-5: repeated network errors + silence => still reaches the alarm', async () => {
+  assert.equal(await ladder([NET, NET, NET, NET], frames(0, 8000)), 'alarm');
+});
+test('P0-5: repeated network errors + voice above the cabin floor => no alarm (answered, not scored)', async () => {
+  assert.equal(await ladder([NET, NET, NET, NET], frames(0, 8000, [[1200, 2600]])), 'no-alarm');
+});
+test('P0-5: dead-zone decision is conservative: a click, no meter or no frames is a miss', async () => {
+  const L = await import('../public/lib/listen.js');
+  assert.equal(L.deadZoneDecision(frames(0, 8000, [[3000, 3100]]), { from: 0, to: 8000, ambient: frames(-3500, -20) }), 'miss'); // 100 ms click
+  assert.equal(L.deadZoneDecision(frames(0, 8000, [[1200, 2600]]), { from: 0, to: 8000, meterRunning: false }), 'miss');
+  assert.equal(L.deadZoneDecision([], { from: 0, to: 8000 }), 'miss');
+  // plain silence (no network error) is a miss as before, without even asking the mic
+  assert.equal(await ladder([{ status: 'silence' }], frames(0, 8000, [[1200, 2600]])), 'alarm');
+});
+test('P0-5: app.js wires it: hearUntil ends a window as speech-down, the mic decides, a no-voice window still calls onMiss', () => {
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /last = classifyListen\(r, \{ online: navigator\.onLine \}\)/);
+  assert.match(src, /return windowEnd\(last\)/);
+  const hold = src.indexOf('!countsAsMiss((r2 || r1).status)');
+  const dz = src.indexOf("if (dz === 'answered') {");
+  const miss = src.indexOf('if (!reply) return onMiss(');
+  assert.ok(hold > 0 && hold < dz && dz < miss, 'speech-down -> dead-zone decision -> otherwise onMiss');
+  assert.doesNotMatch(src, /SPEECH_DOWN_RETRY_MS/); // no pause-forever retry loop
+});
+
+// ---------------------------------------------------------------- P1-6: "what?" / "phir se bolo" re-asks, unscored
+const REPEAT = ['what', 'what?', 'What was that?', 'say again', 'repeat', 'repeat please', 'sorry?', 'kya', 'kya?', 'kya bola', 'phir se bolo', 'fir se bolo bhai', 'dobara', 'dobara bolo',
+  'क्या', 'क्या बोला?', 'फिर से बोलो', 'दोबारा बोलो', 'ਕੀ', 'ਕੀ ਕਿਹਾ', 'ਫੇਰ ਬੋਲੋ', 'என்ன', 'என்ன சொன்னீங்க', 'மறுபடியும் சொல்லுங்க'];
+const NOT_REPEAT = ['what music', 'kya khaaya maine dal roti', 'repeat song chal raha hai', 'what a night', 'phir se chai piyunga', 'dal roti', 'I am fine', 'help', ''];
+test('P1-6: repeat requests are recognised in all 4 languages', async () => {
+  const { isRepeatRequest } = await import('../public/lib/intent.js');
+  assert.deepEqual(REPEAT.filter((t) => !isRepeatRequest(t)), []);
+  assert.deepEqual(NOT_REPEAT.filter((t) => isRepeatRequest(t)), []);
+});
+test('P1-6: app.js says the same question again and listens again before scoring; repeatLead exists in hi/en/pa/ta', () => {
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const i = src.indexOf("r1.status === 'speech' && isRepeatRequest(r1.transcript)");
+  assert.ok(i > 0 && i < src.indexOf('let reply = isUnclear(r1)'));
+  assert.match(src.slice(i, i + 400), /say\(re\(\), \{ loud, re \}\)/);
+  for (const l of ['hi', 'en', 'pa', 'ta']) assert.ok(D.lines[l].repeatLead, l);
+});
+
+// ---------------------------------------------------------------- P1-7: "start later" does not start the trip
+const start = (t) => matchIntent(t, C, ['start']).intent ?? 'none';
+test('P1-7: "start later" / "baad mein chalo" / "kal start karenge" do not start; "start" / "chalo" still do', () => {
+  each(['start later', 'baad mein chalo', 'chalo baad mein', 'बाद में चलो', 'kal start karenge', 'start after some time', 'do not start', 'not ready', 'wait I am not ready', 'later'], start, 'none');
+  each(['start', 'chalo', 'lets go', 'chalo start karo', 'चलो', 'ਚੱਲੋ', 'போலாம்'], start, 'start');
+});
+
+// ---------------------------------------------------------------- P1-8: jokes do not offer a break or raise the level
+const JOKES = ['I am sick of this', 'sick of this traffic', 'this is sick', 'sick song', 'that beat is sick', 'I will sleep at home', 'sleep well', 'I slept well last night',
+  'I could sleep for a week haha', 'tired of this traffic', 'I am tired of you', 'I will sleep later'];
+const STILL_SLEEPY = ['I am sleepy', 'I am sick', 'I feel sick', 'I am so sleepy tonight', 'I will fall asleep', 'I am tired', 'neend aa rahi hai', 'I am sick and sleepy'];
+test('P1-8: joking sleep/sick wording is a normal answer and offers no break between check-ins', () => {
+  each(JOKES, answer, 'answer');
+  each(JOKES, idle, 'none');
+});
+test('P1-8 near-misses: real sleepy / sick replies still take the not-ok path', () => each(STILL_SLEEPY, answer, ['notok', 'break']));
+
+// ---------------------------------------------------------------- the evidence set: tests/utterances-finale.json (same format as r8)
+const SET = JSON.parse(readFileSync(new URL('./utterances-finale.json', import.meta.url)));
+const { isRepeatRequest } = await import('../public/lib/intent.js');
+const runSet = (u) => {
+  const t = u.text;
+  switch (u.ctx) {
+    case 'alarm': return alarm(t);
+    case 'answer': return answer(t);
+    case 'idle': return idle(t);
+    case 'repeat': return isRepeatRequest(t) ? 'repeat' : 'answer';
+    case 'sms': case 'consent': case 'brk': return confirm(t, u.ctx === 'brk' ? 'break' : u.ctx);
+    case 'yn': return yn(t);
+    case 'start': return start(t);
+    default: throw new Error(u.ctx);
+  }
+};
+test('finale set: every utterance gets its expected result (100%)', () => {
+  assert.ok(SET.length >= 400, String(SET.length));
+  const bad = SET.filter((u) => !u.expect.includes(runSet(u))).map((u) => `#${u.id} ${u.ctx} ${u.text} want ${u.expect} got ${runSet(u)}`);
+  assert.deepEqual(bad, []);
+});
+test('finale set: zero false alarm cancels, zero false SMS, zero yes from laughter', () => {
+  assert.deepEqual(SET.filter((u) => u.ctx === 'alarm' && runSet(u) === 'cancel' && !u.expect.includes('cancel')).map((u) => u.text), []);
+  assert.deepEqual(SET.filter((u) => ((u.ctx === 'alarm' && runSet(u) === 'help') || (u.ctx === 'sms' && runSet(u) === 'yes')) && !u.expect.includes(runSet(u))).map((u) => u.text), []);
+});
