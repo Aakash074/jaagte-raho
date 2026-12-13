@@ -355,3 +355,17 @@ test('consent copy: 4 languages, same keys, names Mem0, no banned words', () => 
     for (const w of banned) assert.ok(!all.includes(w), `${l}: ${w}`);
   }
 });
+
+test('demo sign-in replaces a stale demo name left in the account (e.g. an older demo driver)', async () => {
+  const m = fakeMem0();
+  const mem = createMemory({ env: ENV, fetchImpl: m.fetchImpl });
+  const first = await mem.handle({ op: 'session', body: { phone: '9876543210', pin: '1234' } });
+  const tok = first.body.token;
+  await mem.handle({ op: 'put', token: tok, body: { slot: 'name', value: 'Raju' } });
+  await mem.handle({ op: 'put', token: tok, body: { slot: 'chai', value: 'masala chai' } });
+  const again = await mem.handle({ op: 'session', body: { phone: '9876543210', pin: '1234' } });
+  const f = (await mem.handle({ op: 'get', token: again.body.token })).body.facts;
+  assert.equal(f.name, 'Ramesh');
+  assert.equal(f.family, 'Sunita');
+  assert.equal(f.chai, 'masala chai', 'non-name facts he told Tara are kept');
+});
