@@ -44,8 +44,9 @@ export function createChain(ctx, stream) {
       let s = 0;
       for (let i = 0; i < td.length; i++) s += td[i] * td[i];
       b.getFloatFrequencyData(fd);
-      const { voiceBand, outBand, tonal } = bandsFromPower(powerFromAnalyserDb(fd, N), N, ctx.sampleRate, winSumSq);
-      return { rms: Math.sqrt(s / td.length), voiceBand, outBand, tonal };
+      // peakHz (strongest voice-band bin) feeds lib/vad.js's held-pitch test: a horn is rejected, not taken as his reply
+      const { voiceBand, outBand, tonal, peakHz } = bandsFromPower(powerFromAnalyserDb(fd, N), N, ctx.sampleRate, winSumSq);
+      return { rms: Math.sqrt(s / td.length), voiceBand, outBand, tonal, peakHz };
     },
     disconnect() { try { src.disconnect(); input.disconnect(); hp.disconnect(); } catch { /* gone */ } },
   };
