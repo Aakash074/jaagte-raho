@@ -789,6 +789,8 @@ function tapHelp() {
   if (S.inCheckin) toast(U().helpQueued); else stopHearing(); // between questions: right now
 }
 const contactName = () => S.profile?.contactName || U().yourContact;
+// What Tara says after the SMS step: sent / the public demo (a preview, nothing sent) / not sent
+const alertLine = (state) => (state === 'sent' ? L().alertSent : state === 'demo-off' ? fill(L().alertDemo, { contact: contactName() }) : L().alertNotSent);
 // "Call 112" and "Call <contact>" sit next to the help confirm (the demo preset number and 112 are never dialled from the demo)
 function showHelpCalls(on) {
   const panel = $('helpPanel');
@@ -831,7 +833,7 @@ async function handleCommand(text, allowed, opts = {}) {
       if (yn !== 'yes') { event('help-declined', { heard: text }); await say(L().helpDeclined); persist(); return true; }
       await say(fill(L().help, { name: name() }));
       const out = await escalate('help', `${tr.id}-h${++tr.alertSeq}`);
-      await say(out.state === 'sent' ? L().alertSent : L().alertNotSent);
+      await say(alertLine(out.state));
     } finally { showHelpCalls(false); }
   } else if (m.intent === 'ok') {
     tr.forceAt = Date.now(); // "main theek hoon" outside an alarm = an extra check-in now
@@ -1156,10 +1158,10 @@ async function alarmTick() {
       a.escalated = true;
       if (alarmLive()) await say(fill(L().help, { name: name() }), { loud: true });
       const out = await escalate('help', a.alertId);
-      if (alarmLive()) await say(out.state === 'sent' ? L().alertSent : L().alertNotSent, { loud: true });
+      if (alarmLive()) await say(alertLine(out.state), { loud: true });
     } else if (S.esc?.state === 'sent') {
       await say(fill(L().alreadySent, { time: spokenTime(S.esc.sentAt, S.lang) }), { loud: true });
-    } else await say(L().alertNotSent, { loud: true });
+    } else await say(alertLine(S.esc?.state), { loud: true });
     if (tr.alarm?.manual) return cancelAlarm('(tapped)');
     resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     return;
