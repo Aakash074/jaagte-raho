@@ -17,12 +17,13 @@ test('tested.json matches a fresh run of the corpora through intent.js', () => {
   assert.match(T.date, /^\d{4}-\d{2}-\d{2}$/);
 });
 
-test('the headline claims hold: every corpus line counted, 4 languages, zero false SMS, zero false alarm cancels', () => {
+test('the headline claims hold: every corpus line counted, 5 languages, zero false SMS, zero false alarm cancels', () => {
   assert.equal(T.total, loadCorpus().length);
   assert.ok(T.total > 1500);
-  assert.equal(T.languages, 4);
+  assert.equal(T.languages, 5);
+  assert.deepEqual(T.languageList.sort(), ['en', 'hi', 'kn', 'pa', 'ta']);
   assert.equal(T.falseSms, 0);
   assert.equal(T.falseAlarmCancels, 0);
   assert.equal(T.pass + T.falseSms + T.falseAlarmCancels + T.misses, T.total);
-  assert.equal(T.tricky.length, 5);
+  assert.equal(T.tricky.length, 6);
 });

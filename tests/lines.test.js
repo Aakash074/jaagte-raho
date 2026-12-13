@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const data = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
 const stops = JSON.parse(readFileSync(new URL('../public/stops.json', import.meta.url)));
-const LANGS = ['en', 'hi', 'pa', 'ta'];
+const LANGS = ['en', 'hi', 'pa', 'ta', 'kn'];
 
 test('every line exists in all three languages', () => {
   const keys = Object.keys(data.lines.hi);

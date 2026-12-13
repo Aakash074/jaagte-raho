@@ -347,7 +347,7 @@ test('consent copy: 4 languages, same keys, names Mem0, no banned words', () => 
   const lines = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url), 'utf8'));
   const keys = Object.keys(lines.memory.en).sort();
   const banned = ['c2FmZQ==', 'ZHJvd3M=', 'ZmF0aWd1ZQ==', 'YWxjb2hvbA==', 'ZGl6eg==', 'c2FhdGhp', 'aHVtc2FmYXI=', 'Y28tZHJpdmVy'].map((x) => Buffer.from(x, 'base64').toString());
-  for (const l of ['en', 'hi', 'pa', 'ta']) {
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) {
     assert.deepEqual(Object.keys(lines.memory[l]).sort(), keys, l);
     assert.match(lines.memory[l].consent, /Mem0/);
     assert.ok(lines.memory[l].consent.includes(lines.memory[l].forget), `${l}: consent names the Forget button`);

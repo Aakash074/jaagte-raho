@@ -2,9 +2,9 @@
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : '—');
-const LANG = { en: 'English', hi: 'Hindi', pa: 'Punjabi', ta: 'Tamil', mixed: 'Mixed' };
+const LANG = { en: 'English', hi: 'Hindi', pa: 'Punjabi', ta: 'Tamil', kn: 'Kannada', mixed: 'Mixed' };
 const CTX = { repeat: '“What? Say again”', alarm: 'During the alarm', idle: 'Between questions', answer: 'Answering a question', sms: '“Message your contact?”', brk: '“Take a chai break?”', yn: 'Setup yes / no', start: 'Saying “start”', consent: 'Consent' };
-const READ_LANG = { en: 'en', hi: 'hi', pa: 'pa', ta: 'ta' };
+const READ_LANG = { en: 'en', hi: 'hi', pa: 'pa', ta: 'ta', kn: 'kn' };
 
 function table(node, head, rows) {
   const thead = el('thead'); const tr = el('tr');

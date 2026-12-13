@@ -13,6 +13,13 @@ const PUB = new URL('../public/', import.meta.url).pathname;
 const M = JSON.parse(readFileSync(join(PUB, 'voice/manifest.json'), 'utf8'));
 const { lines: D, stops: S } = loadData();
 const has = (lang) => (k) => M.clips[lang]?.[k];
+// A language added to lines.json before its clips are rendered (Kannada, until node --env-file=.env.local
+// scripts/prerender.mjs runs) is spoken live by /api/tts; the clip checks cover the rendered languages.
+const RENDERED = LANGS.filter((l) => M.clips?.[l]);
+test('only a newly added language may be waiting for its pre-render', () => {
+  assert.ok(LANGS.filter((l) => !RENDERED.includes(l)).every((l) => l === 'kn'), LANGS.filter((l) => !RENDERED.includes(l)).join());
+  assert.ok(RENDERED.length >= 4);
+});
 // questions: a flat list or typed banks ({ route: [...], chai: [...] }); the first plain one
 const firstQ = (lang) => [D.questions[lang]].flat(Infinity).flatMap((q) => (typeof q === 'string' ? [q] : Object.values(q).flat(Infinity))).find((q) => !/\{\w+\}/.test(q));
 
@@ -36,8 +43,8 @@ test('manifest: one Tara voice for every language, every listed clip exists, no 
   assert.equal(TARA.speaker, TARA_SPEAKER, 'pre-rendered and live /api/tts use the same speaker');
   assert.equal(ttsSpeaker({}), TARA_SPEAKER);
   assert.equal(M.speaker, TARA_SPEAKER);
-  for (const lang of LANGS) {
-    assert.equal(VOICE[lang], TARA, lang);
+  for (const lang of LANGS) assert.equal(VOICE[lang], TARA, lang);
+  for (const lang of RENDERED) {
     const files = Object.values(M.clips[lang]);
     assert.ok(files.length > 100, `${lang}: ${files.length} clips`);
     for (const [k, f] of Object.entries(M.clips[lang])) {
@@ -55,7 +62,7 @@ test('manifest: one Tara voice for every language, every listed clip exists, no 
 });
 
 test('lookup: the demo driver\'s lines resolve to clips (check-in, dhaba line, alarm, red warning)', () => {
-  for (const lang of LANGS) {
+  for (const lang of RENDERED) {
     const L = D.lines[lang];
     const f = demoFills(D, S, lang);
     const hon = D.langs[lang].honorific;
@@ -209,7 +216,7 @@ test('voices: client VOICES = server TARA_VOICES, default = the pre-rendered spe
   assert.deepEqual(VOICES.map((v) => v.id), TARA_VOICES.map((v) => v.id));
   assert.equal(DEFAULT_VOICE, TARA_SPEAKER);
   assert.ok(VOICES.length >= 2 && VOICES.length <= 3);
-  for (const v of VOICES) for (const lang of LANGS.filter((l) => SAMPLE_TEXT[l])) {
+  for (const v of VOICES) for (const lang of RENDERED.filter((l) => SAMPLE_TEXT[l])) {
     const rel = M.samples?.[v.id]?.[lang];
     assert.ok(rel && existsSync(join(PUB, 'voice', rel)), `${v.id} ${lang}`);
   }

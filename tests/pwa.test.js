@@ -67,7 +67,7 @@ test('every precached shell file exists, and every app module is precached', () 
 
 test('install copy exists in all four languages', () => {
   const ui = JSON.parse(readFileSync(join(PUB, 'lines.json'), 'utf8')).ui;
-  for (const l of ['en', 'hi', 'pa', 'ta']) for (const k of ['installApp', 'installIos', 'newVersion']) assert.ok(ui[l][k], `${l}.${k}`);
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) for (const k of ['installApp', 'installIos', 'newVersion']) assert.ok(ui[l][k], `${l}.${k}`);
   assert.equal(ui.en.installIos, 'Install: Share → Add to Home Screen');
 });
 

@@ -39,7 +39,7 @@ test('chai break: route km pause, scene idles, heard line cleared; baseline labe
   assert.equal(f(80_000), 60);
   assert.match(app, /S\.trip\.calibDone >= 2 && !S\.trip\.pausedUntil \? 'drive' : 'idle'/);
   assert.match(app, /tr\.pauseStart = Date\.now\(\);\n\s+setHeard\(''\);/);
-  for (const l of ['en', 'hi', 'pa', 'ta']) for (const k of ['recovering', 'baselineLabel', 'demoConsent']) assert.ok(D.ui[l][k], `${l}.${k}`);
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) for (const k of ['recovering', 'baselineLabel', 'demoConsent']) assert.ok(D.ui[l][k], `${l}.${k}`);
   assert.match(app, /level === 'calibrating' \? U\(\)\.baselineLabel/);
   assert.match(D.ui.en.demoConsent, /Demo driver: \{name\} · sample route/);
 });

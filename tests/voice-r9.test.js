@@ -42,7 +42,7 @@ test('voice ranking: the old fallback chain is unchanged', () => {
 
 test('speaking rate: normal pace for check-ins, 1.0 for loud lines', () => {
   // finale: pa/ta voices are mostly older non-neural ones; 1.0 keeps long words clear
-  assert.deepEqual(RATES, { en: 1.05, hi: 1.08, pa: 1.0, ta: 1.0 });
+  assert.deepEqual(RATES, { en: 1.05, hi: 1.08, pa: 1.0, ta: 1.0, kn: 1.0 });
   for (const [l, code] of Object.entries(D.langs)) {
     const r = speechRate(code.code);
     assert.ok(r >= 1.0 && r <= 1.12, `${l} ${r}`);
@@ -85,7 +85,7 @@ test('reworded lines keep their meaning (banned words: see the repo-wide wording
   const L = D.lines;
   assert.match(L.en.badNumber, /ten digits/);
   assert.match(L.en.askContact, /family or owner's number, one digit at a time/);
-  for (const l of ['en', 'hi', 'pa', 'ta']) {
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) {
     const t = L[l].offlinePause;
     assert.ok(t.length < 160, l);
   }

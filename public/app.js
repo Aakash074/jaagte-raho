@@ -130,7 +130,7 @@ function displayLevel() {
 }
 const levelColor = (lvl) => getComputedStyle(document.documentElement).getPropertyValue(lvl === 'red' ? '--lvl-alarm' : lvl === 'amber' ? '--lvl-warn' : '--lvl-ok').trim();
 // "रात 2:14", "2:14 at night": 12-hour time with the part of day, for speech
-const DAYPART = { en: ['in the night', 'in the morning', 'in the afternoon', 'in the evening'], hi: ['रात', 'सुबह', 'दोपहर', 'शाम'], pa: ['ਰਾਤ', 'ਸਵੇਰੇ', 'ਦੁਪਹਿਰੇ', 'ਸ਼ਾਮ'], ta: ['ராத்திரி', 'காலை', 'மதியம்', 'சாயங்காலம்'] };
+const DAYPART = { en: ['in the night', 'in the morning', 'in the afternoon', 'in the evening'], hi: ['रात', 'सुबह', 'दोपहर', 'शाम'], pa: ['ਰਾਤ', 'ਸਵੇਰੇ', 'ਦੁਪਹਿਰੇ', 'ਸ਼ਾਮ'], ta: ['ராத்திரி', 'காலை', 'மதியம்', 'சாயங்காலம்'], kn: ['ರಾತ್ರಿ', 'ಬೆಳಿಗ್ಗೆ', 'ಮಧ್ಯಾಹ್ನ', 'ಸಂಜೆ'] };
 function spokenTime(ms, lang) {
   const d = new Date(ms); const h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0');
   const part = (DAYPART[lang] || DAYPART.en)[h < 4 || h >= 20 ? 0 : h < 12 ? 1 : h < 17 ? 2 : 3]; // 4:30 is morning
@@ -1983,6 +1983,7 @@ function applyTexts() {
   $('startBtn').className = S.resumable ? 'primary' : 'secondary start-own';
   $('demoDriverBtn').className = S.resumable ? 'secondary demo-cta' : 'primary demo-cta';
   $('newTripBtn').textContent = u.newTrip;
+  { const eb = $('endTripBtn'); if (u.endTrip && !S.endArmedAt) { eb.textContent = u.endTrip; eb.lang = S.lang; delete eb.dataset.label; } }
   $('demoCtaMain').textContent = u.demoCta; $('demoCtaMain').lang = S.lang;
   $('demoCtaSub').textContent = u.demoSub; $('demoCtaSub').lang = S.lang;
   $('retryBtn').textContent = u.retry;

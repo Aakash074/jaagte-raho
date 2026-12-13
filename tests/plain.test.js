@@ -7,7 +7,7 @@ import { scoreReply } from '../public/lib/scoring.js';
 
 const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
 const HTML = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-const LANGS = ['en', 'hi', 'pa', 'ta'];
+const LANGS = ['en', 'hi', 'pa', 'ta', 'kn'];
 const base = { latencyMs: 1000, wps: 2.5, peaksPerSec: 4, pauseRatio: 0.1, loudness: 0.08 };
 const entry = (m) => { const r = scoreReply(m, base); return { ...m, ...r, parts: r.parts }; };
 const normal = { latencyMs: 900, words: 7, wps: 2.6, peaksPerSec: 4, pauseRatio: 0.1, loudness: 0.08, confidence: 0.9, short: false, onTopic: true };

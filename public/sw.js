@@ -4,7 +4,7 @@
 // of the release commit, or a date stamp). Vercel runs no build step here, so this string is the
 // cache key: a new value makes browsers install the new worker, precache the new shell and drop
 // the old cache. The page then shows "New version, tap to reload" (it never reloads by itself).
-const VERSION = '2026-12-13n';
+const VERSION = '2026-12-13o';
 const CACHE = `jr-${VERSION}`;
 const FONT_CACHE = 'jr-fonts-1'; // Google Fonts files are immutable; kept across releases
 
@@ -67,7 +67,7 @@ const SHELL = [
   '/icons/icon-512.png',
   '/icons/icon-maskable-512.png',
 ];
-const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap';
+const FONT_CSS = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap';
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {

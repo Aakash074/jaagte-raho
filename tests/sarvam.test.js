@@ -405,7 +405,7 @@ test('client STT: 503, timeout, malformed, English, silence, long clip -> the br
 // ---------------------------------------------------------------- consent honesty + hasVoice
 test('consent: a Sarvam variant in all 4 languages that names Sarvam AI; the Google-only line is unchanged', () => {
   const BANNED = new RegExp(`\\b(${Buffer.from('c2FmZXxkcm93c2luZXNzfGZhdGlndWV8YWxjb2hvbHxkaXp6aW5lc3N8Y28tZHJpdmVyfHNhYXRoaXxodW1zYWZhcg==', 'base64')})\\b`, 'i'); // banned words, encoded so the repo-wide wording guard does not trip
-  for (const k of ['en', 'hi', 'pa', 'ta']) {
+  for (const k of ['en', 'hi', 'pa', 'ta', 'kn']) {
     const plain = D.lines[k].consent, sv = D.lines[k].consentSarvam;
     assert.ok(sv && sv.includes('Sarvam AI'), k);
     assert.ok(!plain.includes('Sarvam'), `${k}: the plain consent must not mention Sarvam`);

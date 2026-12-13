@@ -37,7 +37,7 @@ function load() {
     .catch(() => { st.lines = {}; st.demoName = {}; });
   return st.loading;
 }
-const lang = () => (['en', 'hi', 'pa', 'ta'].includes(document.documentElement.lang) ? document.documentElement.lang : 'en');
+const lang = () => (['en', 'hi', 'pa', 'ta', 'kn'].includes(document.documentElement.lang) ? document.documentElement.lang : 'en');
 const T = (k) => st.lines?.[lang()]?.[k] ?? st.lines?.en?.[k] ?? k;
 
 function h(tag, attrs = {}, ...kids) {

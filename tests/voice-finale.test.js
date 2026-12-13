@@ -72,7 +72,7 @@ test('rate and pitch per language; loud lines slower and slightly higher', () =>
   assert.equal(speechRate('pa-IN'), 1.0);
   assert.equal(speechRate('ta-IN'), 1.0);
   assert.equal(speechRate('hi-IN'), 1.08);
-  for (const l of ['en-IN', 'hi-IN', 'pa-IN', 'ta-IN']) {
+  for (const l of ['en-IN', 'hi-IN', 'pa-IN', 'ta-IN', 'kn-IN']) {
     assert.equal(speechPitch(l), 1.0);
     assert.equal(speechPitch(l, { loud: true }), LOUD_PITCH);
     assert.equal(speechRate(l, { loud: true }), 1.0);
@@ -110,8 +110,8 @@ const only = (...keys) => (k) => (keys.includes(k) ? { name: k } : null);
 const sample = { name: 'ਗੁਰਪ੍ਰੀਤ', value: '5', route: 'Delhi', stop: 'ਢਾਬਾ', km: '12', min: '20', x: '1.4', time: '10:30' };
 const fillT = (t) => t.replace(/\{(\w+)\}/g, (_, n) => sample[n]);
 
-test('fallback: every pa and ta line has a hi / en version that is spoken instead', () => {
-  for (const lang of ['pa', 'ta']) {
+test('fallback: every pa, ta and kn line has a hi / en version that is spoken instead', () => {
+  for (const lang of ['pa', 'ta', 'kn']) {
     const strings = Object.values(D.lines[lang]).flatMap((x) => (typeof x === 'string' ? [x] : Array.isArray(x) ? x : []));
     const qs = (o) => (typeof o === 'string' ? [o] : Object.values(o).flatMap(qs));
     for (const t of [...strings, ...qs(D.questions[lang])]) {
@@ -130,6 +130,8 @@ test('fallback: chain order, native first, caption when nothing fits', () => {
   assert.equal(hi.text, 'चलो गुरप्रीत भाई। पहले दो छोटी बातें।'); // name transliterated to Devanagari
   assert.equal(planSpeech(line, 'pa', only('en'), D).lang, 'en');
   assert.equal(planSpeech(fillT(D.lines.ta.help), 'ta', only('hi', 'en'), D).lang, 'en'); // Tamil -> English first
+  assert.equal(planSpeech(fillT(D.lines.kn.help), 'kn', only('hi', 'en'), D).lang, 'en'); // Kannada -> English first
+  assert.equal(planSpeech(fillT(D.lines.kn.help), 'kn', only('kn', 'en'), D).mode, 'native'); // a kn-IN voice speaks Kannada
   assert.deepEqual(planSpeech(line, 'pa', only(), D), { mode: 'caption' });
   assert.deepEqual(planSpeech('ਕੋਈ ਹੋਰ ਗੱਲ', 'pa', only('hi'), D), { mode: 'caption' }); // not a known line
   // the alarm line "{name} {honorific}! {sayOk}"
