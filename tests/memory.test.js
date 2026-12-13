@@ -12,7 +12,7 @@ import {
 import { createMemoryClient, slotOf } from '../public/memory-client.js';
 import { createServer } from '../server.js';
 
-const SECRET = 'test-secret-0123456789abcdef';
+const SECRET = 'test-secret-0123456789abcdef'; // gitleaks:allow (fake test value)
 const ENV = { MEM0_API_KEY: 'm0-test-key-not-real', MEMORY_ID_SECRET: SECRET };
 
 // in-memory Mem0 that records every request
