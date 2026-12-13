@@ -1247,7 +1247,8 @@ async function escalate(reason, alertId) {
   let out;
   try {
     if (S.dz?.why === 'simulated') throw new Error('simulated network drop'); // demo: nothing leaves the device
-    const res = await fetch('/api/alert', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    // a hung request must not hold the alarm flow: give up after 8 s (stays pending, retried with the same id)
+    const res = await fetch('/api/alert', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), ...(typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? { signal: AbortSignal.timeout(8000) } : {}) });
     out = await res.json();
   } catch {
     out = !navigator.onLine || S.offline ? { state: 'offline', reason: 'No internet' } : { state: 'failed', reason: 'Could not reach the app server' };

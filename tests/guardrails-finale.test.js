@@ -449,3 +449,19 @@ test('blind set 2 P0: a phone call ("ಹೇಳು" = tell me) is never a send; a
   assert.deepEqual(PHONE_CALL_NOT_YES.filter((t) => confirm(t, 'sms') === 'yes'), []);
   each(LATER_SEND_YES, (t) => confirm(t, 'sms'), 'yes');
 });
+
+test('alarm: a leading Hindi "nahi" before the verb is "I am NOT awake", never a cancel; "no, I am fine" still cancels', async () => {
+  const { alarmDecision } = await import('../public/lib/intent.js');
+  const { readFileSync } = await import('node:fs');
+  const c = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url))).commands?.hi || {};
+  for (const t of ['nahi jaag raha hoon', 'नहीं जाग रहा हूं', 'nahi theek hoon', 'नहीं ठीक हूँ']) assert.notEqual(alarmDecision(t, c), 'cancel', t);
+  for (const t of ['no I am fine', 'nahi main jaag raha hoon', 'nahi sab theek hai', 'main jaag raha hoon']) assert.equal(alarmDecision(t, c), 'cancel', t);
+});
+
+test('end trip on the live screen keeps the tap-twice confirm (no second handler that ends it in one tap); alert fetch has a timeout', async () => {
+  const { readFileSync } = await import('node:fs');
+  const tara = readFileSync(new URL('../public/tara.js', import.meta.url), 'utf8');
+  assert.ok(!/endTripLive'\)\?\.addEventListener\('click', \(\) => \{ \$\('endTripBtn'\)\?\.click\(\)/.test(tara));
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /fetch\('\/api\/alert'[^\n]*AbortSignal\.timeout\(8000\)/);
+});

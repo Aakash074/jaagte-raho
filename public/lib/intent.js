@@ -449,6 +449,7 @@ const AUX = new Set(['hoon', 'hun', 'hu', 'hoo', 'हूं', 'हू', 'hai', '
 const AFFIRM = new Set(['ok', 'okay', 'yes', 'yeah', 'haan', 'han', 'ha', 'हाँ', 'हां', 'ਹਾਂ', 'சரி', 'ஆமா', 'ஓகே', 'ओके', 'ಹೌದು', 'houdu', 'haudu', 'ಓಕೆ', 'ಸರಿ', 'ಹೂಂ'].map(normalize));
 const REPEAT_LEAD = new Set(['no', 'nahi', 'na', 'नहीं', 'ना', 'ਨਹੀਂ', 'இல்ல', 'ಇಲ್ಲ', 'illa'].map(normalize));
 
+const LEAD_SUBJECT = new Set(['i', 'im', 'iam', 'me', 'main', 'mai', 'mein', 'मैं', 'में', 'sab', 'सब', 'all', 'everything', 'ਮੈਂ', 'ਸਭ', 'naan', 'நான்', 'ellam', 'எல்லாம்', 'naanu', 'ನಾನು', 'ella', 'ಎಲ್ಲಾ'].map(normalize));
 function wholeReplyIsState(tt) {
   if (!tt.length || tt.length > 12) return false; // 6 after collapsing a 2-3x repeat (checked below)
   if (tt.length === 2 && ['theek','thik','ठीक'].includes(tt[0]) && ['ho','हो'].includes(tt[1])) return false; // "ठीक हो?" is a question to him
@@ -457,7 +458,9 @@ function wholeReplyIsState(tt) {
   // "no no, I'm fine": a repeated leading no is filler; any other negation is not
   if (rest.length >= 3 && REPEAT_LEAD.has(rest[0]) && rest[0] === rest[1]) rest = rest.slice(2);
   // "no, I'm fine": a single leading no before a state phrase is reassurance (any later negation still blocks)
-  else if (rest.length >= 2 && REPEAT_LEAD.has(rest[0]) && !rest.slice(1).some((t) => NEGATION.has(t))) rest = rest.slice(1);
+  // ONLY when a subject follows ("no, I'm fine", "nahi, main jaag raha hoon", "nahi sab theek hai"). In Hindi the
+  // negation sits before the verb, so "nahi jaag raha hoon" / "नहीं जाग रहा हूं" means "I am NOT awake": never a cancel.
+  else if (rest.length >= 2 && REPEAT_LEAD.has(rest[0]) && LEAD_SUBJECT.has(rest[1]) && !rest.slice(1).some((t) => NEGATION.has(t))) rest = rest.slice(1);
   // "I'm awake I'm awake (I'm awake)": a phrase repeated 2-3 times counts once
   for (const k of [3, 2]) {
     const part = rest.length / k;

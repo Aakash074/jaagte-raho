@@ -72,7 +72,8 @@ $('themeToggle').addEventListener('change', (e) => {
   if (e.target.checked !== isDark()) $('themeBtn').click(); // the app's own toggle (day <-> night)
 });
 $('ssLog').addEventListener('click', () => { open(false); $('logBtn')?.click(); });
-$('endTripLive')?.addEventListener('click', () => { $('endTripBtn')?.click(); sync(); });
+// app.js owns the tap-twice confirm (endTripLive.onclick); clicking endTripBtn here too made ONE tap end the trip
+$('endTripLive')?.addEventListener('click', () => setTimeout(sync, 0));
 $('ssAuth')?.addEventListener('click', () => { open(false); $('authBtn')?.click(); });
 if ($('alarm')) new MutationObserver(sync).observe($('alarm'), { attributes: true, attributeFilter: ['hidden'] });
 if ($('authBtn')) new MutationObserver(sync).observe($('authBtn'), { childList: true, characterData: true, subtree: true });
