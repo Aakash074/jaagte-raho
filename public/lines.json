@@ -1069,7 +1069,15 @@
    "quietMic": [
     "Voice is faint",
     "Your voice is coming through faint. Keep the phone closer."
-   ]
+   ],
+   "tripEnd": {
+    "title": "Thanks, {name}. Rest well.",
+    "time": "Time driven: {t}",
+    "stops": "Stops taken: {n}",
+    "alarms": "Alarms: {n}",
+    "trips": "My trips",
+    "close": "Close"
+   }
   },
   "hi": {
    "start": "शुरू करो",
@@ -1341,7 +1349,15 @@
    "quietMic": [
     "आवाज़ कम है",
     "आवाज़ कम है, फ़ोन पास रखें।"
-   ]
+   ],
+   "tripEnd": {
+    "title": "धन्यवाद, {name}। आराम करना।",
+    "time": "चलाने का समय: {t}",
+    "stops": "रुके: {n} बार",
+    "alarms": "अलार्म: {n}",
+    "trips": "मेरे सफ़र",
+    "close": "बंद करो"
+   }
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1613,7 +1629,15 @@
    "quietMic": [
     "ਆਵਾਜ਼ ਘੱਟ ਹੈ",
     "ਆਵਾਜ਼ ਘੱਟ ਹੈ, ਫ਼ੋਨ ਨੇੜੇ ਰੱਖੋ।"
-   ]
+   ],
+   "tripEnd": {
+    "title": "ਧੰਨਵਾਦ, {name}। ਆਰਾਮ ਕਰਨਾ।",
+    "time": "ਚਲਾਉਣ ਦਾ ਸਮਾਂ: {t}",
+    "stops": "ਰੁਕੇ: {n} ਵਾਰ",
+    "alarms": "ਅਲਾਰਮ: {n}",
+    "trips": "ਮੇਰੇ ਸਫ਼ਰ",
+    "close": "ਬੰਦ ਕਰੋ"
+   }
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1885,7 +1909,15 @@
    "quietMic": [
     "குரல் கம்மியா இருக்கு",
     "குரல் கம்மியா வருது, போனை பக்கத்துல வைங்க."
-   ]
+   ],
+   "tripEnd": {
+    "title": "நன்றி, {name}. ஓய்வு எடுங்க.",
+    "time": "ஓட்டின நேரம்: {t}",
+    "stops": "நின்னது: {n} தடவை",
+    "alarms": "அலாரம்: {n}",
+    "trips": "என் பயணங்கள்",
+    "close": "மூடு"
+   }
   }
  },
  "questions": {

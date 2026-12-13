@@ -59,7 +59,7 @@ const name = () => S.profile?.name || '';
 
 // ---------------------------------------------------------------- UI primitives
 function showScreen(id) {
-  for (const s of ['screenStart', 'screenError', 'screenLive']) $(s).hidden = s !== id;
+  for (const s of ['screenStart', 'screenError', 'screenLive', 'tripEnd']) $(s).hidden = s !== id;
   scrollTo(0, 0);
 }
 function setCaption(text) {
@@ -1523,6 +1523,7 @@ function exportJson() {
 
 function endTrip() {
   if (!S.trip) return;
+  const who = name();
   event('trip-end');
   S.stopped = true;
   V.stopAlarm(); V.cancelSpeech(); stopHearing(); // also releases a pending tap / type answer, so begin() is free again
@@ -1536,7 +1537,23 @@ function endTrip() {
   banner('sms');
   toggleLog(false);
   bootStartScreen();
-  if (ended) openTrips({ ended }); // the end-of-trip view
+  if (ended) showTripEnd(ended, who); // thanks + time, stops, alarms; My trips one tap away
+}
+
+// End-of-trip screen (#tripEnd): shown before My trips, with a link to it.
+const drivenText = (ms) => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m >= 1 ? `${m} min` : mmss(ms); };
+function showTripEnd(ended, who) {
+  const c = U().tripEnd;
+  $('tripEndTitle').textContent = fill(c.title, { name: who || '' }).replace(/^(\S+), \./, '$1.');
+  $('tripEndTime').textContent = fill(c.time, { t: drivenText(ended.end - ended.start) });
+  $('tripEndStops').textContent = fill(c.stops, { n: (ended.stops || []).length });
+  $('tripEndAlarms').textContent = fill(c.alarms, { n: ended.alarms || 0 });
+  $('tripEndTrips').textContent = c.trips;
+  $('tripEndClose').textContent = c.close;
+  for (const id of ['tripEndTitle', 'tripEndTime', 'tripEndStops', 'tripEndAlarms', 'tripEndTrips', 'tripEndClose']) $(id).lang = S.lang;
+  $('tripEndTrips').onclick = () => { showScreen('screenStart'); openTrips({ ended }); };
+  $('tripEndClose').onclick = () => showScreen('screenStart');
+  showScreen('tripEnd');
 }
 
 // ---------------------------------------------------------------- render loop

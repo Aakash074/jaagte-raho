@@ -57,3 +57,11 @@ test('4: a faint voice for 3 replies in a row shows "keep the phone closer"; mic
   }
   for (const l of ['hi', 'pa', 'ta']) assert.notEqual(D.ui[l].errors['mic-denied'][1], D.ui.en.errors['mic-denied'][1]);
 });
+
+test('5: End trip shows #tripEnd (thanks, time driven, stops, alarms) before My trips, with a link to it', () => {
+  for (const id of ['tripEnd', 'tripEndTitle', 'tripEndTime', 'tripEndStops', 'tripEndAlarms', 'tripEndTrips', 'tripEndClose']) assert.match(html, new RegExp(`id="${id}"`));
+  assert.match(fn('endTrip'), /if \(ended\) showTripEnd\(ended, who\);/);
+  assert.doesNotMatch(fn('endTrip'), /openTrips\(/);
+  assert.match(fn('showTripEnd'), /\$\('tripEndTrips'\)\.onclick = \(\) => \{ showScreen\('screenStart'\); openTrips\(\{ ended \}\); \};/);
+  for (const l of LANGS) for (const k of ['title', 'time', 'stops', 'alarms', 'trips', 'close']) assert.ok(D.ui[l].tripEnd[k], `${l}.${k}`);
+});
