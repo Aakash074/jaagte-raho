@@ -152,6 +152,7 @@ Copy `.env.example` to `.env` to enable real SMS through Twilio. Compose reads `
 | `DATABASE_URL` / `POSTGRES_URL` | Set by the Vercel Neon integration. Read on the server only (lib/db.js talks to Neon's SQL-over-HTTP endpoint with fetch; no npm packages). Never logged or returned |
 | `DB_ID_SECRET` | Optional, 16+ characters. HMAC secret for driver ids and the session cookie; falls back to `MEMORY_ID_SECRET`. Changing it orphans existing accounts |
 | `MIGRATE_TOKEN` | Optional, 16+ characters. Enables the one-time `POST /api/db?op=migrate`, `op=seed-sample` and `op=selftest` (header `x-migrate-token`). Unset: those routes answer 404. Remove it after use |
+| `FIREBASE_WEB_CONFIG` | Optional. The public Firebase web config as a JSON string. Served by `GET /api/firebase-config` and turns on "Get code by SMS" at sign-in; without it the option is hidden |
 | `PORT` | Server port (default 3000) |
 
 **SMS behaviour:**

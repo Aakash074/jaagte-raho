@@ -9,6 +9,7 @@
     "api/config.js": { "maxDuration": 5 },
     "api/alert.js": { "maxDuration": 20 },
     "api/voice-config.js": { "maxDuration": 5 },
+    "api/firebase-config.js": { "maxDuration": 5 },
     "api/tts.js": { "maxDuration": 10, "includeFiles": "public/lines.json" },
     "api/stt.js": { "maxDuration": 10 },
     "api/memory.js": { "maxDuration": 10 },

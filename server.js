@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createAlertService, twilioConfigured, toE164, smsEnv } from './alerts.js';
 import { createSarvam, voiceConfigBody, readRaw, writeAnswer } from './lib/sarvam.js';
+import { firebaseConfigBody } from './lib/firebase.js';
 import { createMemory, opOf, tokenOf } from './lib/memory.js';
 import { createDbApi, opOf as dbOpOf, segOf, cookieOf, NEEDS_BODY, adminTokenOf } from './lib/dbapi.js';
 
@@ -65,6 +66,7 @@ export function createServer({ env = process.env, fetchImpl, now } = {}) {
       if (url.pathname === '/api/health') return send(res, 200, { ok: true });
       if (url.pathname === '/api/config') return send(res, 200, configBody(env));
       if (url.pathname === '/api/voice-config') return send(res, 200, voiceConfigBody(env));
+      if (url.pathname === '/api/firebase-config') return send(res, 200, firebaseConfigBody(env));
       if (url.pathname === '/api/tts' || url.pathname === '/api/stt') {
         if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
         const ip = req.socket.remoteAddress || 'unknown';

@@ -24,6 +24,18 @@ export function normalizeMobile(input) {
   else if (d.length === 11 && d.startsWith('0')) d = d.slice(1);
   return /^[6-9]\d{9}$/.test(d) ? d : null;
 }
+// What the phone field keeps while typing, pasting or autofilling: digits only, a leading +91 / 91 / 0
+// dropped once there are more than 10 digits, then the last 10. "+91 98765-43210" -> "9876543210".
+export function cleanPhoneInput(text) {
+  let d = String(text ?? '').replace(/\D/g, '');
+  if (d.length > 10 && d.startsWith('91')) d = d.slice(2);
+  if (d.length > 10 && d.startsWith('0')) d = d.slice(1);
+  return d.length > 10 ? d.slice(-10) : d;
+}
+// "98765" -> "98765", "9876543" -> "98765 43"
+export const formatPartial = (d) => (d.length > 5 ? `${d.slice(0, 5)} ${d.slice(5)}` : d);
+// why a full entry is not a number: 'short' | 'start' | null (ok)
+export const phoneProblem = (d) => (d.length !== 10 ? 'short' : /^[6-9]/.test(d) ? null : 'start');
 export const validPin = (p) => /^\d{4}$/.test(String(p ?? ''));
 export const formatMobile = (n) => `${n.slice(0, 5)} ${n.slice(5)}`;
 
@@ -133,6 +145,16 @@ export function createAuth({ storage = null, crypto = globalThis.crypto, now = (
       if (rec.fails >= MAX_TRIES) { rec.fails = 0; rec.lockUntil = now() + LOCK_MS; saveAccount(n, rec); return { ok: false, error: 'locked', waitMs: LOCK_MS }; }
       saveAccount(n, rec);
       return { ok: false, error: 'wrongPin', left: MAX_TRIES - rec.fails };
+    },
+    // a number already proven another way (SMS code): session only, no PIN record. Hooks get pin: null.
+    signInVerified(input, { via = 'otp', idToken = null } = {}) {
+      const n = normalizeMobile(input);
+      if (!n) return { ok: false, error: 'badNumber' };
+      const linked = linkedProfile();
+      const session = { number: n, role: 'driver', demo: false, name: linked?.name || null, via, at: now() };
+      db.set(SESSION_KEY, session);
+      fire(hooks.in, { phone: n, pin: null, role: 'driver', via, idToken });
+      return { ok: true, session };
     },
     demo(kind) { const d = DEMO[kind]; return this.signIn(d.number, d.pin); },
     // a sign-in the server verified (/api/db): the session on this phone, no local PIN record needed.

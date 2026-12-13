@@ -2,8 +2,8 @@
 // skip, sign-out and storage that throws. Logic in public/lib/auth.js; the sheet in public/auth.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createAuth, normalizeMobile, validPin, hashPin, DEMO, ACCOUNTS_KEY, SESSION_KEY, ITERATIONS, MAX_TRIES, LOCK_MS } from '../public/lib/auth.js';
+import { readFileSync, existsSync } from 'node:fs';
+import { createAuth, normalizeMobile, cleanPhoneInput, formatPartial, phoneProblem, validPin, hashPin, DEMO, ACCOUNTS_KEY, SESSION_KEY, ITERATIONS, MAX_TRIES, LOCK_MS } from '../public/lib/auth.js';
 
 const PUB = new URL('../public/', import.meta.url).pathname;
 const read = (f) => readFileSync(PUB + f, 'utf8');
@@ -202,7 +202,7 @@ test('sign-in copy in en/hi/pa/ta: same keys, short labels, no banned words', ()
     for (const k of ['otpLater', 'onPhone']) assert.ok(A[l][k], `${l}.${k}`);
     for (const k of ['signIn', 'signOut', 'skip', 'next', 'create', 'mobile', 'changeNum']) assert.ok(A[l][k].split(/\s+/).length <= 3, `${l}.${k}`);
   }
-  assert.equal(A.en.otpLater, 'OTP sign-in comes later');
+  assert.equal(A.en.otpLater, 'SMS code sign-in comes later');
   assert.equal(A.en.onPhone, 'Your profile stays on this phone.');
   const all = JSON.stringify(A).toLowerCase();
   const banned = ['c2FmZQ==', 'ZHJvd3M=', 'ZmF0aWd1ZQ==', 'YWxjb2hvbA==', 'ZGl6eg==', 'c2FhdGhp', 'aHVtc2FmYXI=', 'Y28tZHJpdmVy'].map((x) => Buffer.from(x, 'base64').toString());
@@ -221,21 +221,37 @@ test('fleet view: 3 sample drivers from the My trips sample week, labelled sampl
   assert.ok(ui.includes("tag(flag)") && ui.includes("from './lib/tripstats.js'"));
 });
 
-test('big keypad, no small inputs; the number can be said (setup parsePhone)', async () => {
+test('real phone input (paste, autofill, keyboard) with the big keypad writing into it; number can be said', async () => {
   const ui = read('auth.js');
   const css = read('trips.css');
-  assert.ok(!/h\('input'/.test(ui), 'no text inputs in the sheet');
+  assert.match(ui, /id: 'authNumber', class: '[^']*', type: 'tel', inputmode: 'numeric', autocomplete: 'tel-national'/);
+  assert.ok(ui.includes("addEventListener('paste'") && ui.includes("setNumber(text, { from: 'paste' })"));
+  assert.ok(ui.includes("autocomplete: otp ? 'one-time-code'"), 'SMS code field autofills');
+  assert.ok(ui.includes("h('form', { id: 'authForm'") && ui.includes("type: 'submit'"), 'Enter submits');
+  assert.ok(ui.includes("tabindex: '-1'"), 'keypad keys stay out of the Tab order');
+  assert.ok(!ui.includes("if (/^\\d$/.test(e.key)) { e.preventDefault(); press"), 'no global digit capture fighting the input');
   assert.ok(ui.includes("class: 'auth-pad'") && ui.includes("'123456789'"));
   const key = /\.trips \.auth-key \{([^}]*)\}/.exec(css)[1];
   assert.ok(Number(/min-height: (\d+)px/.exec(key)[1]) >= 64, 'keys >= 64 px');
   assert.ok(Number(/font-size: (\d+)px/.exec(key)[1]) >= 28, 'key digits >= 28 px');
-  assert.ok(Number(/\.auth-display \{[^}]*font-size: (\d+)px/.exec(css)[1]) >= 28, 'shown number >= 28 px');
+  assert.ok(Number(/\.auth-display \{[^}]*font-size: (\d+)px/.exec(css)[1]) >= 28, 'field text >= 28 px');
   assert.ok(ui.includes("import { fill, parsePhone } from './lib/intent.js'"), 'reuses setup parsing');
   const { parsePhone } = await import('../public/lib/intent.js');
   const p = parsePhone('nine eight seven six five double four three two one');
   assert.ok(p.ok);
   assert.equal(normalizeMobile(p.digits), '9876544321');
-  assert.ok(ui.includes("id: 'authDemoDriver'") && ui.includes("id: 'authDemoFleet'"), 'demo buttons stay in the sheet');
+  assert.ok(ui.includes("id: 'authDemoDriver'") && ui.includes("id: 'authDemoFleet'"));
+});
+
+test('phone field cleaning: paste, autofill and typing', () => {
+  const cases = { '+91 98765-43210': '9876543210', '(+91) 98765 43210': '9876543210', '919876543210': '9876543210', '09876543210': '9876543210',
+    '98765 43210': '9876543210', '9876543210': '9876543210', '98765': '98765', '9': '9', '91': '91', '9123456789': '9123456789', '+1 (555) 019-98765-43210': '9876543210', '': '' };
+  for (const [i, o] of Object.entries(cases)) assert.equal(cleanPhoneInput(i), o, i);
+  assert.equal(formatPartial('9876543210'), '98765 43210');
+  assert.equal(formatPartial('987'), '987');
+  assert.equal(phoneProblem('9876543210'), null);
+  assert.equal(phoneProblem('5876543210'), 'start');
+  assert.equal(phoneProblem('98765'), 'short');
 });
 
 test('hooks: onSignedIn({ phone, pin, role }) after a verified PIN (demo too), onSignedOut on sign-out', async () => {
@@ -289,4 +305,85 @@ test('Mem0 wiring: memory.signIn / signOut / forget run in the background, never
   assert.ok(ui.includes("M('forget')") && ui.includes('memory.forget()') && ui.includes("memNote = 'forgotten'"));
   assert.ok(ui.includes('CONSENT_KEY') && ui.includes("memNote = 'consent'"), 'consent once on the first sign-in');
   assert.ok(read('sw.js').includes("'/memory-client.js'"));
+});
+
+test('SMS code (Firebase): lazy, pinned, mocked here; a verified code fires the same hooks', async () => {
+  const ui = read('auth.js');
+  assert.ok(!/^import .*firebase/m.test(ui), 'never a static import');
+  assert.ok(ui.includes("await import('./firebase-otp.js')"), 'loaded only on "Get code"');
+  const fo = read('firebase-otp.js');
+  assert.match(fo, /FIREBASE_VERSION = '\d+\.\d+\.\d+'/);
+  assert.ok(fo.includes('https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}') && fo.includes('firebase-auth.js') && fo.includes("size: 'invisible'"));
+  assert.ok(read('sw.js').includes("'/firebase-otp.js'"));
+  assert.ok(!existsSync(PUB + 'firebase-config.js'), 'no web config file in public/');
+
+  const { sendCode, resetForTests } = await import('../public/firebase-otp.js');
+  resetForTests();
+  const calls = [];
+  const sdk = {
+    getApps: () => [], initializeApp: (c) => ({ c }), getAuth: () => ({}),
+    RecaptchaVerifier: class { constructor(a, c, o) { calls.push(['captcha', o.size]); } clear() {} },
+    signInWithPhoneNumber: async (a, phone) => { calls.push(['send', phone]); return { confirm: async (code) => { if (code !== '123456') throw new Error('bad'); return { user: { phoneNumber: phone, getIdToken: async () => 'tok' } }; } }; },
+  };
+  const c = await sendCode('9876543210', { config: { projectId: 'x' }, container: {}, loadSdk: async () => sdk });
+  assert.deepEqual(calls, [['captcha', 'invisible'], ['send', '+919876543210']]);
+  assert.deepEqual(await c.confirm('000000'), { ok: false, error: 'codeWrong' });
+  assert.deepEqual(await c.confirm('123456'), { ok: true, idToken: 'tok' });
+  // config comes from the server at tap time; not configured -> no SDK, a clean failure
+  const notCfg = async () => ({ ok: true, json: async () => ({ configured: false }) });
+  await assert.rejects(sendCode('9876543210', { fetchImpl: notCfg, loadSdk: async () => { throw new Error('SDK must not load'); } }));
+  resetForTests(); calls.length = 0;
+  const cfgFetch = async (u) => { assert.equal(u, '/api/firebase-config'); return { ok: true, json: async () => ({ configured: true, config: { projectId: 'p', apiKey: 'k', authDomain: 'd', appId: 'a' } }) }; };
+  await sendCode('9876543210', { fetchImpl: cfgFetch, container: {}, loadSdk: async () => sdk });
+  assert.deepEqual(calls, [['captcha', 'invisible'], ['send', '+919876543210']]);
+  calls.length = 0;
+
+  const a = createAuth({ storage: new MemStore() });
+  const ins = [];
+  a.onSignedIn((x) => ins.push(x));
+  const r = a.signInVerified('98765 43210', { via: 'otp', idToken: 'tok' });
+  assert.ok(r.ok);
+  assert.deepEqual(ins[0], { phone: '9876543210', pin: null, role: 'driver', via: 'otp', idToken: 'tok' });
+  assert.equal(a.current().via, 'otp');
+  assert.equal(a.signInVerified('123').ok, false);
+});
+
+test('driver-path copy: no login/OTP jargon in any language', () => {
+  const A = JSON.parse(read('lines.json')).auth;
+  for (const [l, v] of Object.entries(A)) for (const [k, x] of Object.entries(v)) {
+    assert.ok(!/OTP|लॉगिन|ਲੌਗਇਨ/.test(String(x)), `${l}.${k}`);
+  }
+  for (const l of Object.keys(A)) for (const k of ['badStart', 'getCode', 'enterCode', 'codeSent', 'codeFail', 'codeWrong']) assert.ok(A[l][k], `${l}.${k}`);
+});
+
+test('GET /api/firebase-config: from env FIREBASE_WEB_CONFIG, else configured:false; sheet checks it with a timeout', async () => {
+  const { firebaseConfigBody } = await import('../lib/firebase.js');
+  assert.deepEqual(firebaseConfigBody({}), { configured: false });
+  assert.deepEqual(firebaseConfigBody({ FIREBASE_WEB_CONFIG: '{bad' }), { configured: false });
+  assert.deepEqual(firebaseConfigBody({ FIREBASE_WEB_CONFIG: JSON.stringify({ apiKey: 'k' }) }), { configured: false });
+  const full = { apiKey: 'k', authDomain: 'x.firebaseapp.com', projectId: 'x', appId: '1:2:web:3', storageBucket: 's', messagingSenderId: '4', extra: 'dropped' };
+  const b = firebaseConfigBody({ FIREBASE_WEB_CONFIG: JSON.stringify(full) });
+  assert.equal(b.configured, true);
+  assert.equal(b.config.extra, undefined);
+  assert.equal(b.config.projectId, 'x');
+  // server.js route and the Vercel function
+  const { createServer } = await import('../server.js');
+  const srv = createServer({ env: { FIREBASE_WEB_CONFIG: JSON.stringify(full) } }).listen(0);
+  await new Promise((r) => srv.once('listening', r));
+  try {
+    const j = await (await fetch(`http://127.0.0.1:${srv.address().port}/api/firebase-config`)).json();
+    assert.equal(j.configured, true);
+  } finally { srv.close(); }
+  const { default: fn } = await import('../api/firebase-config.js');
+  let out; const res = { statusCode: 0, setHeader() {}, end(x) { out = x; }, status(c) { this.statusCode = c; return this; }, json(x) { out = JSON.stringify(x); } };
+  fn({ method: 'GET', headers: {} }, res);
+  assert.equal(JSON.parse(out).configured, false, 'no env on this machine');
+  assert.ok(JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).functions['api/firebase-config.js']);
+  // the sheet: lazy check, 1.5 s, any failure hides the button
+  const { checkOtp } = await import('../public/auth.js');
+  assert.equal(await checkOtp({ fetchImpl: async () => ({ ok: true, json: async () => ({ configured: true }) }) }), true);
+  assert.equal(await checkOtp({ fetchImpl: async () => ({ ok: true, json: async () => ({ configured: false }) }) }), false);
+  assert.equal(await checkOtp({ fetchImpl: async () => { throw new Error('offline'); } }), false);
+  assert.equal(await checkOtp({ fetchImpl: (u, o) => new Promise((_, rej) => o.signal.addEventListener('abort', () => rej(new Error('abort')))), timeoutMs: 50 }), false);
+  assert.ok(read('auth.js').includes("checkOtp().then((on) => { fbConfig = on; showOtp(); })"), 'never blocks the sheet');
 });
