@@ -35,6 +35,7 @@ import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib
 // finale flow: rotating micro-chats, gated sleep words, Tara's memory (docs/finale-flow-spec.md)
 import { chooseQuestion, chooseAmber, prevStop, namedStop, captureSlot } from './lib/flow.js';
 import { memory } from './lib/memory.js';
+import { profileId, loadRecord, learnedBaseline, blendBaseline, recordReply, sampleRecord, baselineNote } from './lib/baseline.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -46,6 +47,20 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode: run without persistence */ } },
   del(k) { try { localStorage.removeItem(k); } catch { /* ignore */ } },
 };
+
+// W2: his baseline across trips (lib/baseline.js). Numbers only, this phone only, never awaited.
+const baseLs = () => { try { return globalThis.localStorage || null; } catch { return null; } };
+const baseId = () => profileId(store.get('jr.session'));
+function learnedFor(when) {
+  try {
+    if (S.profile?.demoPreset) return learnedBaseline(sampleRecord(), when, { sample: true }); // demo: SAMPLE, never stored
+    return learnedBaseline(loadRecord(baseLs(), baseId()), when);
+  } catch { return null; }
+}
+function learnReply(m, res, calibrating) {
+  try { recordReply(baseLs(), baseId(), m, { trip: S.trip.startedAt, band: res.band, calibrating, demo: Boolean(S.profile?.demoPreset || S.demo) }); } catch { /* never blocks a check-in */ }
+}
+const tripBaseline = (tr) => blendBaseline(tr.learned || null, computeBaseline(tr.samples));
 
 const params = new URLSearchParams(location.search);
 const S = {
@@ -653,6 +668,7 @@ async function startTrip() {
     ...initialState(), calibDone: 0, samples: [], baseline: null, usedQ: [], log: [], events: [],
     pausedUntil: 0, alarm: null, alertSeq: 0,
   };
+  S.trip.learned = learnedFor(now); // null until >= 10 replies over >= 2 trips; blended in after the 2 start answers
   event('trip-start', { demo: S.demo, route: S.profile.routeEn || null });
   refreshLevel();
   $('tripClock').hidden = false;
@@ -1026,8 +1042,9 @@ async function runCheckinInner() {
   if (calibrating) {
     tr.samples.push(m);
     tr.calibDone++;
-    if (tr.calibDone === 2) tr.baseline = computeBaseline(tr.samples);
+    if (tr.calibDone === 2) tr.baseline = tripBaseline(tr);
   }
+  learnReply(m, res, calibrating);
   const lv = applyBand({ level: tr.level, midStreak: tr.midStreak }, res.band, { calibrating });
   tr.redTwice = lv.level === 'red' && levelBefore === 'amber' && res.band === 'mid';
   tr.level = lv.level; tr.midStreak = lv.midStreak;
@@ -1460,6 +1477,7 @@ function renderProfileMeta() {
   $('logMeta').textContent = [
     p ? `${p.name} · ${p.routeEn || p.routeLabel || 'route not set'} · contact ${p.demoPreset ? 'demo contact' : maskPhone(p.contact)}` : 'Not set up yet',
     b ? `baseline: latency ${(b.latencyMs / 1000).toFixed(1)} s, ${b.wps} words/s` : 'baseline: after 2 calibration answers',
+    ...(S.trip?.learned ? [`${baselineNote(S.trip.learned)} (70% learned, 30% today)`] : []),
     `SMS: ${LT().sms[S.smsMode || 'none']}`,
     S.demo ? 'demo timers (1 min = 1 s)' : 'real timers',
   ].join('  ·  ');
@@ -1624,7 +1642,7 @@ function exportJson() {
     measures: 'how quickly and fluently the driver answers vs their own start-of-trip baseline',
     demo: S.demo, timings: T(),
     driver: p ? { name: p.name, lang: p.lang, route: p.routeEn || p.routeLabel, contact: p.demoPreset ? 'demo contact' : maskPhone(p.contact), consentAt: p.consentAt } : null,
-    trip: tr ? { id: tr.id, startedAt: new Date(tr.startedAt).toISOString(), level: tr.level, baseline: tr.baseline } : null,
+    trip: tr ? { id: tr.id, startedAt: new Date(tr.startedAt).toISOString(), level: tr.level, baseline: tr.baseline, learned: tr.learned || null } : null,
     checkins: tr?.log || [], events: tr?.events || [],
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
@@ -2347,7 +2365,7 @@ async function finishOffline({ reply, t0, qStart, question, askedAt, calibrating
   const m = { ...offlineMeasures(frames, { questionEnd: t0, speechAt: reply.speechAt, lastAt: reply.lastAt, threshold: reply.threshold ?? 0.02 }), reasked };
   if (S.sim.slow && !calibrating && simAllowed(S)) { Object.assign(m, simulateSlow(m)); event('simulated', { kind: SIM_LOG.slow }); }
   const res = scoreOffline(m, calibrating ? null : tr.baseline);
-  if (calibrating) { tr.samples.push(m); tr.calibDone++; if (tr.calibDone === 2) tr.baseline = computeBaseline(tr.samples); }
+  if (calibrating) { tr.samples.push(m); tr.calibDone++; if (tr.calibDone === 2) tr.baseline = tripBaseline(tr); }
   const lv = applyBand({ level: tr.level, midStreak: tr.midStreak }, res.band, { calibrating });
   tr.redTwice = lv.level === 'red' && levelBefore === 'amber' && res.band === 'mid';
   tr.level = lv.level; tr.midStreak = lv.midStreak;

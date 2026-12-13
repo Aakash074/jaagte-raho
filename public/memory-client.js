@@ -16,6 +16,8 @@
 //   `memory.get(slot)` and `memory.set(slot, value)` (its "home" slot maps to "hometown" here), and on
 //   app start call `memory.refresh()` without awaiting. Show ui.memoryConsent where Tara asks the first
 //   memory question. Never call refresh()/forget() from inside the check-in or escalation path.
+import { BASELINE_KEY } from './lib/baseline.js';
+
 export const SLOTS = ['name', 'hometown', 'chai', 'dhaba', 'family', 'music'];
 export const ALIAS = { home: 'hometown' };
 export const MAX_VALUE = 40;
@@ -133,6 +135,7 @@ export function createMemoryClient({ storage = null, fetchImpl = null, timeoutMs
     // "Forget me": clears this phone now, then the account. Resolves true if the account was cleared.
     async forget() {
       db.del(FACTS_KEY); db.del(DIRTY_KEY);
+      db.del(BASELINE_KEY); // his learned voice baseline (numbers only, lib/baseline.js) goes too
       try { const r = await call('DELETE', '/api/memory'); return r?.status === 200; } catch { return false; }
     },
   };
