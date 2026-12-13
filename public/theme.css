@@ -640,3 +640,51 @@
 =======
 /* Tara's golden orb has eyes that carry her state (orb.js): no glyph over her face; the bottom bar keeps the mic/speaker glyph */
 :root[data-theme] .orb-btn::after { display: none !important; }
+
+/* =====================================================================================================
+   RESPONSIVE PASS: no clipping at 360/390/430, fluid type, centred driver column on desktop, demo-first login
+   ===================================================================================================== */
+:root[data-theme] *, :root[data-theme] *::before, :root[data-theme] *::after { box-sizing: border-box; }
+:root[data-theme], :root[data-theme] body { max-width: 100%; overflow-x: clip; }
+:root[data-theme] img, :root[data-theme] canvas, :root[data-theme] svg, :root[data-theme] input, :root[data-theme] select, :root[data-theme] button { max-width: 100%; }
+:root[data-theme] main, :root[data-theme] .screen, :root[data-theme] .col-main, :root[data-theme] .col-left, :root[data-theme] .card,
+:root[data-theme] .trips, :root[data-theme] .trips-wrap, :root[data-theme] .trips-card, :root[data-theme] .auth-entry, :root[data-theme] .auth-demo { min-width: 0; max-width: 100%; }
+
+/* fluid type */
+:root[data-theme] body { font-size: clamp(15px, 1.1vw + 11px, 18px); }
+:root[data-theme] :is(:lang(hi), :lang(pa), :lang(ta), :lang(kn)) { line-height: 1.4; }
+:root[data-theme] .level-word, :root[data-theme] .col-main .level-word[data-ok]:not(:empty)::after, :root[data-theme] .col-main .level-word[data-firm]:not(:empty)::after { font-size: clamp(26px, 4vw + 12px, 44px) !important; }
+:root[data-theme] .col-main:has(#gauge[data-level="steady"]) .level-word[data-ok]:not([data-ok=""]):not(:empty),
+:root[data-theme] .col-main:has(#gauge[data-level="amber"]) .level-word[data-firm]:not([data-firm=""]):not(:empty) { font-size: 0 !important; }
+:root[data-theme] .hero-title, :root[data-theme] .err-title, :root[data-theme] .trips-head h2, :root[data-theme] .tara-ask { font-size: clamp(22px, 2.5vw + 12px, 36px); }
+:root[data-theme] .screen-start .hero-title { font-size: clamp(22px, 2.5vw + 12px, 36px) !important; }
+:root[data-theme] :is(.secondary, .primary, .link-btn, .lang-pill, #helpBtn, .end-live, .ss-link, .typed-chip, .demo-cta, .alarm-help, .auth-say, .auth-next) { font-size: clamp(17px, 1.2vw + 12px, 22px); }
+:root[data-theme] .screen-start .start-own { font-size: clamp(24px, 3vw + 14px, 32px); }
+:root[data-theme] .alarm-ok { font-size: clamp(34px, 3vw + 26px, 48px) !important; min-height: 120px; }
+
+/* desktop: the driver screens are one centred 520 px column (the judge furniture of the live view stays wide) */
+@media (min-width: 700px) {
+  :root[data-theme] #screenError, :root[data-theme] #tripEnd { max-width: 520px; margin: 0 auto; width: 100%; }
+  :root[data-theme] .auth .trips-wrap, :root[data-theme] .auth .trips-head { max-width: 520px; margin-left: auto; margin-right: auto; width: 100%; }
+}
+
+/* login: keypad and fields never wider than the phone */
+:root[data-theme] .auth .trips-head { flex-wrap: wrap; min-width: 0; }
+:root[data-theme] .auth .trips-head .th-text { min-width: 0; flex: 1 1 auto; }
+:root[data-theme] .auth .trips-head h2 { overflow-wrap: anywhere; }
+:root[data-theme] .auth .th-right { flex: none; }
+:root[data-theme] .auth-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+:root[data-theme] .trips .auth-key { min-width: 0; min-height: 60px; font-size: clamp(26px, 6vw, 34px); }
+:root[data-theme] .auth-row { display: flex; align-items: center; gap: 10px; min-width: 0; width: 100%; }
+:root[data-theme] .auth-cc { flex: none; font-size: clamp(26px, 6vw, 36px); }
+:root[data-theme] .auth-input { flex: 1 1 auto; min-width: 0; width: 100%; font-size: clamp(24px, 6.4vw, 36px); letter-spacing: .02em; padding: 6px 10px; }
+:root[data-theme] .auth .trips-wrap { padding-left: 16px; padding-right: 16px; }
+:root[data-theme] .auth .trips-card { padding-left: 16px; padding-right: 16px; }
+
+/* login for today's mentors: "बिना नंबर के आज़माओ" is the PRIMARY filled action; number entry is secondary */
+:root[data-theme] .auth-demo .primary { background: var(--marigold) !important; color: var(--marigold-ink) !important; border: 0 !important; box-shadow: 0 3px 0 var(--marigold-edge) !important; min-height: 72px; }
+:root[data-theme] .auth-entry > .auth-say { background: var(--surface) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: none !important; }
+:root[data-theme] .trips .auth-pad .auth-key { font-size: clamp(28px, 7vw, 36px) !important; font-weight: 700; }
+:root[data-theme] .auth-pad .auth-key-del svg { width: 32px; height: 32px; }
+:root[data-theme] .auth-demo .primary { font-size: clamp(20px, 1.5vw + 15px, 24px) !important; }
+:root[data-theme] #screenStart #startBtn.start-own { font-size: clamp(26px, 3vw + 16px, 32px) !important; }
