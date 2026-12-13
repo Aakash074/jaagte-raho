@@ -42,9 +42,9 @@ const vis = (o) => Object.freeze(o);
 const VIS = {
   idle: vis({ sphere: 'gold', halo: 'gold', eyeW: 0.17, eyeH: 0.36, happy: 0, glance: 0, look: 0, breathe: 1, halo0: 0.18 }),
   idleOk: vis({ sphere: 'gold', halo: 'gold', eyeW: 0.17, eyeH: 0.36, happy: 1, glance: 0, look: 0, breathe: 1, halo0: 0.18 }),
-  listening: vis({ sphere: 'gold', halo: 'gold', eyeW: 0.17, eyeH: 0.38, happy: 0, glance: 1, look: 0, breathe: 0, halo0: 0.24 }),
+  listening: vis({ sphere: 'gold', halo: 'gold', eyeW: 0.17, eyeH: 0.38, happy: 0, glance: 0, look: 0, breathe: 0, halo0: 0.24 }),
   thinking: vis({ sphere: 'gold', halo: 'gold', eyeW: 0.17, eyeH: 0.34, happy: 0, glance: 0.4, look: -1, breathe: 0, halo0: 0.2 }),
-  speaking: vis({ sphere: 'gold', halo: 'gold', eyeW: 0.17, eyeH: 0.36, happy: 0, glance: 0.6, look: 0, breathe: 0, halo0: 0.26 }),
+  speaking: vis({ sphere: 'gold', halo: 'gold', eyeW: 0.17, eyeH: 0.36, happy: 0, glance: 0, look: 0, breathe: 0, halo0: 0.26 }),
   warn: vis({ sphere: 'amber', halo: 'amber', eyeW: 0.19, eyeH: 0.44, happy: 0, glance: 0.5, look: 0, breathe: 0, halo0: 0.26 }),
   alarm: vis({ sphere: 'alarm', halo: 'red', eyeW: 0.2, eyeH: 0.5, happy: 0, glance: 0, look: 0, breathe: 0, halo0: 0.34 }),
 };
@@ -73,6 +73,20 @@ const MOTION_FULL = Object.freeze({ animate: true, blink: true, shimmer: true, b
 const MOTION_STILL = Object.freeze({ animate: false, blink: false, shimmer: false, breathe: false, ripples: false, glance: false });
 export function motionFor(reducedMotion) { return reducedMotion ? MOTION_STILL : MOTION_FULL; }
 
+// pointer look-at: offset (px from the orb centre) -> a gaze in the unit circle, eased toward the edge
+// (d / (d + reach)), so far pointers saturate softly and the eyes never leave their sockets.
+// Writes into `out` (a 2-slot array) so the caller allocates nothing.
+export function lookAt(dx, dy, reach, out) {
+  const d = Math.hypot(dx, dy);
+  if (!(d > 2) || !(reach > 0)) { out[0] = 0; out[1] = 0; return out; } // dead zone: no jitter at the centre
+  const k = d / (d + reach) / d;
+  out[0] = dx * k; out[1] = dy * k;
+  return out;
+}
+export const TAP_LOOK_MS = 1500; // on touch the eyes glance at the last tap, then drift back to centre
+// tracking applies only when Tara is idle (start screen / between check-ins) and motion is allowed
+export function tracksPointer(state, reducedMotion) { return !reducedMotion && state === 'idle'; }
+
 // mic RMS -> 0..1 (-60 dBFS .. -15 dBFS)
 export function levelFromRms(rms) { return Math.max(0, Math.min(1, (20 * Math.log10(Math.max(rms, 1e-5)) + 60) / 45)); }
 
@@ -83,11 +97,14 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
   const ctx = canvas.getContext('2d');
   let size = 160, dpr = 1, spriteR = 0;
   let state = 'idle', paused = false, tint = 'ok', dark = false, dirty = true;
-  let t = 0, last = performance.now(), smooth = 0, lv = 0, env = 0, envKick = 0, swell = 0, catchA = 0, raf = 0;
+  let tracking = false, t = 0, last = performance.now(), smooth = 0, lv = 0, env = 0, envKick = 0, swell = 0, catchA = 0, raf = 0;
   // smoothed visual params
   let wGoldA = 0, wAlarm = 0, wHaloAmber = 0, wHaloRed = 0;
   let eyeW = 0.15, eyeH = 0.32, happy = 0, glance = 0, look = 0, haloA = 0.18, gx = 0, gy = 0;
   let nextBlink = 2 + Math.random() * 2, blinkAt = -1;
+  // pointer look-at target (unit circle), set by pointer events; eased in the frame loop
+  const look2 = new Float64Array(2);
+  let lookX = 0, lookY = 0, tapAt = -1e9, lookFromTouch = false;
   // ripple pool (fixed, reused)
   const RN = 6, rB = new Float64Array(RN), rDur = new Float64Array(RN), rW = new Float64Array(RN);
   let lastRing = 0, prevEnv = 0;
@@ -181,7 +198,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
       return;
     }
     const blinking = blinkAt >= 0 && t - blinkAt < BLINK_S;
-    if (now - last < (state === 'idle' && !blinking && catchA < 0.05 ? 66 : 31)) return; // ~30 fps, ~15 fps idle
+    if (now - last < (state === 'idle' && !blinking && !tracking && catchA < 0.05 ? 66 : 31)) return; // ~30 fps, ~15 fps idle
     const dt = Math.min(1 / 10, (now - last) / 1000);
     last = now;
     t += dt;
@@ -197,9 +214,13 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     const sw = state === 'speaking' ? 0.05 * env : state === 'listening' ? 0.08 * lv : 0;
     swell += (sw - swell) * Math.min(1, dt / 0.08);
     // glance: a slow gentle drift while listening / speaking, otherwise back to centre
-    const tx = glance * (0.75 * noise2(t * 0.35, 7.3) * 2 + (state === 'listening' ? 0.35 : 0));
-    const ty = glance * 0.5 * noise2(t * 0.3, 19.1) * 2 + look * 0.6;
-    gx += (tx - gx) * Math.min(1, dt / 0.4); gy += (ty - gy) * Math.min(1, dt / 0.4);
+    let tx = glance * (0.75 * noise2(t * 0.35, 7.3) * 2 + (state === 'listening' ? 0.35 : 0));
+    let ty = glance * 0.5 * noise2(t * 0.3, 19.1) * 2 + look * 0.6;
+    // pointer look-at (idle only): mouse follows, a tap is a glance that drifts back after TAP_LOOK_MS
+    if (tracksPointer(state, reducedMotion) && !(lookFromTouch && now - tapAt > TAP_LOOK_MS)) { tx = lookX; ty = lookY; }
+    const ease = Math.min(1, dt / 0.25);
+    gx += (tx - gx) * ease; gy += (ty - gy) * ease;
+    tracking = Math.abs(tx - gx) + Math.abs(ty - gy) > 0.01;
     // blink every 3-6 s (not while smiling)
     if (t >= nextBlink) { blinkAt = t; nextBlink = t + nextBlinkDelay(Math.random()); }
     const open = happy > 0.6 ? 1 : blinkOpenness(t - blinkAt);
@@ -274,7 +295,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     }
 
     // eyes: two soft capsules in deep ink, shifted with the glance (and a little parallax for depth)
-    const ex = cx + gx * R * 0.1, ey = cy - R * 0.04 + gy * R * 0.07;
+    const ex = cx + gx * R * 0.12, ey = cy - R * 0.04 + gy * R * 0.08;
     const sep = R * 0.27, w = R * eyeW, hOpen = R * eyeH * (1 - happy);
     const h = Math.max(w * 0.22, hOpen * open);
     ctx.globalAlpha = 1; ctx.fillStyle = EYE_INK;
@@ -312,6 +333,18 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
 
   resize();
   addEventListener('resize', resize);
+  // pointer look-at: one rect read per pointer event (never per frame); ignored when hidden, paused or still
+  function onPointer(e) {
+    if (document.hidden || paused || reducedMotion || !canvas.offsetParent) return;
+    const touch = e.pointerType !== 'mouse';
+    if (touch && e.type === 'pointermove') return; // touch: only taps steer the eyes
+    const r = canvas.getBoundingClientRect();
+    lookAt(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height * 0.48), r.width * 0.9, look2);
+    lookX = look2[0]; lookY = look2[1] * 0.8;
+    lookFromTouch = touch; if (touch) tapAt = performance.now();
+  }
+  addEventListener('pointermove', onPointer, { passive: true });
+  addEventListener('pointerdown', onPointer, { passive: true });
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancelAnimationFrame(raf); else { cancelAnimationFrame(raf); last = performance.now(); dirty = true; raf = requestAnimationFrame(frame); } });
   raf = requestAnimationFrame(frame);
 

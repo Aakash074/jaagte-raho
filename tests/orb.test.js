@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { visualFor, nextBlinkDelay, blinkOpenness, BLINK_S, motionFor, levelFromRms, SPHERES, EYE_INK, STATES } from '../public/orb.js';
+import { lookAt, TAP_LOOK_MS, tracksPointer, visualFor, nextBlinkDelay, blinkOpenness, BLINK_S, motionFor, levelFromRms, SPHERES, EYE_INK, STATES } from '../public/orb.js';
 
 const src = readFileSync(new URL('../public/orb.js', import.meta.url), 'utf8');
 
@@ -11,8 +11,8 @@ test('orb: state and tint drive the look (gold, amber, alarm; smiling when all i
   assert.equal(visualFor('idle', 'ok', 'calm').sphere, 'gold');
   assert.equal(visualFor('idle', 'ok', 'calm').happy, 1, 'steady all-good: smiling closed eyes');
   assert.equal(visualFor('idle', 'ok', 'tara').happy, 0, 'start screen: eyes open');
-  assert.equal(visualFor('listening', 'ok').glance, 1, 'listening: eyes glance');
-  assert.ok(visualFor('speaking', 'ok').glance > 0);
+  assert.equal(visualFor('listening', 'ok').glance, 0, 'listening: gaze centres');
+  assert.equal(visualFor('speaking', 'ok').glance, 0, 'speaking: gaze centres');
   const warn = visualFor('listening', 'warn');
   assert.equal(warn.sphere, 'amber'); assert.equal(warn.halo, 'amber');
   assert.ok(warn.eyeH > visualFor('listening', 'ok').eyeH, 'amber: eyes widen');
@@ -68,4 +68,22 @@ test('orb: presentation only (no voice, timers, storage, network or app state)',
   // no allocation in the per-frame draw: gradients and canvases only in the sprite builders
   const draw = src.slice(src.indexOf('function draw('), src.indexOf('function eye('));
   assert.doesNotMatch(draw, /createRadialGradient|createLinearGradient|createElement|new |\[\]|rgba\(\$\{/);
+});
+
+test('orb: eyes look at the pointer (eased, clamped, dead zone), only at idle and never under reduced motion', () => {
+  const out = [9, 9];
+  assert.equal(lookAt(0, 0, 100, out), out, 'writes into the given array (no allocation)');
+  assert.deepEqual(out, [0, 0]);
+  lookAt(1, 1, 100, out); assert.deepEqual(out, [0, 0], 'dead zone: no jitter at the centre');
+  for (const [dx, dy] of [[5000, 0], [-3000, 4000], [0, -1e6], [30, 40]]) { lookAt(dx, dy, 100, out); assert.ok(Math.hypot(out[0], out[1]) < 1, 'clamped inside the socket'); }
+  lookAt(100, 0, 100, out); assert.ok(Math.abs(out[0] - 0.5) < 1e-9 && out[1] === 0);
+  lookAt(50, 0, 100, out); const near = out[0]; lookAt(500, 0, 100, out); assert.ok(out[0] > near, 'monotonic toward the pointer');
+  lookAt(-200, 0, 100, out); assert.ok(out[0] < 0);
+  assert.equal(tracksPointer('idle', false), true);
+  for (const s of ['listening', 'speaking', 'thinking', 'alarm']) assert.equal(tracksPointer(s, false), false, s);
+  assert.equal(tracksPointer('idle', true), false, 'reduced motion: no tracking');
+  assert.ok(TAP_LOOK_MS >= 1200 && TAP_LOOK_MS <= 2000, 'a tap glance drifts back after ~1.5 s');
+  const h = src.slice(src.indexOf('function onPointer('), src.indexOf("addEventListener('pointerdown'"));
+  assert.match(h, /document\.hidden \|\| paused \|\| reducedMotion/, 'ignored when hidden, paused or still');
+  assert.match(src, /passive: true/);
 });
