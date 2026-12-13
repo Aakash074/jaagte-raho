@@ -357,3 +357,38 @@ test('Hindi by default; language lists come from lines.json (a 5th language such
   assert.equal(VC.parseVoiceCommand('Kannada mein bolo', { names, langs })?.lang, 'kn');
   assert.equal(VC.parseLanguageReply('Tamil', { names: D.languageNames, langs: Object.keys(D.langs) }), 'ta');
 });
+
+// ---------------------------------------------------------------- Hindi default; the language question in tap / type mode (L1 bug)
+test('language question: spoken name or script switches; a tapped answer chip never does; tap chips are languages', () => {
+  const names = D.languageNames, langs = Object.keys(D.langs);
+  const ans = (transcript, source) => VC.languageAnswer({ status: 'speech', transcript, ...(source ? { source } : {}) }, { names, langs });
+  // spoken
+  assert.equal(ans('Punjabi'), 'pa');
+  assert.equal(ans('தமிழ்'), 'ta');
+  assert.equal(ans('ਮੈਂ ਠੀਕ ਹਾਂ'), 'pa'); // clear Gurmukhi script
+  assert.equal(ans('English'), 'en');
+  assert.equal(ans('hello'), null);
+  // tapped / typed (source 'typed'): answer chips in any language never switch
+  for (const l of langs) for (const chip of D.ui[l].typed.answers) assert.equal(ans(chip, 'typed'), null, `${l}: ${chip}`);
+  assert.equal(ans('Road is clear', 'typed'), null);
+  assert.equal(ans('ਮੈਂ ਠੀਕ ਹਾਂ', 'typed'), null); // no script guess from a tap
+  assert.equal(ans('lang:ta', 'typed'), 'ta'); // a language chip
+  assert.equal(ans('lang:xx', 'typed'), null); // not offered
+  assert.equal(ans('Punjabi', 'typed'), 'pa'); // typing the language name is fine
+  assert.equal(VC.languageAnswer({ status: 'silence', transcript: '' }, { names, langs }), null); // no answer: keep Hindi
+  // chips come from lines.json langs (a 5th language such as Kannada appears by data)
+  const chips = VC.languageChips(D.langs);
+  assert.deepEqual(chips.map((c) => c.lang), langs);
+  assert.ok(chips.every((c) => c.text === `lang:${c.lang}` && c.label === D.langs[c.lang].name));
+  assert.deepEqual(VC.languageChips({ ...D.langs, kn: { name: 'ಕನ್ನಡ' } }).at(-1), { label: 'ಕನ್ನಡ', text: 'lang:kn', kind: 'lang', lang: 'kn' });
+});
+test('app.js: Hindi default, language question uses language chips, no valid answer keeps the language', () => {
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /store\.get\('jr\.lang'\) : 'hi'/);
+  const ask = src.slice(src.indexOf('async function askLanguage'), src.indexOf('async function changeContact'));
+  assert.match(ask, /hear\(\{ maxWaitMs: 8000, ctx: 'lang' \}\)/);
+  assert.match(ask, /languageAnswer\(r, \{ names: S\.data\.languageNames, langs: Object\.keys\(S\.data\.langs\) \}\)/);
+  assert.doesNotMatch(ask, /parseLanguageReply/);
+  assert.doesNotMatch(ask, /setLang\('en'\)/);
+  assert.match(src, /ctx === 'lang' \? languageChips\(S\.data\.langs\) : chipsFor\(ctx, u\)/);
+});

@@ -73,6 +73,23 @@ export function langFromScript(transcript, { langs = null } = {}) {
 /** Answer to "which language?": a named language wins, else the script he answered in. */
 export const parseLanguageReply = (transcript, opts = {}) => langFromName(transcript, opts) || langFromScript(transcript, opts);
 
+/**
+ * The answer to the spoken language question, from one listen result, or null (keep the language: Hindi by default).
+ * - A tapped language chip sends "lang:<code>"; only codes this build offers (langs) count.
+ * - Typed or tapped text (source 'typed') counts only when it names a language ("Hindi", "ਪੰਜਾਬੀ"): an answer
+ *   chip such as "Road is clear" or "रास्ता खाली है" never switches the language (no script guess from taps).
+ * - A spoken reply: a named language, else a clear script signal (Devanagari, Gurmukhi, Tamil, Kannada).
+ */
+export function languageAnswer(r, { names = null, langs = null } = {}) {
+  if (!r || r.status !== 'speech' || !r.transcript) return null;
+  const chip = /^lang:([a-z]{2,3})$/.exec(String(r.transcript).trim());
+  if (chip) return !langs || langs.includes(chip[1]) ? chip[1] : null;
+  if (r.source && r.source !== 'voice') return tokens(r.transcript).length <= 4 ? langFromName(r.transcript, { names, langs }) : null;
+  return parseLanguageReply(r.transcript, { names, langs });
+}
+/** Tap chips for the language question: one per language in lines.json langs, labelled in its own script. */
+export const languageChips = (langsData) => Object.entries(langsData || {}).map(([l, d]) => ({ label: d.name || l, text: `lang:${l}`, kind: 'lang', lang: l }));
+
 function matchWhole(tt, phrases) {
   for (const p of phrases) {
     for (let i = 0; i + p.length <= tt.length; i++) {
