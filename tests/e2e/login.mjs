@@ -120,21 +120,30 @@ try {
   await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await sleep(200);
   assert.equal(await ev(sheetOpen), true, 'Escape does not bypass sign-in');
+  // cold -> own trip -> asks for sign-in (never reaches the live screen)
+  await waitFor(`typeof document.getElementById('startBtn')?.onclick === 'function'`, 'start screen wired');
+  await tap('#startBtn'); await sleep(400);
+  assert.equal(await ev(`${sheetOpen} && document.getElementById('screenLive').hidden`), true, 'own trip without a session asks for sign-in');
+  // the demo button without a session: demo login first, then the demo
+  await ev(`(() => { const b = document.getElementById('demoDriverBtn'); b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })); })()`);
+  await waitFor(`!document.getElementById('screenLive').hidden && JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true`, 'demo button without a session: demo login, then the demo', 30000);
+  // cold -> demo login -> straight into the demo, no extra tap
+  await ev(`localStorage.clear()`);
+  await send('Page.navigate', { url: BASE + '/' });
+  await waitFor(`${sheetOpen} && !!document.getElementById('authDemoDriver')`, 'cold visit lands on login (2)');
   await tap('#authDemoDriver');
   await waitFor(`!${sheetOpen} && JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true`, 'demo tap signs in');
-  await waitFor(`typeof document.getElementById('demoDriverBtn')?.onclick === 'function'`, 'start screen wired');
-  await tap('#demoDriverBtn');
-  await waitFor(`!document.getElementById('screenLive').hidden`, 'demo runs after the demo login', 30000);
+  await waitFor(`!document.getElementById('screenLive').hidden`, 'demo runs straight after the demo login', 30000);
   // deep link: /?demo=1 cold signs in as the demo driver, no sheet
   await ev(`localStorage.clear()`);
   await send('Page.navigate', { url: BASE + '/?demo=1' });
-  await waitFor(`JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true && !document.getElementById('screenStart').hidden && !${sheetOpen}`, '?demo=1 cold: demo session, start screen');
-  await tap('#demoDriverBtn');
-  await waitFor(`!document.getElementById('screenLive').hidden`, '?demo=1 demo runs', 30000);
+  await waitFor(`JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true && !${sheetOpen}`, '?demo=1 cold: demo session');
+  await waitFor(`!document.getElementById('screenLive').hidden`, '?demo=1 demo runs with no tap', 30000);
+  assert.equal(await ev(`localStorage.getItem('jr.authSkip')`), null, 'old Skip flag cleared');
   assert.deepEqual(firebaseHits, [], 'no request to Firebase');
   assert.deepEqual(errors, [], 'no page errors');
   ok = true;
-  console.log('ok - login: paste, autofill, keyboard + Enter, keypad, voice, PIN paste/typing, SMS code (mocked), demo 1 tap, no anonymous path, ?demo=1 auto demo login');
+  console.log('ok - login: paste, autofill, keyboard + Enter, keypad, voice, PIN paste/typing, SMS code (mocked), demo 1 tap, no anonymous path (own trip asks sign-in, demo button logs in), demo login -> demo, ?demo=1 auto demo');
 } catch (e) {
   console.log(`not ok - login: ${e.message}`);
 } finally {

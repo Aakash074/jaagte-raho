@@ -2141,6 +2141,8 @@ addEventListener('popstate', () => { if (tripLive()) { history.pushState({ jr: '
 addEventListener('beforeunload', (e) => { if (tripLive() && S.trip) { e.preventDefault(); e.returnValue = ''; } });
 
 async function begin(resume, opts = {}) {
+  // no anonymous path: a trip (own or demo) needs a session; an alarm already running still resumes (safety)
+  if (!store.get('jr.session')?.number && !resume?.trip?.alarm) { window.dispatchEvent(new CustomEvent('jr:needsession')); return; }
   if (!S.running && otherTab()) { showFatal('other-tab'); return; }
   if (S.running) return; // rapid taps
   S.running = true;

@@ -42,7 +42,8 @@ async function run(mode, port) {
     await waitFor(`typeof document.getElementById('demoDriverBtn')?.onclick === 'function'`, 'start screen wired');
     // cold visit on /?demo=1: signed in as the demo driver automatically (no anonymous path), then the demo button
     await waitFor(`JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true && !(document.getElementById('authSheet') && !document.getElementById('authSheet').hidden)`, '?demo=1 demo login', 10000);
-    await tap('#demoDriverBtn');
+    // /?demo=1 cold: the demo login starts the demo by itself (no second tap)
+    await waitFor(`!document.getElementById('screenLive').hidden`, 'demo started after the auto demo login', 30000);
     await waitFor(`document.body.classList.contains('typed-mode')`, 'typed mode');
     assert.equal(await ev(`document.getElementById('screenError').hidden`), true, `${mode}: error screen shown`);
     // two baseline answers: one tapped, one typed
