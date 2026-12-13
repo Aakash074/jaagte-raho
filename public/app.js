@@ -17,6 +17,7 @@ import { speechRate } from './lib/speech.js';
 import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
 import { traceRows, verdict } from './lib/trace.js';
 import { createTypedInput, chipsFor, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
+import { recordTrip, openTrips } from './trips.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1360,6 +1361,7 @@ function endTrip() {
   V.stopAlarm(); V.cancelSpeech(); V.stopListening();
   const demo = Boolean(S.profile?.demoPreset);
   if (demo) store.del('jr.lastTrip'); else store.set('jr.lastTrip', { trip: S.trip, profile: S.profile });
+  const ended = recordTrip(S.trip, S.profile); // My trips: compact summary on this phone
   store.del('jr.trip');
   if (demo) { S.profile = null; if (store.get('jr.profile')?.demoPreset) store.del('jr.profile'); }
   S.trip = null; S.esc = null;
@@ -1367,6 +1369,7 @@ function endTrip() {
   banner('sms');
   toggleLog(false);
   bootStartScreen();
+  if (ended) openTrips({ ended }); // the end-of-trip view
 }
 
 // ---------------------------------------------------------------- render loop
