@@ -117,9 +117,15 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 - Desktop Chrome often has no Punjabi or Tamil voice. The line is then shown large on screen with a chime. English and Hindi work end to end first.
 - The browser tab must stay open and in front: the app uses Wake Lock and warns when the tab is hidden. The production target is an Android app with a foreground service.
 
+<<<<<<< HEAD
+## What is stored
+
+- **Sign-in (optional):** the mobile number and a hashed PIN (PBKDF2-SHA256, 100k rounds, random salt) are stored on this phone only, in the browser's local storage. Nothing is sent to any server, and there is no SMS OTP yet. The demo and "Start my own trip" work without signing in.
+=======
 ### What is stored
 
 Signed in, Tara keeps at most 6 short facts (name, home town, chai, dhaba, one family name, music; 40 characters each) in Mem0 under an ID made from a hash of the number and PIN, never the number itself; not signed in, they stay on the phone only. "Forget" deletes them.
+>>>>>>> master
 
 ## Environment variables (all optional)
 
