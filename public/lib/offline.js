@@ -112,3 +112,21 @@ export function countsAsAnswer(r) {
   if (r.offline) return r.status === 'speech';
   return !isUnclear(r);
 }
+
+// ONE input precedence for every listen (app.js hear()):
+//  (a) 'dead-zone': in a trip with a working mic, when offline, the speech service is down ('network' /
+//      'speech-down', or tap/type was entered for 'network'), or the demo Network drop. The mic level decides;
+//      the tap chips stay up as an extra way to answer.
+//  (b) 'typed': no mic, mic denied, no recognition API, Dictation off (or a non-network typed reason, or
+//      before the trip): tap / type only.
+//  (c) 'voice': the recogniser.
+// Silence reaches the alarm in every mode: (a) and (c) hear nothing -> the re-ask -> alarm -> SMS ladder runs.
+// In (b) the app cannot hear him; L1's behaviour is kept: an untapped window times out as silence, so the
+// same ladder still runs on time.
+export const NO_MIC_REASONS = new Set(['unsupported', 'mic-denied', 'no-mic', 'dictation-off']);
+export function inputMode({ typedWhy = null, online = true, dz = null, now = 0, micOk = true, inTrip = false } = {}) {
+  if (typedWhy && NO_MIC_REASONS.has(typedWhy)) return 'typed';
+  if (inTrip && micOk && (typedWhy === 'network' || useVoiceOnly({ online, dz, now }))) return 'dead-zone';
+  if (typedWhy) return 'typed';
+  return 'voice';
+}

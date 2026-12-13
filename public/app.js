@@ -18,7 +18,7 @@ import { speechRate } from './lib/speech.js';
 import { initialSim, armSim, takeNext, simulateSlow, simAllowed, SIM_LOG } from './lib/simulate.js';
 import { createAnswerBar } from './answerbar.js';
 import { createTryIt } from './tryit.js';
-import { useVoiceOnly, isNetworkFailure, countsAsAnswer, offlineMeasures, scoreOffline, offlineBreakdown, ALARM_RUN_MS } from './lib/offline.js';
+import { inputMode, isNetworkFailure, countsAsAnswer, offlineMeasures, scoreOffline, offlineBreakdown, ALARM_RUN_MS } from './lib/offline.js';
 import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
 import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
@@ -267,12 +267,14 @@ let backoff = 0;
 // Before a trip exists, a denied or missing mic is a setup error screen.
 async function hear({ quiet = false, ...opts } = {}) {
   if (S.stopped) throw STOP;
-  if (S.typed) return hearTyped({ quiet, ...opts });
+  // one precedence (lib/offline.js inputMode): dead zone (mic level + tap chips) > tap/type > recogniser
+  const mode = inputMode({ typedWhy: S.typed, online: navigator.onLine, dz: S.dz, now: Date.now(), micOk: V.meterRunning(), inTrip: Boolean(S.trip) });
+  if (mode === 'typed') return hearTyped({ quiet, ...opts });
   setVoiceState(quiet ? 'idle' : 'listening');
   if (!quiet) setHeard('');
-  // dead zone (offline, speech service down, or the demo Network drop): voice loudness only (lib/offline.js)
-  const voiceOnly = Boolean(S.trip) && useVoiceOnly({ online: navigator.onLine, dz: S.dz, now: Date.now() });
-  const r = voiceOnly ? await V.listenVoiceOnly({ silenceMs: T().silenceMs, ...opts })
+  if (mode === 'dead-zone' && !S.dz) enterDeadZone(navigator.onLine ? 'speech' : 'offline');
+  const voiceOnly = mode === 'dead-zone';
+  const r = voiceOnly ? await hearDeadZone({ quiet, ...opts })
     : await V.listen({ lang: code(), silenceMs: T().silenceMs, ...opts, onInterim: quiet ? null : setHeard });
   if (S.stopped) throw STOP;
   if (!voiceOnly && S.dz?.why === 'speech' && r.status !== 'error') leaveDeadZone(); // the speech service is back
@@ -2023,8 +2025,20 @@ function leaveDeadZone() {
   if (!S.dz) return;
   S.dz = null;
   banner('net');
+  if (!S.typed) { TI.cancel(); $('typedBox').hidden = true; } // the extra tap chips go with the dead zone
   if (S.trip) event('dead-zone-end');
   retryPendingSms(); // a queued SMS goes now (same alert id)
+}
+// Dead-zone listen: the mic level decides; the tap chips stay up, and whichever answers first wins.
+async function hearDeadZone({ quiet = false, ...opts }) {
+  const voice = V.listenVoiceOnly({ silenceMs: T().silenceMs, ...opts });
+  if (quiet) return voice;
+  renderTypedBox(S.trip?.alarm ? 'alarm' : opts.ctx || 'answer');
+  const tap = TI.listen({ maxWaitMs: opts.maxWaitMs ?? 8000 }).then((x) => (x.status === 'speech' ? x : voice));
+  const r = await Promise.race([voice, tap]);
+  if (r.source === 'typed') { await V.stopListening(); S.lastSource = 'typed'; setHeard(r.transcript); }
+  else TI.cancel();
+  return r;
 }
 function deadZoneOn() {
   if (S.trip && !navigator.onLine && !S.dz) enterDeadZone('offline');

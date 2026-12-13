@@ -160,7 +160,8 @@ test('dead zone: voice means answered, silence still reaches the alarm (no answe
 test('app wiring: online path untouched, simulations demo-only, timings unchanged', () => {
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   // the recogniser path is used unless a trip is in a dead zone
-  assert.match(app, /const voiceOnly = Boolean\(S\.trip\) && useVoiceOnly\(\{ online: navigator\.onLine, dz: S\.dz, now: Date\.now\(\) \}\);/);
+  assert.match(app, /const mode = inputMode\(\{ typedWhy: S\.typed, online: navigator\.onLine, dz: S\.dz, now: Date\.now\(\), micOk: V\.meterRunning\(\), inTrip: Boolean\(S\.trip\) \}\);/);
+  assert.match(app, /const voiceOnly = mode === 'dead-zone';/);
   assert.match(app, /: await V\.listen\(\{ lang: code\(\), silenceMs: T\(\)\.silenceMs, \.\.\.opts, onInterim: quiet \? null : setHeard \}\);/);
   // every simulation is gated by simAllowed (preset demo driver only)
   assert.match(app, /if \(S\.sim\.slow && !calibrating && simAllowed\(S\)\)/);
@@ -172,4 +173,28 @@ test('app wiring: online path untouched, simulations demo-only, timings unchange
   assert.match(app, /if \(r\.offline\) \{ await cancelAlarm\(U\(\)\.deadZoneHeard\); return; \}/);
   const t = timings(false), d = timings(true);
   assert.deepEqual([t.repeatAt, t.alarmAt, t.escalateAt, d.escalateAt], [8000, 16000, 46000, 30000]);
+});
+
+import { inputMode } from '../public/lib/offline.js';
+test('one input precedence: dead zone (mic) > tap/type > recogniser', async () => {
+  const { NO_MIC_REASONS } = await import('../public/lib/offline.js');
+  assert.deepEqual([...NO_MIC_REASONS].sort(), ['dictation-off', 'mic-denied', 'no-mic', 'unsupported']); // = typed.js NO_VOICE_ERRORS
+  const trip = { inTrip: true, micOk: true, online: true, now: 1000 };
+  assert.equal(inputMode(trip), 'voice');
+  assert.equal(inputMode({ ...trip, online: false }), 'dead-zone'); // (a) offline with a mic
+  assert.equal(inputMode({ ...trip, dz: { why: 'speech', since: 0 } }), 'dead-zone'); // (a) speech-down / network
+  assert.equal(inputMode({ ...trip, typedWhy: 'network' }), 'dead-zone'); // L1 switched to tap after network errors: the mic still decides
+  assert.equal(inputMode({ ...trip, dz: { why: 'simulated', since: 0 } }), 'dead-zone');
+  for (const why of ['mic-denied', 'no-mic', 'unsupported', 'dictation-off']) assert.equal(inputMode({ ...trip, online: false, typedWhy: why }), 'typed', why); // (b)
+  assert.equal(inputMode({ ...trip, online: false, micOk: false }), 'voice'); // no meter: the recogniser path (its errors keep the ladder going)
+  assert.equal(inputMode({ ...trip, inTrip: false, online: false }), 'voice'); // setup keeps its own offline handling
+  assert.equal(inputMode({ ...trip, typedWhy: 'language' }), 'typed');
+});
+
+test('the old "check-ins paused" offline hold is gone from the trip', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
+  assert.match(app, /if \(offlineHold\(now\) && !deadZoneOn\(\)\)/); // in a trip, offline always means dead zone
+  assert.doesNotMatch(app, /L\(\)\.offlinePause\b/);
+  for (const l of ['en', 'hi', 'pa', 'ta']) assert.doesNotMatch(D.ui[l].offlineBanner, /paused|बंद|ਬੰਦ|இல்ல/, l);
 });

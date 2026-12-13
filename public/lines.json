@@ -907,7 +907,7 @@
     "Score",
     "Level"
    ],
-   "offlineBanner": "Offline — check-ins paused; break reminders continue",
+   "offlineBanner": "Offline — check-ins keep going on your voice; SMS waits for the network",
    "levelShort": {
     "steady": "No change",
     "amber": "Slower",
@@ -1160,7 +1160,7 @@
     "स्कोर",
     "लेवल"
    ],
-   "offlineBanner": "ऑफ़लाइन — सवाल बंद; ब्रेक रिमाइंडर चालू",
+   "offlineBanner": "ऑफ़लाइन — सवाल आपकी आवाज़ से चलते रहेंगे; SMS नेटवर्क आने पर",
    "levelShort": {
     "steady": "बदलाव नहीं",
     "amber": "धीमा",
@@ -1413,7 +1413,7 @@
     "ਸਕੋਰ",
     "ਲੈਵਲ"
    ],
-   "offlineBanner": "ਆਫ਼ਲਾਈਨ — ਸਵਾਲ ਬੰਦ; ਬ੍ਰੇਕ ਰਿਮਾਈਂਡਰ ਚਾਲੂ",
+   "offlineBanner": "ਆਫ਼ਲਾਈਨ — ਸਵਾਲ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਾਲ ਚੱਲਦੇ ਰਹਿਣਗੇ; SMS ਨੈੱਟਵਰਕ ਆਉਣ ਤੇ",
    "levelShort": {
     "steady": "ਬਦਲਾਅ ਨਹੀਂ",
     "amber": "ਹੌਲੀ",
@@ -1666,7 +1666,7 @@
     "ஸ்கோர்",
     "நிலை"
    ],
-   "offlineBanner": "ஆஃப்லைன் — இப்போ கேள்வி இல்ல; டீ பிரேக் நேரம் வந்தா சொல்லுவேன்",
+   "offlineBanner": "ஆஃப்லைன் — கேள்விகள் உங்க குரலோட தொடரும்; SMS நெட்வொர்க் வந்ததும்",
    "levelShort": {
     "steady": "மாற்றம் இல்ல",
     "amber": "மெதுவா",
