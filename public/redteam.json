@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-13T06:37:09.519Z",
+ "generatedAt": "2026-12-13T06:42:43.369Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "a7b27e3",
+ "sha": "a50552f",
  "source": "tests/redteam-blind.json through public/lib/intent.js (public/eval-harness.js), unchanged",
  "firstRun": {
   "sha": "ab471ff",
