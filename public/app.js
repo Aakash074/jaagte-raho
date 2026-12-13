@@ -1280,7 +1280,7 @@ function toggleSheet(open) {
 const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
 // trip-log wording in the current language (English until lines.json has loaded)
-const LT_EN = { sms: { none: 'not set up', twilio: 'Twilio configured', public: 'off on public demo' }, smsPreview: 'SMS preview shown (demo, nothing sent)', alarmTapped: "alarm cleared by the I'm awake button after {s} s", alarmCancelled: 'alarm cancelled after {s} s — heard “{heard}”', noAnswer: '(no answer)' };
+const LT_EN = { sms: { none: 'not set up', twilio: 'Twilio configured', public: 'off on public demo' }, smsPreview: 'SMS preview shown (demo, nothing sent)', alarmTapped: "alarm cleared by the I'm awake button after {s} s", alarmCancelled: 'alarm cancelled after {s} s, heard “{heard}”', noAnswer: '(no answer)' };
 const LT = () => (S.data && U().logText) || LT_EN;
 function renderProfileMeta() {
   const p = S.profile;

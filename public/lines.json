@@ -821,7 +821,7 @@
    "escIn": "SMS in {n} s",
    "okBtn": "I'm awake",
    "tagline": "With you to every stop.",
-   "heroSub": "Everything by voice.",
+   "heroSub": "One tap, then voice only.",
    "newTrip": "New trip",
    "retry": "Try again",
    "copyLink": "Copy link",
@@ -861,9 +861,9 @@
    "routeTitle": "Route",
    "sampleStop": "sample stop",
    "close": "Close",
-   "yourBaseline": "Your start-of-trip baseline: first word in {lat} s, {wps} words per second",
-   "baselinePending": "Your baseline is set from your first 2 answers.",
-   "emptyList": "Your check-ins appear here as you answer.",
+   "yourBaseline": "Your start: first word in {lat} s, {wps} words/s",
+   "baselinePending": "Baseline comes from your first 2 answers.",
+   "emptyList": "No check-ins yet.",
    "sms": {
     "sending": "Sending SMS…",
     "to": "to {who}",
@@ -877,16 +877,16 @@
     "unknown": "Unknown error",
     "call": "Call",
     "text": "SMS",
-    "limit": "SMS limit reached — call directly",
+    "limit": "SMS limit reached. call directly",
     "callDirect": "No SMS was sent. Call:",
     "inFlight": "SMS already being sent",
-    "demoOff": "Demo: SMS off — set DEMO_CONTACT",
+    "demoOff": "Demo: SMS off. set DEMO_CONTACT",
     "demoWho": "demo contact",
-    "offline": "No internet, so the app can't send the SMS — call if you can",
-    "demoPreview": "Demo — on a real trip, this SMS would go to {name}'s contact:",
+    "offline": "No internet, so no SMS. Call if you can",
+    "demoPreview": "Demo: on a real trip, this SMS would go to {name}'s contact:",
     "queued": "Will send when back online"
    },
-   "redTwice": "Slow twice in a row — stop",
+   "redTwice": "Slow twice in a row. stop",
    "sampleReading": "sample",
    "backIn": "Back in",
    "minLeft": "{n} min left",
@@ -911,13 +911,13 @@
     "Score",
     "Level"
    ],
-   "offlineBanner": "Offline — check-ins keep going on your voice; SMS waits for the network",
+   "offlineBanner": "Offline: check-ins keep going on your voice; SMS waits for the network",
    "levelShort": {
     "steady": "No change",
     "amber": "Slower",
     "red": "Stop"
    },
-   "speechUnreachable": "Can't make out your words — speech service not reachable",
+   "speechUnreachable": "Can't make out your words: speech service not reachable",
    "offlinePaused": "Paused",
    "banners": {
     "noVoice": [
@@ -925,12 +925,12 @@
      "No {lang} voice on this device. Lines are shown on screen."
     ],
     "mic": "Microphone",
-    "micUnavailable": "Microphone unavailable (a phone call?). Still timing your answers; retrying…",
-    "micLost": "Microphone disconnected (a phone call?). Still timing your answers; reconnecting…",
+    "micUnavailable": "Mic unavailable (phone call?). Still timing answers. Retrying…",
+    "micLost": "Mic cut off (phone call?). Still timing answers. Reconnecting…",
     "micAllow": "Allow the microphone in the browser prompt to continue.",
     "hidden": [
      "Tab was hidden",
-     "Keep this tab open and in front. Timers slow down in the background."
+     "Keep this tab in front, or timers slow down."
     ],
     "offline": "Offline",
     "speech": "Speech",
@@ -967,7 +967,7 @@
      "Something went wrong. Tap retry; your trip is saved."
     ]
    },
-   "recovering": "Improving — one more good answer clears this",
+   "recovering": "Improving. one more good answer clears this",
    "baselineLabel": "Baseline",
    "chromeNote": "Works best in Chrome (desktop or Android)",
    "logText": {
@@ -978,7 +978,7 @@
     },
     "smsPreview": "SMS preview shown (demo, nothing sent)",
     "alarmTapped": "alarm cleared by the I'm awake button after {s} s",
-    "alarmCancelled": "alarm cancelled after {s} s — heard “{heard}”",
+    "alarmCancelled": "alarm cancelled after {s} s, heard “{heard}”",
     "noAnswer": "(no answer)"
    },
    "openInChrome": "For the demo, open in Chrome (desktop or Android).",
@@ -1027,20 +1027,20 @@
    "newVersion": "New version, tap to reload",
    "voiceCloud": "Sarvam · Indic",
    "voiceDevice": "Browser voice",
-   "voiceCloudTip": "The last line or reply used Sarvam AI (Indian voice and speech-to-text).",
-   "voiceDeviceTip": "The last line or reply used the browser's own voice and speech recognition.",
+   "voiceCloudTip": "Last line or reply used Sarvam AI, an Indian speech service.",
+   "voiceDeviceTip": "Last line or reply used the browser's own voice.",
    "contactCard": {
     "title": "What your contact receives",
     "preview": "Preview",
-    "step": "Sent at the SMS step: {s} s after a question goes unanswered, unless you say “{ok}”.",
+    "step": "Sent {s} s after an unanswered question, unless you say “{ok}”.",
     "demoNote": "Demo: nothing is sent.",
     "realNote": "Goes to {who}."
    },
-   "tryTitle": "Demo controls: simulate what happens at 3 AM",
+   "tryTitle": "Demo: simulate 3 AM",
    "trySlow": "Slow reply",
    "trySilence": "Silence",
    "tryNetwork": "Network drop",
-   "tryNote": "Applies to the next check-in, through the real scoring, alarm and SMS steps. Marked as simulated in the trip log.",
+   "tryNote": "Hits the next check-in, alarm and SMS included. Logged as simulated.",
    "tryTip": "Tip: pause before answering to see it escalate",
    "deadZoneBanner": "No network: still listening for your voice",
    "deadZoneHeard": "offline: voice heard, words not read",
@@ -1074,7 +1074,7 @@
    "escIn": "{n} सेकंड में SMS जाएगा",
    "okBtn": "मैं जाग रहा हूँ",
    "tagline": "हर पड़ाव तक, आपके साथ",
-   "heroSub": "सब कुछ आवाज़ से।",
+   "heroSub": "एक टैप, फिर सब आवाज़ से।",
    "newTrip": "नया सफ़र",
    "retry": "फिर कोशिश करो",
    "copyLink": "लिंक कॉपी करें",
@@ -1116,7 +1116,7 @@
    "close": "बंद करो",
    "yourBaseline": "आपके सफ़र की शुरुआत: पहला शब्द {lat} सेकंड में, {wps} शब्द प्रति सेकंड",
    "baselinePending": "आपके पहले 2 जवाबों से शुरुआत का अंदाज़ा बनेगा।",
-   "emptyList": "जवाब देते ही आपके चेक-इन यहाँ दिखेंगे।",
+   "emptyList": "अभी कोई चेक-इन नहीं।",
    "sms": {
     "sending": "SMS भेज रहा हूँ…",
     "to": "{who} को",
@@ -1130,16 +1130,16 @@
     "unknown": "पता नहीं क्या गड़बड़ हुई",
     "call": "फ़ोन",
     "text": "SMS",
-    "limit": "SMS की लिमिट पूरी — सीधे फ़ोन करें",
+    "limit": "SMS की लिमिट पूरी. सीधे फ़ोन करें",
     "callDirect": "SMS नहीं गया। फ़ोन करें:",
     "inFlight": "SMS भेजा जा रहा है",
-    "demoOff": "डेमो: SMS बंद — DEMO_CONTACT सेट करें",
+    "demoOff": "डेमो: SMS बंद. DEMO_CONTACT सेट करें",
     "demoWho": "डेमो नंबर",
-    "offline": "नेट नहीं है, इसलिए SMS नहीं जाएगा — हो सके तो फ़ोन करो",
-    "demoPreview": "डेमो — असली सफ़र में यह SMS {name} के दिए नंबर पे जाता:",
+    "offline": "नेट नहीं है, SMS नहीं जाएगा। हो सके तो फ़ोन करो",
+    "demoPreview": "डेमो: असली सफ़र में यह SMS {name} के दिए नंबर पे जाता:",
     "queued": "नेटवर्क आते ही भेजेंगे"
    },
-   "redTwice": "दो बार लगातार धीमे — रुको",
+   "redTwice": "दो बार लगातार धीमे. रुको",
    "sampleReading": "नमूना",
    "backIn": "वापसी",
    "minLeft": "{n} मिनट बाकी",
@@ -1164,13 +1164,13 @@
     "स्कोर",
     "लेवल"
    ],
-   "offlineBanner": "ऑफ़लाइन — सवाल आपकी आवाज़ से चलते रहेंगे; SMS नेटवर्क आने पर",
+   "offlineBanner": "ऑफ़लाइन: सवाल आपकी आवाज़ से चलते रहेंगे; SMS नेटवर्क आने पर",
    "levelShort": {
     "steady": "बदलाव नहीं",
     "amber": "धीमा",
     "red": "रुको"
    },
-   "speechUnreachable": "आपकी बात समझ नहीं आ रही — स्पीच सर्विस नहीं मिल रही",
+   "speechUnreachable": "आपकी बात समझ नहीं आ रही: स्पीच सर्विस नहीं मिल रही",
    "offlinePaused": "सवाल बंद",
    "banners": {
     "noVoice": [
@@ -1183,7 +1183,7 @@
     "micAllow": "आगे बढ़ने के लिए ब्राउज़र में माइक की इजाज़त दो।",
     "hidden": [
      "टैब पीछे चला गया",
-     "ये टैब खुला और सामने रखो। पीछे जाने पर टाइमर धीमे हो जाते हैं।"
+     "ये टैब सामने रखो, वरना टाइमर धीमे हो जाते हैं।"
     ],
     "offline": "ऑफ़लाइन",
     "speech": "स्पीच",
@@ -1220,7 +1220,7 @@
      "कुछ गड़बड़ हुई। दोबारा कोशिश दबाओ; आपका सफ़र सेव है।"
     ]
    },
-   "recovering": "सुधर रहा है — एक और अच्छा जवाब, फिर ये हट जाएगा",
+   "recovering": "सुधर रहा है. एक और अच्छा जवाब, फिर ये हट जाएगा",
    "baselineLabel": "शुरुआत",
    "chromeNote": "Chrome में सबसे अच्छा चलता है (कंप्यूटर या Android)",
    "logText": {
@@ -1231,7 +1231,7 @@
     },
     "smsPreview": "SMS का नमूना दिखाया (डेमो, कुछ नहीं भेजा)",
     "alarmTapped": "{s} सेकंड बाद \"मैं जाग रहा हूँ\" बटन से अलार्म बंद",
-    "alarmCancelled": "{s} सेकंड बाद अलार्म बंद — सुना “{heard}”",
+    "alarmCancelled": "{s} सेकंड बाद अलार्म बंद, सुना “{heard}”",
     "noAnswer": "(जवाब नहीं आया)"
    },
    "openInChrome": "डेमो के लिए Chrome में खोलें (कंप्यूटर या Android)।",
@@ -1280,20 +1280,20 @@
    "newVersion": "नया वर्ज़न, रीलोड के लिए टैप करें",
    "voiceCloud": "Sarvam · Indic",
    "voiceDevice": "ब्राउज़र आवाज़",
-   "voiceCloudTip": "पिछली लाइन या जवाब Sarvam AI से (भारतीय आवाज़ और बोली से टेक्स्ट)।",
-   "voiceDeviceTip": "पिछली लाइन या जवाब ब्राउज़र की अपनी आवाज़ और पहचान से।",
+   "voiceCloudTip": "पिछली लाइन या जवाब: Sarvam AI, भारतीय स्पीच सर्विस।",
+   "voiceDeviceTip": "पिछली लाइन या जवाब: ब्राउज़र की अपनी आवाज़।",
    "contactCard": {
     "title": "आपके संपर्क को क्या मिलेगा",
     "preview": "नमूना",
-    "step": "SMS वाले कदम पर जाता है: सवाल का जवाब न मिलने के {s} सेकंड बाद, अगर आप “{ok}” न बोलें।",
+    "step": "जवाब न मिलने के {s} सेकंड बाद जाता है, अगर आप “{ok}” न बोलें।",
     "demoNote": "डेमो: कुछ नहीं भेजा जाता।",
     "realNote": "{who} को जाएगा।"
    },
-   "tryTitle": "डेमो कंट्रोल: रात 3 बजे क्या होता है, आज़माओ",
+   "tryTitle": "डेमो: रात 3 बजे का हाल आज़माओ",
    "trySlow": "धीमा जवाब",
    "trySilence": "चुप्पी",
    "tryNetwork": "नेटवर्क गया",
-   "tryNote": "अगले सवाल पे चलेगा — असली स्कोरिंग, अलार्म और SMS के रास्ते से। ट्रिप लॉग में सिम्युलेटेड लिखा जाएगा।",
+   "tryNote": "अगले सवाल पे चलेगा, अलार्म और SMS समेत। लॉग में सिम्युलेटेड लिखा जाएगा।",
    "tryTip": "टिप: जवाब देने से पहले रुको, फिर देखो अलर्ट कैसे बढ़ता है",
    "deadZoneBanner": "नेटवर्क नहीं: फिर भी आपकी आवाज़ सुन रहा हूँ",
    "deadZoneHeard": "ऑफ़लाइन: आवाज़ सुनी, शब्द नहीं पढ़े",
@@ -1327,7 +1327,7 @@
    "escIn": "{n} ਸਕਿੰਟ ਵਿੱਚ SMS ਜਾਊ",
    "okBtn": "ਮੈਂ ਜਾਗਦਾ ਹਾਂ",
    "tagline": "ਹਰ ਪੜਾਅ ਤੱਕ, ਤੁਹਾਡੇ ਨਾਲ",
-   "heroSub": "ਸਭ ਕੁਝ ਆਵਾਜ਼ ਨਾਲ।",
+   "heroSub": "ਇੱਕ ਟੈਪ, ਫਿਰ ਸਭ ਆਵਾਜ਼ ਨਾਲ।",
    "newTrip": "ਨਵਾਂ ਸਫ਼ਰ",
    "retry": "ਫਿਰ ਕੋਸ਼ਿਸ਼ ਕਰੋ",
    "copyLink": "ਲਿੰਕ ਕਾਪੀ ਕਰੋ",
@@ -1369,7 +1369,7 @@
    "close": "ਬੰਦ ਕਰੋ",
    "yourBaseline": "ਤੁਹਾਡੇ ਸਫ਼ਰ ਦੀ ਸ਼ੁਰੂਆਤ: ਪਹਿਲਾ ਸ਼ਬਦ {lat} ਸਕਿੰਟ ਵਿੱਚ, {wps} ਸ਼ਬਦ ਪ੍ਰਤੀ ਸਕਿੰਟ",
    "baselinePending": "ਤੁਹਾਡੇ ਪਹਿਲੇ 2 ਜਵਾਬਾਂ ਤੋਂ ਸ਼ੁਰੂਆਤ ਦਾ ਅੰਦਾਜ਼ਾ ਬਣੇਗਾ।",
-   "emptyList": "ਜਵਾਬ ਦਿੰਦੇ ਹੀ ਤੁਹਾਡੇ ਚੈੱਕ-ਇਨ ਇੱਥੇ ਦਿਸਣਗੇ।",
+   "emptyList": "ਹਾਲੇ ਕੋਈ ਚੈੱਕ-ਇਨ ਨਹੀਂ।",
    "sms": {
     "sending": "SMS ਭੇਜ ਰਿਹਾ ਹਾਂ…",
     "to": "{who} ਨੂੰ",
@@ -1383,16 +1383,16 @@
     "unknown": "ਪਤਾ ਨਹੀਂ ਕੀ ਗੜਬੜ ਹੋਈ",
     "call": "ਫ਼ੋਨ",
     "text": "SMS",
-    "limit": "SMS ਦੀ ਹੱਦ ਪੂਰੀ — ਸਿੱਧਾ ਫ਼ੋਨ ਕਰੋ",
+    "limit": "SMS ਦੀ ਹੱਦ ਪੂਰੀ. ਸਿੱਧਾ ਫ਼ੋਨ ਕਰੋ",
     "callDirect": "SMS ਨਹੀਂ ਗਿਆ। ਫ਼ੋਨ ਕਰੋ:",
     "inFlight": "SMS ਭੇਜਿਆ ਜਾ ਰਿਹਾ ਹੈ",
-    "demoOff": "ਡੈਮੋ: SMS ਬੰਦ — DEMO_CONTACT ਸੈੱਟ ਕਰੋ",
+    "demoOff": "ਡੈਮੋ: SMS ਬੰਦ. DEMO_CONTACT ਸੈੱਟ ਕਰੋ",
     "demoWho": "ਡੈਮੋ ਨੰਬਰ",
-    "offline": "ਨੈੱਟ ਨਹੀਂ, ਇਸ ਲਈ SMS ਨਹੀਂ ਜਾਊ — ਹੋ ਸਕੇ ਤਾਂ ਫ਼ੋਨ ਕਰੋ",
-    "demoPreview": "ਡੈਮੋ — ਅਸਲੀ ਸਫ਼ਰ ਵਿੱਚ ਇਹ SMS {name} ਦੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਜਾਂਦਾ:",
+    "offline": "ਨੈੱਟ ਨਹੀਂ, SMS ਨਹੀਂ ਜਾਊ। ਹੋ ਸਕੇ ਤਾਂ ਫ਼ੋਨ ਕਰੋ",
+    "demoPreview": "ਡੈਮੋ: ਅਸਲੀ ਸਫ਼ਰ ਵਿੱਚ ਇਹ SMS {name} ਦੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਜਾਂਦਾ:",
     "queued": "ਨੈੱਟਵਰਕ ਆਉਂਦੇ ਹੀ ਭੇਜਾਂਗੇ"
    },
-   "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
+   "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ. ਰੁਕੋ",
    "sampleReading": "ਨਮੂਨਾ",
    "backIn": "ਵਾਪਸੀ",
    "minLeft": "{n} ਮਿੰਟ ਬਾਕੀ",
@@ -1417,13 +1417,13 @@
     "ਸਕੋਰ",
     "ਲੈਵਲ"
    ],
-   "offlineBanner": "ਆਫ਼ਲਾਈਨ — ਸਵਾਲ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਾਲ ਚੱਲਦੇ ਰਹਿਣਗੇ; SMS ਨੈੱਟਵਰਕ ਆਉਣ ਤੇ",
+   "offlineBanner": "ਆਫ਼ਲਾਈਨ: ਸਵਾਲ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਾਲ ਚੱਲਦੇ ਰਹਿਣਗੇ; SMS ਨੈੱਟਵਰਕ ਆਉਣ ਤੇ",
    "levelShort": {
     "steady": "ਬਦਲਾਅ ਨਹੀਂ",
     "amber": "ਹੌਲੀ",
     "red": "ਰੁਕੋ"
    },
-   "speechUnreachable": "ਤੁਹਾਡੀ ਗੱਲ ਸਮਝ ਨਹੀਂ ਆ ਰਹੀ — ਸਪੀਚ ਸਰਵਿਸ ਨਹੀਂ ਮਿਲ ਰਹੀ",
+   "speechUnreachable": "ਤੁਹਾਡੀ ਗੱਲ ਸਮਝ ਨਹੀਂ ਆ ਰਹੀ: ਸਪੀਚ ਸਰਵਿਸ ਨਹੀਂ ਮਿਲ ਰਹੀ",
    "offlinePaused": "ਸਵਾਲ ਬੰਦ",
    "banners": {
     "noVoice": [
@@ -1436,7 +1436,7 @@
     "micAllow": "ਅੱਗੇ ਵਧਣ ਲਈ ਬ੍ਰਾਊਜ਼ਰ ਵਿੱਚ ਮਾਈਕ ਦੀ ਇਜਾਜ਼ਤ ਦਿਓ।",
     "hidden": [
      "ਟੈਬ ਪਿੱਛੇ ਚਲਾ ਗਿਆ",
-     "ਇਹ ਟੈਬ ਖੁੱਲ੍ਹਾ ਤੇ ਸਾਹਮਣੇ ਰੱਖੋ। ਪਿੱਛੇ ਜਾਣ ਤੇ ਟਾਈਮਰ ਹੌਲੀ ਹੋ ਜਾਂਦੇ ਨੇ।"
+     "ਇਹ ਟੈਬ ਸਾਹਮਣੇ ਰੱਖੋ, ਨਹੀਂ ਤਾਂ ਟਾਈਮਰ ਹੌਲੀ ਹੋ ਜਾਂਦੇ ਨੇ।"
     ],
     "offline": "ਆਫ਼ਲਾਈਨ",
     "speech": "ਸਪੀਚ",
@@ -1473,7 +1473,7 @@
      "ਕੁਝ ਗੜਬੜ ਹੋ ਗਈ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਦਬਾਓ; ਤੁਹਾਡਾ ਸਫ਼ਰ ਸੇਵ ਹੈ।"
     ]
    },
-   "recovering": "ਸੁਧਰ ਰਿਹਾ ਹੈ — ਇੱਕ ਹੋਰ ਵਧੀਆ ਜਵਾਬ, ਫਿਰ ਇਹ ਹਟ ਜਾਊ",
+   "recovering": "ਸੁਧਰ ਰਿਹਾ ਹੈ. ਇੱਕ ਹੋਰ ਵਧੀਆ ਜਵਾਬ, ਫਿਰ ਇਹ ਹਟ ਜਾਊ",
    "baselineLabel": "ਸ਼ੁਰੂਆਤ",
    "chromeNote": "Chrome ਵਿੱਚ ਸਭ ਤੋਂ ਵਧੀਆ (ਕੰਪਿਊਟਰ ਜਾਂ Android)",
    "logText": {
@@ -1484,7 +1484,7 @@
     },
     "smsPreview": "SMS ਦਾ ਨਮੂਨਾ ਵਿਖਾਇਆ (ਡੈਮੋ, ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ)",
     "alarmTapped": "{s} ਸਕਿੰਟ ਬਾਅਦ \"ਮੈਂ ਜਾਗਦਾ ਹਾਂ\" ਬਟਨ ਨਾਲ ਅਲਾਰਮ ਬੰਦ",
-    "alarmCancelled": "{s} ਸਕਿੰਟ ਬਾਅਦ ਅਲਾਰਮ ਬੰਦ — ਸੁਣਿਆ “{heard}”",
+    "alarmCancelled": "{s} ਸਕਿੰਟ ਬਾਅਦ ਅਲਾਰਮ ਬੰਦ, ਸੁਣਿਆ “{heard}”",
     "noAnswer": "(ਜਵਾਬ ਨਹੀਂ ਆਇਆ)"
    },
    "openInChrome": "ਡੈਮੋ ਲਈ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ (ਕੰਪਿਊਟਰ ਜਾਂ Android)।",
@@ -1533,20 +1533,20 @@
    "newVersion": "ਨਵਾਂ ਵਰਜ਼ਨ, ਰੀਲੋਡ ਲਈ ਟੈਪ ਕਰੋ",
    "voiceCloud": "Sarvam · Indic",
    "voiceDevice": "ਬ੍ਰਾਊਜ਼ਰ ਆਵਾਜ਼",
-   "voiceCloudTip": "ਪਿਛਲੀ ਲਾਈਨ ਜਾਂ ਜਵਾਬ Sarvam AI ਨਾਲ (ਭਾਰਤੀ ਆਵਾਜ਼ ਅਤੇ ਬੋਲੀ ਤੋਂ ਟੈਕਸਟ)।",
-   "voiceDeviceTip": "ਪਿਛਲੀ ਲਾਈਨ ਜਾਂ ਜਵਾਬ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਅਤੇ ਪਛਾਣ ਨਾਲ।",
+   "voiceCloudTip": "ਪਿਛਲੀ ਲਾਈਨ ਜਾਂ ਜਵਾਬ: Sarvam AI, ਭਾਰਤੀ ਸਪੀਚ ਸਰਵਿਸ।",
+   "voiceDeviceTip": "ਪਿਛਲੀ ਲਾਈਨ ਜਾਂ ਜਵਾਬ: ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਆਪਣੀ ਆਵਾਜ਼।",
    "contactCard": {
     "title": "ਤੁਹਾਡੇ ਸੰਪਰਕ ਨੂੰ ਕੀ ਮਿਲੇਗਾ",
     "preview": "ਨਮੂਨਾ",
-    "step": "SMS ਵਾਲੇ ਕਦਮ ਤੇ ਜਾਂਦਾ ਹੈ: ਸਵਾਲ ਦਾ ਜਵਾਬ ਨਾ ਮਿਲਣ ਦੇ {s} ਸਕਿੰਟ ਬਾਅਦ, ਜੇ ਤੁਸੀਂ “{ok}” ਨਾ ਕਹੋ।",
+    "step": "ਜਵਾਬ ਨਾ ਮਿਲਣ ਦੇ {s} ਸਕਿੰਟ ਬਾਅਦ ਜਾਂਦਾ ਹੈ, ਜੇ ਤੁਸੀਂ “{ok}” ਨਾ ਕਹੋ।",
     "demoNote": "ਡੈਮੋ: ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।",
     "realNote": "{who} ਨੂੰ ਜਾਵੇਗਾ।"
    },
-   "tryTitle": "ਡੈਮੋ ਕੰਟਰੋਲ: ਰਾਤ 3 ਵਜੇ ਕੀ ਹੁੰਦਾ ਹੈ, ਅਜ਼ਮਾਓ",
+   "tryTitle": "ਡੈਮੋ: ਰਾਤ 3 ਵਜੇ ਦਾ ਹਾਲ ਅਜ਼ਮਾਓ",
    "trySlow": "ਹੌਲੀ ਜਵਾਬ",
    "trySilence": "ਚੁੱਪ",
    "tryNetwork": "ਨੈੱਟਵਰਕ ਗਿਆ",
-   "tryNote": "ਅਗਲੇ ਸਵਾਲ ਤੇ ਚੱਲੇਗਾ — ਅਸਲ ਸਕੋਰਿੰਗ, ਅਲਾਰਮ ਤੇ SMS ਦੇ ਰਾਹ ਨਾਲ। ਟ੍ਰਿਪ ਲੌਗ ਵਿੱਚ ਸਿਮੂਲੇਟਡ ਲਿਖਿਆ ਜਾਵੇਗਾ।",
+   "tryNote": "ਅਗਲੇ ਸਵਾਲ ਤੇ ਚੱਲੇਗਾ, ਅਲਾਰਮ ਤੇ SMS ਸਮੇਤ। ਲੌਗ ਵਿੱਚ ਸਿਮੂਲੇਟਡ ਲਿਖਿਆ ਜਾਵੇਗਾ।",
    "tryTip": "ਟਿਪ: ਜਵਾਬ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਰੁਕੋ, ਫਿਰ ਵੇਖੋ ਅਲਰਟ ਕਿਵੇਂ ਵਧਦਾ ਹੈ",
    "deadZoneBanner": "ਨੈੱਟਵਰਕ ਨਹੀਂ: ਫਿਰ ਵੀ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਸੁਣ ਰਿਹਾ ਹਾਂ",
    "deadZoneHeard": "ਆਫ਼ਲਾਈਨ: ਆਵਾਜ਼ ਸੁਣੀ, ਸ਼ਬਦ ਨਹੀਂ ਪੜ੍ਹੇ",
@@ -1580,7 +1580,7 @@
    "escIn": "{n} விநாடியில SMS போகும்",
    "okBtn": "முழிச்சிருக்கேன்",
    "tagline": "ஒவ்வொரு நிறுத்தத்துக்கும் உங்க கூடவே",
-   "heroSub": "எல்லாமே குரல்லயே.",
+   "heroSub": "ஒரு டேப், அப்புறம் எல்லாம் குரல்லயே.",
    "newTrip": "புது பயணம்",
    "retry": "மறுபடி முயற்சி",
    "copyLink": "லிங்க் காப்பி",
@@ -1622,7 +1622,7 @@
    "close": "மூடு",
    "yourBaseline": "உங்க பயண ஆரம்பம்: முதல் வார்த்தை {lat} விநாடியில, விநாடிக்கு {wps} வார்த்தை",
    "baselinePending": "உங்க முதல் 2 பதில்களிலிருந்து ஆரம்ப அளவு வரும்.",
-   "emptyList": "நீங்க பதில் சொல்லும்போது செக்-இன் இங்க வரும்.",
+   "emptyList": "இன்னும் செக்-இன் இல்ல.",
    "sms": {
     "sending": "SMS அனுப்பறேன்…",
     "to": "{who}-க்கு",
@@ -1636,16 +1636,16 @@
     "unknown": "என்ன தப்புன்னு தெரியல",
     "call": "போன்",
     "text": "SMS",
-    "limit": "SMS வரம்பு முடிஞ்சது — நேரா போன் பண்ணுங்க",
+    "limit": "SMS வரம்பு முடிஞ்சது. நேரா போன் பண்ணுங்க",
     "callDirect": "SMS போகல. போன் பண்ணுங்க:",
     "inFlight": "SMS அனுப்பிட்டு இருக்கோம்",
-    "demoOff": "டெமோ: SMS ஆஃப் — DEMO_CONTACT செட் பண்ணுங்க",
+    "demoOff": "டெமோ: SMS ஆஃப். DEMO_CONTACT செட் பண்ணுங்க",
     "demoWho": "டெமோ நம்பர்",
-    "offline": "நெட் இல்லாததால SMS போகாது — முடிஞ்சா போன் பண்ணுங்க",
-    "demoPreview": "டெமோ — உண்மையான பயணத்துல இந்த SMS {name} குடுத்த நம்பருக்கு போயிருக்கும்:",
+    "offline": "நெட் இல்ல, SMS போகாது. முடிஞ்சா போன் பண்ணுங்க",
+    "demoPreview": "டெமோ: உண்மையான பயணத்துல இந்த SMS {name} குடுத்த நம்பருக்கு போயிருக்கும்:",
     "queued": "நெட்வொர்க் வந்ததும் அனுப்புவோம்"
    },
-   "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
+   "redTwice": "ரெண்டு தடவை மெதுவா. நிறுத்துங்க",
    "sampleReading": "மாதிரி",
    "backIn": "திரும்ப",
    "minLeft": "இன்னும் {n} நிமிஷம்",
@@ -1670,13 +1670,13 @@
     "ஸ்கோர்",
     "நிலை"
    ],
-   "offlineBanner": "ஆஃப்லைன் — கேள்விகள் உங்க குரலோட தொடரும்; SMS நெட்வொர்க் வந்ததும்",
+   "offlineBanner": "ஆஃப்லைன்: கேள்விகள் உங்க குரலோட தொடரும்; SMS நெட்வொர்க் வந்ததும்",
    "levelShort": {
     "steady": "மாற்றம் இல்ல",
     "amber": "மெதுவா",
     "red": "நிறுத்துங்க"
    },
-   "speechUnreachable": "நீங்க பேசறது புரியல — ஸ்பீச் சர்வீஸ் கிடைக்கல",
+   "speechUnreachable": "நீங்க பேசறது புரியல: ஸ்பீச் சர்வீஸ் கிடைக்கல",
    "offlinePaused": "கேள்வி இல்ல",
    "banners": {
     "noVoice": [
@@ -1689,7 +1689,7 @@
     "micAllow": "தொடர, பிரவுசர்ல மைக்குக்கு அனுமதி குடுங்க.",
     "hidden": [
      "டேப் பின்னாடி போயிடுச்சு",
-     "இந்த டேப்ப திறந்து முன்னாடியே வச்சிருங்க. பின்னாடி போனா டைமர் மெதுவாகும்."
+     "இந்த டேப்ப முன்னாடியே வச்சிருங்க, இல்லன்னா டைமர் மெதுவாகும்."
     ],
     "offline": "ஆஃப்லைன்",
     "speech": "ஸ்பீச்",
@@ -1726,7 +1726,7 @@
      "ஏதோ தப்பாயிடுச்சு. மறுபடி முயற்சி அழுத்துங்க; உங்க பயணம் சேமிச்சிருக்கு."
     ]
    },
-   "recovering": "சரியாகுது — இன்னும் ஒரு நல்ல பதில் வந்தா இது போயிடும்",
+   "recovering": "சரியாகுது. இன்னும் ஒரு நல்ல பதில் வந்தா இது போயிடும்",
    "baselineLabel": "ஆரம்பம்",
    "chromeNote": "Chrome-ல நல்லா ஓடும் (கம்ப்யூட்டர் / Android)",
    "logText": {
@@ -1737,7 +1737,7 @@
     },
     "smsPreview": "SMS மாதிரி காட்டப்பட்டது (டெமோ, எதுவும் அனுப்பல)",
     "alarmTapped": "{s} விநாடிக்கு அப்புறம் \"முழிச்சிருக்கேன்\" பட்டன்ல அலாரம் நின்னுச்சு",
-    "alarmCancelled": "{s} விநாடிக்கு அப்புறம் அலாரம் நின்னுச்சு — கேட்டது “{heard}”",
+    "alarmCancelled": "{s} விநாடிக்கு அப்புறம் அலாரம் நின்னுச்சு, கேட்டது “{heard}”",
     "noAnswer": "(பதில் வரல)"
    },
    "openInChrome": "டெமோக்கு Chrome-ல திறங்க (கம்ப்யூட்டர் அல்லது Android).",
@@ -1786,20 +1786,20 @@
    "newVersion": "புது வெர்ஷன், ரீலோட் செய்ய தட்டவும்",
    "voiceCloud": "Sarvam · Indic",
    "voiceDevice": "உலாவி குரல்",
-   "voiceCloudTip": "கடைசி வரி அல்லது பதில் Sarvam AI மூலம் (இந்தியக் குரல், பேச்சிலிருந்து எழுத்து).",
-   "voiceDeviceTip": "கடைசி வரி அல்லது பதில் உலாவியின் சொந்தக் குரல், அங்கீகாரம் மூலம்.",
+   "voiceCloudTip": "கடைசி வரி அல்லது பதில்: Sarvam AI, இந்திய ஸ்பீச் சர்வீஸ்.",
+   "voiceDeviceTip": "கடைசி வரி அல்லது பதில்: உலாவியின் சொந்தக் குரல்.",
    "contactCard": {
     "title": "உங்க தொடர்புக்கு என்ன போகும்",
     "preview": "மாதிரி",
-    "step": "SMS படியில போகும்: கேள்விக்கு பதில் வராம {s} விநாடிக்கு அப்புறம், நீங்க “{ok}” சொல்லலைன்னா.",
+    "step": "பதில் வராம {s} விநாடிக்கு அப்புறம் போகும், நீங்க “{ok}” சொல்லலைன்னா.",
     "demoNote": "டெமோ: எதுவும் அனுப்பப்படாது.",
     "realNote": "{who}-க்கு போகும்."
    },
-   "tryTitle": "டெமோ கன்ட்ரோல்: ராத்திரி 3 மணிக்கு என்ன ஆகும்னு பாருங்க",
+   "tryTitle": "டெமோ: ராத்திரி 3 மணி நிலைமை பாருங்க",
    "trySlow": "மெதுவான பதில்",
    "trySilence": "அமைதி",
    "tryNetwork": "நெட்வொர்க் போச்சு",
-   "tryNote": "அடுத்த கேள்வியில நடக்கும் — உண்மையான ஸ்கோரிங், அலாரம், SMS வழியா. ட்ரிப் லாக்ல சிமுலேட்டட்னு குறிக்கப்படும்.",
+   "tryNote": "அடுத்த கேள்வியில நடக்கும், அலாரம், SMS சேர்த்து. லாக்ல சிமுலேட்டட்னு குறிக்கப்படும்.",
    "tryTip": "டிப்: பதில் சொல்றதுக்கு முன்னாடி கொஞ்சம் நிறுத்துங்க, அலர்ட் எப்படி ஏறுதுன்னு பாருங்க",
    "deadZoneBanner": "நெட்வொர்க் இல்ல: இருந்தாலும் உங்க குரலைக் கேட்டுட்டு இருக்கேன்",
    "deadZoneHeard": "ஆஃப்லைன்: குரல் கேட்டது, வார்த்தைகள் படிக்கல",
@@ -2029,7 +2029,7 @@
    "lastTrip": "Last trip",
    "sampleToggle": "Sample week (demo data)",
    "sampleLabel": "Sample week · demo data, not real trips",
-   "sampleNote": "Simulated with the app’s own check-in timings and scoring. Not your trips.",
+   "sampleNote": "Simulated from the app’s own scoring. Not your trips.",
    "needTwo": "Fewer than 2 trips are recorded on this phone.",
    "empty": "No trips yet. Finish a trip and it shows here.",
    "trips": "Trips",
@@ -2084,7 +2084,7 @@
    ],
    "fleetNever": "Never shared: the driver’s voice, what was said, the contact’s number.",
    "fleetConsent": "Sharing needs the driver’s consent. Nothing is sent from this screen.",
-   "fleetPrice": "Free for drivers. Fleets pay per truck per month for this view.",
+   "fleetPrice": "Free for drivers. Fleets pay per truck, per month.",
    "checkinsN": "{n} check-ins",
    "alarmsN": "{n} alarms",
    "alarmsOne": "1 alarm",
@@ -2092,7 +2092,7 @@
    "realTitle": "Your trips",
    "sampleData": "Sample data",
    "example": "Example",
-   "sampleFoot": "Sample week for Raju, to show the layout. Your own trips replace it after your first trip.",
+   "sampleFoot": "Sample week for Raju. Your trips replace it after your first drive.",
    "emptyTitle": "No trips yet",
    "emptyBody": "Your trips show here after your first night drive.",
    "watchDemo": "Watch the 2-minute demo",
@@ -2106,7 +2106,7 @@
    "legStop": "Stop taken",
    "nightBand": "2–5 AM",
    "fleetSub": "Only with the driver's OK",
-   "fleetBody2": "The owner sees which hours had slow answers. No audio, no words, no location trail.",
+   "fleetBody2": "The owner sees which hours had slow answers. No audio, words or location.",
    "fleetCols": [
     "Truck",
     "Night",
@@ -2127,7 +2127,7 @@
    "lastTrip": "पिछली ट्रिप",
    "sampleToggle": "नमूना हफ्ता (डेमो डेटा)",
    "sampleLabel": "नमूना हफ्ता · डेमो डेटा, असली ट्रिप नहीं",
-   "sampleNote": "ऐप के अपने सवालों के समय और स्कोर से बनाया गया। ये आपकी ट्रिप नहीं हैं।",
+   "sampleNote": "ऐप के अपने स्कोर से बनाया गया। ये आपकी ट्रिप नहीं हैं।",
    "needTwo": "इस फोन पर 2 से कम ट्रिप दर्ज हैं।",
    "empty": "अभी कोई ट्रिप नहीं। ट्रिप पूरी करें, यहाँ दिखेगी।",
    "trips": "ट्रिप",
@@ -2182,7 +2182,7 @@
    ],
    "fleetNever": "कभी नहीं भेजा जाता: ड्राइवर की आवाज़, क्या कहा, संपर्क का नंबर।",
    "fleetConsent": "शेयर करने के लिए ड्राइवर की मंज़ूरी चाहिए। इस स्क्रीन से कुछ नहीं भेजा जाता।",
-   "fleetPrice": "ड्राइवर के लिए मुफ्त। फ्लीट हर ट्रक के हिसाब से हर महीने देते हैं।",
+   "fleetPrice": "ड्राइवर के लिए मुफ्त। फ्लीट हर ट्रक का महीने का पैसा देते हैं।",
    "checkinsN": "{n} सवाल",
    "alarmsN": "{n} अलार्म",
    "alarmsOne": "1 अलार्म",
@@ -2190,7 +2190,7 @@
    "realTitle": "आपकी ट्रिप",
    "sampleData": "नमूना डेटा",
    "example": "उदाहरण",
-   "sampleFoot": "राजू का नमूना हफ्ता, सिर्फ़ ढांचा दिखाने के लिए। आपकी पहली ट्रिप के बाद आपकी अपनी ट्रिप दिखेंगी।",
+   "sampleFoot": "राजू का नमूना हफ्ता। पहली ट्रिप के बाद आपकी अपनी ट्रिप दिखेंगी।",
    "emptyTitle": "अभी कोई ट्रिप नहीं",
    "emptyBody": "पहली रात की ड्राइव के बाद आपकी ट्रिप यहाँ दिखेंगी।",
    "watchDemo": "2 मिनट का डेमो देखें",
@@ -2204,7 +2204,7 @@
    "legStop": "रुके",
    "nightBand": "रात 2–5 बजे",
    "fleetSub": "सिर्फ़ ड्राइवर की हाँ से",
-   "fleetBody2": "मालिक देखता है कि किन घंटों में जवाब धीमे थे। न आवाज़, न शब्द, न लोकेशन का रास्ता।",
+   "fleetBody2": "मालिक बस देखता है कि किन घंटों में जवाब धीमे थे। आवाज़, शब्द या लोकेशन नहीं।",
    "fleetCols": [
     "ट्रक",
     "रात",
@@ -2225,7 +2225,7 @@
    "lastTrip": "ਪਿਛਲਾ ਸਫ਼ਰ",
    "sampleToggle": "ਨਮੂਨਾ ਹਫ਼ਤਾ (ਡੈਮੋ ਡੇਟਾ)",
    "sampleLabel": "ਨਮੂਨਾ ਹਫ਼ਤਾ · ਡੈਮੋ ਡੇਟਾ, ਅਸਲੀ ਸਫ਼ਰ ਨਹੀਂ",
-   "sampleNote": "ਐਪ ਦੇ ਆਪਣੇ ਸਵਾਲਾਂ ਦੇ ਸਮੇਂ ਅਤੇ ਸਕੋਰ ਨਾਲ ਬਣਾਇਆ। ਇਹ ਤੁਹਾਡੇ ਸਫ਼ਰ ਨਹੀਂ।",
+   "sampleNote": "ਐਪ ਦੇ ਆਪਣੇ ਸਕੋਰ ਨਾਲ ਬਣਾਇਆ। ਇਹ ਤੁਹਾਡੇ ਸਫ਼ਰ ਨਹੀਂ।",
    "needTwo": "ਇਸ ਫ਼ੋਨ ਤੇ 2 ਤੋਂ ਘੱਟ ਸਫ਼ਰ ਦਰਜ ਹਨ।",
    "empty": "ਅਜੇ ਕੋਈ ਸਫ਼ਰ ਨਹੀਂ। ਸਫ਼ਰ ਪੂਰਾ ਕਰੋ, ਇੱਥੇ ਦਿਖੇਗਾ।",
    "trips": "ਸਫ਼ਰ",
@@ -2280,7 +2280,7 @@
    ],
    "fleetNever": "ਕਦੇ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ: ਡਰਾਈਵਰ ਦੀ ਆਵਾਜ਼, ਕੀ ਕਿਹਾ, ਸੰਪਰਕ ਦਾ ਨੰਬਰ।",
    "fleetConsent": "ਸਾਂਝਾ ਕਰਨ ਲਈ ਡਰਾਈਵਰ ਦੀ ਮਨਜ਼ੂਰੀ ਚਾਹੀਦੀ ਹੈ। ਇਸ ਸਕ੍ਰੀਨ ਤੋਂ ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।",
-   "fleetPrice": "ਡਰਾਈਵਰਾਂ ਲਈ ਮੁਫ਼ਤ। ਫ਼ਲੀਟ ਹਰ ਟਰੱਕ ਲਈ ਹਰ ਮਹੀਨੇ ਦਿੰਦੇ ਹਨ।",
+   "fleetPrice": "ਡਰਾਈਵਰਾਂ ਲਈ ਮੁਫ਼ਤ। ਫ਼ਲੀਟ ਹਰ ਟਰੱਕ ਦਾ ਮਹੀਨੇਵਾਰ ਦਿੰਦੇ ਨੇ।",
    "checkinsN": "{n} ਸਵਾਲ",
    "alarmsN": "{n} ਅਲਾਰਮ",
    "alarmsOne": "1 ਅਲਾਰਮ",
@@ -2302,7 +2302,7 @@
    "legStop": "ਰੁਕੇ",
    "nightBand": "ਰਾਤ 2–5 ਵਜੇ",
    "fleetSub": "ਸਿਰਫ਼ ਡਰਾਈਵਰ ਦੀ ਹਾਂ ਨਾਲ",
-   "fleetBody2": "ਮਾਲਕ ਦੇਖਦਾ ਹੈ ਕਿ ਕਿਹੜੇ ਘੰਟਿਆਂ ਵਿੱਚ ਜਵਾਬ ਹੌਲੀ ਸਨ। ਨਾ ਆਵਾਜ਼, ਨਾ ਸ਼ਬਦ, ਨਾ ਲੋਕੇਸ਼ਨ ਦਾ ਰਾਹ।",
+   "fleetBody2": "ਮਾਲਕ ਬੱਸ ਦੇਖਦਾ ਹੈ ਕਿ ਕਿਹੜੇ ਘੰਟਿਆਂ ਵਿੱਚ ਜਵਾਬ ਹੌਲੀ ਸਨ। ਆਵਾਜ਼, ਸ਼ਬਦ ਜਾਂ ਲੋਕੇਸ਼ਨ ਨਹੀਂ।",
    "fleetCols": [
     "ਟਰੱਕ",
     "ਰਾਤ",
@@ -2323,7 +2323,7 @@
    "lastTrip": "கடைசி பயணம்",
    "sampleToggle": "மாதிரி வாரம் (டெமோ தரவு)",
    "sampleLabel": "மாதிரி வாரம் · டெமோ தரவு, உண்மையான பயணம் அல்ல",
-   "sampleNote": "ஆப்பின் சொந்த கேள்வி நேரங்கள், மதிப்பெண்ணால் உருவாக்கியது. இவை உங்கள் பயணங்கள் அல்ல.",
+   "sampleNote": "ஆப்பின் சொந்த மதிப்பெண்ணால் உருவாக்கியது. இவை உங்கள் பயணங்கள் அல்ல.",
    "needTwo": "இந்த போனில் 2-க்கும் குறைவான பயணங்களே பதிவு.",
    "empty": "இன்னும் பயணம் இல்லை. ஒரு பயணம் முடித்தால் இங்கே தெரியும்.",
    "trips": "பயணங்கள்",
@@ -2378,7 +2378,7 @@
    ],
    "fleetNever": "ஒருபோதும் அனுப்பப்படாது: டிரைவரின் குரல், பேசியது, தொடர்பு எண்.",
    "fleetConsent": "பகிர டிரைவரின் சம்மதம் தேவை. இந்த திரையிலிருந்து எதுவும் அனுப்பப்படாது.",
-   "fleetPrice": "டிரைவர்களுக்கு இலவசம். ஃப்ளீட்கள் ஒவ்வொரு லாரிக்கும் மாதம் கட்டணம் செலுத்தும்.",
+   "fleetPrice": "டிரைவருக்கு இலவசம். ஃப்ளீட் ஒவ்வொரு லாரிக்கும் மாசம் கட்டணம் கட்டும்.",
    "checkinsN": "{n} கேள்விகள்",
    "alarmsN": "{n} அலாரம்",
    "alarmsOne": "1 அலாரம்",
@@ -2400,7 +2400,7 @@
    "legStop": "நிறுத்தம்",
    "nightBand": "இரவு 2–5 மணி",
    "fleetSub": "டிரைவர் சம்மதித்தால் மட்டும்",
-   "fleetBody2": "எந்த நேரங்களில் பதில் மெதுவாக இருந்தது என்பதை மட்டும் உரிமையாளர் பார்ப்பார். குரல் இல்லை, வார்த்தைகள் இல்லை, இருப்பிடப் பாதை இல்லை.",
+   "fleetBody2": "எந்த நேரத்துல பதில் மெதுவா இருந்துச்சுன்னு மட்டும் ஓனர் பார்ப்பார். குரல், வார்த்தை, லொகேஷன் எதுவும் இல்ல.",
    "fleetCols": [
     "லாரி",
     "இரவு",

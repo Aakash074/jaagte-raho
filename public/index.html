@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0F14">
-<meta name="description" content="Jaagte Raho: a voice check-in app for solo night truck drivers, in English, Hindi, Punjabi and Tamil.">
+<meta name="description" content="Jaagte Raho: voice check-ins for solo night truck drivers, in English, Hindi, Punjabi and Tamil.">
 <title>Jaagte Raho — With you to every stop</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.ico" sizes="32x32">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Jaagte Raho">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jaagte Raho — With you to every stop">
-<meta property="og:description" content="A voice check-in app for solo night truck drivers, in English, Hindi, Punjabi and Tamil. It notices when answers slow down and gets the driver to stop at the next dhaba.">
+<meta property="og:description" content="Voice check-ins for solo night truck drivers in English, Hindi, Punjabi and Tamil. Slow answers mean a stop at the next dhaba.">
 <meta property="og:url" content="https://jaagte-raho-mu.vercel.app">
 <meta property="og:image" content="https://jaagte-raho-mu.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
@@ -96,7 +96,7 @@
     <button id="demoDriverBtn" class="primary demo-cta" type="button"><span id="demoCtaMain">Watch the 2-minute demo</span><small id="demoCtaSub">Raju · Nagpur → Hyderabad · no setup</small></button>
     <button id="startBtn" class="secondary start-own" type="button">Start my own trip</button>
     <button id="tripsBtn" class="link-btn trips-link" type="button">My trips</button>
-    <p class="hero-en" lang="en">A voice check-in app for solo night drivers. It chats with you through the night, notices when your answers slow down, and gets you to stop at the next dhaba.</p>
+    <p class="hero-en" lang="en">Voice check-ins for solo night truck drivers. Slow answers mean a stop at the next dhaba.</p>
     <button id="newTripBtn" class="link-btn" type="button" hidden>New trip</button>
     <p id="startNote" class="fine">Works best in Chrome (desktop or Android)</p>
     <button id="installBtn" class="secondary install-btn" type="button" hidden>Install app</button>
@@ -186,7 +186,7 @@
       </div>
       <details id="why" class="why card" lang="en">
         <summary><span class="why-eyebrow">Why</span><span id="whyVerdict" class="why-verdict"></span><svg class="why-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
-        <p class="why-note">The last decisions, from this trip's own log: what it heard, how it read it, which rule fired, what it did.</p>
+        <p class="why-note">Last decisions, from this trip's log.</p>
         <ol id="whyRows" class="why-rows"></ol>
       </details>
       <section id="contactCard" class="contact-card card" aria-labelledby="ccTitle">
@@ -249,12 +249,12 @@
   <div class="log-scroll">
     <table class="log-table">
       <thead><tr><th>#</th><th>Time</th><th>Question</th><th>Heard</th><th>Delay</th><th>Words/s</th><th>Score</th><th>Level</th></tr></thead>
-      <tbody id="logBody"><tr class="empty"><td colspan="8">No check-ins yet. They appear here as you answer.</td></tr></tbody>
+      <tbody id="logBody"><tr class="empty"><td colspan="8">No check-ins yet.</td></tr></tbody>
     </table>
   </div>
   <h3>Events</h3>
   <ul id="eventList" class="event-list"><li class="empty">No events yet.</li></ul>
-  <p class="fine" lang="en">Measures how quickly and fluently you answer compared with your own start-of-trip baseline. A wake-up aid, not a medical device. Never a substitute for rest.</p>
+  <p class="fine" lang="en">Compares your answers with your own start of trip. A wake-up aid, not a medical device. It does not replace sleep.</p>
 </aside>
 
 <script src="pwa.js" defer></script>
