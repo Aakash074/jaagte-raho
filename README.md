@@ -121,6 +121,18 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 - **Sign-in (optional):** the mobile number and a hashed PIN (PBKDF2-SHA256, 100k rounds, random salt) are stored on this phone only, in the browser's local storage. Nothing is sent to any server, and there is no SMS OTP yet. The demo and "Start my own trip" work without signing in.
 - **Tara's memory:** signed in, Tara keeps at most 6 short facts (name, home town, chai, dhaba, one family name, music; 40 characters each) in Mem0 under an ID made from a hash of the number and PIN, never the number itself; not signed in, they stay on the phone only. "Forget" deletes them.
+**Never stored anywhere: audio, transcripts, or the words a driver says.** Check-ins are scored on the phone.
+
+- **No account / no database (the default):** the sign-in record (mobile number + hashed PIN: PBKDF2-SHA256, 100k rounds, random salt), trip summaries and the baseline live in this phone's local storage only. The demo and "Start my own trip" work without signing in.
+- **With the database on** (`DB_ENABLED=1` + Neon `DATABASE_URL` + `DB_ID_SECRET` or `MEMORY_ID_SECRET`), signing in keeps a small account in Postgres (`db/001_init.sql`):
+  - `drivers`: id = HMAC-SHA256(secret, phone) (the number itself is not stored), PIN as a scrypt hash (never the PIN), name, language, contact's name, failed tries / lockout time.
+  - `trips`: start, end, and counts only (check-ins, ambers, alarms, stops).
+  - `alerts`: time, level, SMS state (sent / failed / preview).
+  - `baselines`: his usual reply time per hour of the night (median ms, pace, loudness, sample count).
+  - `fleets` / `fleet_drivers`: which drivers a fleet owner sees. The demo fleet "Shree Ganesh Transport" is seeded server-side and marked SAMPLE.
+- **Memory (Mem0):** signed in, Tara keeps at most 6 short facts (name, home town, chai, dhaba, one family name, music; 40 characters each) in Mem0 under an ID made from a hash of the number and PIN, never the number itself. Not signed in, they stay on the phone.
+- **Forget:** one tap deletes his database rows (`DELETE /api/db/me`: alerts, trips, baselines, fleet links, account) and his Mem0 facts.
+- Writes go through a queue on the phone and sync in the background; the check-in, alarm and SMS path never waits on the database. If the database is off or down, the app works exactly as before, on the phone.
 
 ## Environment variables (all optional)
 
@@ -136,6 +148,10 @@ Copy `.env.example` to `.env` to enable real SMS through Twilio. Compose reads `
 | `MEMORY_ID_SECRET` | Optional, 16+ characters. HMAC secret for the memory user ID and its sign-in token |
 | `SARVAM_API_KEY` | Optional. Sarvam key for Tara's cloud voice (`/api/tts`) and Indic transcription (`/api/stt`). Without it the app uses the pre-rendered clips and the browser's own voice and recogniser |
 | `SARVAM_TTS_MODEL`, `SARVAM_TTS_SPEAKER` | Optional overrides for the Bulbul model and speaker |
+| `DB_ENABLED` | Optional. `1` turns on the account database (`/api/db`). Anything else: 503 `{configured:false}` and the phone-only app |
+| `DATABASE_URL` / `POSTGRES_URL` | Set by the Vercel Neon integration. Read on the server only (lib/db.js talks to Neon's SQL-over-HTTP endpoint with fetch; no npm packages). Never logged or returned |
+| `DB_ID_SECRET` | Optional, 16+ characters. HMAC secret for driver ids and the session cookie; falls back to `MEMORY_ID_SECRET`. Changing it orphans existing accounts |
+| `MIGRATE_TOKEN` | Optional, 16+ characters. Enables the one-time `POST /api/db?op=migrate`, `op=seed-sample` and `op=selftest` (header `x-migrate-token`). Unset: those routes answer 404. Remove it after use |
 | `PORT` | Server port (default 3000) |
 
 **SMS behaviour:**

@@ -30,6 +30,7 @@ import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
 import { recordTrip, openTrips } from './trips.js';
+import { queueAlert } from './db-client.js';
 import { parseVoiceCommand, commandGate, languageAnswer, languageChips, nextVoice } from './lib/voicecmd.js';
 import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
 // finale flow: rotating micro-chats, gated sleep words, Tara's memory (docs/finale-flow-spec.md)
@@ -1258,6 +1259,9 @@ async function escalate(reason, alertId) {
   if (tr.alarm) { tr.alarm.esc = S.esc; persist(); }
   event('sms', { reason, state: out.state, detail: out.reason || null, sidLast4: out.sidLast4 || null, duplicate: Boolean(out.duplicate) });
   renderEsc();
+  // his account keeps a record of the alert (level + SMS state, no words): queued, synchronous, never awaited
+  const word = (x, d) => String(x || '').toLowerCase().replace(/[^a-z-]/g, '').replace(/^-+/, '').slice(0, 24) || d;
+  queueAlert({ id: String(alertId || '').replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 64) || `a${Date.now()}`, tripId: tr.id ? String(tr.id).replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 64) : null, at: Date.now(), level: word(reason, 'alarm'), smsStatus: word(out.state, null) });
   return out;
 }
 
