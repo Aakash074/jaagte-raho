@@ -12,7 +12,7 @@ import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule
 import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, relativeLoudness, answerShape } from './lib/signals.js';
 import { assessReply, noisePolicy, noiseRobust } from './lib/vad.js';
-import { startPause, pauseStatus, probeDue, micBack } from './lib/callpause.js';
+import { startPause, pauseStatus, probeDue, micBack, onVisibility } from './lib/callpause.js';
 import { mountNoiseMeter } from './noise-meter.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -1871,6 +1871,10 @@ function screenOnBanner() {
 }
 
 document.addEventListener('visibilitychange', () => {
+  // call pause (lib/callpause.js onVisibility): hidden ends it; visible again = a check-in now
+  const vis = onVisibility({ pause: S.callPause, trip: S.trip, visible: !document.hidden, now: Date.now() });
+  if (vis.ended) endCallPause('hidden');
+  if (vis.forceAt && S.phase === 'trip' && !S.inCheckin) { S.trip.forceAt = vis.forceAt; stopHearing(); }
   if (document.hidden) {
     document.title = '(!) Keep Jaagte Raho open';
     if (S.trip) event('tab-hidden');
@@ -2044,11 +2048,15 @@ V.onMicLost(async () => {
 // after 15 min the ladder resumes anyway (no mic -> the existing no-mic / tap-type path).
 V.onMicBusy((signal) => {
   if (!S.trip || S.phase !== 'trip' || S.typed) return;
-  const p = startPause({ signal, trip: S.trip, pause: S.callPause, now: Date.now() });
+  const visible = document.visibilityState === 'visible'; // hidden = screen lock / background: never a call pause
+  if (!visible) { if (S.callPause) endCallPause('hidden'); return; }
+  const p = startPause({ signal, trip: S.trip, pause: S.callPause, now: Date.now(), visible });
   if (p && p !== S.callPause) { S.callPause = p; event('call-pause', { signal }); banner('call', 'warn', ...UB().callPause); }
 });
+function endCallPause(why) { S.callPause = null; banner('call'); event('call-pause-end', { why }); }
 async function callPauseHold(now) {
-  const st = pauseStatus({ pause: S.callPause, trip: S.trip, now });
+  const st = pauseStatus({ pause: S.callPause, trip: S.trip, now, visible: document.visibilityState === 'visible' });
+  if (st === 'end') { endCallPause('hidden'); return false; }
   if (st === 'run') return false;
   if (st === 'cap') { S.callPause.capped = true; banner('call'); event('call-pause-cap'); S.trip.forceAt = now; return false; }
   if (probeDue(S.callPause, now)) {
