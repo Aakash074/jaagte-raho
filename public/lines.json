@@ -994,6 +994,7 @@
    "speechUnreachable": "Can't catch your words right now",
    "offlinePaused": "Paused",
    "banners": {
+    "callPause": ["Call in progress", "paused"],
     "noVoice": [
      "No voice",
      "No {lang} voice on this device. Lines are shown on screen."
@@ -1274,6 +1275,7 @@
    "speechUnreachable": "आपकी बात अभी समझ नहीं आ रही",
    "offlinePaused": "सवाल बंद",
    "banners": {
+    "callPause": ["कॉल चल रही है", "रुका हुआ"],
     "noVoice": [
      "आवाज़ नहीं",
      "इस फ़ोन में {lang} आवाज़ नहीं है। बातें स्क्रीन पे लिखी आएँगी।"
@@ -1554,6 +1556,7 @@
    "speechUnreachable": "ਤੁਹਾਡੀ ਗੱਲ ਹੁਣ ਸਮਝ ਨਹੀਂ ਆ ਰਹੀ",
    "offlinePaused": "ਸਵਾਲ ਬੰਦ",
    "banners": {
+    "callPause": ["ਕਾਲ ਚੱਲ ਰਹੀ ਹੈ", "ਰੁਕਿਆ ਹੋਇਆ"],
     "noVoice": [
      "ਆਵਾਜ਼ ਨਹੀਂ",
      "ਇਸ ਫ਼ੋਨ ਵਿੱਚ {lang} ਆਵਾਜ਼ ਨਹੀਂ। ਗੱਲਾਂ ਸਕਰੀਨ ਤੇ ਲਿਖੀਆਂ ਆਉਣਗੀਆਂ।"
@@ -1834,6 +1837,7 @@
    "speechUnreachable": "நீங்க பேசறது இப்போ புரியல",
    "offlinePaused": "கேள்வி இல்ல",
    "banners": {
+    "callPause": ["அழைப்பு நடக்குது", "நிறுத்தி வெச்சிருக்கு"],
     "noVoice": [
      "குரல் இல்ல",
      "இந்த போன்ல {lang} குரல் இல்ல. பேசறது ஸ்க்ரீன்ல எழுத்தா வரும்."
