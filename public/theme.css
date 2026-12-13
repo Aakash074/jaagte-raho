@@ -624,3 +624,17 @@
   :root[data-theme] .alarm-typed { order: 10; }
   :root[data-theme] .alarm-contact { order: 11; }
 }
+
+/* =====================================================================================================
+   CONTRAST PASS: no dark-filled controls in the light theme (only marigold / NH-green primaries, AA text)
+   ===================================================================================================== */
+:root[data-theme] .auth-next:not(:disabled) { background: var(--nh-green) !important; color: #FFFFFF !important; }
+:root[data-theme] .banner-action { background: var(--surface); color: var(--ink); border: 2px solid var(--ink); }
+:root[data-theme] .typed-send { background: var(--marigold); color: var(--marigold-ink); }
+:root[data-theme] .end-live.armed { background: var(--tint-alarm); color: var(--lvl-alarm-text); border-color: var(--chilli); }
+:root[data-theme="night"] .end-live.armed { background: #2E1216; color: #FF8A94; border-color: #FF6B78; }
+:root[data-theme] .vp-play { background: var(--surface); color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+:root[data-theme] .eval-back, :root[data-theme] .secondary { background: var(--surface); color: var(--ink); }
+:root[data-theme] .ctl.text-ctl { background: var(--surface); color: var(--ink); }
+:root[data-theme] :focus-visible { outline: 3px solid var(--marigold-edge); outline-offset: 2px; }
+:root[data-theme="night"] :focus-visible { outline-color: var(--marigold); }
