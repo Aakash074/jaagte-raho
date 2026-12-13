@@ -19,7 +19,8 @@ export function createTryIt(anchor, { strings, onTap }) {
   box.setAttribute('aria-labelledby', 'tryTitle'); title.id = 'tryTitle';
   anchor.append(box);
   return {
-    render(state, visible) {
+    // ready: false until the 2 start-of-trip answers exist (a press before that would seem to do nothing)
+    render(state, visible, ready = true) {
       box.hidden = !visible;
       if (!visible) return;
       const S = strings();
@@ -28,7 +29,8 @@ export function createTryIt(anchor, { strings, onTap }) {
       b.slow.setAttribute('aria-pressed', String(Boolean(state.slow)));
       b.silence.setAttribute('aria-pressed', String(state.next === 'silence'));
       b.network.setAttribute('aria-pressed', String(state.next === 'network'));
-      tip.textContent = S.tryTip;
+      for (const k of ['slow', 'silence', 'network']) b[k].disabled = !ready;
+      tip.textContent = ready ? S.tryTip : S.tryWait;
       note.textContent = S.tryNote;
     },
   };

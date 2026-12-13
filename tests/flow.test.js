@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TOPICS, CALIB_TOPICS, DEMO_ORDER, SLEEP_LEX, CAPTURE, availableTopics, pickTopic, chooseQuestion, chooseAmber, prevStop, namedStop, captureSlot } from '../public/lib/flow.js';
-import { memory, useBackend, SLOTS as MEM_SLOTS } from '../public/lib/memory.js';
+import { memory, useBackend, migrateLegacy, SLOTS as MEM_SLOTS } from '../public/lib/memory.js';
 import { matchIntent, nextStop, alarmDecision } from '../public/lib/intent.js';
 import { timings } from '../public/lib/schedule.js';
 
@@ -154,31 +154,48 @@ test('Tara introduces herself once per trip: at trip start, never on resume', ()
   for (const l of LANGS) assert.ok([...D.lines[l].taraIntro.matchAll(/'([^']{3,})'/g)].some((m) => matchIntent(m[1], D.commands, ['break']).intent === 'break'), `${l}: the hinted break phrase works`);
 });
 
-test('consent discloses that Tara remembers on this phone only, before the consent question', () => {
-  for (const [l, re] of [['en', /this phone only/], ['hi', /इसी फ़ोन/], ['pa', /ਇਸੇ ਫ਼ੋਨ/], ['ta', /இந்த போன்ல மட்டும்/]]) assert.match(D.lines[l].memoryConsent, re);
+test('consent discloses what Tara remembers and where (phone; account only if signed in), before the consent question', () => {
+  for (const [l, re] of [['en', /on this phone, and in your account if you sign in/], ['hi', /इसी फ़ोन.*साइन इन/], ['pa', /ਇਸੇ ਫ਼ੋਨ.*ਸਾਈਨ ਇਨ/], ['ta', /இந்த போன்ல.*சைன் இன்/]]) assert.match(D.lines[l].memoryConsent, re);
   const consent = APP.slice(APP.indexOf('async function stepConsent'), APP.indexOf('async function runSetup'));
   assert.ok(consent.indexOf('memoryConsent') > 0 && consent.indexOf('memoryConsent') < consent.indexOf('await say(consent())'));
 });
 
-test('memory: get / set behind one interface, only known slots, survives a broken localStorage', () => {
+test('memory: get / set behind one interface over the shared memory client, home -> hometown, never throws', () => {
   const box = {};
-  useBackend({ load: () => ({ ...box }), save: (m) => { Object.keys(box).forEach((k) => delete box[k]); Object.assign(box, m); } });
+  useBackend({ get: (k) => box[k] || null, set: (k, v) => { if (v) box[k] = v; else delete box[k]; } });
   assert.deepEqual(MEM_SLOTS, ['name', 'hometown', 'chai', 'dhaba', 'family', 'music']);
   assert.equal(memory.get('chai'), null);
   assert.equal(memory.set('chai', 'kadak chai'), true);
   assert.equal(memory.get('chai'), 'kadak chai');
-  assert.equal(box.chai, 'kadak chai');
+  assert.equal(memory.set('home', 'Ludhiana'), true);
+  assert.equal(box.hometown, 'Ludhiana');
+  assert.deepEqual(memory.all(), { hometown: 'Ludhiana', chai: 'kadak chai' });
   assert.equal(memory.set('password', 'x'), false);
-  assert.equal(memory.get('password'), null);
   memory.set('chai', null);
   assert.equal(memory.get('chai'), null);
-  // default backend: localStorage that throws (private mode) never crashes the trip
-  globalThis.localStorage = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } };
-  useBackend(null);
+  useBackend({ get() { throw new Error('broken'); }, set() { throw new Error('broken'); } });
   assert.equal(memory.get('hometown'), null);
-  assert.equal(memory.set('hometown', 'Ludhiana'), true);
-  assert.equal(memory.get('hometown'), 'Ludhiana');
-  delete globalThis.localStorage;
+  assert.equal(memory.set('hometown', 'x'), false);
+  assert.deepEqual(memory.all(), {});
+  useBackend(null);
+});
+
+test('memory: old jr.tara values move into the client once (home -> hometown), known facts win', () => {
+  const ls = { v: JSON.stringify({ home: 'Nagpur', chai: 'chai', music: 'Arijit' }), getItem() { return this.v; }, removeItem() { this.v = null; } };
+  const box = { music: 'Diljit' };
+  const target = { get: (k) => box[k] || null, set: (k, v) => { box[k] = v; } };
+  assert.equal(migrateLegacy(ls, target), 2);
+  assert.deepEqual(box, { music: 'Diljit', hometown: 'Nagpur', chai: 'chai' });
+  assert.equal(ls.v, null, 'migrated once');
+  assert.equal(migrateLegacy(ls, target), 0);
+  assert.equal(migrateLegacy({ getItem() { throw new Error('blocked'); } }, target), 0);
+});
+
+test('memory is never awaited: refresh() runs in the background at start, and not in the check-in or escalation path', () => {
+  assert.ok(!/await\s+memory\./.test(APP) && !/await\s+tara\(\)/.test(APP));
+  assert.match(APP, /\n\s+memory\.refresh\(\); \/\/ Tara's facts/);
+  const checkin = APP.slice(APP.indexOf('async function runCheckinInner'), APP.indexOf('function reasonLine'));
+  assert.ok(!checkin.includes('refresh(') && !checkin.includes('forget('));
 });
 
 test('slot capture: exact questions only, postpositions stripped, unclear replies never kept', () => {
@@ -235,4 +252,14 @@ test('voice end-trip: "trip khatam" between check-ins, with a spoken yes; never 
   const end = APP.slice(APP.indexOf("m.intent === 'end'"), APP.indexOf('throw STOP;', APP.indexOf("m.intent === 'end'")));
   assert.match(end, /askConfirm\(/);
   assert.notEqual(alarmDecision('trip khatam', D.commands), 'cancel', 'saying "trip khatam" in the alarm never cancels it');
+});
+
+test('"phone pe hoon" is not a command: it never pauses, cancels or relaxes amber / red', () => {
+  for (const p of ['phone pe hoon', 'call pe hoon', 'फ़ोन पे हूँ', 'ਫ਼ੋਨ ਤੇ ਹਾਂ', 'போன்ல இருக்கேன்', 'on a call', "I'm on the phone"]) {
+    assert.equal(matchIntent(p, D.commands, ['break', 'help', 'ok', 'end']).intent, null, `between check-ins: ${p}`);
+    assert.equal(matchIntent(p, D.commands, ['help', 'break'], { inAnswer: true }).intent, null, `as an answer: ${p}`);
+    assert.notEqual(alarmDecision(p, D.commands), 'cancel', `in the alarm: ${p}`);
+  }
+  assert.ok(!('call' in D.commands) && !('phone' in D.commands), 'no call-pause command');
+  assert.ok(!/pausedUntil[^\n]*call|call[^\n]*pausedUntil/i.test(APP), 'no call pause in app.js');
 });
