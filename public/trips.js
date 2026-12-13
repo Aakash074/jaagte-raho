@@ -2,6 +2,7 @@
 // needs just two calls: recordTrip() when a trip ends, openTrips() to show the screen.
 // The numbers come from lib/analytics.js; the copy from lines.json "trips" (en fallback).
 
+import { queueTrip } from './db-client.js';
 import { summarizeTrip, saveTrip, loadTrips, aggregate, sampleWeek, F_MISSED } from './lib/analytics.js';
 import { orientRoute, fill } from './lib/intent.js';
 
@@ -30,6 +31,7 @@ export function recordTrip(trip, profile) {
     if (!s) return null;
     st.session = [...st.session.filter((x) => x.id !== s.id), s];
     saveTrip(storage, s);
+    queueTrip(s); // counts and times only, to his account in the background (never awaited)
     return s;
   } catch { return null; } // analytics must never break ending a trip
 }

@@ -135,6 +135,16 @@ export function createAuth({ storage = null, crypto = globalThis.crypto, now = (
       return { ok: false, error: 'wrongPin', left: MAX_TRIES - rec.fails };
     },
     demo(kind) { const d = DEMO[kind]; return this.signIn(d.number, d.pin); },
+    // a sign-in the server verified (/api/db): the session on this phone, no local PIN record needed.
+    // The PIN goes to the hooks in memory only (memory lane), never stored.
+    adopt(input, { role = 'driver', demo = false, name = null } = {}, pin = '') {
+      const n = normalizeMobile(input);
+      if (!n) return { ok: false, error: 'badNumber' };
+      const session = { number: n, role: role === 'fleet' ? 'fleet' : 'driver', demo: Boolean(demo), name: demo ? null : name || null, at: now(), server: true };
+      db.set(SESSION_KEY, session);
+      fire(hooks.in, { phone: n, pin, role: session.role });
+      return { ok: true, session };
+    },
     current() { const s = db.get(SESSION_KEY); return s && normalizeMobile(s.number) ? s : null; },
     signOut() { const was = db.get(SESSION_KEY); db.del(SESSION_KEY); if (was) fire(hooks.out); },
     onSignedIn: (fn) => on(hooks.in, fn),

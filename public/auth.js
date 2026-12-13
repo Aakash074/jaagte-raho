@@ -6,6 +6,7 @@ import { createAuth, normalizeMobile, formatMobile, DEMO } from './lib/auth.js';
 import { sampleWeek, aggregate, F_MISSED } from './lib/analytics.js';
 import { fill, parsePhone } from './lib/intent.js';
 import { memory } from './memory-client.js';
+import { dbSync } from './db-client.js';
 
 const $ = (id) => document.getElementById(id);
 let ls = null;
@@ -24,11 +25,19 @@ let memNote = ''; // one line under "Signed in": consent once on the first sign-
 onSignedIn(() => { try { if (!localStorage.getItem(CONSENT_KEY)) { localStorage.setItem(CONSENT_KEY, '1'); memNote = 'consent'; } } catch { memNote = 'consent'; } });
 function forgetMemory() {
   memNote = '';
+  try { dbSync.forget().catch(() => false); } catch { /* phone only */ } // his account rows: DELETE /api/db/me
   try { memory.forget().catch(() => false).then(() => { memNote = 'forgotten'; refresh(); }); } catch { memNote = 'forgotten'; }
   refresh();
 }
 const M = (k) => st.mem?.[lang()]?.[k] ?? st.mem?.en?.[k] ?? '';
 if (typeof window !== 'undefined') window.jrAuth = { onSignedIn, onSignedOut, open: () => openSignIn(), current: () => auth.current() };
+// The account server (/api/db): used when it answers configured:true; otherwise (503, no signal, error)
+// sign-in stays on this phone exactly as before. A wrong PIN or a lockout from the server is final.
+let dbOn = null;
+const dbReady = () => (dbOn ||= dbSync.status().then((x) => x === true, () => false));
+async function serverAuth(fn) {
+  try { if (!(await dbReady())) return null; return await fn(); } catch { return null; }
+}
 const st = { lines: null, demoName: null, langs: null, step: 'number', number: '', entry: '', pin1: '', error: '', listening: false, opener: null, loading: null };
 
 function load() {
@@ -123,18 +132,28 @@ let busy = false;
 async function submit() {
   if (busy) return;
   if (st.step === 'number') {
-    const kind = auth.lookup(st.entry);
+    let kind = auth.lookup(st.entry);
+    if (kind) { busy = true; const k = await serverAuth(() => dbSync.lookup(normalizeMobile(st.entry))); busy = false; if (k) kind = k; }
     if (!kind) { st.error = T('badNumber'); renderSheet(); return; }
     st.number = normalizeMobile(st.entry); st.step = kind === 'known' ? 'pin' : 'create'; st.entry = ''; st.error = '';
     renderSheet(); return;
   }
   if (st.step === 'create') { st.pin1 = st.entry; st.step = 'confirm'; st.entry = ''; renderSheet(); return; }
   busy = true;
-  const r = st.step === 'confirm' ? await auth.create(st.number, st.pin1, st.entry) : await auth.signIn(st.number, st.entry);
+  const r = await signInVia(st.step === 'confirm' ? 'create' : 'pin', st.number, st.entry, st.pin1);
   busy = false;
   if (!r.ok && r.error === 'noMatch') { st.step = 'create'; st.pin1 = ''; }
   st.entry = '';
   await done(r);
+}
+
+// server first (when configured), else this phone; the server's answer is mapped to the same shape
+async function signInVia(step, number, pin, pin1) {
+  if (step === 'create' && pin !== pin1) return auth.create(number, pin1, pin); // 'noMatch' locally
+  const sr = await serverAuth(() => (step === 'create' ? dbSync.signUp(number, pin, { lang: lang() }) : dbSync.signIn(number, pin)));
+  if (sr?.ok) return auth.adopt(number, sr, pin);
+  if (sr) return sr;
+  return step === 'create' ? auth.create(number, pin1, pin) : auth.signIn(number, pin);
 }
 
 // say the number: one listen with the browser recogniser, parsed by setup's parsePhone
@@ -197,7 +216,7 @@ function renderSheet() {
     h('p', { class: 'trips-foot', text: T('otpLater') }));
 
   const creds = (kind) => h('small', { class: 'auth-creds', lang: 'en', text: `${formatMobile(DEMO[kind].number)} · PIN ${DEMO[kind].pin}` });
-  const demo = (kind) => async () => done(await auth.demo(kind));
+  const demo = (kind) => async () => { if (busy) return; busy = true; try { done(await signInVia('pin', DEMO[kind].number, DEMO[kind].pin)); } finally { busy = false; } };
 
   // landing for new users: "Demo login" is as big as the keypad path; fleet demo and Skip stay quiet
   el.replaceChildren(
@@ -231,32 +250,54 @@ export function fleetRows(anchor = startOfToday()) {
   }).sort((x, y) => y.alarms - x.alarms);
 }
 
-export async function openFleet() {
+// The fleet owner's drivers from the database when there are rows (GET /api/db/fleet); the demo
+// fleet there is seeded server-side and flagged sample, so the SAMPLE tag stays. Otherwise the
+// on-phone sample week, as before. The fetch is background: the sample table shows first.
+let fleetLive = null;
+export async function openFleet({ fromServer = false } = {}) {
   await load();
   const el = root('fleetView', 'fleetTitle');
-  el.classList.add('is-sample');
+  const live = fleetLive && fleetLive.drivers.length ? fleetLive : null;
+  const isSample = !live || live.sample;
+  el.classList.toggle('is-sample', isSample);
   el.lang = lang();
   const flag = T('sampleData');
-  const cols = T('cols');
+  const cols = Array.isArray(T('cols')) ? T('cols') : [];
   const num = (x) => (x == null ? '–' : Number(x).toFixed(1).replace(/\.0$/, ''));
+  const rows = live
+    ? live.drivers.map((r) => h('tr', {},
+      h('td', { text: r.name || '–' }),
+      h('td', { class: 'num', text: String(r.nights) }),
+      h('td', { class: 'num', text: String(r.alarms) }),
+      h('td', { class: 'num', text: num(r.hours) })))
+    : fleetRows().map((r) => h('tr', {},
+      h('td', { text: st.fleet?.[r.n - 1] || fill(T('driverN'), { n: r.n }) }),
+      h('td', { class: 'num', text: String(r.nights) }),
+      h('td', { class: 'num', text: String(r.alarms) }),
+      h('td', { class: 'num', text: num(r.nightHours) }),
+      h('td', { class: 'num', text: r.answeredPct == null ? '–' : `${r.answeredPct}%` })));
+  const sub = live ? T('fleetSub').replace(/\d+/, String(live.drivers.length)) : T('fleetSub');
   el.replaceChildren(
     h('div', { class: 'trips-head' },
-      h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: [T('fleetRole'), st.company].filter(Boolean).join(' · ') }), h('h2', { id: 'fleetTitle', text: T('fleetTitle') })),
-      h('div', { class: 'th-right' }, tag(flag), closeBtn(() => { el.hidden = true; $('demoDriverBtn')?.focus(); }))),
+      h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: [T('fleetRole'), live?.fleet || st.company].filter(Boolean).join(' · ') }), h('h2', { id: 'fleetTitle', text: T('fleetTitle') })),
+      h('div', { class: 'th-right' }, isSample ? tag(flag) : null, closeBtn(() => { el.hidden = true; $('demoDriverBtn')?.focus(); }))),
     h('div', { class: 'trips-wrap' },
-      h('section', { class: 'trips-card trips-fleet' },
-        h('div', { class: 'tc-head' }, h('p', { class: 'tr-label', text: T('fleetSub') }), tag(flag)),
+      h('section', { class: 'trips-card trips-fleet', 'data-source': live ? 'db' : 'phone' },
+        h('div', { class: 'tc-head' }, h('p', { class: 'tr-label', text: sub }), isSample ? tag(flag) : null),
         h('table', { class: 'tfl-table' },
-          h('thead', {}, h('tr', {}, (Array.isArray(cols) ? cols : []).map((c) => h('th', { scope: 'col', text: c })))),
-          h('tbody', {}, fleetRows().map((r) => h('tr', {},
-            h('td', { text: st.fleet?.[r.n - 1] || fill(T('driverN'), { n: r.n }) }),
-            h('td', { class: 'num', text: String(r.nights) }),
-            h('td', { class: 'num', text: String(r.alarms) }),
-            h('td', { class: 'num', text: num(r.nightHours) }),
-            h('td', { class: 'num', text: r.answeredPct == null ? '–' : `${r.answeredPct}%` })))))),
-      h('p', { class: 'trips-foot', text: T('fleetFoot') })));
+          h('thead', {}, h('tr', {}, (live ? cols.slice(0, 4) : cols).map((c) => h('th', { scope: 'col', text: c })))),
+          h('tbody', {}, rows))),
+      isSample ? h('p', { class: 'trips-foot', text: T('fleetFoot') }) : null));
+  const wasHidden = el.hidden;
   el.hidden = false;
-  el.querySelector('.trips-close')?.focus();
+  if (wasHidden || !fromServer) el.querySelector('.trips-close')?.focus();
+  if (!fromServer && auth.current()?.role === 'fleet' && dbSync.signed()) {
+    dbSync.fleet().then((data) => {
+      if (!data || !data.drivers.length) return;
+      fleetLive = data;
+      if (!el.hidden) openFleet({ fromServer: true });
+    }).catch(() => {});
+  }
 }
 
 // ---------------------------------------------------------------- header + start screen state
@@ -279,6 +320,8 @@ function refresh() {
 
 function signOut() {
   memNote = '';
+  fleetLive = null;
+  try { dbSync.signOut(); } catch { /* ignore */ }
   auth.signOut();
   if ($('fleetView')) $('fleetView').hidden = true;
   refresh();
@@ -301,7 +344,7 @@ function wire() {
   new MutationObserver(() => {
     refresh();
     if ($('authSheet') && !$('authSheet').hidden) renderSheet();
-    if ($('fleetView') && !$('fleetView').hidden) openFleet();
+    if ($('fleetView') && !$('fleetView').hidden) openFleet({ fromServer: true });
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   load().then(refresh);
   const q = new URLSearchParams(location.search).get('auth'); // direct links for review screenshots
