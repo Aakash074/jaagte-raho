@@ -3,7 +3,7 @@
 // copy in lines.json "auth" (en fallback). The fleet view reuses the My trips sample week.
 
 import { createAuth, normalizeMobile, formatMobile, DEMO } from './lib/auth.js';
-import { sampleWeek, aggregate, F_MISSED } from './lib/analytics.js';
+import { sampleWeek, aggregate, F_MISSED } from './lib/tripstats.js';
 import { fill, parsePhone } from './lib/intent.js';
 import { memory } from './memory-client.js';
 

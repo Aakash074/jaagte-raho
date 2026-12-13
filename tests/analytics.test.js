@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   median, hourBand, nightMinutes, streak, summarizeTrip, parseTrips, loadTrips, saveTrip, aggregate, riskiest,
   sampleWeek, validSummary, STORE_KEY, MAX_TRIPS, F_CAL,
-} from '../public/lib/analytics.js';
+} from '../public/lib/tripstats.js';
 import { orientRoute } from '../public/lib/intent.js';
 
 const stops = JSON.parse(readFileSync(new URL('../public/stops.json', import.meta.url)));
