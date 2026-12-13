@@ -1006,3 +1006,14 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .banner b { font-family: var(--font-ui); font-size: 15px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--text-1) !important; }
 .banner span { font-size: 14px; color: var(--text-2); }
 @media (max-width: 420px) { .banner { flex-wrap: wrap; row-gap: 2px; } .banner span { flex-basis: calc(100% - 32px); margin-left: 32px; } }
+
+/* ---------- one tag for every "sample / demo / preview" label (design spec fix 10) ----------
+   --r-xs, 1 px border, 13 px Barlow Condensed (uppercase in English only); amber for DEMO / PREVIEW,
+   text-2 for "sample"; on the NH plate only --sign-text is used. */
+.tag, .badge.tag, .start-sample.tag, .nh-note.tag, .cc-tag.tag { display: inline-block; font-family: var(--font-display); font-weight: 600; font-size: 13px; line-height: 1.4;
+  padding: 0 6px; margin: 0; border: 1px solid var(--hairline-strong); border-radius: var(--r-xs); color: var(--text-2); background: transparent; opacity: 1; letter-spacing: 0; text-transform: none; width: auto; }
+.tag:lang(en), html[lang="en"] .tag:not([lang]) { text-transform: uppercase; letter-spacing: 0.06em; }
+.tag.tag-amber { border-color: var(--lvl-warn); color: var(--lvl-warn); }
+.nh-sign .tag { border-color: rgba(233,228,216,.7); color: var(--sign-text); justify-self: start; align-self: flex-start; margin-top: 2px; }
+.start-sample.tag { margin-top: var(--s1); }
+@media (max-width: 380px) { .screen-start .start-sample.tag { font-size: 13px; padding: 0 4px; } }

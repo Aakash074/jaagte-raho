@@ -44,7 +44,7 @@
   </div>
   <div class="bar-meta">
     <span id="tripClock" class="trip-clock" hidden aria-label="Trip time">0:00</span>
-    <span id="demoBadge" class="badge" hidden>DEMO</span>
+    <span id="demoBadge" class="badge tag tag-amber" hidden>DEMO</span>
     <span id="voicePath" class="voice-path" hidden aria-live="off"></span>
   </div>
   <div class="bar-actions">
@@ -74,13 +74,13 @@
         <div id="startReadout" class="odo-wrap start-readout" hidden>
           <span class="odo-row"><span class="odo start-num">86</span><span class="odo-unit">/100</span></span>
           <span id="startWord" class="dial-word">Alertness</span>
-          <small id="startSample" class="start-sample">sample</small>
+          <small id="startSample" class="start-sample tag">sample</small>
         </div>
       </div>
       <div class="nh-sign nh-mini">
         <p class="nh-top"><span class="nh-road">NH 44</span><span>▸</span><span id="previewLabel" class="nh-label">Next stop</span></p>
         <p class="nh-main"><span id="previewName" class="nh-name">Apna Dhaba</span><span class="nh-km">12 km</span></p>
-        <small id="previewNote" class="nh-note">sample stop</small>
+        <small id="previewNote" class="nh-note tag">sample stop</small>
       </div>
     </div>
     <p id="browserNote" class="browser-note" hidden><span id="browserNoteText">For the demo, open in Chrome</span> <button id="copyLinkBtn" class="secondary copy-link" type="button">Copy link</button></p>
@@ -116,7 +116,7 @@
       <div id="nextSign" class="nh-sign" hidden>
         <p class="nh-top"><span id="signRoad" class="nh-road">NH 44</span><span aria-hidden="true">▸</span><span id="signLabel" class="nh-label">Next stop</span></p>
         <p class="nh-main"><span id="signName" class="nh-name"></span><span id="signKm" class="nh-km"></span></p>
-        <small id="signNote" class="nh-note">sample stop</small>
+        <small id="signNote" class="nh-note tag">sample stop</small>
       </div>
       <div id="routeCard" class="card route-card" hidden>
         <p id="routeTitle" class="card-label">Route</p>
@@ -189,7 +189,7 @@
         <ol id="whyRows" class="why-rows"></ol>
       </details>
       <section id="contactCard" class="contact-card card" aria-labelledby="ccTitle">
-        <p class="cc-head"><span id="ccTitle" class="cc-title"></span><span id="ccTag" class="cc-tag"></span></p>
+        <p class="cc-head"><span id="ccTitle" class="cc-title"></span><span id="ccTag" class="cc-tag tag tag-amber"></span></p>
         <p id="ccSms" class="cc-sms" lang="en"></p>
         <p class="cc-step"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.75"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="1.75"/></svg><span id="ccStep"></span></p>
         <p id="ccNote" class="cc-note"></p>

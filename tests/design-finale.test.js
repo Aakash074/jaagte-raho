@@ -21,3 +21,11 @@ test('banner component: tinted, ruled, one at a time', () => {
   for (const tone of ['warn', 'bad']) assert.match(b, new RegExp(`\\.banner\\.${tone} \\{ background: var\\(--tint-`));
   assert.match(b, /width: 3px; background: var\(--rule\)/);
 });
+
+test('one tag style for sample, demo and preview labels, never under 13 px', () => {
+  for (const id of ['demoBadge', 'startSample', 'previewNote', 'signNote', 'ccTag']) assert.match(html, new RegExp(`id="${id}" class="[^"]*\\btag\\b`), id);
+  const b = after('one tag for every');
+  assert.match(b, /font-size: 13px;/);
+  assert.match(b, /border-radius: var\(--r-xs\)/);
+  assert.match(b, /\.tag\.tag-amber \{ border-color: var\(--lvl-warn\); color: var\(--lvl-warn\); \}/);
+});
