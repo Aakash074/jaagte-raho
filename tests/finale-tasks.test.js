@@ -31,7 +31,7 @@ test('2: the alarm SMS line names the contact and reuses the same countdown (#al
   const tick = app.slice(app.indexOf('function renderTick()'), app.indexOf("$('alarmSmsLine')"));
   assert.match(tick, /const left = Math\.ceil\(Math\.max\(0, a\.escalateAt - now\) \/ 1000\);/);
   for (const l of LANGS) { assert.match(D.ui[l].escInTo, /\{n\}/); assert.match(D.ui[l].escInTo, /\{who\}/); }
-  assert.equal(D.ui.hi.escInTo.replace('{n}', '13').replace('{who}', D.demoContactName.hi), '13 सेकंड में मुन्नी को SMS जाएगा');
+  assert.equal(D.ui.hi.escInTo.replace('{n}', '13').replace('{who}', D.demoContactName.hi), '13 सेकंड में मुन्नी को मैसेज चला जाएगा');
   assert.match(app, /contactName: S\.data\.demoContactName\?\.\[S\.lang\]/);
 });
 
@@ -42,7 +42,7 @@ test('3: no wake lock (missing or released) shows "screen on" with a one-tap ret
   assert.match(w, /screenOnBanner\(\)/);
   assert.match(fn('screenOnBanner'), /\{ label: U\(\)\.screenOnRetry, run: requestWakeLock \}/);
   for (const l of LANGS) { assert.equal(D.ui[l].screenOn.length, 2); assert.ok(D.ui[l].screenOnRetry); }
-  assert.equal(D.ui.hi.screenOn[0], 'स्क्रीन चालू रखें');
+  assert.equal(D.ui.hi.screenOn[0], 'स्क्रीन चालू रखो');
 });
 
 test('4: a faint voice for 3 replies in a row shows "keep the phone closer"; mic-blocked copy is in his language', () => {
@@ -51,7 +51,7 @@ test('4: a faint voice for 3 replies in a row shows "keep the phone closer"; mic
   assert.match(app, /const QUIET_RATIO = 0\.4, QUIET_REPLIES = 3;/);
   assert.match(app, /quietCheck\(res\.loudnessRatio\);/);
   for (const l of LANGS) assert.equal(D.ui[l].quietMic.length, 2);
-  assert.equal(D.ui.hi.quietMic[1], 'आवाज़ कम है, फ़ोन पास रखें।');
+  assert.equal(D.ui.hi.quietMic[1], 'आवाज़ कम है, फ़ोन पास रखो।');
   for (const l of ['hi', 'pa', 'ta']) for (const k of ['mic', 'micUnavailable', 'micLost', 'micAllow']) {
     assert.ok(D.ui[l].banners[k] && D.ui[l].banners[k] !== D.ui.en.banners[k], `${l}.banners.${k}`);
   }

@@ -1651,7 +1651,7 @@ function endTrip() {
 }
 
 // End-of-trip screen (#tripEnd): shown before My trips, with a link to it.
-const drivenText = (ms) => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m >= 1 ? `${m} min` : mmss(ms); };
+const drivenText = (ms) => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} ${U().tripEnd.h} ${m % 60} ${U().tripEnd.min}` : m >= 1 ? `${m} ${U().tripEnd.min}` : mmss(ms); };
 function showTripEnd(ended, who) {
   const c = U().tripEnd;
   $('tripEndTitle').textContent = fill(c.title, { name: who || '' }).replace(/^(\S+), \./, '$1.');
