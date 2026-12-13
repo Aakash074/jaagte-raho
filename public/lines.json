@@ -1019,7 +1019,14 @@
    "voiceCloud": "Sarvam · Indic",
    "voiceDevice": "Browser voice",
    "voiceCloudTip": "The last line or reply used Sarvam AI (Indian voice and speech-to-text).",
-   "voiceDeviceTip": "The last line or reply used the browser's own voice and speech recognition."
+   "voiceDeviceTip": "The last line or reply used the browser's own voice and speech recognition.",
+   "contactCard": {
+    "title": "What your contact receives",
+    "preview": "Preview",
+    "step": "Sent at the SMS step: {s} s after a question goes unanswered, unless you say “{ok}”.",
+    "demoNote": "Demo: nothing is sent.",
+    "realNote": "Goes to {who}."
+   }
   },
   "hi": {
    "start": "शुरू करो",
@@ -1249,7 +1256,14 @@
    "voiceCloud": "Sarvam · Indic",
    "voiceDevice": "ब्राउज़र आवाज़",
    "voiceCloudTip": "पिछली लाइन या जवाब Sarvam AI से (भारतीय आवाज़ और बोली से टेक्स्ट)।",
-   "voiceDeviceTip": "पिछली लाइन या जवाब ब्राउज़र की अपनी आवाज़ और पहचान से।"
+   "voiceDeviceTip": "पिछली लाइन या जवाब ब्राउज़र की अपनी आवाज़ और पहचान से।",
+   "contactCard": {
+    "title": "आपके संपर्क को क्या मिलेगा",
+    "preview": "नमूना",
+    "step": "SMS वाले कदम पर जाता है: सवाल का जवाब न मिलने के {s} सेकंड बाद, अगर आप “{ok}” न बोलें।",
+    "demoNote": "डेमो: कुछ नहीं भेजा जाता।",
+    "realNote": "{who} को जाएगा।"
+   }
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1479,7 +1493,14 @@
    "voiceCloud": "Sarvam · Indic",
    "voiceDevice": "ਬ੍ਰਾਊਜ਼ਰ ਆਵਾਜ਼",
    "voiceCloudTip": "ਪਿਛਲੀ ਲਾਈਨ ਜਾਂ ਜਵਾਬ Sarvam AI ਨਾਲ (ਭਾਰਤੀ ਆਵਾਜ਼ ਅਤੇ ਬੋਲੀ ਤੋਂ ਟੈਕਸਟ)।",
-   "voiceDeviceTip": "ਪਿਛਲੀ ਲਾਈਨ ਜਾਂ ਜਵਾਬ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਅਤੇ ਪਛਾਣ ਨਾਲ।"
+   "voiceDeviceTip": "ਪਿਛਲੀ ਲਾਈਨ ਜਾਂ ਜਵਾਬ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਅਤੇ ਪਛਾਣ ਨਾਲ।",
+   "contactCard": {
+    "title": "ਤੁਹਾਡੇ ਸੰਪਰਕ ਨੂੰ ਕੀ ਮਿਲੇਗਾ",
+    "preview": "ਨਮੂਨਾ",
+    "step": "SMS ਵਾਲੇ ਕਦਮ ਤੇ ਜਾਂਦਾ ਹੈ: ਸਵਾਲ ਦਾ ਜਵਾਬ ਨਾ ਮਿਲਣ ਦੇ {s} ਸਕਿੰਟ ਬਾਅਦ, ਜੇ ਤੁਸੀਂ “{ok}” ਨਾ ਕਹੋ।",
+    "demoNote": "ਡੈਮੋ: ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।",
+    "realNote": "{who} ਨੂੰ ਜਾਵੇਗਾ।"
+   }
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1709,7 +1730,14 @@
    "voiceCloud": "Sarvam · Indic",
    "voiceDevice": "உலாவி குரல்",
    "voiceCloudTip": "கடைசி வரி அல்லது பதில் Sarvam AI மூலம் (இந்தியக் குரல், பேச்சிலிருந்து எழுத்து).",
-   "voiceDeviceTip": "கடைசி வரி அல்லது பதில் உலாவியின் சொந்தக் குரல், அங்கீகாரம் மூலம்."
+   "voiceDeviceTip": "கடைசி வரி அல்லது பதில் உலாவியின் சொந்தக் குரல், அங்கீகாரம் மூலம்.",
+   "contactCard": {
+    "title": "உங்க தொடர்புக்கு என்ன போகும்",
+    "preview": "மாதிரி",
+    "step": "SMS படியில போகும்: கேள்விக்கு பதில் வராம {s} விநாடிக்கு அப்புறம், நீங்க “{ok}” சொல்லலைன்னா.",
+    "demoNote": "டெமோ: எதுவும் அனுப்பப்படாது.",
+    "realNote": "{who}-க்கு போகும்."
+   }
   }
  },
  "questions": {

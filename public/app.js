@@ -16,6 +16,7 @@ import { plainBreakdown, ARROW } from './lib/plain.js';
 import { speechRate } from './lib/speech.js';
 import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
 import { traceRows, verdict } from './lib/trace.js';
+import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
 import { recordTrip, openTrips } from './trips.js';
 import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
@@ -1300,11 +1301,26 @@ const whyWide = matchMedia('(min-width: 1100px)');
 function placeWhy() {
   const w = $('why');
   const host = whyWide.matches ? $('checkPanel') : $('whyPhoneSlot');
-  if (whyWide.matches) { if (w.nextElementSibling !== $('liveCard')) $('liveCard').before(w); }
-  else if (w.parentElement !== host) host.append(w);
+  const cc = $('contactCard');
+  if (whyWide.matches) { if (w.nextElementSibling !== cc || cc.nextElementSibling !== $('liveCard')) $('liveCard').before(w, cc); }
+  else if (w.parentElement !== host) host.append(w, cc);
   if (!S.whyTouched) w.open = whyWide.matches; // open in the desktop column, a closed "Why?" toggle on the phone
 }
+// "What your contact receives": the exact SMS text and the ladder step that sends it. Display only.
+function renderContactCard() {
+  const p = S.profile;
+  const card = $('contactCard');
+  card.hidden = !S.trip || !p;
+  if (card.hidden) return;
+  const c = U().contactCard;
+  $('ccTitle').textContent = c.title; $('ccTitle').lang = S.lang;
+  $('ccTag').textContent = c.preview; $('ccTag').lang = S.lang;
+  $('ccSms').textContent = alertText({ name: p.name, reason: 'no-answer', route: p.routeEn || p.routeLabel || '', km: Math.round(tripKm()), time: Date.now() });
+  $('ccStep').textContent = fill(c.step, { s: Math.round(T().escalateAt / 1000), ok: U().okBtn }); $('ccStep').lang = S.lang;
+  $('ccNote').textContent = p.demoPreset ? c.demoNote : fill(c.realNote, { who: maskPhone(p.contact) }); $('ccNote').lang = S.lang;
+}
 function renderWhy() {
+  renderContactCard();
   const rows = traceRows(S.trip, { limit: 5 });
   $('whyVerdict').textContent = verdict(rows);
   $('whyRows').replaceChildren(...rows.map((r) => {

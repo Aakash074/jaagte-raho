@@ -962,3 +962,15 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
   .voice-path { font-size: 0; padding: 4px; letter-spacing: 0; }
   .voice-path::before { margin-right: 0; }
 }
+
+/* ---------- "What your contact receives" preview card ---------- */
+.contact-card { padding: var(--s4); text-align: left; margin-bottom: var(--s3); background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--r-md); box-shadow: inset 0 1px 0 var(--hairline-hi); width: 100%; max-width: min(480px, 100%); min-width: 0; }
+.cc-head { margin: 0 0 var(--s3); display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.cc-title { font-family: var(--font-display); font-size: 13px; font-weight: 500; color: var(--text-2); }
+.cc-title:lang(en) { text-transform: uppercase; letter-spacing: 0.12em; }
+.cc-tag { font-family: var(--font-display); font-size: 13px; padding: 0 6px; border: 1px solid var(--lvl-warn); border-radius: var(--r-xs); color: var(--lvl-warn); }
+.cc-tag:lang(en) { text-transform: uppercase; letter-spacing: 0.06em; }
+.cc-sms { margin: 0; padding: var(--s3); background: var(--surface-2); border: 1px solid var(--hairline); border-radius: var(--r-sm) var(--r-sm) var(--r-sm) var(--r-xs); font-size: 15px; color: var(--text-1); overflow-wrap: anywhere; }
+.cc-step { margin: var(--s3) 0 0; display: flex; gap: var(--s2); align-items: flex-start; font-size: 14px; color: var(--text-2); }
+.cc-step svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--text-2); }
+.cc-note { margin: var(--s1) 0 0; font-size: 14px; color: var(--text-2); }

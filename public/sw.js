@@ -35,6 +35,7 @@ const SHELL = [
   '/lib/sms.js',
   '/lib/speech.js',
   '/lib/trace.js',
+  '/lib/smstext.js',
   '/lines.json',
   '/stops.json',
   '/manifest.webmanifest',
