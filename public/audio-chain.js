@@ -13,7 +13,11 @@ import { bandsFromPower, powerFromAnalyserDb, BLACKMAN_SUMSQ_PER_N } from './lib
 export function micConstraints() {
   const sup = navigator.mediaDevices?.getSupportedConstraints?.() || {};
   const a = {};
-  for (const k of ['echoCancellation', 'noiseSuppression', 'autoGainControl']) if (sup[k] !== false) a[k] = true;
+  for (const k of ['echoCancellation', 'noiseSuppression']) if (sup[k] !== false) a[k] = true;
+  // AGC off: in a loud room Chrome's AGC turns the shared OS mic gain DOWN, and the speech recogniser
+  // (its own capture of the same mic) then needs him to shout. Our floor/onset maths are relative, so
+  // they do not need AGC.
+  if (sup.autoGainControl !== false) a.autoGainControl = false;
   return { audio: Object.keys(a).length ? a : true };
 }
 
