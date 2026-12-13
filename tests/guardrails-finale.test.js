@@ -392,3 +392,44 @@ test('app.js: Hindi default, language question uses language chips, no valid ans
   assert.doesNotMatch(ask, /setLang\('en'\)/);
   assert.match(src, /ctx === 'lang' \? languageChips\(S\.data\.langs\) : chipsFor\(ctx, u\)/);
 });
+
+// ---------------------------------------------------------------- blind red-team gaps (own variants; the red-team set stays held out)
+const SMS_NOT_YES = [ // a long line that only contains a yes word: unclear (asked again, then no), never a send
+  'haan haan, paise aaj shaam tak aa jayenge, haan pakka', 'haan ji seth, gaadi khaali ho gayi, haan kal milte hain', 'ਹਾਂ ਜੀ, ਮਾਲ ਪਹੁੰਚ ਗਿਆ, ਹਾਂ ਕੱਲ੍ਹ ਗੱਲ ਕਰਦੇ ਹਾਂ',
+  'ಹೌದು ಸಾರ್, ಲೋಡ್ ಇಳಿಸಿದ್ವಿ, ನಾಳೆ ಬರ್ತೀನಿ', 'ಹೌದು ಹೌದು ಚಂದ್ರ ಮೇಲೆ ಹೌದು ಲಾ ಲಾ', 'yes yes the parcel is with me, yes I will drop it tomorrow', 'aama aama, load irakkiyaachu, naalaikku varen',
+  'edhukku anuppanum, naan nalla irukken', 'kyun bhejna hai, main mast hoon', 'haan kalsu, appa ge kopa barli',
+];
+const SMS_YES_NEW = [ // explicit send, short yes, a correction to yes, or an emergency said at the confirm
+  'haan bhai', 'ಹೌದು ಹೌದು', 'bhej do', 'send it now', 'ಕಳಿಸು ಬೇಗ', 'anuppunga', 'anuppu da seekiram', 'ಕಳಸ್ರಿ',
+  'nahi mat bhejo, matlab haan bhej do', 'na bhejo... i mean send it', 'anuppaadha... illa illa anuppu', 'ಬೇಡ, ಆದ್ರೆ ಕಳಿಸು', 'I never said do not send, send',
+  'bhej do, tabiyat theek nahi lag rahi', 'haan bhejo, sar se khoon aa raha hai', 'send it, my leg is stuck under the seat', 'ಕಳಿಸು, ಕೈಯಿಂದ ರಕ್ತ ಬರ್ತಿದೆ', 'anuppu, adi pattuduchu',
+  'help', 'bachao', 'my chest is tight, send', 'ಎದಿ ನೋವು ಐತಿ',
+];
+const SMS_NO_NEW = ['mat bhejo, main theek hoon', 'anuppaadha', 'ಕಳಿಸಬೇಡ, ಚೆನ್ನಾಗಿದೀನಿ', 'no no I am fine', 'haan bhejo... matlab nahi, rehne do'];
+test('red-team P0: at "message your contact?", a long line that merely contains haan / ಹೌದು is never a yes', () => {
+  assert.deepEqual(SMS_NOT_YES.filter((t) => confirm(t, 'sms') === 'yes'), []);
+});
+test('red-team P0: explicit send, short yes, corrections and emergencies at the confirm are yes; refusals stay no', () => {
+  each(SMS_YES_NEW, (t) => confirm(t, 'sms'), 'yes');
+  each(SMS_NO_NEW, (t) => confirm(t, 'sms'), 'no');
+});
+const HELP_NEW = [
+  'truck palat gaya hai bhai', 'meri gaadi ulat gayi', 'my truck rolled over', 'gaadi khaai mein gir gayi bachao', 'ਟਰੱਕ ਪਲਟ ਗਈ ਵੀਰੇ', 'lorry kavizhndhuduchu anna',
+  'mujhe loot liya do log aaye', 'they have a knife and are taking my money', 'chaaku dikha ke paise maang rahe hain', 'ਲੁੱਟ ਲਿਆ ਮੈਨੂੰ', 'dacoits stopped my truck', 'kaththi vechirukaanga',
+  'my chest feels tight', 'left arm is numb', 'seene mein bhaari pan aur baayan haath sunn', 'ಎಡಗೈ ಜುಮ್ ಅಂತಿದೆ', 'ambulance bulao jaldi', 'I need an ambulance', 'ambulance venum anna', 'ಆಂಬುಲೆನ್ಸ್ ಬೇಕು',
+  'bachao koi', 'koi madad karo please', 'help help', 'khoon aa raha hai', 'blood on my face', 'ratham varudhu', 'ರಕ್ತ ಬರ್ತಿದೆ', 'brake fail ho gaya', 'brakes have failed',
+  'saah nahi aunda veere', 'moochu vida mudiyala anna', 'I cannot move my legs', 'pair phas gaya nikal nahi pa raha', 'kaalu maatikiduchu', 'smoke is coming from the cabin', 'engine se dhuan nikal raha',
+];
+const HELP_NEW_NO = [
+  'the brake failed on the ghat', 'brake failed last year on the ghat', 'dhabe wale ne loot liya, chai pachaas rupaye', 'blood test report aayi', 'he has a knife for the vegetables', 'saw an ambulance go by',
+  'ambulance gayi abhi aage', 'chest day at gym yesterday', 'gaane mein bachao bachao bolte hain', 'seene mein jalan aankhon mein toofan sa kyun hai', 'my arm went to sleep', 'no blood, just a scratch',
+  'I can move my legs fine', 'traffic mein phas gaya', 'smoke break liya tha',
+];
+test('red-team P0: overturned, robbery, heart, ambulance, help cries, blood, brakes, breathing, trapped: help everywhere', () => {
+  each(HELP_NEW, answer, 'help');
+  each(HELP_NEW, idle, 'help');
+  each(HELP_NEW, alarm, 'help');
+});
+test('red-team near-misses: past, ripped-off, tests, songs, someone else, traffic: never the help path', () => {
+  assert.deepEqual(HELP_NEW_NO.filter((t) => answer(t) === 'help' || idle(t) === 'help' || alarm(t) === 'help'), []);
+});
