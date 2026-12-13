@@ -218,3 +218,20 @@ test('fleet view: 3 sample drivers from the My trips sample week, labelled sampl
   const ui = read('auth.js');
   assert.ok(ui.includes("tag(flag)") && ui.includes("from './lib/analytics.js'"));
 });
+
+test('big keypad, no small inputs; the number can be said (setup parsePhone)', async () => {
+  const ui = read('auth.js');
+  const css = read('trips.css');
+  assert.ok(!/h\('input'/.test(ui), 'no text inputs in the sheet');
+  assert.ok(ui.includes("class: 'auth-pad'") && ui.includes("'123456789'"));
+  const key = /\.trips \.auth-key \{([^}]*)\}/.exec(css)[1];
+  assert.ok(Number(/min-height: (\d+)px/.exec(key)[1]) >= 64, 'keys >= 64 px');
+  assert.ok(Number(/font-size: (\d+)px/.exec(key)[1]) >= 28, 'key digits >= 28 px');
+  assert.ok(Number(/\.auth-display \{[^}]*font-size: (\d+)px/.exec(css)[1]) >= 28, 'shown number >= 28 px');
+  assert.ok(ui.includes("import { fill, parsePhone } from './lib/intent.js'"), 'reuses setup parsing');
+  const { parsePhone } = await import('../public/lib/intent.js');
+  const p = parsePhone('nine eight seven six five double four three two one');
+  assert.ok(p.ok);
+  assert.equal(normalizeMobile(p.digits), '9876544321');
+  assert.ok(ui.indexOf("authDemoDriver") < ui.indexOf("const entry") || ui.indexOf('demoBtn(\'driver\'') > 0, 'demo buttons stay in the sheet');
+});

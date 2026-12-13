@@ -2455,7 +2455,13 @@
    "close": "Close",
    "noStorage": "Storage is off. Sign-in lasts this visit.",
    "fleetFoot": "Not real drivers or trips.",
-   "sampleData": "Sample data"
+   "sampleData": "Sample data",
+   "keypad": "Keypad",
+   "delete": "Delete",
+   "sayNumber": "Say number",
+   "listening": "Listening…",
+   "notHeard": "Not heard. Use the keys.",
+   "enterPin": "Enter PIN"
   },
   "hi": {
    "signIn": "साइन इन",
@@ -2497,7 +2503,13 @@
    "close": "बंद करें",
    "noStorage": "स्टोरेज बंद है। साइन इन बस इस बार।",
    "fleetFoot": "असली ड्राइवर या सफ़र नहीं।",
-   "sampleData": "नमूना डेटा"
+   "sampleData": "नमूना डेटा",
+   "keypad": "कीपैड",
+   "delete": "मिटाएँ",
+   "sayNumber": "नंबर बोलें",
+   "listening": "सुन रहा है…",
+   "notHeard": "सुनाई नहीं दिया। बटन दबाएँ।",
+   "enterPin": "PIN डालें"
   },
   "pa": {
    "signIn": "ਸਾਈਨ ਇਨ",
@@ -2539,7 +2551,13 @@
    "close": "ਬੰਦ ਕਰੋ",
    "noStorage": "ਸਟੋਰੇਜ ਬੰਦ ਹੈ। ਸਾਈਨ ਇਨ ਬੱਸ ਇਸ ਵਾਰ।",
    "fleetFoot": "ਅਸਲੀ ਡਰਾਈਵਰ ਜਾਂ ਸਫ਼ਰ ਨਹੀਂ।",
-   "sampleData": "ਨਮੂਨਾ ਡੇਟਾ"
+   "sampleData": "ਨਮੂਨਾ ਡੇਟਾ",
+   "keypad": "ਕੀਪੈਡ",
+   "delete": "ਮਿਟਾਓ",
+   "sayNumber": "ਨੰਬਰ ਬੋਲੋ",
+   "listening": "ਸੁਣ ਰਿਹਾ ਹੈ…",
+   "notHeard": "ਸੁਣਿਆ ਨਹੀਂ। ਬਟਨ ਦੱਬੋ।",
+   "enterPin": "PIN ਪਾਓ"
   },
   "ta": {
    "signIn": "உள்நுழை",
@@ -2581,7 +2599,13 @@
    "close": "மூடு",
    "noStorage": "சேமிப்பு இல்லை. இந்த முறை மட்டும்.",
    "fleetFoot": "உண்மையான டிரைவர்கள் அல்ல.",
-   "sampleData": "மாதிரி தரவு"
+   "sampleData": "மாதிரி தரவு",
+   "keypad": "எண் பலகை",
+   "delete": "அழி",
+   "sayNumber": "எண்ணை சொல்லுங்கள்",
+   "listening": "கேட்கிறது…",
+   "notHeard": "கேட்கவில்லை. பொத்தானை அழுத்துங்கள்.",
+   "enterPin": "PIN போடுங்கள்"
   }
  }
 }

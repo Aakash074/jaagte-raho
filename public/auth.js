@@ -4,17 +4,17 @@
 
 import { createAuth, normalizeMobile, formatMobile, DEMO } from './lib/auth.js';
 import { sampleWeek, aggregate, F_MISSED } from './lib/analytics.js';
-import { fill } from './lib/intent.js';
+import { fill, parsePhone } from './lib/intent.js';
 
 const $ = (id) => document.getElementById(id);
 let ls = null;
 try { ls = window.localStorage; } catch { /* storage blocked */ }
 const auth = createAuth({ storage: ls });
-const st = { lines: null, demoName: null, step: 'number', number: '', error: '', opener: null, loading: null };
+const st = { lines: null, demoName: null, langs: null, step: 'number', number: '', entry: '', pin1: '', error: '', listening: false, opener: null, loading: null };
 
 function load() {
   st.loading ||= fetch('lines.json').then((r) => r.json())
-    .then((l) => { st.lines = l.auth || {}; st.demoName = l.demoName || {}; })
+    .then((l) => { st.lines = l.auth || {}; st.demoName = l.demoName || {}; st.langs = l.langs || {}; })
     .catch(() => { st.lines = {}; st.demoName = {}; });
   return st.loading;
 }
@@ -44,11 +44,11 @@ function root(id, label) {
 export async function openSignIn() {
   await load();
   st.opener = document.activeElement;
-  st.step = 'number'; st.error = '';
+  st.step = 'number'; st.entry = ''; st.pin1 = ''; st.error = '';
   const el = root('authSheet', 'authTitle');
   renderSheet();
   el.hidden = false;
-  el.querySelector('input')?.focus();
+  el.querySelector('.auth-key')?.focus();
 }
 function closeSheet() {
   const el = $('authSheet');
@@ -70,62 +70,111 @@ async function done(r) {
   if (r.session.role === 'fleet') openFleet();
 }
 
-function pinInput(id, label) {
-  return h('label', { class: 'auth-field' }, h('span', { class: 'tr-label', text: label }),
-    h('input', { id, class: 'typed-input', type: 'password', inputmode: 'numeric', pattern: '[0-9]*', maxlength: '4', autocomplete: 'off', required: true }));
+// ---------------------------------------------------------------- big keypad (no small inputs)
+const MAXLEN = { number: 10, pin: 4, create: 4, confirm: 4 };
+function press(k) {
+  if (busy) return;
+  const max = MAXLEN[st.step];
+  if (k === 'del') st.entry = st.entry.slice(0, -1);
+  else if (/^\d$/.test(k) && st.entry.length < max) st.entry += k;
+  else return;
+  st.error = '';
+  renderSheet();
+  if (st.step !== 'number' && st.entry.length === 4) submit(); // a full PIN goes by itself
+}
+let busy = false;
+async function submit() {
+  if (busy) return;
+  if (st.step === 'number') {
+    const kind = auth.lookup(st.entry);
+    if (!kind) { st.error = T('badNumber'); renderSheet(); return; }
+    st.number = normalizeMobile(st.entry); st.step = kind === 'known' ? 'pin' : 'create'; st.entry = ''; st.error = '';
+    renderSheet(); return;
+  }
+  if (st.step === 'create') { st.pin1 = st.entry; st.step = 'confirm'; st.entry = ''; renderSheet(); return; }
+  busy = true;
+  const r = st.step === 'confirm' ? await auth.create(st.number, st.pin1, st.entry) : await auth.signIn(st.number, st.entry);
+  busy = false;
+  if (!r.ok && r.error === 'noMatch') { st.step = 'create'; st.pin1 = ''; }
+  st.entry = '';
+  await done(r);
+}
+
+// say the number: one listen with the browser recogniser, parsed by setup's parsePhone
+function sayNumber() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  const rec = new SR();
+  rec.lang = st.langs?.[lang()]?.code || 'en-IN';
+  rec.interimResults = false; rec.maxAlternatives = 3;
+  st.listening = true; st.error = ''; renderSheet();
+  let got = false;
+  rec.onresult = (e) => {
+    const alts = [...(e.results[0] || [])].map((a) => a.transcript);
+    const hit = alts.map(parsePhone).find((p) => p.ok);
+    got = true;
+    if (hit) { st.entry = hit.digits; st.error = ''; } else st.error = T('notHeard');
+  };
+  rec.onerror = () => { if (!got) st.error = T('notHeard'); };
+  rec.onend = () => { st.listening = false; if (!got && !st.error) st.error = T('notHeard'); renderSheet(); };
+  try { rec.start(); } catch { st.listening = false; st.error = T('notHeard'); renderSheet(); }
+}
+const canSay = () => typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+
+function keypad() {
+  const key = (k, label, aria) => h('button', { class: `secondary auth-key${k === 'del' ? ' auth-key-del' : ''}`, type: 'button', 'data-key': k, 'aria-label': aria || label, text: label, onclick: () => press(k) });
+  return h('div', { class: 'auth-pad', role: 'group', 'aria-label': T('keypad') },
+    ...'123456789'.split('').map((d) => key(d, d)),
+    h('span', { 'aria-hidden': 'true' }), key('0', '0'), key('del', '⌫', T('delete')));
+}
+
+function display() {
+  if (st.step === 'number') {
+    const e = st.entry;
+    const shown = e.length > 5 ? `${e.slice(0, 5)} ${e.slice(5)}` : e;
+    return h('p', { id: 'authDisplay', class: 'auth-display', 'aria-live': 'polite' },
+      h('span', { class: 'auth-cc', text: '+91' }), h('span', { class: e ? '' : 'auth-ph', text: shown || '_____ _____' }));
+  }
+  return h('p', { id: 'authDisplay', class: 'auth-display auth-dots', 'aria-live': 'polite', 'aria-label': `${st.entry.length}/4` },
+    ...[0, 1, 2, 3].map((i) => h('span', { class: `auth-dot${i < st.entry.length ? ' on' : ''}` })));
 }
 
 function renderSheet() {
   const el = $('authSheet');
+  if (!el) return;
   el.lang = lang();
-  const err = h('p', { id: 'authError', class: 'auth-error', role: 'alert', text: st.error || '' });
-  let form;
-  if (st.step === 'number') {
-    form = h('form', { class: 'auth-form', novalidate: true, onsubmit: (e) => {
-      e.preventDefault();
-      const v = $('authNumber').value;
-      const kind = auth.lookup(v);
-      if (!kind) { st.error = T('badNumber'); renderSheet(); return; }
-      st.number = normalizeMobile(v); st.step = kind === 'known' ? 'pin' : 'create'; st.error = '';
-      renderSheet(); $('authPin')?.focus();
-    } },
-    h('label', { class: 'auth-field' }, h('span', { class: 'tr-label', text: T('mobile') }),
-      h('span', { class: 'auth-row' }, h('span', { class: 'auth-cc', text: '+91' }),
-        h('input', { id: 'authNumber', class: 'typed-input', type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', maxlength: '16', placeholder: '98765 43210', value: st.number ? formatMobile(st.number) : null }))),
-    err,
-    h('button', { class: 'primary', type: 'submit', text: T('next') }));
-  } else {
-    const create = st.step === 'create';
-    form = h('form', { class: 'auth-form', novalidate: true, onsubmit: async (e) => {
-      e.preventDefault();
-      const btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
-      const r = create ? await auth.create(st.number, $('authPin').value, $('authPin2').value) : await auth.signIn(st.number, $('authPin').value);
-      await done(r);
-    } },
-    h('p', { class: 'auth-num' }, h('span', { text: `+91 ${formatMobile(st.number)}` }),
-      h('button', { class: 'link-btn', type: 'button', text: T('changeNum'), onclick: () => { st.step = 'number'; st.error = ''; renderSheet(); $('authNumber')?.focus(); } })),
-    pinInput('authPin', create ? T('newPin') : T('pin')),
-    create ? pinInput('authPin2', T('pinAgain')) : null,
-    err,
-    h('button', { class: 'primary', type: 'submit', text: create ? T('create') : T('go') }));
-  }
+  const fk = el.contains(document.activeElement) ? document.activeElement.dataset?.key || document.activeElement.id : null;
+  const step = st.step;
+  const label = { number: T('mobile'), pin: T('enterPin'), create: T('newPin'), confirm: T('pinAgain') }[step];
+  const top = step === 'number'
+    ? (canSay() ? h('button', { id: 'authSay', class: 'secondary auth-say', type: 'button', disabled: st.listening || null, text: st.listening ? T('listening') : T('sayNumber'), onclick: sayNumber }) : null)
+    : h('p', { class: 'auth-num' }, h('span', { text: `+91 ${formatMobile(st.number)}` }),
+      h('button', { class: 'link-btn', type: 'button', text: T('changeNum'), onclick: () => { st.step = 'number'; st.entry = st.number; st.error = ''; renderSheet(); } }));
+  const entry = h('section', { class: 'trips-card auth-entry' },
+    h('p', { class: 'tr-label', text: label }),
+    display(),
+    h('p', { id: 'authError', class: 'auth-error', role: 'alert', text: st.error || '' }),
+    keypad(),
+    step === 'number' ? h('button', { id: 'authNext', class: 'primary auth-next', type: 'button', disabled: st.entry.length !== 10 || null, text: T('next'), onclick: submit }) : null,
+    top,
+    h('p', { class: 'trips-foot', text: T('otpLater') }));
 
-  const demoBtn = (kind, label) => h('div', { class: 'auth-demo' },
-    h('button', { id: kind === 'driver' ? 'authDemoDriver' : 'authDemoFleet', class: 'secondary', type: 'button', text: label, onclick: async () => done(await auth.demo(kind)) }),
+  const demoBtn = (kind, text) => h('div', { class: 'auth-demo' },
+    h('button', { id: kind === 'driver' ? 'authDemoDriver' : 'authDemoFleet', class: 'secondary', type: 'button', text, onclick: async () => done(await auth.demo(kind)) }),
     h('small', { class: 'auth-creds', lang: 'en', text: `${formatMobile(DEMO[kind].number)} · PIN ${DEMO[kind].pin}` }));
 
   el.replaceChildren(
     h('div', { class: 'trips-head' },
-      h('div', { class: 'th-text' }, h('h2', { id: 'authTitle', text: st.step === 'create' ? T('createTitle') : T('title') })),
-      h('div', { class: 'th-right' }, h('button', { id: 'authSkip', class: 'link-btn', type: 'button', text: T('skip'), onclick: closeSheet }), closeBtn(closeSheet))),
+      h('div', { class: 'th-text' }, h('h2', { id: 'authTitle', text: step === 'create' || step === 'confirm' ? T('createTitle') : T('title') })),
+      h('div', { class: 'th-right' }, h('button', { id: 'authSkip', class: 'secondary', type: 'button', text: T('skip'), onclick: closeSheet }), closeBtn(closeSheet))),
     h('div', { class: 'trips-wrap auth-wrap' },
-      h('section', { class: 'trips-card' }, form,
-        h('p', { class: 'trips-foot', text: T('otpLater') })),
       h('section', { class: 'trips-card' },
         h('div', { class: 'tc-head' }, h('p', { class: 'tr-label', text: T('demoTitle') }), tag('DEMO')),
         demoBtn('driver', T('demoDriver')), demoBtn('fleet', T('demoFleet'))),
+      entry,
       h('p', { class: 'trips-foot', text: T('onPhone') }),
       auth.storageWorks() ? null : h('p', { class: 'trips-foot', text: T('noStorage') })));
+  if (fk) (el.querySelector(`[data-key="${fk}"]`) || $(fk) || el.querySelector('.auth-key'))?.focus(); // keep focus on the key just pressed
 }
 
 // ---------------------------------------------------------------- fleet view (SAMPLE DATA)
@@ -199,6 +248,12 @@ function wire() {
   const sb = $('signInBtn');
   if (sb) sb.onclick = () => openSignIn();
   document.addEventListener('keydown', (e) => {
+    const sheet = $('authSheet');
+    if (sheet && !sheet.hidden && !e.metaKey && !e.ctrlKey) {
+      if (/^\d$/.test(e.key)) { e.preventDefault(); press(e.key); return; }
+      if (e.key === 'Backspace') { e.preventDefault(); press('del'); return; }
+      if (e.key === 'Enter' && st.step === 'number' && e.target?.tagName !== 'BUTTON') { e.preventDefault(); submit(); return; }
+    }
     if (e.key !== 'Escape') return;
     for (const id of ['authSheet', 'fleetView']) if ($(id) && !$(id).hidden) { e.stopPropagation(); if (id === 'authSheet') closeSheet(); else $(id).hidden = true; return; }
   }, true);

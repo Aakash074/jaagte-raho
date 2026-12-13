@@ -158,16 +158,24 @@
 .tl-track .k-stop { top: 8px; width: 10px; height: 10px; margin-left: -5px; border: 1px solid var(--sign-text); }
 @media (max-width: 520px) { .tl-tick-t { font-size: 13px; } .tl-axis-band span { font-size: 13px; } }
 
-/* Sign-in sheet (auth.js): reuses the My trips sheet; only the form layout is new */
+/* Sign-in sheet (auth.js): reuses the My trips sheet. Big keypad for drivers: keys >= 64 px, digits >= 28 px */
 .auth-wrap { max-width: 520px; }
-.auth-form { display: flex; flex-direction: column; gap: var(--s3); }
-.auth-field { display: flex; flex-direction: column; gap: var(--s1, 4px); }
-.auth-row { display: flex; align-items: center; gap: var(--s2); }
-.auth-cc { font-weight: 600; font-size: 18px; color: var(--text-2); }
-.auth-num { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin: 0; font-weight: 600; font-size: 18px; }
-.auth-error { margin: 0; min-height: 1.2em; color: var(--lvl-alarm-text); font-size: 15px; }
+.auth-entry { display: flex; flex-direction: column; gap: var(--s3); }
+.auth-entry .tr-label { margin: 0; }
+.auth-display { margin: 0; display: flex; align-items: baseline; justify-content: center; gap: var(--s2); min-height: 48px;
+  font-family: var(--font-display); font-weight: 600; font-size: 34px; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
+.auth-cc, .auth-ph { color: var(--text-2); }
+.auth-dots { gap: var(--s4); align-items: center; }
+.auth-dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--text-2); }
+.auth-dot.on { background: var(--lvl-warn); border-color: var(--lvl-warn); }
+.auth-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+.trips .auth-key { min-height: 64px; font-family: var(--font-display); font-size: 30px; font-weight: 600; padding: 0; }
+.auth-next, .auth-say { width: 100%; }
+.auth-num { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin: 0; font-weight: 600; font-size: 22px; }
+.auth-error { margin: 0; color: var(--lvl-alarm-text); font-size: 16px; text-align: center; }
 .auth-error:empty { display: none; }
 .auth-demo { display: flex; flex-direction: column; gap: 2px; margin-top: var(--s3); }
-.auth-creds { color: var(--text-2); font-size: 14px; font-variant-numeric: tabular-nums; }
+.auth-demo .secondary { min-height: 56px; font-size: 18px; }
+.auth-creds { color: var(--text-2); font-size: 15px; font-variant-numeric: tabular-nums; }
 .auth-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2); }
 .auth-who[hidden] { display: none; }
