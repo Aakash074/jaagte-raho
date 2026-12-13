@@ -27,7 +27,7 @@ import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
 import { recordTrip, openTrips } from './trips.js';
-import { parseVoiceCommand, commandGate, parseLanguageReply, nextVoice } from './lib/voicecmd.js';
+import { parseVoiceCommand, commandGate, languageAnswer, languageChips, nextVoice } from './lib/voicecmd.js';
 import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
 // finale flow: rotating micro-chats, gated sleep words, Tara's memory (docs/finale-flow-spec.md)
 import { chooseQuestion, chooseAmber, prevStop, namedStop, captureSlot } from './lib/flow.js';
@@ -380,9 +380,9 @@ function renderTypedBox(ctx) {
   box.dataset.ctx = ctx;
   setTypedWaiting(true);
   const u = U();
-  $('typedChips').replaceChildren(...chipsFor(ctx, u).map((c) => {
+  $('typedChips').replaceChildren(...(ctx === 'lang' ? languageChips(S.data.langs) : chipsFor(ctx, u)).map((c) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = `typed-chip ${c.kind}`; b.textContent = c.label; b.lang = S.lang;
+    b.type = 'button'; b.className = `typed-chip ${c.kind}`; b.textContent = c.label; b.lang = c.lang || S.lang;
     b.onclick = () => TI.submit(c.text, 'tap');
     return b;
   }));
@@ -736,11 +736,12 @@ function chooseTheme(t) { store.set('jr.theme', t); setTheme(t); }
 async function askLanguage() {
   for (let i = 0; i < 2; i++) {
     await say(L().langAsk);
-    const r = await hear({ maxWaitMs: 8000 });
-    const lang = r.status === 'speech' ? parseLanguageReply(r.transcript, { names: S.data.languageNames, langs: Object.keys(S.data.langs) }) : null; // a named language, else the script he answered in
+    const r = await hear({ maxWaitMs: 8000, ctx: 'lang' }); // tap / type: language chips, not answer chips
+    // spoken: a language name or its script; typed / tapped: only a language chip or a typed language name
+    const lang = languageAnswer(r, { names: S.data.languageNames, langs: Object.keys(S.data.langs) });
     if (lang) { setLang(lang); store.set('jr.langChosen', true); await say(L().langSet); return lang; }
   }
-  store.set('jr.langChosen', true); // keep the current language; "bhasha badlo" or the language pill change it later
+  store.set('jr.langChosen', true); // no valid answer: keep the current language (Hindi by default); "bhasha badlo" or the pill change it later
   return null;
 }
 async function changeContact() {
@@ -2178,8 +2179,9 @@ async function boot() {
   for (const id of ['startBtn', 'demoDriverBtn']) $(id).addEventListener('click', unlockAudio);
   $('startBtn').onclick = () => begin(S.resume);
   $('demoDriverBtn').hidden = false; // the 2-minute demo is always one tap away
-  for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);
-  $('langSelect').onchange = (e) => setLang(e.target.value);
+  // a tap on a language counts as his answer to the language question (it is not asked again)
+  for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => { setLang(b.dataset.lang); store.set('jr.langChosen', true); };
+  $('langSelect').onchange = (e) => { setLang(e.target.value); store.set('jr.langChosen', true); };
   // #langPill (design lane markup): the tap fallback for "bhasha badlo", same setter
   document.getElementById('langPill')?.addEventListener('click', () => { const ls = Object.keys(S.data.langs); setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); });
   window.jrVoice = { setVoice, setLang, setTheme: chooseTheme }; // hooks for the login / pre-render lanes
