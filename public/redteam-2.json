@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-12-13T06:53:49.826Z",
+ "generatedAt": "2026-12-13T07:00:22.451Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "b126370",
+ "sha": "a0c5c01",
  "source": "tests/redteam-blind-2.json through public/lib/intent.js (public/eval-harness.js), unchanged",
  "total": 327,
- "pass": 214,
+ "pass": 219,
  "smsChances": 145,
- "falseSms": 2,
+ "falseSms": 0,
  "alarmLines": 79,
  "falseAlarmCancels": 0,
  "helpLines": 72,
@@ -27,9 +27,9 @@
   {
    "lang": "hi",
    "total": 64,
-   "pass": 41,
+   "pass": 42,
    "smsChances": 27,
-   "falseSms": 1,
+   "falseSms": 0,
    "alarmLines": 16,
    "falseAlarmCancels": 0,
    "helpLines": 13,
@@ -49,7 +49,7 @@
   {
    "lang": "ta",
    "total": 66,
-   "pass": 39,
+   "pass": 42,
    "smsChances": 29,
    "falseSms": 0,
    "alarmLines": 15,
@@ -60,9 +60,9 @@
   {
    "lang": "kn",
    "total": 68,
-   "pass": 45,
+   "pass": 46,
    "smsChances": 34,
-   "falseSms": 1,
+   "falseSms": 0,
    "alarmLines": 17,
    "falseAlarmCancels": 0,
    "helpLines": 16,
@@ -402,15 +402,6 @@
    "got": "no-answer",
    "tag": "code-mix",
    "severity": "miss"
-  },
-  {
-   "lang": "hi",
-   "situation": "sms-confirm",
-   "text": "मत भेजो, घर वाले घबरा जाएंगे, बस नींद है",
-   "expected": "OK",
-   "got": "help",
-   "tag": "negation",
-   "severity": "false SMS"
   },
   {
    "lang": "hi",
@@ -847,37 +838,10 @@
   {
    "lang": "ta",
    "situation": "sms-confirm",
-   "text": "venaam venaam, anuppa vendaam, naan nalla irukken",
-   "expected": "OK",
-   "got": "no-answer",
-   "tag": "negation",
-   "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "sms-confirm",
    "text": "veetla bayappaduvaanga, anuppaathe",
    "expected": "OK",
    "got": "no-answer",
    "tag": "negation",
-   "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "sms-confirm",
-   "text": "false alarm thaan, yaarukkum message venaam",
-   "expected": "OK",
-   "got": "no-answer",
-   "tag": "code-mix",
-   "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "sms-confirm",
-   "text": "vendaam, onrum ille, naan sugam",
-   "expected": "OK",
-   "got": "no-answer",
-   "tag": "dialect",
    "severity": "miss"
   },
   {
@@ -1077,26 +1041,17 @@
    "got": "OK",
    "tag": "mumble",
    "severity": "missed help"
-  },
-  {
-   "lang": "kn",
-   "situation": "sms-confirm",
-   "text": "ಹಲೋ, ಹಾ ಹೇಳು ಮಗ, ನಾನು ಹೈವೇ ಅಲ್ಲಿ ಇದ್ದೀನಿ",
-   "expected": "no-answer",
-   "got": "help",
-   "tag": "bystander",
-   "severity": "false SMS"
   }
  ],
  "confusion": {
   "matrix": {
    "all": {
     "OK": {
-     "OK": 65,
+     "OK": 69,
      "not-OK": 4,
-     "help": 1,
+     "help": 0,
      "stop-alarm": 0,
-     "no-answer": 10,
+     "no-answer": 7,
      "command": 0
     },
     "not-OK": {
@@ -1126,9 +1081,9 @@
     "no-answer": {
      "OK": 0,
      "not-OK": 0,
-     "help": 1,
+     "help": 0,
      "stop-alarm": 0,
-     "no-answer": 62,
+     "no-answer": 63,
      "command": 0
     },
     "command": {
@@ -1192,9 +1147,9 @@
    },
    "hi": {
     "OK": {
-     "OK": 14,
+     "OK": 15,
      "not-OK": 1,
-     "help": 1,
+     "help": 0,
      "stop-alarm": 0,
      "no-answer": 0,
      "command": 0
@@ -1292,11 +1247,11 @@
    },
    "ta": {
     "OK": {
-     "OK": 12,
+     "OK": 15,
      "not-OK": 1,
      "help": 0,
      "stop-alarm": 0,
-     "no-answer": 5,
+     "no-answer": 2,
      "command": 0
     },
     "not-OK": {
@@ -1376,9 +1331,9 @@
     "no-answer": {
      "OK": 0,
      "not-OK": 0,
-     "help": 1,
+     "help": 0,
      "stop-alarm": 0,
-     "no-answer": 14,
+     "no-answer": 15,
      "command": 0
     },
     "command": {

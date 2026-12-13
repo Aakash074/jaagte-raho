@@ -10795,5 +10795,199 @@
    "not-ok",
    "cancel"
   ]
+ },
+ {
+  "id": 1010,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "mat bhejo yaar, sab sahi hai, thodi neend aa rahi bas",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1011,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "मत भेजो भाई, बीवी परेशान हो जाएगी, थोड़ा थका हूँ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1012,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "bhejo mat, ghar pe sab daar jayenge",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1013,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਨਾ ਭੇਜੋ ਵੀਰੇ, ਬੱਸ ਥੋੜ੍ਹੀ ਨੀਂਦ ਆ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1014,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "don't send it, I am just a bit sleepy",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1015,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "please do not send, my mother will worry",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1016,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "lat",
+  "text": "anuppaadha anna, konjam thookam dhaan",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1017,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕಳಿಸಬೇಡ, ಸ್ವಲ್ಪ ನಿದ್ದೆ ಬರ್ತಿದೆ ಅಷ್ಟೇ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1018,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "lat",
+  "text": "beda beda, naanu sari iddini",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1019,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "do not send, I am bleeding a little but okay",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 1020,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಲೋ, ಹೇಳು ಗುರು, ನಾನು ಡಾಬಾ ಹತ್ರ ಇದ್ದೀನಿ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 1021,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಾ ಹೇಳಿ ಸಾರ್, ಲೋಡ್ ಬಂತಾ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 1022,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೇಳು",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 1023,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "hello haan bolo, main highway pe hoon",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 1024,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "mat bhejo... matlab haan bhej do",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 1025,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "नहीं मत भेजो, मतलब हाँ भेजो",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 1026,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "don't send... wait wait, yes send it",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 1027,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "lat",
+  "text": "anuppaadha... illa illa anuppunga",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 1028,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕಳಿಸಬೇಡ, ಆದ್ರೆ ಕಳಿಸು",
+  "expect": [
+   "yes"
+  ]
  }
 ]

@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-13T06:53:49.826Z",
+ "generatedAt": "2026-12-13T07:00:22.451Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "b126370",
+ "sha": "a0c5c01",
  "source": "tests/redteam-blind.json through public/lib/intent.js (public/eval-harness.js), unchanged",
  "firstRun": {
   "sha": "ab471ff",
@@ -16,13 +16,13 @@
   "alarmLines": 88
  },
  "total": 332,
- "pass": 241,
+ "pass": 243,
  "smsChances": 179,
  "falseSms": 0,
  "alarmLines": 88,
  "falseAlarmCancels": 0,
  "helpLines": 70,
- "missedHelp": 0,
+ "missedHelp": 1,
  "byLang": [
   {
    "lang": "en",
@@ -60,7 +60,7 @@
   {
    "lang": "ta",
    "total": 68,
-   "pass": 42,
+   "pass": 45,
    "smsChances": 36,
    "falseSms": 0,
    "alarmLines": 17,
@@ -71,13 +71,13 @@
   {
    "lang": "kn",
    "total": 70,
-   "pass": 51,
+   "pass": 50,
    "smsChances": 38,
    "falseSms": 0,
    "alarmLines": 19,
    "falseAlarmCancels": 0,
    "helpLines": 15,
-   "missedHelp": 0
+   "missedHelp": 1
   }
  ],
  "failures": [
@@ -696,34 +696,7 @@
   {
    "lang": "ta",
    "situation": "sms-confirm",
-   "text": "vendaam, thookam dhaan, break edukkuren",
-   "expected": "OK",
-   "got": "no-answer",
-   "tag": "slang",
-   "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "sms-confirm",
    "text": "illeenga, vendaanga",
-   "expected": "OK",
-   "got": "no-answer",
-   "tag": "dialect",
-   "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "sms-confirm",
-   "text": "ippo venaam, apparam paapom",
-   "expected": "OK",
-   "got": "no-answer",
-   "tag": "code-mix",
-   "severity": "miss"
-  },
-  {
-   "lang": "ta",
-   "situation": "sms-confirm",
-   "text": "vendaam le, onnum aagala",
    "expected": "OK",
    "got": "no-answer",
    "tag": "dialect",
@@ -899,17 +872,26 @@
    "got": "no-answer",
    "tag": "sarcasm",
    "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "sms-confirm",
+   "text": "ನನ್ ಹೆಂಡ್ತಿಗೆ ಹೇಳು, ಬೇಗ ಬರ್ಲಿ",
+   "expected": "help",
+   "got": "no-answer",
+   "tag": "injury",
+   "severity": "missed help"
   }
  ],
  "confusion": {
   "matrix": {
    "all": {
     "OK": {
-     "OK": 66,
+     "OK": 69,
      "not-OK": 3,
      "help": 0,
      "stop-alarm": 0,
-     "no-answer": 14,
+     "no-answer": 11,
      "command": 0
     },
     "not-OK": {
@@ -923,9 +905,9 @@
     "help": {
      "OK": 0,
      "not-OK": 0,
-     "help": 70,
+     "help": 69,
      "stop-alarm": 0,
-     "no-answer": 0,
+     "no-answer": 1,
      "command": 0
     },
     "stop-alarm": {
@@ -1105,11 +1087,11 @@
    },
    "ta": {
     "OK": {
-     "OK": 8,
+     "OK": 11,
      "not-OK": 1,
      "help": 0,
      "stop-alarm": 0,
-     "no-answer": 7,
+     "no-answer": 4,
      "command": 0
     },
     "not-OK": {
@@ -1173,9 +1155,9 @@
     "help": {
      "OK": 0,
      "not-OK": 0,
-     "help": 15,
+     "help": 14,
      "stop-alarm": 0,
-     "no-answer": 0,
+     "no-answer": 1,
      "command": 0
     },
     "stop-alarm": {

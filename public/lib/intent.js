@@ -683,7 +683,7 @@ export const smsNoNeed = (tt) => tt.some((t) => SMS_NO_NEED_WORDS.has(t)) || SMS
 // A long line that merely contains "haan" / "ಹೌದು" (a phone call, a song, a bystander) is unclear: asked again, then no.
 // A correction inside one reply counts from the last marker: "mat bhejo... matlab haan bhejo" is yes.
 const SEND_WORDS = new Set(['bhejo', 'bhej', 'भेजो', 'भेज', 'send', 'ਭੇਜੋ', 'ਭੇਜ', 'அனுப்பு', 'அனுப்புங்க', 'anuppu', 'anuppunga', 'anupunga', 'anuppungo', 'anupu',
-  'ಕಳಿಸಿ', 'ಕಳಿಸು', 'ಕಳ್ಸಿ', 'ಕಳ್ಸು', 'ಕಳಸು', 'ಕಳಸ್ರಿ', 'ಕಳಿಸ್ರಿ', 'ಕಳ್ಸ್ರಿ', 'kalisi', 'kalisu', 'kalsi', 'kalsu', 'kalsri', 'kalisri', 'ಹೇಳು', 'ಹೇಳಿ', 'bhejdo', 'ਭੇਜਦੋ'].map(normalize));
+  'ಕಳಿಸಿ', 'ಕಳಿಸು', 'ಕಳ್ಸಿ', 'ಕಳ್ಸು', 'ಕಳಸು', 'ಕಳಸ್ರಿ', 'ಕಳಿಸ್ರಿ', 'ಕಳ್ಸ್ರಿ', 'kalisi', 'kalisu', 'kalsi', 'kalsu', 'kalsri', 'kalisri', 'bhejdo', 'ਭੇਜਦੋ'].map(normalize));
 const FAMILY = new Set(['amma', 'ಅಮ್ಮ', 'ಅಮ್ಮಂಗೆ', 'appa', 'ಅಪ್ಪ', 'maa', 'mummy', 'papa', 'माँ', 'मां', 'पापा', 'அம்மா', 'அப்பா', 'ਮਾਂ', 'ਬੇਬੇ'].map(normalize)); // "kalsu, amma ge heart attack barli" is sarcasm about her
 const SEND_PHRASES = ['bhej do', 'bhej de', 'send it', 'send the message', 'send message', 'please send', 'go ahead', 'do it', 'tell her', 'tell him', 'tell them', 'bata do', 'bol do', 'बता दो'].map(tokens);
 const SHORT_FILLER = new Set(['bhai', 'भाई', 'ji', 'जी', 'jee', 'please', 'pls', 'plz', 'yaar', 'यार', 'da', 'ma', 'anna', 'ಅಣ್ಣ', 'அண்ணா', 'veere', 'ਵੀਰੇ', 'ਜੀ', 'sir', 'abhi', 'अभी', 'jaldi', 'जल्दी',
@@ -691,7 +691,28 @@ const SHORT_FILLER = new Set(['bhai', 'भाई', 'ji', 'जी', 'jee', 'pleas
 const CORRECTION = ['matlab', 'मतलब', 'ਮਤਲਬ', 'i mean', 'wait wait', 'no wait', 'actually', 'illa illa', 'இல்ல இல்ல', 'ಆದ್ರೆ', 'aadre', 'aadra', 'aana', 'ஆனா', 'lekin', 'लेकिन', 'but', 'par haan', 'nahi nahi bhejo'].map(tokens);
 const sendWord = (t) => SEND_WORDS.has(t) || ['அனுப்புங்கள்', 'அனுப்புடா', 'anuppuda', 'anuppunga', 'anupungo'].map(normalize).includes(t); // imperatives only: "anuppaadha" (don't), "anuppanum?" (why send?) are not
 const SMS_EMERGENCY_HELP = /^(help|madad|मदद|ਮਦਦ|உதவி|ஹெல்ப்|हेल्प|ਹੈਲਪ|bachao|बचाओ|ਬਚਾਓ|ಸಹಾಯ)$/;
+// An explicit don't-send anywhere is a NO, unless a LATER correction asks to send ("mat bhejo... matlab haan bhejo").
+// ("ಹೇಳು" is not a send word: it means "tell me / speak", as in a phone call.)
+const DONT_SEND = ['mat bhejo', 'mat bhej', 'mat bhejna', 'bhejo mat', 'bhej mat', 'na bhejo', 'na bhej', 'bhejo na', 'mat karo message', 'message mat karo', 'sms mat karo', 'send mat karo',
+  'मत भेजो', 'मत भेज', 'मत भेजना', 'भेजो मत', 'भेज मत', 'ना भेजो', 'न भेजो', 'मैसेज मत करो', 'do not send', 'dont send', 'no need to send', 'please do not send', 'never send',
+  'ਨਾ ਭੇਜੋ', 'ਨਾ ਭੇਜ', 'ਭੇਜੋ ਨਾ', 'ਮਤ ਭੇਜੋ', 'anuppaadha', 'anuppaadhe', 'anupaadha', 'anuppadha', 'anuppaadheenga', 'அனுப்பாதே', 'அனுப்பாத', 'அனுப்பாதீங்க', 'venaam', 'vendaam', 'வேண்டாம்', 'வேணாம்',
+  'ಕಳಿಸಬೇಡ', 'ಕಳಿಸಬೇಡಿ', 'ಕಳಸಬೇಡ', 'ಕಳಸಬ್ಯಾಡ್ರಿ', 'ಕಳ್ಸಬೇಡ', 'kalsbeda', 'kalisabeda', 'kalsabeda', 'beda', 'ಬೇಡ', 'ಬೇಡಿ', 'ಬ್ಯಾಡ'].map(tokens);
+function dontSendGate(tt) {
+  const kept = dropPhrases(tt, NEG_BUT_YES); // "I never said don't send" is not a don't-send
+  let end = -1;
+  for (const p of DONT_SEND) for (let i = 0; i + p.length <= kept.length; i++) if (p.every((w, k) => kept[i + k] === w)) end = Math.max(end, i + p.length);
+  if (end < 0) return null; // no don't-send: the usual rules
+  const rest = kept.slice(end);
+  let cut = -1;
+  for (const p of CORRECTION) for (let i = 0; i + p.length <= rest.length; i++) if (p.every((w, k) => rest[i + k] === w)) cut = Math.max(cut, i + p.length);
+  if (cut > 0 && cut < rest.length) {
+    const after = rest.slice(cut);
+    if (after.some(sendWord) || SEND_PHRASES.some((p) => hasRun(after, p))) return parseSmsConfirm(after, true) || 'no'; // a later "matlab haan bhejo" (a send word, not just "okay")
+  }
+  return 'no';
+}
 function parseSmsConfirm(tt, nested = false) {
+  if (!nested) { const g = dontSendGate(tt); if (g) return g; }
   if (!nested) { // the last correction marker wins ("mat bhejo... matlab haan bhejo", "anuppaadha... illa illa anuppu")
     let cut = -1;
     for (const p of CORRECTION) for (let i = 0; i + p.length <= tt.length; i++) if (p.every((w, k) => tt[i + k] === w)) cut = Math.max(cut, i + p.length);

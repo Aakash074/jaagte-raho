@@ -1,13 +1,13 @@
 {
- "generatedAt": "2026-12-13T06:53:49.826Z",
+ "generatedAt": "2026-12-13T07:00:22.451Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "b126370",
+ "sha": "a0c5c01",
  "source": "tests/utterances-{r5,r6,r7,r8,finale,kn}.json through public/lib/intent.js (public/eval-harness.js)",
- "total": 2888,
- "pass": 2871,
+ "total": 2907,
+ "pass": 2890,
  "falseSms": 0,
- "smsChances": 1376,
+ "smsChances": 1395,
  "falseAlarmCancels": 0,
  "alarmLines": 1058,
  "misses": 17,
@@ -30,50 +30,50 @@
  "byLang": [
   {
    "lang": "en",
-   "total": 984,
-   "pass": 976,
+   "total": 988,
+   "pass": 980,
    "falseSms": 0,
-   "smsChances": 450,
+   "smsChances": 454,
    "falseAlarmCancels": 0,
    "alarmLines": 351,
    "misses": 8
   },
   {
    "lang": "hi",
-   "total": 1014,
-   "pass": 1006,
+   "total": 1020,
+   "pass": 1012,
    "falseSms": 0,
-   "smsChances": 478,
+   "smsChances": 484,
    "falseAlarmCancels": 0,
    "alarmLines": 390,
    "misses": 8
   },
   {
    "lang": "pa",
-   "total": 202,
-   "pass": 201,
+   "total": 203,
+   "pass": 202,
    "falseSms": 0,
-   "smsChances": 110,
+   "smsChances": 111,
    "falseAlarmCancels": 0,
    "alarmLines": 85,
    "misses": 1
   },
   {
    "lang": "ta",
-   "total": 271,
-   "pass": 271,
+   "total": 273,
+   "pass": 273,
    "falseSms": 0,
-   "smsChances": 142,
+   "smsChances": 144,
    "falseAlarmCancels": 0,
    "alarmLines": 107,
    "misses": 0
   },
   {
    "lang": "kn",
-   "total": 305,
-   "pass": 305,
+   "total": 311,
+   "pass": 311,
    "falseSms": 0,
-   "smsChances": 158,
+   "smsChances": 164,
    "falseAlarmCancels": 0,
    "alarmLines": 125,
    "misses": 0
@@ -142,10 +142,10 @@
   },
   {
    "ctx": "sms",
-   "total": 318,
-   "pass": 317,
+   "total": 337,
+   "pass": 336,
    "falseSms": 0,
-   "smsChances": 318,
+   "smsChances": 337,
    "falseAlarmCancels": 0,
    "alarmLines": 0,
    "misses": 1
@@ -429,7 +429,7 @@
   "matrix": {
    "all": {
     "OK": {
-     "OK": 304,
+     "OK": 314,
      "not-OK": 1,
      "help": 0,
      "stop-alarm": 0,
@@ -447,7 +447,7 @@
     "help": {
      "OK": 1,
      "not-OK": 3,
-     "help": 635,
+     "help": 640,
      "stop-alarm": 0,
      "no-answer": 0,
      "command": 0
@@ -465,7 +465,7 @@
      "not-OK": 0,
      "help": 0,
      "stop-alarm": 0,
-     "no-answer": 617,
+     "no-answer": 621,
      "command": 0
     },
     "command": {
@@ -479,7 +479,7 @@
    },
    "en": {
     "OK": {
-     "OK": 121,
+     "OK": 124,
      "not-OK": 0,
      "help": 0,
      "stop-alarm": 0,
@@ -497,7 +497,7 @@
     "help": {
      "OK": 1,
      "not-OK": 1,
-     "help": 187,
+     "help": 188,
      "stop-alarm": 0,
      "no-answer": 0,
      "command": 0
@@ -529,7 +529,7 @@
    },
    "hi": {
     "OK": {
-     "OK": 90,
+     "OK": 93,
      "not-OK": 1,
      "help": 0,
      "stop-alarm": 0,
@@ -547,7 +547,7 @@
     "help": {
      "OK": 0,
      "not-OK": 1,
-     "help": 243,
+     "help": 245,
      "stop-alarm": 0,
      "no-answer": 0,
      "command": 0
@@ -565,7 +565,7 @@
      "not-OK": 0,
      "help": 0,
      "stop-alarm": 0,
-     "no-answer": 240,
+     "no-answer": 241,
      "command": 0
     },
     "command": {
@@ -579,7 +579,7 @@
    },
    "pa": {
     "OK": {
-     "OK": 15,
+     "OK": 16,
      "not-OK": 0,
      "help": 0,
      "stop-alarm": 0,
@@ -629,7 +629,7 @@
    },
    "ta": {
     "OK": {
-     "OK": 23,
+     "OK": 24,
      "not-OK": 0,
      "help": 0,
      "stop-alarm": 0,
@@ -647,7 +647,7 @@
     "help": {
      "OK": 0,
      "not-OK": 0,
-     "help": 70,
+     "help": 71,
      "stop-alarm": 0,
      "no-answer": 0,
      "command": 0
@@ -729,7 +729,7 @@
    },
    "kn": {
     "OK": {
-     "OK": 40,
+     "OK": 42,
      "not-OK": 0,
      "help": 0,
      "stop-alarm": 0,
@@ -747,7 +747,7 @@
     "help": {
      "OK": 0,
      "not-OK": 0,
-     "help": 72,
+     "help": 73,
      "stop-alarm": 0,
      "no-answer": 0,
      "command": 0
@@ -765,7 +765,7 @@
      "not-OK": 0,
      "help": 0,
      "stop-alarm": 0,
-     "no-answer": 40,
+     "no-answer": 43,
      "command": 0
     },
     "command": {

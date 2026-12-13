@@ -433,3 +433,19 @@ test('red-team P0: overturned, robbery, heart, ambulance, help cries, blood, bra
 test('red-team near-misses: past, ripped-off, tests, songs, someone else, traffic: never the help path', () => {
   assert.deepEqual(HELP_NEW_NO.filter((t) => answer(t) === 'help' || idle(t) === 'help' || alarm(t) === 'help'), []);
 });
+
+// ---------------------------------------------------------------- blind set 2 P0: don't-send wins; "ಹೇಳು" (tell me) is not a send word
+const DONT_SEND_NO = [
+  'mat bhejo yaar, sab sahi hai, thodi neend aa rahi bas', 'मत भेजो भाई, बीवी परेशान हो जाएगी, थोड़ा थका हूँ', 'bhejo mat, ghar pe sab daar jayenge', 'ਨਾ ਭੇਜੋ ਵੀਰੇ, ਬੱਸ ਥੋੜ੍ਹੀ ਨੀਂਦ ਆ',
+  "don't send it, I am just a bit sleepy", 'please do not send, my mother will worry', 'anuppaadha anna, konjam thookam dhaan', 'ಕಳಿಸಬೇಡ, ಸ್ವಲ್ಪ ನಿದ್ದೆ ಬರ್ತಿದೆ ಅಷ್ಟೇ',
+  'beda beda, naanu sari iddini', 'do not send, I am bleeding a little but okay',
+];
+const PHONE_CALL_NOT_YES = ['ಹಲೋ, ಹೇಳು ಗುರು, ನಾನು ಡಾಬಾ ಹತ್ರ ಇದ್ದೀನಿ', 'ಹಾ ಹೇಳಿ ಸಾರ್, ಲೋಡ್ ಬಂತಾ', 'ಹೇಳು', 'hello haan bolo, main highway pe hoon'];
+const LATER_SEND_YES = ['mat bhejo... matlab haan bhej do', 'नहीं मत भेजो, मतलब हाँ भेजो', "don't send... wait wait, yes send it", 'anuppaadha... illa illa anuppunga', 'ಕಳಿಸಬೇಡ, ಆದ್ರೆ ಕಳಿಸು'];
+test('blind set 2 P0: an explicit don\'t-send anywhere is a no, even with sleepy or injury words after it', () => {
+  each(DONT_SEND_NO, (t) => confirm(t, 'sms'), 'no');
+});
+test('blind set 2 P0: a phone call ("ಹೇಳು" = tell me) is never a send; a later correction to send is still yes', () => {
+  assert.deepEqual(PHONE_CALL_NOT_YES.filter((t) => confirm(t, 'sms') === 'yes'), []);
+  each(LATER_SEND_YES, (t) => confirm(t, 'sms'), 'yes');
+});
