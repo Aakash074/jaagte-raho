@@ -10,7 +10,9 @@ import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCou
 import { initialState, applyBand, applyMiss, dialTone, stepsDown, levelWordKey } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
 import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
-import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, meanVoicedRms, answerShape } from './lib/signals.js';
+import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, relativeLoudness, answerShape } from './lib/signals.js';
+import { assessReply, noisePolicy, noiseRobust } from './lib/vad.js';
+import { mountNoiseMeter } from './noise-meter.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
 import { speechRate } from './lib/speech.js';
@@ -787,7 +789,13 @@ async function runCheckinInner() {
   let r2 = null;
   const reasked = !reply;
   if (!reply) {
-    const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + pick(L().reask);
+    // the loud, simple yes/no line when a loud cab ate his reply twice in a row (lib/vad.js noisePolicy),
+    // or when the mic heard voice but the recogniser got no words. Voice without words is never an
+    // answer: if the re-ask also gets no words, the ladder goes on to the alarm and the SMS.
+    const n1 = V.meterRunning() ? assessReply(V.framesBetween(t0 - 8000, performance.now()), { questionEnd: t0, start: t0, end: performance.now() }) : null;
+    const yesNo = noisePolicy({ snrDb: n1 && (n1.onset != null || r1.status === 'speech') ? n1.snrDb : null, noisyStreak: tr.noisyStreak || 0 }).reask === 'loud-yesno'
+      || (n1?.onset != null && !wordCount(r1.transcript));
+    const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + (yesNo ? L().reaskYesNo : pick(L().reask));
     if (S.ladderQ) S.ladderQ.reaskAt = Date.now();
     await say(simple, { loud: true });
     r2 = await hearAnswer(Math.max(t0 + t.alarmAt, performance.now() + 2500));
@@ -823,22 +831,27 @@ async function runCheckinInner() {
   const floor = noiseFloor(ambient.length >= 10 ? ambient : frames.filter((f) => f.t >= t0));
   const thr = voiceThreshold(floor, ambient);
   const onsetFrom = firstHeard === r1 ? t0 : r2.startedAt;
-  const energyOnset = V.meterRunning() ? answerOnset(frames, thr, { sttFirstWord: firstHeard.speechAt, from: onsetFrom }) : null;
+  const nz = V.meterRunning() ? assessReply(frames, { questionEnd: t0, start: onsetFrom, end: reply.lastAt }) : null;
+  const policy = noisePolicy({ snrDb: nz?.snrDb ?? null, noisyStreak: tr.noisyStreak || 0 });
+  tr.noisyStreak = policy.noisyStreak; V.setReplySnr(nz?.snrDb ?? null);
+  const bandOnset = nz?.onset != null && nz.onset <= firstHeard.speechAt + 400 ? nz.onset : null; // voice-band onset: noise-robust
+  const energyOnset = V.meterRunning() ? (answerOnset(frames, thr, { sttFirstWord: firstHeard.speechAt, from: onsetFrom }) ?? bandOnset) : null;
   const latencyMs = answerLatency({ questionEnd: t0, energyOnset, sttFirstWord: firstHeard.speechAt });
   const speechStart = t0 + latencyMs;
   const durationMs = Math.max(0, reply.lastAt - (reply.speechAt ?? speechStart));
   const words = wordCount(reply.transcript);
   const ps = pauseStats(frames, thr, speechStart, reply.lastAt);
   const shape = answerShape(reply.transcript, question);
-  const m = {
+  const m = noiseRobust({
     latencyMs, words, durationMs, wps: wordsPerSecond(words, durationMs),
     peaksPerSec: V.meterRunning() ? peaksPerSecond(frames, thr, speechStart, reply.lastAt) : null,
     pauseRatio: V.meterRunning() ? ps.ratio : null, longestPauseMs: ps.longestMs,
-    loudness: V.meterRunning() ? meanVoicedRms(frames, thr, speechStart, reply.lastAt) : null,
+    loudness: V.meterRunning() ? relativeLoudness(frames, thr, speechStart, reply.lastAt, floor) : null, // x above the cab floor
     confidence: reply.confidence, short: shape.short, onTopic: shape.onTopic, reasked,
     noiseFloor: Math.round(floor * 10000) / 10000,
+    snrDb: nz?.snrDb ?? null, floorDb: nz?.floor?.floorDb ?? null,
     typed: reply.source === 'typed', // typed / tapped: counts as answered, never timed
-  };
+  }, policy.noisy);
   if (m.typed) { m.latencyMs = null; m.wps = 0; m.peaksPerSec = null; m.pauseRatio = null; m.longestPauseMs = 0; m.loudness = null; }
   if (S.sim.slow && !calibrating && simAllowed(S)) { Object.assign(m, simulateSlow(m)); event('simulated', { kind: SIM_LOG.slow }); }
   // sleepy during the start-of-trip questions: never part of his baseline; offer the break, then start the baseline over
@@ -1868,6 +1881,7 @@ async function begin(resume, opts = {}) {
     if (!V.hasVoice(code())) banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
     requestWakeLock();
     showScreen('screenLive');
+    if (!S.noiseMeter) S.noiseMeter = mountNoiseMeter($('liveCard'), { state: V.noiseState, truckNoise: V.truckNoise, demo: S.demo });
     setLevel('setup');
     setDial(null, '---');
     dial.refreshTheme();

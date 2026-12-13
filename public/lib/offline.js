@@ -4,6 +4,7 @@
 // on latency and loudness only. Pure functions over mic RMS frames ({ t: ms, rms: 0..1 }).
 
 import { noiseFloor, voiceThreshold, meanVoicedRms } from './signals.js';
+import { deadZoneEvidence, trackFloor } from './vad.js';
 import { latencyPoints, loudnessPoints, loudnessRatio, band, MAX, isUnclear } from './scoring.js';
 
 export const VOICE_RUN_MS = 250;   // a check-in answer: at least this much voice (a click or cough is shorter)
@@ -33,8 +34,17 @@ export function voiceSegments(frames, threshold, { from = -Infinity, maxGapMs = 
 // THE "voice above the noise floor" check: the one place that decides whether his voice was heard
 // (dead-zone answers, alarm cancel by voice, the live answer gauge). Swap point for lib/vad.js.
 // frames should include ~3 s before `from` (the cabin floor); pass `threshold` to skip that.
-export function heardVoice(frames, { from, threshold = null, minRunMs = VOICE_RUN_MS } = {}) {
+// Band frames (voiceBand present, from the cab-noise chain in audio-chain.js): the decision is
+// lib/vad.js deadZoneEvidence, the strict rule (2+ syllable-like segments, 600+ ms of voice and at
+// least minRunMs, no held / two-tone pitch, not flat hiss, beeps and our own voice excluded), so a
+// horn or rain can never answer for a silent driver. The RMS rule below is only the fallback for
+// frames without band data. `first` is set only once the evidence is enough.
+export function heardVoice(frames, { from, to = Infinity, threshold = null, minRunMs = VOICE_RUN_MS } = {}) {
   const thr = threshold ?? offlineThreshold(frames.filter((f) => f.t < from && f.t >= from - 3000));
+  if (frames.some((f) => f.voiceBand != null)) {
+    const ev = deadZoneEvidence(frames, trackFloor(frames, from), { from, to, minVoiceMs: minRunMs });
+    return { threshold: thr, first: ev.answered ? ev.first : null, lastEnd: ev.lastEnd, evidence: ev };
+  }
   const segs = voiceSegments(frames, thr, { from });
   const first = segs.find((s) => s.end - s.start >= minRunMs) || null;
   return { threshold: thr, first, lastEnd: segs.length ? segs[segs.length - 1].end : null };

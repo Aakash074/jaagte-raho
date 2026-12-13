@@ -102,6 +102,16 @@ export function meanVoicedRms(frames, threshold, start, end) {
   return v.length ? round4(v.reduce((a, b) => a + b, 0) / v.length) : 0;
 }
 
+// Loudness RELATIVE to the cab's floor: mean voiced RMS / floor RMS ("how many times above the
+// noise"). Absolute RMS made a loud cab read as a loud (alert) voice, since the engine adds to
+// every frame, and a quiet cab read as mumbling; this ratio compares him with his own cab.
+// The floor is clamped at 0.004 (about -48 dBFS) so a near-silent room cannot blow the ratio up.
+export function relativeLoudness(frames, threshold, start, end, floor) {
+  const v = meanVoicedRms(frames, threshold, start, end);
+  if (!v) return 0;
+  return round2(v / Math.max(floor || 0, 0.004));
+}
+
 const STOP = new Set(['है', 'हैं', 'में', 'से', 'को', 'का', 'की', 'के', 'पे', 'पर', 'क्या', 'कौन', 'कहाँ', 'कब', 'कैसे', 'कैसा', 'सा', 'सी', 'आप', 'आपका', 'आपके', 'आपकी', 'आज', 'तो', 'हो', 'था', 'थे', 'थी', 'और', 'भी', 'एक',
   'ਹੈ', 'ਨੇ', 'ਵਿੱਚ', 'ਤੇ', 'ਕੀ', 'ਕਿੱਥੇ', 'ਕਿਹੜਾ', 'ਕਿਹੜੀ', 'ਦਾ', 'ਦੀ', 'ਦੇ', 'ਤੁਹਾਡਾ', 'ਤੁਹਾਡੇ', 'ਅੱਜ', 'ਨਾਲ',
   'என்ன', 'எங்க', 'எந்த', 'யாரு', 'உங்க', 'இன்னைக்கு', 'எப்போ', 'எப்படி']);

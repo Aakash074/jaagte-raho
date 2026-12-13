@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-12-13T03:55:45.712Z",
+ "generatedAt": "2026-12-13T04:01:49.208Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "db29d0e",
+ "sha": "bf3625a",
  "source": "tests/utterances-{r5,r6,r7,r8,finale}.json through public/lib/intent.js (scripts/eval-corpus.mjs)",
  "total": 2004,
  "pass": 1987,

@@ -1,0 +1,347 @@
+{
+ "label": "synthetic noise fixtures",
+ "honesty": "Speech is synthetic text-to-speech and every noise is generated in code; these are not field recordings from a truck cab. Levels are dBFS relative values, not calibrated SPL.",
+ "generatedAt": "2026-12-13T03:59:11.580Z",
+ "script": "scripts/noise-eval.mjs",
+ "speechSource": "macOS `say` text-to-speech (en-IN Rishi, hi-IN Lekha), 16 kHz",
+ "utterances": 8,
+ "noises": [
+  "engine idle",
+  "highway",
+  "horn bursts",
+  "rain (pink bursts)",
+  "dhaba music"
+ ],
+ "seeds": 3,
+ "chain": {
+  "sampleRate": 16000,
+  "fftSize": 512,
+  "hopMs": 30,
+  "highPassHz": 120,
+  "voiceBandHz": [
+   300,
+   3400
+  ]
+ },
+ "vad": {
+  "onDb": 8,
+  "transientMs": 120,
+  "shapeMarginDb": 6,
+  "steadyMax": 0.6,
+  "floorWindowMs": 8000,
+  "floorPercentile": 20,
+  "noisySnrDb": 6
+ },
+ "previousDetector": "the app before this change: full-band RMS, no high-pass, threshold max(2.2x floor, 95th-percentile ambient x 1.2), 150 ms run (lib/signals.js)",
+ "hitRule": "onset within 250 ms before to 500 ms after the true speech start",
+ "snrDefinition": "active speech level (10 ms blocks within 30 dB of the loudest) vs mean noise power, full band, before the high-pass",
+ "bySnr": [
+  {
+   "snrDb": 0,
+   "trials": 120,
+   "detectionRate": 81.7,
+   "onsetErrorMs": {
+    "median": 113,
+    "p90": 399
+   },
+   "measuredReplySnrDbMedian": 9.8,
+   "deadZoneAnswerRate": 52.5,
+   "previousDetector": {
+    "detectionRate": 0.8,
+    "onsetErrorMsMedian": 156
+   }
+  },
+  {
+   "snrDb": 5,
+   "trials": 120,
+   "detectionRate": 94.2,
+   "onsetErrorMs": {
+    "median": 83,
+    "p90": 184
+   },
+   "measuredReplySnrDbMedian": 13.7,
+   "deadZoneAnswerRate": 68.3,
+   "previousDetector": {
+    "detectionRate": 44.2,
+    "onsetErrorMsMedian": 72
+   }
+  },
+  {
+   "snrDb": 10,
+   "trials": 120,
+   "detectionRate": 94.2,
+   "onsetErrorMs": {
+    "median": 54,
+    "p90": 142
+   },
+   "measuredReplySnrDbMedian": 18.3,
+   "deadZoneAnswerRate": 75,
+   "previousDetector": {
+    "detectionRate": 94.2,
+    "onsetErrorMsMedian": 53
+   }
+  },
+  {
+   "snrDb": 15,
+   "trials": 120,
+   "detectionRate": 95.8,
+   "onsetErrorMs": {
+    "median": 43,
+    "p90": 112
+   },
+   "measuredReplySnrDbMedian": 22.9,
+   "deadZoneAnswerRate": 77.5,
+   "previousDetector": {
+    "detectionRate": 100,
+    "onsetErrorMsMedian": 41
+   }
+  }
+ ],
+ "byNoise": {
+  "engine idle": {
+   "0": {
+    "detectionRate": 95.8,
+    "previousDetector": 0,
+    "trials": 24
+   },
+   "5": {
+    "detectionRate": 100,
+    "previousDetector": 58.3,
+    "trials": 24
+   },
+   "10": {
+    "detectionRate": 100,
+    "previousDetector": 100,
+    "trials": 24
+   },
+   "15": {
+    "detectionRate": 100,
+    "previousDetector": 100,
+    "trials": 24
+   }
+  },
+  "highway": {
+   "0": {
+    "detectionRate": 87.5,
+    "previousDetector": 0,
+    "trials": 24
+   },
+   "5": {
+    "detectionRate": 95.8,
+    "previousDetector": 66.7,
+    "trials": 24
+   },
+   "10": {
+    "detectionRate": 95.8,
+    "previousDetector": 100,
+    "trials": 24
+   },
+   "15": {
+    "detectionRate": 100,
+    "previousDetector": 100,
+    "trials": 24
+   }
+  },
+  "horn bursts": {
+   "0": {
+    "detectionRate": 75,
+    "previousDetector": 0,
+    "trials": 24
+   },
+   "5": {
+    "detectionRate": 87.5,
+    "previousDetector": 12.5,
+    "trials": 24
+   },
+   "10": {
+    "detectionRate": 83.3,
+    "previousDetector": 87.5,
+    "trials": 24
+   },
+   "15": {
+    "detectionRate": 83.3,
+    "previousDetector": 100,
+    "trials": 24
+   }
+  },
+  "rain (pink bursts)": {
+   "0": {
+    "detectionRate": 91.7,
+    "previousDetector": 4.2,
+    "trials": 24
+   },
+   "5": {
+    "detectionRate": 95.8,
+    "previousDetector": 70.8,
+    "trials": 24
+   },
+   "10": {
+    "detectionRate": 95.8,
+    "previousDetector": 95.8,
+    "trials": 24
+   },
+   "15": {
+    "detectionRate": 95.8,
+    "previousDetector": 100,
+    "trials": 24
+   }
+  },
+  "dhaba music": {
+   "0": {
+    "detectionRate": 58.3,
+    "previousDetector": 0,
+    "trials": 24
+   },
+   "5": {
+    "detectionRate": 91.7,
+    "previousDetector": 12.5,
+    "trials": 24
+   },
+   "10": {
+    "detectionRate": 95.8,
+    "previousDetector": 87.5,
+    "trials": 24
+   },
+   "15": {
+    "detectionRate": 100,
+    "previousDetector": 100,
+    "trials": 24
+   }
+  }
+ },
+ "falseAnswers": {
+  "meaning": "a silent driver counted as answered (this would stop the alarm). Online the recogniser must hear words, so voice alone never answers. Dead zone (offline / speech service down): strict mic evidence decides.",
+  "deadZoneRule": {
+   "minSegments": 2,
+   "minVoiceMs": 600,
+   "shapeMarginDb": 0,
+   "minTonal": 0.35,
+   "maxSteady2": 0.7
+  },
+  "fixtures": 100,
+  "onlineRate": 0,
+  "deadZoneRate": 0,
+  "byNoise": {
+   "engine idle": {
+    "online": 0,
+    "deadZone": 0,
+    "fixtures": 20
+   },
+   "highway": {
+    "online": 0,
+    "deadZone": 0,
+    "fixtures": 20
+   },
+   "horn bursts": {
+    "online": 0,
+    "deadZone": 0,
+    "fixtures": 20
+   },
+   "rain (pink bursts)": {
+    "online": 0,
+    "deadZone": 0,
+    "fixtures": 20
+   },
+   "dhaba music": {
+    "online": 0,
+    "deadZone": 0,
+    "fixtures": 20
+   }
+  }
+ },
+ "falseTriggers": {
+  "meaning": "any accepted voice segment in a noise-only window (detection only; online this never answers, it only picks the yes/no re-ask)",
+  "fixtures": 100,
+  "windowSecEach": 8,
+  "rate": 21,
+  "acceptedSegmentsPerMin": 2.1,
+  "previousDetectorRate": 0,
+  "byNoise": {
+   "engine idle": {
+    "fixtures": 20,
+    "triggered": 0,
+    "oldTriggered": 0,
+    "onlineAnswered": 0,
+    "deadZoneAnswered": 0,
+    "segmentsPerMin": 0,
+    "rejected": {
+     "transient": 0,
+     "shape": 0,
+     "tonal": 0
+    },
+    "falseAnswerRateOnline": 0,
+    "falseAnswerRateDeadZone": 0,
+    "falseTriggerRate": 0,
+    "oldFalseTriggerRate": 0
+   },
+   "highway": {
+    "fixtures": 20,
+    "triggered": 0,
+    "oldTriggered": 0,
+    "onlineAnswered": 0,
+    "deadZoneAnswered": 0,
+    "segmentsPerMin": 0,
+    "rejected": {
+     "transient": 0,
+     "shape": 0,
+     "tonal": 0
+    },
+    "falseAnswerRateOnline": 0,
+    "falseAnswerRateDeadZone": 0,
+    "falseTriggerRate": 0,
+    "oldFalseTriggerRate": 0
+   },
+   "horn bursts": {
+    "fixtures": 20,
+    "triggered": 10,
+    "oldTriggered": 0,
+    "onlineAnswered": 0,
+    "deadZoneAnswered": 0,
+    "segmentsPerMin": 4.5,
+    "rejected": {
+     "transient": 3,
+     "shape": 0,
+     "tonal": 51
+    },
+    "falseAnswerRateOnline": 0,
+    "falseAnswerRateDeadZone": 0,
+    "falseTriggerRate": 50,
+    "oldFalseTriggerRate": 0
+   },
+   "rain (pink bursts)": {
+    "fixtures": 20,
+    "triggered": 11,
+    "oldTriggered": 0,
+    "onlineAnswered": 0,
+    "deadZoneAnswered": 0,
+    "segmentsPerMin": 6,
+    "rejected": {
+     "transient": 144,
+     "shape": 0,
+     "tonal": 0
+    },
+    "falseAnswerRateOnline": 0,
+    "falseAnswerRateDeadZone": 0,
+    "falseTriggerRate": 55,
+    "oldFalseTriggerRate": 0
+   },
+   "dhaba music": {
+    "fixtures": 20,
+    "triggered": 0,
+    "oldTriggered": 0,
+    "onlineAnswered": 0,
+    "deadZoneAnswered": 0,
+    "segmentsPerMin": 0,
+    "rejected": {
+     "transient": 357,
+     "shape": 0,
+     "tonal": 0
+    },
+    "falseAnswerRateOnline": 0,
+    "falseAnswerRateDeadZone": 0,
+    "falseTriggerRate": 0,
+    "oldFalseTriggerRate": 0
+   }
+  }
+ }
+}

@@ -33,7 +33,10 @@ export function deadZoneDecision(frames, { from, to, ambient = [], meterRunning 
   if (!meterRunning || !Array.isArray(frames)) return 'miss';
   const win = frames.filter((f) => f.t >= from && f.t <= to);
   if (win.length < 10) return 'miss';
-  // unified with dead-zone mode: the same heardVoice() decides (lib/offline.js), so offline and speech-down agree
+  // unified with dead-zone mode: the same heardVoice() decides (lib/offline.js), so offline and speech-down agree.
+  // Band frames (cab-noise chain): heardVoice uses lib/vad.js strict dead-zone evidence, with the floor
+  // taken from the ambient frames before the question.
   const thr = offlineThreshold(ambient.length >= 10 ? ambient : win);
-  return heardVoice(win, { from, threshold: thr, minRunMs: minVoiceMs }).first ? 'answered' : 'miss';
+  const ctx = win.some((f) => f.voiceBand != null) ? [...ambient.filter((f) => f.t < from), ...win] : win;
+  return heardVoice(ctx, { from, to, threshold: thr, minRunMs: minVoiceMs }).first ? 'answered' : 'miss';
 }
