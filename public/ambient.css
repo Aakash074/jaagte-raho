@@ -1,0 +1,70 @@
+/* =====================================================================================================
+   Ambient background: visual only, no app logic. A warm dot grid on the paper, a slow golden aurora behind
+   Tara, slow diagonal lane dashes on the start screen, and a pointer spotlight (ambient.js sets --mx/--my).
+   Everything sits at z-index -1 under the content, moves with transform/opacity only, pauses when the tab
+   is hidden (html.amb-paused) and is static under prefers-reduced-motion.
+   ===================================================================================================== */
+
+.amb { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
+  --amb-dot: rgba(59, 46, 20, .16); --amb-dot-hi: rgba(179, 125, 0, .55);
+  --amb-glow: rgba(242, 169, 0, .22); --amb-glow-2: rgba(255, 196, 64, .14); --amb-lane: rgba(59, 46, 20, .055); }
+:root[data-theme="night"] .amb, :root[data-theme="dim"] .amb {
+  --amb-dot: rgba(236, 228, 210, .12); --amb-dot-hi: rgba(242, 169, 0, .5);
+  --amb-glow: rgba(242, 169, 0, .14); --amb-glow-2: rgba(242, 169, 0, .08); --amb-lane: rgba(236, 228, 210, .06); }
+.amb > i { position: absolute; display: block; }
+
+/* 1. grid: 1.2px dots every 24px, overall about 3–4% ink */
+.amb-grid, .amb-spot { inset: 0; background-image: radial-gradient(circle at 1px 1px, var(--amb-dot) 1.2px, transparent 1.6px); background-size: 24px 24px; }
+.amb-grid { opacity: .26; }
+
+/* 5. spotlight: the same grid, brighter, masked to a soft circle at the pointer */
+.amb-spot { background-image: radial-gradient(circle at 1px 1px, var(--amb-dot-hi) 1.4px, transparent 1.9px);
+  -webkit-mask-image: radial-gradient(circle 200px at var(--mx, 50%) var(--my, 50%), #000 0, rgba(0,0,0,.5) 45%, transparent 100%);
+  mask-image: radial-gradient(circle 200px at var(--mx, 50%) var(--my, 50%), #000 0, rgba(0,0,0,.5) 45%, transparent 100%);
+  opacity: 0; transition: opacity .5s ease; }
+.amb.amb-on .amb-spot { opacity: .7; }
+.amb.amb-tap .amb-spot { opacity: .8; transition: opacity .08s ease; }
+
+/* 2. aurora: two soft golden blobs drifting behind the orb on a 26 s loop */
+.amb-aurora { left: 50%; top: 4vh; width: 120vmin; height: 120vmin; margin-left: -60vmin; will-change: transform;
+  background: radial-gradient(closest-side at 42% 46%, var(--amb-glow), transparent 72%),
+              radial-gradient(closest-side at 62% 58%, var(--amb-glow-2), transparent 70%);
+  animation: amb-drift 26s ease-in-out infinite alternate; transition: opacity 1.2s ease; }
+@keyframes amb-drift {
+  0%   { transform: translate3d(-6%, -2%, 0) rotate(0deg) scale(1); }
+  50%  { transform: translate3d(5%, 4%, 0) rotate(14deg) scale(1.08); }
+  100% { transform: translate3d(-2%, 7%, 0) rotate(-8deg) scale(.96); }
+}
+@media (min-width: 900px) { body:has(#screenStart:not([hidden])) .amb-aurora { left: 30%; top: -6vh; } }
+/* 7. state tint: gold when calm, burnt orange in amber; the alarm keeps its own red (aurora steps aside) */
+body:has(#gauge[data-level="amber"]) .amb { --amb-glow: rgba(217, 120, 0, .26); --amb-glow-2: rgba(232, 92, 20, .14); }
+body:has(#alarm:not([hidden])) .amb-aurora { opacity: 0; }
+
+/* 3. lane dashes: diagonal road markings creeping by, start screen only */
+.amb-lanes { inset: -60%; transform: rotate(-58deg); opacity: 0; transition: opacity .8s ease; }
+.amb-lanes::before { content: ""; position: absolute; left: 0; right: 0; top: -192px; bottom: 0; will-change: transform;
+  background: repeating-linear-gradient(180deg, var(--amb-lane) 0 40px, transparent 40px 96px);
+  -webkit-mask-image: repeating-linear-gradient(90deg, transparent 0 416px, #000 416px 419px);
+  mask-image: repeating-linear-gradient(90deg, transparent 0 416px, #000 416px 419px);
+  animation: amb-lane 9s linear infinite; }
+@keyframes amb-lane { to { transform: translate3d(0, 96px, 0); } }
+body:has(#screenStart:not([hidden])) .amb-lanes { opacity: 1; }
+
+/* 6. buttons: a light sheen sweeps across on hover, no shadow */
+:where(.primary, .secondary, .start-own, .lang-pick button, .ss-link) { position: relative; overflow: hidden; }
+.primary::after, .secondary::after, .lang-pick button::after, .ss-link::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 60%; pointer-events: none;
+  background: linear-gradient(105deg, transparent 0, rgba(255,255,255,.38) 50%, transparent 100%);
+  transform: translateX(-180%) skewX(-12deg); opacity: 0; }
+@media (hover: hover) {
+  .primary:hover::after, .secondary:hover::after, .lang-pick button:hover::after, .ss-link:hover::after {
+    opacity: 1; transform: translateX(260%) skewX(-12deg); transition: transform .8s cubic-bezier(.2,.7,.2,1), opacity .2s; }
+}
+
+/* 4. pause when hidden; static under reduced motion */
+html.amb-paused .amb-aurora, html.amb-paused .amb-lanes::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .amb-aurora, .amb-lanes::before { animation: none !important; }
+  .amb-spot { display: none; }
+  .primary::after, .secondary::after, .lang-pick button::after, .ss-link::after { display: none; }
+}
