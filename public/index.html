@@ -87,7 +87,6 @@
     <button id="startBtn" class="secondary start-own" type="button">Start my own trip</button>
     <button id="langPill" class="lang-pill" type="button" aria-label="Language"><svg class="lp-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="langPillText">English</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="tripsBtn" class="link-btn trips-link" type="button">My trips</button>
-    <p id="authWho" class="fine auth-who" hidden></p>
     <p class="hero-en" lang="en">Voice check-ins for solo night truck drivers. Slow answers mean a stop at the next dhaba.</p>
     <button id="newTripBtn" class="link-btn" type="button" hidden>New trip</button>
     <p id="startNote" class="fine">Works best in Chrome (desktop or Android)</p>
@@ -182,6 +181,7 @@
         <a id="callContact" class="secondary">Call your contact</a>
       </div>
       <div id="whyPhoneSlot" class="why-slot"></div>
+      <button id="endTripLive" class="secondary end-trip-live" type="button" hidden>End trip</button>
       <button id="endTripLive" class="end-live" type="button" hidden><span id="endTripLiveText">End trip</span></button>
     </div>
 
@@ -274,6 +274,12 @@
       <button id="closeLogBtn" class="secondary close-btn" type="button" aria-label="Close"><span class="close-word">Close</span><span class="close-x" aria-hidden="true">✕</span></button>
     </div>
   </div>
+  <!-- My data (moved off the start screen): account name and "forget", a destructive action, tap twice -->
+  <section id="myData" class="my-data" aria-labelledby="myDataTitle">
+    <h3 id="myDataTitle">My data</h3>
+    <p id="myDataNote" class="fine"></p>
+    <p id="authWho" class="fine auth-who" hidden></p>
+  </section>
   <p id="logMeta" class="log-meta" lang="en"></p>
   <div class="log-scroll">
     <table class="log-table">

@@ -75,3 +75,22 @@ test('6: #tripTimer shows elapsed time; End trip by tap needs a second tap withi
   assert.match(app, /const END_TAP_MS = 5000;/);
   for (const l of LANGS) { assert.match(D.ui[l].tripTimer, /\{t\}/); assert.ok(D.ui[l].endTripTapAgain); }
 });
+
+test('End trip is on the live screen too (#endTripLive), with the same tap-twice confirm, hidden during the alarm', () => {
+  assert.match(html, /<button id="endTripLive" class="secondary[^"]*" type="button" hidden>/);
+  assert.match(app, /\$\('endTripLive'\)\.onclick = tapEndTrip;/);
+  assert.match(app, /\$\('endTripLive'\)\.hidden = !\(S\.phase === 'trip' && !tr\.alarm\);/);
+  const e2e = readFileSync(new URL('./e2e/typed-demo.mjs', import.meta.url), 'utf8');
+  assert.match(e2e, /await tap\('#endTripLive'\); await sleep\(300\); await tap\('#endTripLive'\);/);
+});
+
+test('Forget is off the start screen: account line and forget live under My data in the menu, with a tap-twice confirm', () => {
+  const start = html.slice(html.indexOf('id="screenStart"'), html.indexOf('</section>', html.indexOf('id="screenStart"')));
+  assert.doesNotMatch(start, /authWho|memForget/);
+  const log = html.slice(html.indexOf('<aside id="log"'));
+  assert.match(log, /id="myData"[\s\S]*id="authWho"/);
+  const auth = readFileSync(new URL('../public/auth.js', import.meta.url), 'utf8');
+  assert.match(auth, /if \(!forgetArmed \|\| Date\.now\(\) - forgetArmed > 5000\) \{/);
+  assert.equal(D.memory.hi.forgetNote, 'तारा की याद, सफ़र की गिनती और खाता मिटा दें।');
+  assert.equal(D.memory.hi.myData, 'मेरा डेटा');
+});

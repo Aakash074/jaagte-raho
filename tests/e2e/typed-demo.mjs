@@ -77,6 +77,10 @@ async function run(mode, port) {
     assert.equal(trip.learned?.trips, 3); assert.equal(trip.learned?.replies, 41);
     assert.equal(await ev(`localStorage.getItem('jr.baseline')`), null, `${mode}: demo wrote a stored baseline`);
     assert.deepEqual(errors, [], `${mode}: page errors`);
+    // End trip from the live screen: a tap arms it, a second tap ends it, then the trip-end screen
+    await waitFor(`!document.getElementById('endTripLive').hidden`, 'End trip on the live screen');
+    await tap('#endTripLive'); await sleep(300); await tap('#endTripLive');
+    await waitFor(`!document.getElementById('tripEnd').hidden && !localStorage.getItem('jr.trip')`, 'trip-end screen after End trip');
     console.log(`ok - ${mode}: demo ran end to end by tap and text (${trip.log.length} check-ins, alarm cancelled by tap)`);
   } finally {
     try { ws?.close(); } catch { /* closed */ }

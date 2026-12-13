@@ -210,7 +210,7 @@ test('forget: memory.forget() and forgetAll wipe the stored baseline', async () 
   assert.equal(forgetAll(st), true);
   assert.equal(st.raw.has(BASELINE_KEY), false);
   // the sign-in sheet's "Forget me" button goes through memory.forget()
-  assert.match(src('auth.js'), /function forgetMemory\(\)[\s\S]{0,200}memory\.forget\(\)/);
+  assert.match(src('auth.js'), /function forgetMemory\(e?\)[\s\S]{0,900}memory\.forget\(\)/);
   // memory.forget clears it even with no network at all
   const st2 = fakeStorage(); fill(st2, 'local', 12);
   await createMemoryClient({ storage: st2, fetchImpl: async () => { throw new Error('offline'); } }).forget();
