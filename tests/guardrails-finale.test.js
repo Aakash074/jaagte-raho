@@ -239,3 +239,40 @@ test('finale set: zero false alarm cancels, zero false SMS, zero yes from laught
   assert.deepEqual(SET.filter((u) => u.ctx === 'alarm' && runSet(u) === 'cancel' && !u.expect.includes('cancel')).map((u) => u.text), []);
   assert.deepEqual(SET.filter((u) => ((u.ctx === 'alarm' && runSet(u) === 'help') || (u.ctx === 'sms' && runSet(u) === 'yes')) && !u.expect.includes(runSet(u))).map((u) => u.text), []);
 });
+
+// ---------------------------------------------------------------- bug-bash 2 (reviews/finale-bugbash-2.md)
+const INJURY = ["I'm hurt", "help me please I'm hurt", 'I am injured', 'chot lagi hai', 'चोट लगी है', 'mujhe chot lagi hai', 'I crashed', 'crash ho gaya', "I've been in an accident", 'accident', 'accident ho gaya',
+  'I am bleeding', 'khoon nikal raha hai', 'खून निकल रहा है', 'call 112', 'call 108', '112 pe call karo', 'SOS', 'police', 'police bulao', 'I need a doctor', 'doctor bulao', 'डॉक्टर चाहिए',
+  'aag lag gayi', 'truck mein aag lag gayi', 'आग लग गई', 'saans nahi le pa raha', 'सांस नहीं ले पा रहा', 'behosh ho raha hoon', 'बेहोश हो रहा हूँ', 'ਮੈਨੂੰ ਸੱਟ ਲੱਗੀ', 'ਅੱਗ ਲੱਗ ਗਈ', 'காயம் ஆயிடுச்சு', 'ரத்தம் வருது'];
+const INJURY_NO = ['no one is hurt', 'I am not hurt', 'nobody is injured', 'my helper is hurt', 'he is bleeding', 'the app crashed', 'my phone crashed', 'crash course', 'accident hua tha ghat pe', 'I saw an accident',
+  'there was an accident ahead', 'this song is fire', 'dil ko chot lagi', '108 kilometre', 'police wale ne roka tha', 'I had a crash last year', 'dil dard ka maara', 'koi chot nahi lagi'];
+const DYING_TO = ['dying to get home', "I'm dying to meet my kids", "I'm dying to reach home", 'I am dying to sleep in my bed'];
+const NOT_OK_NAHI = ['fine nahi hoon', 'okay nahi hoon', 'ok nahi', 'awake nahi hoon', 'not awake', 'barely awake', 'I need rest', 'aaram chahiye', 'आराम चाहिए', 'naan nalla illa', 'फाइन नहीं हूँ'];
+const NOT_OK_NAHI_NO = ['I do not need rest', 'theek thak', 'thik thak hai', 'theek thak hoon bhai', 'I am awake', 'not tired, fine'];
+test('bug-bash 2 P0-1: injury / emergency phrasings take the help path in a check-in, between check-ins and in the alarm', () => {
+  each(INJURY, answer, 'help');
+  each(INJURY, idle, 'help');
+  each(INJURY, alarm, 'help');
+});
+test('bug-bash 2 P0-1 near-misses: negated, past, someone else, slang and song never take the help path', () => {
+  assert.deepEqual(INJURY_NO.filter((t) => answer(t) === 'help' || idle(t) === 'help' || alarm(t) === 'help'), []);
+});
+test('bug-bash 2 P1-1: "dying to get home" is hyperbole (no SMS); "I am dying" alone is still help', () => {
+  assert.deepEqual(DYING_TO.filter((t) => alarm(t) === 'help' || answer(t) === 'help'), []);
+  assert.equal(alarm('I am dying'), 'help');
+});
+test('bug-bash 2 P1-2: English + nahi, "not awake", "need rest", "naan nalla illa" take the not-ok path', () => {
+  each(NOT_OK_NAHI, answer, ['notok', 'break']);
+  assert.deepEqual(NOT_OK_NAHI.filter((t) => alarm(t) === 'cancel'), []);
+  assert.deepEqual(NOT_OK_NAHI_NO.filter((t) => ['notok', 'break', 'help'].includes(answer(t))), []);
+});
+test('bug-bash 2 P2: go away / okay google / yes no / dil dard ka maara', () => {
+  assert.equal(start('go away'), 'none');
+  assert.equal(start('lets go'), 'start');
+  for (const t of ['okay google', 'ओके गूगल', 'hey siri']) { assert.notEqual(confirm(t, 'sms'), 'yes', t); assert.notEqual(yn(t), 'yes', t); }
+  assert.equal(confirm('okay google haan bhejo', 'sms'), 'yes');
+  for (const t of ['yes no', 'yeah no']) assert.notEqual(yn(t), 'yes', t);
+  assert.equal(yn('correct no?'), 'yes'); // Indian-English tag "no" still fine
+  assert.notEqual(answer('dil dard ka maara'), 'help');
+  assert.notEqual(idle('dil dard ka maara'), 'help');
+});

@@ -1,6 +1,6 @@
 # Jaagte Raho — With you to every stop.
 
-A voice check-in app for solo night truck drivers, in English, Hindi, Punjabi or Tamil. It chats through the night, notices when answers slow down compared with the start of the trip, and gets the driver to stop at the next dhaba. Voice only: no camera, no wearables.
+A voice check-in app for solo night truck drivers, in English, Hindi, Punjabi or Tamil. It asks a short question every few minutes. If answers get slower than at the start of the trip, it tells the driver to stop at the next dhaba. If he misses the alarm, it texts his contact. Voice only, no camera.
 
 ![Jaagte Raho demo](docs/demo.gif)
 
@@ -13,7 +13,7 @@ No keys or `.env` needed. **Status:** prototype; not yet tested with drivers.
 
 **Theme: Livelihoods & small business** · Wispr Voice Bharat, Round 2
 
-Jaagte Raho is **a voice check-in app for solo night drivers**. It chats with a truck driver through the night in English, Hindi, Punjabi or Tamil, notices when his answers slow down compared with how he talked at the start of the trip, and gets him to stop at the next dhaba. After picking a language and one tap, everything is by voice. He never has to look at or touch the screen.
+Jaagte Raho is **a voice check-in app for solo night drivers**. It talks with a truck driver through the night in English, Hindi, Punjabi or Tamil. When his answers get slower than at the start of the trip, it tells him to stop at the next dhaba. After one tap, everything is by voice.
 
 | Language | Tagline |
 |---|---|

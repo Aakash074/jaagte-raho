@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Jaagte Raho",
   "short_name": "Jaagte Raho",
-  "description": "A voice check-in app for solo night truck drivers, in English, Hindi, Punjabi and Tamil.",
+  "description": "Voice check-ins for solo night truck drivers, in English, Hindi, Punjabi and Tamil.",
   "lang": "en-IN",
   "start_url": "/?source=pwa",
   "scope": "/",

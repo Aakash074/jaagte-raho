@@ -199,8 +199,8 @@ function setDial(score, readout, opts) {
 
 function showConfirm(text) { $('confirmValue').textContent = text; $('confirmValue').hidden = !text; }
 
-function banner(key, tone, label, text) {
-  if (!label) S.banners.delete(key); else S.banners.set(key, { tone, label, text });
+function banner(key, tone, label, text, action = null) {
+  if (!label) S.banners.delete(key); else S.banners.set(key, { tone, label, text, action });
   const box = $('banners');
   box.replaceChildren(...[...S.banners.values()].map((b) => {
     const el = document.createElement('div');
@@ -208,6 +208,12 @@ function banner(key, tone, label, text) {
     const l = document.createElement('b'); l.textContent = b.label;
     const t = document.createElement('span'); t.textContent = b.text; t.lang = S.lang;
     el.append(l, t);
+    if (b.action) { // at most one action, e.g. "Try voice again"
+      const a = document.createElement('button');
+      a.type = 'button'; a.className = 'secondary banner-action'; a.textContent = b.action.label; a.lang = S.lang;
+      a.onclick = b.action.run;
+      el.append(a);
+    }
     return el;
   }));
 }
@@ -226,7 +232,8 @@ const UB_EN = { noVoice: ['No voice', 'No {lang} voice on this device. Lines are
 const UB = () => (S.data && U().banners) || UB_EN;
 function showFatal(kind) {
   S.stopped = true;
-  V.stopAlarm(); V.cancelSpeech(); V.stopListening();
+  V.stopAlarm(); V.cancelSpeech(); stopHearing(); // also releases a pending tap / type answer, so begin() is free again
+  banner('sound');
   $('alarm').hidden = true;
   const loc = (S.data && U().errors) || null;
   const [title, body] = (loc && (loc[kind] || loc.error)) || [(ERRORS[kind] || ERRORS.error)[0].en, (ERRORS[kind] || ERRORS.error)[1]];
@@ -336,9 +343,20 @@ function enterTyped(why) {
   document.body.classList.add('typed-mode');
   V.stopListening();
   const t = U().typed;
-  banner('typed', 'warn', t.bannerTitle, t[bannerKey(why, navigator.userAgent)]);
+  // with recognition present (mic was denied, Dictation off, service failing) voice can come back without a reload
+  const retry = V.support().recognition ? { label: t.retry, run: tryVoiceAgain } : null;
+  banner('typed', 'warn', t.bannerTitle, t[bannerKey(why, navigator.userAgent)], retry);
   banner('mic');
   if (S.trip) event('typed-mode', { why });
+}
+// "Try voice again": the mic must open now; the next listen is by voice. A tap / type answer already being
+// waited for is left to finish (cancelling it would count as no answer and speed up the alarm).
+async function tryVoiceAgain() {
+  try { await V.openMic(); } catch { toast(U().typed.stillBlocked); return; }
+  S.typed = false; S.errRun = 0;
+  document.body.classList.remove('typed-mode');
+  banner('typed');
+  if (S.trip) event('voice-back');
 }
 function renderTypedBox(ctx) {
   const box = $('typedBox');
@@ -795,9 +813,11 @@ async function runCheckinInner() {
     const n1 = V.meterRunning() ? assessReply(V.framesBetween(t0 - 8000, performance.now()), { questionEnd: t0, start: t0, end: performance.now() }) : null;
     const yesNo = noisePolicy({ snrDb: n1 && (n1.onset != null || r1.status === 'speech') ? n1.snrDb : null, noisyStreak: tr.noisyStreak || 0 }).reask === 'loud-yesno'
       || (n1?.onset != null && !wordCount(r1.transcript));
-    const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + (yesNo ? L().reaskYesNo : pick(L().reask));
+    // built from the current language each time, so a language switch mid re-ask re-captions it (same line index)
+    const ri = Math.floor(Math.random() * L().reask.length);
+    const simple = () => (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + (yesNo ? L().reaskYesNo : L().reask[ri] ?? L().reask[0]);
     if (S.ladderQ) S.ladderQ.reaskAt = Date.now();
-    await say(simple, { loud: true });
+    await say(simple(), { loud: true, re: simple });
     r2 = await hearAnswer(Math.max(t0 + t.alarmAt, performance.now() + 2500));
     if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
     else if (r2.offline && countsAsAnswer(r2)) reply = r2; // dead zone
@@ -1018,6 +1038,7 @@ async function cancelAlarm(heard) {
   const tr = S.trip;
   const a = tr.alarm;
   const smsUnsent = !a.escalated; // the SMS step never fired: nothing was sent or previewed
+  banner('sound'); // the alarm is over: no "tap to resume sound" left behind
   V.stopAlarm();
   tr.alarm = null;
   S.heldStop = null;
@@ -1280,7 +1301,7 @@ function toggleSheet(open) {
 const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
 // trip-log wording in the current language (English until lines.json has loaded)
-const LT_EN = { sms: { none: 'not set up', twilio: 'Twilio configured', public: 'off on public demo' }, smsPreview: 'SMS preview shown (demo, nothing sent)', alarmTapped: "alarm cleared by the I'm awake button after {s} s", alarmCancelled: 'alarm cancelled after {s} s — heard “{heard}”', noAnswer: '(no answer)' };
+const LT_EN = { sms: { none: 'not set up', twilio: 'Twilio configured', public: 'off on public demo' }, smsPreview: 'SMS preview shown (demo, nothing sent)', alarmTapped: "alarm cleared by the I'm awake button after {s} s", alarmCancelled: 'alarm cancelled after {s} s, heard “{heard}”', noAnswer: '(no answer)' };
 const LT = () => (S.data && U().logText) || LT_EN;
 function renderProfileMeta() {
   const p = S.profile;
@@ -1466,7 +1487,7 @@ function endTrip() {
   if (!S.trip) return;
   event('trip-end');
   S.stopped = true;
-  V.stopAlarm(); V.cancelSpeech(); V.stopListening();
+  V.stopAlarm(); V.cancelSpeech(); stopHearing(); // also releases a pending tap / type answer, so begin() is free again
   const demo = Boolean(S.profile?.demoPreset);
   if (demo) store.del('jr.lastTrip'); else store.set('jr.lastTrip', { trip: S.trip, profile: S.profile });
   const ended = recordTrip(S.trip, S.profile); // My trips: compact summary on this phone
@@ -1864,6 +1885,13 @@ function unlockAudio() {
   try { V.audioContext(); } catch { /* no Web Audio */ }
 }
 
+// Android Back mid-trip must not silently leave a running trip: one history entry is held while the app
+// runs; Back re-pushes it and says how to end the trip. Closing or reloading the tab asks first.
+function guardBack() { if (!history.state?.jr) history.pushState({ jr: 'trip' }, ''); }
+const tripLive = () => Boolean(S.running && !S.stopped && (S.trip || S.phase === 'ready' || S.phase === 'setup'));
+addEventListener('popstate', () => { if (tripLive()) { history.pushState({ jr: 'trip' }, ''); toast(U().endTripFirst); } });
+addEventListener('beforeunload', (e) => { if (tripLive() && S.trip) { e.preventDefault(); e.returnValue = ''; } });
+
 async function begin(resume, opts = {}) {
   if (!S.running && otherTab()) { showFatal('other-tab'); return; }
   if (S.running) return; // rapid taps
@@ -1871,6 +1899,7 @@ async function begin(resume, opts = {}) {
   S.stopped = false;
   S.lockSince = Date.now(); holdLock();
   $('startBtn').disabled = true;
+  guardBack();
   try {
     V.audioContext();
     const hint = setTimeout(() => banner('mic', 'warn', UB().mic, UB().micAllow), 1500);
@@ -1946,7 +1975,7 @@ async function boot() {
   // a refresh during an alarm resumes the alarm (and its SMS timer) without waiting for a tap
   if (S.resume?.trip?.alarm) {
     begin(S.resume);
-    banner('sound', 'warn', UB().sound, U().tapSound);
+    if (!otherTab()) banner('sound', 'warn', UB().sound, U().tapSound); // never over the "another tab" screen
     addEventListener('pointerdown', () => { V.audioContext(); banner('sound'); }, { once: true });
   }
   $('retryBtn').onclick = () => location.reload();
@@ -2025,14 +2054,15 @@ async function simSilence(deadline) {
   return { status: 'silence', transcript: '' };
 }
 function tapSim(kind) {
+  if (!(S.trip?.calibDone >= 2)) return; // during the start-of-trip answers nothing can be simulated yet
   S.sim = armSim(S.sim, kind);
   const tr = S.trip;
   // ask the next check-in now, so the viewer sees the effect straight away
-  if (tr && !tr.alarm && !tr.pausedUntil && !S.inCheckin && tr.calibDone >= 2 && (kind === 'slow' ? S.sim.slow : S.sim.next)) { tr.forceAt = Date.now(); V.stopListening(); }
+  if (tr && !tr.alarm && !tr.pausedUntil && !S.inCheckin && tr.calibDone >= 2 && (kind === 'slow' ? S.sim.slow : S.sim.next)) { tr.forceAt = Date.now(); stopHearing(); }
   renderDepth();
 }
 function renderDepth() {
-  tryIt?.render(S.sim, Boolean(S.trip && S.phase === 'trip' && simAllowed(S)));
+  tryIt?.render(S.sim, Boolean(S.trip && S.phase === 'trip' && simAllowed(S)), (S.trip?.calibDone ?? 0) >= 2);
   if (S.tested) {
     const t = fill(U().testedLine, { n: S.tested.total.toLocaleString('en-IN'), langs: S.tested.languages, fs: S.tested.falseSms, date: S.tested.dateLabel });
     for (const a of document.querySelectorAll('.tested-link')) if (a.textContent !== t) { a.textContent = t; a.lang = S.lang; }
