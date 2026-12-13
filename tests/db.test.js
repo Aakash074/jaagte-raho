@@ -13,7 +13,7 @@ import { createServer } from '../server.js';
 import { createFakeNeon } from './fake-neon.mjs';
 
 const CS = 'postgres://tester:not-a-secret@ep-test-123456-pooler.us-east-2.aws.neon.example/neondb?sslmode=require';
-const SECRET = 'test-secret-0123456789abcdef';
+const SECRET = 'test-secret-0123456789abcdef'; // gitleaks:allow (fake test value)
 const ENV = { DB_ENABLED: '1', DATABASE_URL: CS, MEMORY_ID_SECRET: SECRET };
 const ROOT = new URL('..', import.meta.url).pathname;
 
@@ -231,9 +231,9 @@ test('admin ops: 404 without MIGRATE_TOKEN, 403 on a wrong token, migrate + seed
   const neon = createFakeNeon({ connectionString: CS });
   const off = createDbApi({ env: ENV, fetchImpl: neon.fetchImpl });
   assert.equal((await off.handle({ op: 'migrate', adminToken: 'anything' })).status, 404);
-  const env = { ...ENV, MIGRATE_TOKEN: 'mt-0123456789abcdef' };
+  const env = { ...ENV, MIGRATE_TOKEN: 'mt-0123456789abcdef' }; // gitleaks:allow (fake test value)
   const api = createDbApi({ env, fetchImpl: neon.fetchImpl });
-  assert.equal((await api.handle({ op: 'migrate', adminToken: 'mt-0123456789abcdeX' })).status, 403);
+  assert.equal((await api.handle({ op: 'migrate', adminToken: 'mt-0123456789abcdeX' })).status, 403); // gitleaks:allow (fake test value)
   assert.equal((await api.handle({ op: 'migrate', adminToken: '' })).status, 403);
   const m = await api.handle({ op: 'migrate', adminToken: env.MIGRATE_TOKEN });
   assert.equal(m.status, 200);
