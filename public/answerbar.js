@@ -55,5 +55,6 @@ export function createAnswerBar(anchor, { framesBetween, strings }) {
     stop() { cancelAnimationFrame(raf); raf = 0; live = null; },
     result(entry, base) { this.stop(); if (entry && !entry.missed) draw(answerRows(entry, base)); else box.hidden = true; },
     hide() { this.stop(); box.hidden = true; },
+    liveOnset: () => live?.onset ?? null, // read-only, for the Tara's ears stopwatch
   };
 }

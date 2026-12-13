@@ -21,6 +21,8 @@ const SHELL = [
   '/dial.js',
   '/audio-chain.js',
   '/noise-meter.js',
+  '/ears.js',
+  '/lib/ears.js',
   '/pwa.js',
   '/typed.js',
   '/trips.js',
