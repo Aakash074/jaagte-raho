@@ -122,3 +122,27 @@ test('P0-4 near-misses: a single "ha" / "haan haan" is still yes; a real answer 
   assert.equal(confirm('haha haan bhejo', 'sms'), 'yes');
   assert.equal(alarm('hahaha neend aa rahi hai'), 'not-ok');
 });
+
+// ---------------------------------------------------------------- P0-5: speech service down while online is not "no answer"
+test('P0-5: a network error while online is speech-down and never advances the miss ladder', async () => {
+  const L = await import('../public/lib/listen.js');
+  assert.equal(L.classifyListen({ status: 'error', error: 'network' }, { online: true }), L.SPEECH_DOWN);
+  assert.equal(L.classifyListen({ status: 'error', error: 'network' }, { online: false }), 'error'); // offline keeps its own path
+  assert.equal(L.classifyListen({ status: 'error', error: 'mic-denied' }, { online: true }), 'error');
+  assert.equal(L.classifyListen({ status: 'silence' }, { online: true }), 'silence');
+  assert.equal(L.classifyListen({ status: 'speech', transcript: 'theek hoon' }), 'speech');
+  assert.deepEqual(L.windowEnd(L.SPEECH_DOWN), { status: L.SPEECH_DOWN, transcript: '' });
+  assert.deepEqual(L.windowEnd('silence'), { status: 'silence', transcript: '' });
+  assert.deepEqual(L.windowEnd(null), { status: 'silence', transcript: '' });
+  assert.equal(L.countsAsMiss(L.SPEECH_DOWN), false);
+  assert.equal(L.countsAsMiss('silence'), true); // real silence still reaches the alarm and the SMS
+  assert.equal(L.countsAsMiss('error'), true);   // a dead mic is still no answer
+});
+test('P0-5: app.js wires it: hearUntil ends a window as speech-down, and the check-in holds instead of onMiss', () => {
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /last = classifyListen\(r, \{ online: navigator\.onLine \}\)/);
+  assert.match(src, /return windowEnd\(last\)/);
+  const hold = src.indexOf('!countsAsMiss((r2 || r1).status)');
+  const miss = src.indexOf('if (!reply) return onMiss(');
+  assert.ok(hold > 0 && hold < miss, 'speech-down check comes before onMiss');
+});

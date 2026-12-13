@@ -14,6 +14,7 @@ import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, pea
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
 import { speechRate } from './lib/speech.js';
+import { classifyListen, windowEnd, countsAsMiss, SPEECH_DOWN_RETRY_MS } from './lib/listen.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -268,10 +269,12 @@ async function hear({ quiet = false, ...opts } = {}) {
 
 // Listen until a deadline, retrying through errors. Silence (or a dead mic) returns 'silence'.
 async function hearUntil(deadline, opts = {}) {
+  let last = null;
   for (;;) {
     const left = deadline - performance.now();
-    if (left < 300) return { status: 'silence', transcript: '' };
+    if (left < 300) return windowEnd(last); // finale audit P0-5: a speech-service outage while online is 'speech-down', not silence
     const r = await hear({ maxWaitMs: left, deadline, ...opts });
+    last = classifyListen(r, { online: navigator.onLine });
     if (r.status === 'silence' && deadline - performance.now() > 300) continue; // a silent early end is not final
     if (r.status !== 'error') return r;
   }
@@ -664,6 +667,8 @@ async function runCheckinInner() {
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
+  // finale audit P0-5: speech service unreachable while online: nobody heard him, so no miss, no alarm, no SMS; ask again soon
+  if (!reply && !countsAsMiss((r2 || r1).status)) { event('speech-down', { question }); tr.lastEnd = Date.now(); tr.forceAt = Date.now() + SPEECH_DOWN_RETRY_MS; persist(); return; }
   if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
   // finale audit P0-3: help / break said after the re-ask gets the same path as a first reply
   if (reply !== r1 && matchIntent(reply.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
