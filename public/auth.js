@@ -101,7 +101,7 @@ async function landWhenReady(tries = 0) {
   const startShown = Boolean(start && !start.hidden);
   if (!startShown && tries < 40) { setTimeout(() => landWhenReady(tries + 1), 100); return; }
   const params = new URLSearchParams(location.search);
-  if (shouldAutoDemo({ session: auth.current(), params })) { await load(); const r = await signInVia('pin', DEMO.driver.number, DEMO.driver.pin); if (r?.ok) { refresh(); return; } }
+  if (shouldAutoDemo({ session: auth.current(), params })) { const r = await demoLogin('driver'); if (r?.ok) return; }
   if (shouldLand({ session: auth.current(), params, startShown })) openSignIn();
 }
 
@@ -118,6 +118,16 @@ function errorText(r) {
   if (r.error === 'locked') return fill(T('locked'), { s: Math.ceil(r.waitMs / 1000) });
   return T(r.error === 'exists' || r.error === 'unknown' ? 'badNumber' : r.error);
 }
+
+// demo login: Ramesh goes STRAIGHT into the 2-minute demo; the fleet demo opens the fleet view
+async function demoLogin(kind = 'driver') {
+  await load();
+  const r = await signInVia('pin', DEMO[kind].number, DEMO[kind].pin);
+  await done(r);
+  if (r?.ok && kind === 'driver') startDemo();
+  return r;
+}
+const startDemo = () => setTimeout(() => $('demoDriverBtn')?.click(), 0);
 
 async function done(r) {
   if (!r.ok) { st.error = errorText(r); renderSheet(); return; }
@@ -320,7 +330,7 @@ function renderSheet() {
 
   // no credentials on screen: the demo buttons sign in by themselves; the SMS hint only when Firebase OTP works
   const tryHint = () => h('small', { id: 'authTry', class: 'auth-creds', hidden: !fbConfig || null, text: T('tryIt') });
-  const demo = (kind) => async () => { if (busy) return; busy = true; try { done(await signInVia('pin', DEMO[kind].number, DEMO[kind].pin)); } finally { busy = false; } };
+  const demo = (kind) => async () => { if (busy) return; busy = true; try { await demoLogin(kind); } finally { busy = false; } };
 
   // landing for new users: "Demo login" is as big as the number path; fleet demo and Skip stay quiet
   el.replaceChildren(
@@ -434,6 +444,16 @@ function wire() {
   const hb = $('authBtn');
   if (hb) hb.onclick = () => (auth.current() ? signOut() : openSignIn());
   window.addEventListener('jr:signin', () => openSignIn()); // from the My trips fleet card
+  try { localStorage.removeItem('jr.authSkip'); } catch { /* storage off */ } // the old Skip is gone
+  // every way into a trip needs a session: the demo button signs in as the demo driver first,
+  // "Start my own trip" opens sign-in (capture phase: runs before app.js's own handlers)
+  document.addEventListener('click', (e) => {
+    const b = e.target?.closest?.('#demoDriverBtn, #startBtn');
+    if (!b || auth.current()) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (b.id === 'demoDriverBtn') { if (!busy) { busy = true; demoLogin('driver').finally(() => { busy = false; }); } } else openSignIn();
+  }, true);
+  window.addEventListener('jr:needsession', () => openSignIn()); // app.js begin() without a session
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     for (const id of ['authSheet', 'fleetView']) if ($(id) && !$(id).hidden) { e.stopPropagation(); if (id === 'authSheet') closeSheet(); else $(id).hidden = true; return; }
