@@ -1,6 +1,6 @@
 # Jaagte Raho — With you to every stop.
 
-A voice check-in app for solo night truck drivers, in English, Hindi, Punjabi or Tamil. It asks a short question every few minutes. If answers get slower than at the start of the trip, it tells the driver to stop at the next dhaba. If he misses the alarm, it texts his contact. Voice only, no camera.
+A voice check-in app for solo night truck drivers, in English, Hindi, Punjabi or Tamil (Kannada in beta). It asks a short question every few minutes. If answers get slower than at the start of the trip, it tells the driver to stop at the next dhaba. If he misses the alarm, it texts his contact. Voice only, no camera.
 
 ![Jaagte Raho demo](docs/demo.gif)
 
@@ -95,7 +95,7 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 
 ### Optional live link (Vercel)
 
-`vercel.json` serves `public/` as static files; the files in `api/` are serverless functions that reuse `alerts.js`, `lib/sarvam.js` and `lib/memory.js` (same validation, idempotency and limits as `server.js`). There is no build or install step (`buildCommand` and `installCommand` are empty). Docker compose is unchanged.
+`vercel.json` serves `public/` as static files; the files in `api/` are serverless functions that reuse `alerts.js`, `lib/sarvam.js` and `lib/memory.js` (same validation, idempotency and limits as `server.js`). There is no build or install step (`buildCommand` and `installCommand` are empty).
 
 - **SMS is always off on a public deployment.** When `VERCEL` is set and `ALLOW_PUBLIC_SMS` is not, `alerts.js` ignores any Twilio keys and `DEMO_CONTACT`, never calls Twilio, and `/api/alert` answers "SMS not set up". The demo shows its SMS preview card. Do not add Twilio variables to the Vercel project.
 - `.vercelignore` keeps `.env`, tests, reviews and `node_modules` out of the upload.
@@ -178,7 +178,7 @@ Each check-in goes through three stages. `public/app.js` is the conductor: one s
 2. **JUDGE.** `lib/intent.js` and `lib/voicecmd.js` read the words (commands, "I'm awake", help, setup answers). `lib/scoring.js` scores timing and fluency 0–100 against his own baseline; `lib/levels.js` moves the level steady → amber → red. `lib/listen.js` decides what a silent or failed listen means for the ladder.
 3. **ACT.** `app.js` picks the next step: a new question (`lib/flow.js`, `lib/schedule.js`), the louder re-ask, the alarm, or the SMS request to `/api/alert` (`lib/ladder.js` only displays where the trip is). Every decision is logged and shown as a readable row in the "Why" trace (`lib/trace.js`).
 
-`public/lib/` holds pure logic (no DOM, no network) and is what the tests exercise; files directly in `public/` are UI and browser glue.
+`public/lib/` holds pure logic (no DOM, no network; the one exception is `memory.js`, a facade over `memory-client.js`) and is what the tests exercise; files directly in `public/` are UI and browser glue.
 
 ## Module map
 
@@ -211,7 +211,7 @@ Each check-in goes through three stages. `public/app.js` is the conductor: one s
 | `typed.js` | Tap / type answers when speech recognition is missing or denied |
 | `auth.js` | Sign-in sheet and fleet view (logic in `lib/auth.js`) |
 | `memory-client.js` | Tara's memory on the phone, synced to `/api/memory` when signed in |
-| `trips.js` | "My trips" history screen (logic in `lib/analytics.js`) |
+| `trips.js` | "My trips" history screen (logic in `lib/tripstats.js`) |
 | `tryit.js` | Demo-only "Try it" panel (logic in `lib/simulate.js`) |
 | `answerbar.js` | Live answer gauge (logic in `lib/answerbar.js`) |
 | `ears.js` | "Tara's ears" mic canvas for judges (logic in `lib/ears.js`) |
@@ -230,9 +230,9 @@ Each check-in goes through three stages. `public/app.js` is the conductor: one s
 
 | File | What it does |
 |---|---|
-| `analytics.js` | Trip summaries for "My trips" (no audio, no transcripts) |
 | `answerbar.js` | Answer-gauge values from the existing scoring rules |
 | `auth.js` | Phone + PIN sign-in on this phone (PBKDF2 hash) |
+| `baseline.js` | His baseline kept across trips on this phone (numbers only) |
 | `callpause.js` | Pause check-ins while a phone call holds the mic |
 | `ears.js` | Mapping for the "Tara's ears" panel (display only) |
 | `flow.js` | Conversation flow: rotating topics, calibration, amber questions |
@@ -252,6 +252,7 @@ Each check-in goes through three stages. `public/app.js` is the conductor: one s
 | `speech.js` | Voice choice, rate, pitch, breath splitting |
 | `stops.js` | Which stop the plate and the lines name |
 | `trace.js` | "Why" decision-trace rows |
+| `tripstats.js` | Trip summaries for "My trips" (no audio, no transcripts) |
 | `vad.js` | Noise-robust voice activity for a loud cab |
 | `voiceclip.js` | Shared text key for pre-rendered clips |
 | `voicecmd.js` | Voice commands (language, voice, theme, end, help) |
@@ -263,7 +264,7 @@ Each check-in goes through three stages. `public/app.js` is the conductor: one s
 |---|---|
 | `build-tested.mjs` | Runs the utterance corpora and writes `public/tested.json` (`npm run eval`) |
 | `eval-corpus.mjs` | The corpus runner used by `build-tested.mjs` |
-| `flow-bank.json` | Question bank data for the conversation flow |
+| `flow-bank.json` | Draft question bank for the conversation flow; source data only, not read by any code (the live questions are in `public/lines.json`) |
 | `noise-eval.mjs` | VAD evidence on synthetic cab noise, writes `public/noise-eval.json` |
 | `noise-fixtures.mjs` | Synthetic noise fixtures shared with `tests/vad.test.js` |
 | `prerender.mjs` | Pre-renders Tara's lines into `public/voice/` (needs `SARVAM_API_KEY`) |
@@ -280,9 +281,11 @@ Node 20+. There are no runtime dependencies and nothing to install.
 | `npm run e2e` | Headless-Chrome typed demo against a running server: `PORT=4318 node server.js &` then `E2E_URL=http://localhost:4318 npm run e2e` (needs Google Chrome) |
 | `npm run eval` | Rebuilds `public/tested.json` from the utterance corpora |
 | `npm run lint` | ESLint 9 (`eslint.config.mjs`), fetched by `npx` on first use |
-| `npm run format` / `format:check` | Prettier 3 (`.prettierrc.json`), fetched by `npx` |
+| `npm run format` / `format:check` | Prettier 3 (`.prettierrc.json`), fetched by `npx`. The existing code has not been mass-reformatted yet (to keep review diffs readable), so `format:check` reports the older long-line files |
 
 ESLint and Prettier run through `npx`, so they never enter `package.json` dependencies or `node_modules` in the repo, and the Vercel deploy (no install step) is unaffected. `.editorconfig` sets UTF-8, LF and 2-space indents.
+
+**File names under `public/` must survive ad blockers.** Blocker lists drop any URL that looks like tracking (`analytics.js`, `ads.js`, `-ad-`, `tracker`, `beacon`, `pixel`, `telemetry`). One blocked ES module breaks the whole import graph and the app loads blank; this happened live with `lib/analytics.js`, now `lib/tripstats.js`. `tests/blocklist-names.test.js` fails on any such name under `public/`, so pick neutral names (`tripstats`, not `analytics`).
 
 ## Security & privacy
 
@@ -296,7 +299,7 @@ ESLint and Prettier run through `npx`, so they never enter `package.json` depend
 
 ## Docker
 
-`Dockerfile` and `docker-compose.yml` are the **local self-host path**: one command, no Node install, no keys. They package `server.js`, `alerts.js`, `lib/` and `public/` (the Vercel functions in `api/` are not needed there). The Dockerfile previously missed `lib/`, which `server.js` imports since the voice and memory proxies were added; it now copies it, and `tests/compose.test.js` checks that every local module `server.js` imports is copied.
+`Dockerfile` and `docker-compose.yml` are the **local self-host path**: one command, no Node install, no keys. They package `server.js`, `alerts.js`, `lib/` and `public/` (the Vercel functions in `api/` are not needed there). `tests/compose.test.js` checks that every local module `server.js` imports is copied.
 
 ## Built during Round 2 (27–30 Nov 2026) with AI coding tools
 
