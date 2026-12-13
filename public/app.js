@@ -226,7 +226,7 @@ const UB_EN = { noVoice: ['No voice', 'No {lang} voice on this device. Lines are
 const UB = () => (S.data && U().banners) || UB_EN;
 function showFatal(kind) {
   S.stopped = true;
-  V.stopAlarm(); V.cancelSpeech(); V.stopListening();
+  V.stopAlarm(); V.cancelSpeech(); stopHearing(); // also releases a pending tap / type answer, so begin() is free again
   $('alarm').hidden = true;
   const loc = (S.data && U().errors) || null;
   const [title, body] = (loc && (loc[kind] || loc.error)) || [(ERRORS[kind] || ERRORS.error)[0].en, (ERRORS[kind] || ERRORS.error)[1]];
@@ -1466,7 +1466,7 @@ function endTrip() {
   if (!S.trip) return;
   event('trip-end');
   S.stopped = true;
-  V.stopAlarm(); V.cancelSpeech(); V.stopListening();
+  V.stopAlarm(); V.cancelSpeech(); stopHearing(); // also releases a pending tap / type answer, so begin() is free again
   const demo = Boolean(S.profile?.demoPreset);
   if (demo) store.del('jr.lastTrip'); else store.set('jr.lastTrip', { trip: S.trip, profile: S.profile });
   const ended = recordTrip(S.trip, S.profile); // My trips: compact summary on this phone
