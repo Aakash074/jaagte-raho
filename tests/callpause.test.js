@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CALL_PAUSE, BUSY_SIGNALS, isBusySignal, startPause, pauseStatus, probeDue, micBack } from '../public/lib/callpause.js';
+import { CALL_PAUSE, BUSY_SIGNALS, isBusySignal, startPause, pauseStatus, probeDue, micBack, onVisibility } from '../public/lib/callpause.js';
 import { matchIntent, saysNotOk, alarmDecision } from '../public/lib/intent.js';
 import { applyBand } from '../public/lib/levels.js';
 import { timings } from '../public/lib/schedule.js';
@@ -60,7 +60,7 @@ test('a spoken "phone pe hoon" does NOT pause and does not relax amber or red', 
   // app.js has no spoken call/phone handling and starts a pause only from V.onMicBusy
   assert.doesNotMatch(app, /phone pe|call pe|फ़ोन पे|कॉल पे/i);
   assert.equal((app.match(/startPause\(/g) || []).length, 1);
-  assert.match(app, /V\.onMicBusy\(\(signal\) => \{\n\s*if \(!S\.trip \|\| S\.phase !== 'trip' \|\| S\.typed\) return;\n\s*const p = startPause\(\{ signal,/);
+  assert.match(app, /V\.onMicBusy\(\(signal\) => \{\n\s*if \(!S\.trip \|\| S\.phase !== 'trip' \|\| S\.typed\) return;\n[^]*?const p = startPause\(\{ signal,/);
 });
 
 test('mic back -> the pause ends and an IMMEDIATE check-in runs', () => {
@@ -123,4 +123,46 @@ test('banner copy in all 4 languages (no banned words)', () => {
     for (const w of BANNED) assert.ok(!c.join(' ').toLowerCase().includes(w), l);
   }
   assert.match(app, /banner\('call', 'warn', \.\.\.UB\(\)\.callPause\)/);
+});
+
+// ---------- screen lock is not a call (visibility rule) ----------
+
+test('visible + busy mic pauses', () => {
+  for (const signal of BUSY_SIGNALS) {
+    const p = startPause({ signal, trip: { alarm: null }, now: 1000, visible: true });
+    assert.equal(p.reason, signal);
+    assert.equal(pauseStatus({ pause: p, trip: { alarm: null }, now: 4000, visible: true }), 'hold');
+  }
+  // app.js passes the real page visibility
+  assert.match(app, /const visible = document\.visibilityState === 'visible';/);
+  assert.match(app, /const p = startPause\(\{ signal, trip: S\.trip, pause: S\.callPause, now: Date\.now\(\), visible \}\);/);
+});
+
+test('hidden + busy mic does NOT pause (screen lock / background), and clears any pause', () => {
+  for (const signal of BUSY_SIGNALS) assert.equal(startPause({ signal, trip: { alarm: null }, now: 1000, visible: false }), null, signal);
+  const p = startPause({ signal: 'track-mute', trip: { alarm: null }, now: 0, visible: true });
+  assert.equal(startPause({ signal: 'ctx-suspended', trip: { alarm: null }, pause: p, now: 5000, visible: false }), null);
+  // app.js: hidden -> end the pause, never start one
+  assert.match(app, /if \(!visible\) \{ if \(S\.callPause\) endCallPause\('hidden'\); return; \}/);
+});
+
+test('the page going hidden during a call pause ends it; the ladder runs', () => {
+  const p = startPause({ signal: 'ctx-interrupted', trip: { alarm: null }, now: 0, visible: true });
+  assert.equal(pauseStatus({ pause: p, trip: { alarm: null }, now: 60_000, visible: false }), 'end');
+  assert.deepEqual(onVisibility({ pause: p, trip: { alarm: null }, visible: false, now: 60_000 }), { pause: null, forceAt: null, ended: true });
+  // app.js: both the scheduler tick and the visibilitychange handler end it
+  assert.match(app, /if \(st === 'end'\) \{ endCallPause\('hidden'\); return false; \}/);
+  assert.match(app, /pauseStatus\(\{ pause: S\.callPause, trip: S\.trip, now, visible: document\.visibilityState === 'visible' \}\)/);
+  assert.match(app, /if \(vis\.ended\) endCallPause\('hidden'\);/);
+  assert.match(app, /function endCallPause\(why\) \{ S\.callPause = null; banner\('call'\);/);
+});
+
+test('visible again -> an immediate check-in and the wake lock re-acquired', () => {
+  assert.deepEqual(onVisibility({ pause: null, trip: { alarm: null }, visible: true, now: 99_000 }), { pause: null, forceAt: 99_000, ended: false });
+  // an alarm already running stays in charge (no extra check-in over it)
+  assert.equal(onVisibility({ pause: null, trip: { alarm: { since: 1 } }, visible: true, now: 99_000 }).forceAt, null);
+  assert.equal(onVisibility({ pause: null, trip: null, visible: true, now: 1 }).forceAt, null);
+  const h = app.slice(app.indexOf("document.addEventListener('visibilitychange'"), app.indexOf('// Offline: check-ins pause'));
+  assert.match(h, /if \(vis\.forceAt && S\.phase === 'trip' && !S\.inCheckin\) \{ S\.trip\.forceAt = vis\.forceAt; stopHearing\(\); \}/);
+  assert.match(h, /requestWakeLock\(\);/);
 });
