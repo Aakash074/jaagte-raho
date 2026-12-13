@@ -71,6 +71,7 @@ function renderTested(T) {
 }
 
 const BLIND = 'Written by fresh reviewers who never saw the code, the word lists or the corpora: only the product description and the six decisions. Negation, code-mixing, slang, sarcasm, laughter, radio and film songs, a bystander talking, injury and help phrasing, mumbled replies and dialects.';
+let SET1_FIXED = false; // set from blind set 1: its false SMS are all gone today
 function renderRedTeam(R, k) {
   const id = (x) => $(`rt${k}${x}`);
   if (!R) { $(`redteam${k}`).hidden = true; return; }
@@ -80,7 +81,7 @@ function renderRedTeam(R, k) {
     id('Head').textContent = `Blind set 1: ${F.falseSms} false SMS in ${F.smsChances} → ${fixed ? 'fixed' : `${R.falseSms} still`}`;
     id('Sub').textContent = `${BLIND} First run at commit ${F.sha}: ${F.pass}/${F.total} correct, ${F.falseSms} false SMS in ${F.smsChances} chances, missed help ${F.missedHelp}/${F.helpLines}. These lines then guided fixes, so this set is no longer blind. Today: ${R.pass}/${R.total} correct, false SMS ${R.falseSms}/${R.smsChances}, missed help ${R.missedHelp}/${R.helpLines}, false alarm stops ${R.falseAlarmCancels}/${R.alarmLines}.`;
   } else {
-    id('Head').textContent = `Blind set 2 (written after the fixes): ${R.pass}/${R.total}, false SMS ${R.falseSms}/${R.smsChances}`;
+    id('Head').textContent = `Blind set 2 (${SET1_FIXED ? 'written after the fixes' : 'new reviewers, new lines'}): ${R.pass}/${R.total}, false SMS ${R.falseSms}/${R.smsChances}`;
     id('Sub').textContent = `${BLIND} New reviewers, new lines, never seen by anyone fixing the app; run unchanged. Missed help: ${R.missedHelp}/${R.helpLines}. False alarm stops: ${R.falseAlarmCancels}/${R.alarmLines}${R.falseAlarmCancels ? '' : ` (95% upper bound: ${zeroEventPhrase(R.alarmLines)})`}. ${R.falseSms ? `False SMS: 95% interval ${wilsonText(R.falseSms, R.smsChances)}.` : `False SMS: 95% upper bound ${zeroEventPhrase(R.smsChances)}.`} Correct: ${pct(R.pass, R.total)}, 95% interval ${wilsonText(R.pass, R.total)}.`;
   }
   table(id('Lang'), ['Language', 'Lines', 'Correct', 'False SMS', 'Missed help', 'False alarm stops'],
@@ -168,7 +169,7 @@ async function runHere(T, R, R2) {
 }
 
 Promise.all([tested, redteam, redteam2]).then(([T, R, R2]) => {
-  renderTested(T); renderRedTeam(R2, 2); renderRedTeam(R, 1); renderConfusion(T, R, R2);
+  renderTested(T); SET1_FIXED = Boolean(R?.firstRun && R.falseSms === 0); renderRedTeam(R2, 2); renderRedTeam(R, 1); renderConfusion(T, R, R2);
   $('runBtn').onclick = () => runHere(T, R, R2);
   if (location.hash === '#run') $('run').scrollIntoView();
 }).catch(() => { $('evHead').textContent = 'Test results could not be loaded.'; });
