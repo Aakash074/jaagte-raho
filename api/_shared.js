@@ -16,13 +16,16 @@ export function send(res, status, body) {
 
 // Vercel may already have parsed the body; otherwise read the stream with the same 8 KB limit as server.js
 export async function body(req) {
-  if (req.body !== undefined) {
-    if (typeof req.body === 'string' || Buffer.isBuffer(req.body)) {
-      const raw = String(req.body);
+  // Vercel's req.body getter throws on a non-JSON body: answer {error: 'invalid json'} (400), never an empty 400
+  let parsed;
+  try { parsed = req.body; } catch { return { status: 400 }; }
+  if (parsed !== undefined) {
+    if (typeof parsed === 'string' || Buffer.isBuffer(parsed)) {
+      const raw = String(parsed);
       if (Buffer.byteLength(raw) > 8192) return { status: 413 };
       try { return { body: JSON.parse(raw) }; } catch { return { status: 400 }; }
     }
-    return JSON.stringify(req.body).length > 8192 ? { status: 413 } : { body: req.body };
+    return JSON.stringify(parsed).length > 8192 ? { status: 413 } : { body: parsed };
   }
   return readJson(req);
 }

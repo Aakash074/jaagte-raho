@@ -50,3 +50,16 @@ test('P2: Try-it buttons are disabled with a hint until the 2 start-of-trip answ
   const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
   for (const l of ['en', 'hi', 'pa', 'ta']) assert.ok(D.ui[l].tryWait, l);
 });
+
+test('P2: /api/tts with a non-JSON body answers a JSON 400 on Vercel (the body getter throws)', async () => {
+  const { default: tts } = await import('../api/tts.js');
+  const req = { method: 'POST', headers: {}, socket: {}, get body() { throw new Error('Invalid JSON'); } };
+  const res = { statusCode: 0, headers: {}, out: '', setHeader(k, v) { this.headers[k.toLowerCase()] = v; }, end(b) { this.out = b; } };
+  await tts(req, res);
+  assert.equal(res.statusCode, 400);
+  assert.match(res.headers['content-type'], /application\/json/);
+  assert.deepEqual(JSON.parse(res.out), { error: 'invalid json' });
+  const { body } = await import('../api/_shared.js');
+  assert.deepEqual(await body({ body: 'not json' }), { status: 400 });
+  assert.deepEqual(await body({ body: { text: 'x' } }), { body: { text: 'x' } });
+});
