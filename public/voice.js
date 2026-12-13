@@ -3,6 +3,8 @@
 // before the app speaks, so the app never hears itself.
 
 import { pickVoiceFrom, speechRate, speechPitch, LOUD_RATE, chunkText, guardTimes, planSpeech, langKey, FALLBACK } from './lib/speech.js';
+import { createChain, micConstraints, startTruckNoise, stopTruckNoise, truckNoiseOn } from './audio-chain.js';
+import { meterState } from './lib/vad.js';
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -81,7 +83,7 @@ export async function speak(text, langCode, { volume = 1, rate = speechRate(lang
     await new Promise((r) => { const t = setTimeout(r, readMs); pendingRead = () => { clearTimeout(t); r(); }; });
     pendingRead = null;
     bigCaption(false);
-    speaking = false;
+    speaking = false; markOutput(0, true);
     return { spoken: covered, endAt: performance.now(), mode: 'caption' };
   }
   const say = plan.mode === 'fallback' ? plan.text : text;
@@ -96,7 +98,7 @@ export async function speak(text, langCode, { volume = 1, rate = speechRate(lang
     let guard, gap;
     const finish = (spoken) => {
       if (done) return;
-      done = true; speaking = false; clearTimeout(guard); clearTimeout(gap);
+      done = true; speaking = false; markOutput(0, true); clearTimeout(guard); clearTimeout(gap);
       if (pendingRead === stop) pendingRead = null;
       resolve({ spoken, endAt: performance.now(), mode: plan.mode });
     };
@@ -139,6 +141,21 @@ export async function speak(text, langCode, { volume = 1, rate = speechRate(lang
 }
 
 export function cancelSpeech() { if (synth) synth.cancel(); pendingRead?.(); speaking = false; }
+// (pendingRead -> finish() marks the end of output for the self-echo guard below)
+
+// ---------- Self-echo guard ----------
+// The app must never hear itself. Recognition is already stopped before every line (speak());
+// on top of that, VAD frames are marked `muted` while the app's voice, an alarm beep or a chime
+// plays plus ECHO_TAIL_MS after it (room echo, speaker ring-down), and listen() opens the
+// recogniser only after the tail of the last spoken line.
+export const ECHO_TAIL_MS = 250;
+let outputUntil = -Infinity, speechEndAt = -Infinity;
+function markOutput(ms, speech = false) {
+  const now = performance.now();
+  outputUntil = Math.max(outputUntil, now + ms);
+  if (speech) speechEndAt = now;
+}
+export const outputMuted = (now = performance.now()) => speaking || now < outputUntil + ECHO_TAIL_MS;
 
 // ---------- Recognition ----------
 let active = null; // { rec, finish }
@@ -165,6 +182,8 @@ const ERRORS = {
 export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs = 15000, onInterim } = {}) {
   return new Promise(async (resolve) => {
     await stopListening();
+    const tail = speechEndAt + ECHO_TAIL_MS - performance.now();
+    if (tail > 0) await new Promise((r) => setTimeout(r, tail));
     if (!SR) return resolve({ status: 'error', error: 'unsupported', transcript: '' });
     const startedAt = performance.now();
     let carried = []; // finals from earlier (auto-restarted) sessions
@@ -210,6 +229,9 @@ export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs =
         onInterim?.(text());
       };
       rec.onerror = (ev) => {
+        // Some Android phones cannot share the mic between getUserMedia and the recogniser:
+        // release our stream (meter off) and let onend restart recognition alone.
+        if (ev.error === 'audio-capture' && micStream) { releaseMic('audio-capture'); return; }
         const mapped = ERRORS[ev.error];
         if (mapped) finish('error', mapped); // no-speech / aborted: let onend restart
       };
@@ -242,7 +264,7 @@ export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs =
 }
 
 // ---------- Mic level (drives the listening ring) ----------
-let audioCtx = null, analyser = null, micStream = null;
+let audioCtx = null, analyser = null, micStream = null, recognitionOnly = null;
 
 export function audioContext() {
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -255,11 +277,12 @@ const lostHandlers = [];
 export const onMicLost = (fn) => lostHandlers.push(fn);
 
 export async function openMic() {
+  if (recognitionOnly) return null; // the recogniser needs the mic to itself on this phone
   if (micStream && micStream.getAudioTracks().some((t) => t.readyState === 'live')) return micStream;
   micStream = null;
   if (!navigator.mediaDevices?.getUserMedia) { const e = new Error('no getUserMedia'); e.code = 'unsupported'; throw e; }
   try {
-    micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    micStream = await navigator.mediaDevices.getUserMedia(micConstraints());
   } catch (err) {
     const e = new Error(err.message);
     e.code = err.name === 'NotAllowedError' || err.name === 'SecurityError' ? 'mic-denied' : 'no-mic';
@@ -268,27 +291,28 @@ export async function openMic() {
   for (const track of micStream.getAudioTracks()) {
     track.addEventListener('ended', () => {
       if (micStream && !micStream.getAudioTracks().some((t) => t.readyState === 'live')) {
-        micStream = null; analyser = null;
+        micStream = null; analyser?.disconnect(); analyser = null;
         lostHandlers.forEach((fn) => fn());
       }
     }, { once: true });
   }
-  const ctx = audioContext();
-  analyser = ctx.createAnalyser();
-  analyser.fftSize = 512;
-  ctx.createMediaStreamSource(micStream).connect(analyser);
+  analyser = createChain(audioContext(), micStream); // lib/audio-chain.js: high-pass + bands
   startMeter();
   return micStream;
 }
 
-const buf = new Uint8Array(512);
-function rawRms() {
-  if (!analyser) return 0;
-  analyser.getByteTimeDomainData(buf);
-  let sum = 0;
-  for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
-  return Math.sqrt(sum / buf.length);
+// Recognition-only fallback: stop our stream so the recogniser gets the mic. The meter and the
+// VAD are off from here (signals read n/a, the no-answer ladder still runs on the recogniser).
+function releaseMic(reason) {
+  recognitionOnly = reason;
+  analyser?.disconnect(); analyser = null;
+  micStream?.getTracks().forEach((t) => t.stop());
+  micStream = null; last = { rms: 0, voiceBand: 0, outBand: 0 };
 }
+export const meterOffReason = () => recognitionOnly;
+
+let last = { rms: 0, voiceBand: 0, outBand: 0 };
+const rawRms = () => last.rms;
 // For the listening ring (0..1, boosted for visibility).
 export const micLevel = () => Math.min(1, rawRms() * 4);
 export const micRms = () => rawRms();
@@ -300,12 +324,23 @@ function startMeter() {
   if (meterTimer) return;
   meterTimer = setInterval(() => {
     const t = performance.now();
-    frames.push({ t, rms: rawRms() });
+    if (analyser) last = analyser.read();
+    frames.push({ t, rms: last.rms, voiceBand: last.voiceBand, outBand: last.outBand, muted: outputMuted(t) });
     while (frames.length && frames[0].t < t - 30_000) frames.shift();
   }, 30);
 }
 export const framesBetween = (a, b) => frames.filter((f) => f.t >= a && f.t <= b);
 export const meterRunning = () => Boolean(meterTimer && analyser);
+
+// Read-only noise state for the meter line (lib/vad.js meterState): dBFS, not calibrated SPL.
+let lastReplySnr = null;
+export const setReplySnr = (db) => { lastReplySnr = db; };
+export function noiseState() {
+  if (!meterRunning()) return { floorDb: null, voiceDb: null, snrDb: null, noisy: false, live: false, off: recognitionOnly || 'no-mic' };
+  return meterState(frames, performance.now(), { lastReplySnr });
+}
+// Demo only: synthetic truck noise through the speakers (and into the analysis input).
+export const truckNoise = { on: truckNoiseOn, start: () => startTruckNoise(audioContext(), { chain: analyser }), stop: stopTruckNoise };
 
 // ---------- Alarm: rising, pulsed (never a sudden full blast) ----------
 let alarmTimer = null;
@@ -317,6 +352,7 @@ export function startAlarm({ rampSec = 10, hz = 1 } = {}) {
   const beep = () => {
     const now = ctx.currentTime;
     const loud = Math.min(1, 0.15 + (now - t0) / rampSec);
+    markOutput(350);
     const osc = ctx.createOscillator();
     const g = ctx.createGain();
     osc.type = 'square';
@@ -335,6 +371,7 @@ export const alarmOn = () => Boolean(alarmTimer);
 
 export function chime() {
   const ctx = audioContext();
+  markOutput(600);
   const now = ctx.currentTime;
   [660, 990].forEach((f, k) => {
     const o = ctx.createOscillator(); const g = ctx.createGain();

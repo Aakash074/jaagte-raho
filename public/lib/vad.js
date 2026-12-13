@@ -16,7 +16,7 @@ export const VAD = Object.freeze({
   onDb: 8,            // a frame is "hot" when voice-band level is this far above the floor
   hangMs: 90,         // hot frames closer than this join into one segment (gaps between syllables)
   transientMs: 120,   // shorter segments are bumps / clicks / a horn tap: rejected
-  minFloorDb: -90,    // a floor can never be lower than this (digital silence)
+  minFloorDb: -75,    // a floor never reads lower than this (digital silence would give absurd SNRs)
   noisySnrDb: 6,      // a reply under this SNR is "noisy": judge it on latency, not loudness / pace
   minAnswerMs: 400,   // voice with no words counts only when it lasts this long (see decideReply)
 });
