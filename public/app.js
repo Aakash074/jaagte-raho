@@ -20,6 +20,8 @@ import { speechRate } from './lib/speech.js';
 // finale depth: demo Try-it simulations, dead-zone mode, live answer gauge (logic in lib/, tests in tests/depth.test.js)
 import { initialSim, armSim, takeNext, simulateSlow, simAllowed, SIM_LOG } from './lib/simulate.js';
 import { createAnswerBar } from './answerbar.js';
+import { mountEars } from './ears.js';
+import { earsParam } from './lib/ears.js';
 import { createTryIt } from './tryit.js';
 import { inputMode, isNetworkFailure, countsAsAnswer, offlineMeasures, scoreOffline, offlineBreakdown, ALARM_RUN_MS } from './lib/offline.js';
 import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
@@ -914,6 +916,7 @@ async function runCheckinInner() {
   let { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
   answerBar?.start(t0, calibrating ? null : tr.baseline);
+  ears?.question(t0, calibrating ? null : tr.baseline);
   if (S.profile.demoPreset && tr.log.length === 0) toast(U().tryTip);
   // demo "Silence": his reply is not used, so the real re-ask -> alarm -> SMS ladder runs
   const hearAnswer = sim === 'silence' ? simSilence : hearUntil;
@@ -925,6 +928,7 @@ async function runCheckinInner() {
     event('repeat-asked', { heard: r1.transcript });
     await say(L().repeatLead);
     ({ endAt: t0 } = await say(re(), { loud, re }));
+    ears?.question(t0, calibrating ? null : tr.baseline);
     r1 = await hearAnswer(t0 + t.repeatAt);
   }
   if (r1.status === 'speech' && matchIntent(r1.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
@@ -964,7 +968,7 @@ async function runCheckinInner() {
     event('speech-down', { question, decision: dz });
     if (dz === 'answered') { await say(L().speechDownHeard); tr.lastEnd = Date.now(); persist(); return; }
   }
-  if (!reply) answerBar?.hide();
+  if (!reply) { answerBar?.hide(); ears?.cancel(); }
   if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
   if (reply.offline) return finishOffline({ reply, t0, qStart, question, askedAt, calibrating, levelBefore, reasked }); // dead zone: scored on delay + loudness
   // finale audit P0-3: help / break said after the re-ask gets the same path as a first reply
@@ -1045,6 +1049,7 @@ async function runCheckinInner() {
   showScore(entry);
   showHeardChip(`${entry.typed ? U().heardChip.typed : U().heardChip.heard}: “${reply.transcript}”`, replyLine(entry));
   answerBar?.result(entry, tr.baseline);
+  ears?.result(entry, tr.baseline);
   quietCheck(res.loudnessRatio);
   persist(); renderLog();
 
@@ -2134,6 +2139,7 @@ async function begin(resume, opts = {}) {
     requestWakeLock();
     showScreen('screenLive');
     if (!S.noiseMeter) S.noiseMeter = mountNoiseMeter($('liveCard'), { state: V.noiseState, truckNoise: V.truckNoise, demo: S.demo });
+    try { mountEarsPanel(); } catch { /* display only: never blocks the trip */ }
     setLevel('setup');
     setDial(null, '---');
     dial.refreshTheme();
@@ -2268,7 +2274,7 @@ async function boot() {
 }
 
 // ---------------------------------------------------------------- finale depth: Try-it panel, live answer gauge
-let answerBar = null, tryIt = null;
+let answerBar = null, tryIt = null, ears = null;
 function simKind() {
   if (!simAllowed(S)) return null;
   const { kind, state } = takeNext(S.sim);
@@ -2356,6 +2362,7 @@ async function finishOffline({ reply, t0, qStart, question, askedAt, calibrating
   refreshLevel();
   showScore(entry);
   answerBar?.result(entry, tr.baseline);
+  ears?.result(entry, tr.baseline);
   persist(); renderLog();
   if (!calibrating && tr.level === 'red' && res.band !== 'steady') await raiseAlarm('red-level');
   else if (lv.improved) await say(L().improved);
@@ -2363,6 +2370,25 @@ async function finishOffline({ reply, t0, qStart, question, askedAt, calibrating
   else await say(pick(L().ack));
   tr.lastEnd = Date.now();
   persist();
+}
+// "Tara's ears" (public/ears.js): what the mic hears, for judges. Display only. It mounts inside the
+// check-in panel (#checkPanel: the right column at >= 1100 px, the Details sheet on a phone), never on
+// the driver's main screen. ?ears=1 opens it straight away for the demo.
+const earsWide = matchMedia('(min-width: 1100px)');
+function mountEarsPanel() {
+  if (ears) return;
+  const panel = $('checkPanel');
+  ears = mountEars(panel, {
+    frames: V.frameRing, noiseState: V.noiseState, speaking: V.isSpeaking, liveOnset: () => answerBar?.liveOnset?.() ?? null,
+    strings: () => U()?.ears, english: () => S.data?.ui?.en?.ears,
+    wide: Object.assign(() => earsWide.matches, { mq: earsWide }), reduced: reduceMQ,
+  });
+  if (!ears) return;
+  $('scoreCard').after(ears.el); // top of the panel: next to the answer numbers and the Why trace
+  if (earsParam(location.search)) {
+    if (!earsWide.matches) toggleSheet(true);
+    requestAnimationFrame(() => ears.el.scrollIntoView({ block: 'start' }));
+  }
 }
 function mountDepth() {
   answerBar = createAnswerBar($('heard'), { framesBetween: V.framesBetween, strings: U });

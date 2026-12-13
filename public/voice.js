@@ -378,6 +378,8 @@ function startMeter() {
   }, 30);
 }
 export const framesBetween = (a, b) => frames.filter((f) => f.t >= a && f.t <= b);
+// Read-only view of the same rolling frames for display (public/ears.js). Callers must never write to it.
+export const frameRing = () => frames;
 export const meterRunning = () => Boolean(meterTimer && analyser);
 
 // Read-only noise state for the meter line (lib/vad.js meterState): dBFS, not calibrated SPL.
