@@ -322,6 +322,7 @@ function renderTypedBox(ctx) {
   if (box.parentElement !== host) host.append(box);
   box.hidden = false;
   box.dataset.ctx = ctx;
+  setTypedWaiting(true);
   const u = U();
   $('typedChips').replaceChildren(...chipsFor(ctx, u).map((c) => {
     const b = document.createElement('button');
@@ -337,12 +338,20 @@ async function hearTyped({ quiet = false, maxWaitMs = 8000, ctx = 'answer' } = {
   if (!quiet) setHeard('');
   renderTypedBox(quiet ? 'idle' : S.trip?.alarm ? 'alarm' : ctx);
   const r = await TI.listen({ maxWaitMs });
+  setTypedWaiting(false); // between listens a tap would go nowhere: show it as not ready
   if (S.stopped) throw STOP;
   setVoiceState(quiet ? 'idle' : 'thinking');
   if (r.status === 'speech') { setHeard(r.transcript); S.lastSource = 'typed'; }
   return r;
 }
 function stopHearing() { V.stopListening(); TI.cancel(); }
+function setTypedWaiting(on) {
+  const box = $('typedBox');
+  box.classList.toggle('waiting', on);
+  if (!on) box.dataset.ctx = '';
+  for (const b of box.querySelectorAll('button')) b.disabled = !on;
+  $('typedInput').disabled = false; // keep the keyboard up; an early Send is simply ignored
+}
 
 // Listen until a deadline, retrying through errors. Silence (or a dead mic) returns 'silence'.
 async function hearUntil(deadline, opts = {}) {

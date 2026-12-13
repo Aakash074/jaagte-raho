@@ -974,3 +974,4 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .cc-step { margin: var(--s3) 0 0; display: flex; gap: var(--s2); align-items: flex-start; font-size: 14px; color: var(--text-2); }
 .cc-step svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--text-2); }
 .cc-note { margin: var(--s1) 0 0; font-size: 14px; color: var(--text-2); }
+.typed-box:not(.waiting) .typed-chip, .typed-box:not(.waiting) .typed-send { opacity: .5; cursor: default; }

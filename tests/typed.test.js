@@ -112,3 +112,8 @@ test('the banner advice matches the cause: Dictation off on iPhone, Chrome on iP
   for (const l of LANGS) for (const k of ['dictationBanner', 'iosBanner']) assert.ok(D.ui[l].typed[k], `${l}.${k}`);
   assert.match(D.ui.en.typed.dictationBanner, /Settings → General → Keyboard/);
 });
+
+test('chips are disabled between listens so a tap never goes nowhere', () => {
+  assert.match(app, /setTypedWaiting\(false\); \/\/ between listens/);
+  assert.match(app, /for \(const b of box\.querySelectorAll\('button'\)\) b\.disabled = !on;/);
+});
