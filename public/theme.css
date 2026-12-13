@@ -615,3 +615,5 @@
   :root[data-theme] .alarm-ok { min-height: 112px; }
   :root[data-theme] .nh-alarm { padding: 12px 20px; }
 }
+/* Tara's golden orb has eyes that carry her state (orb.js): no glyph over her face; the bottom bar keeps the mic/speaker glyph */
+:root[data-theme] .orb-btn::after { display: none !important; }
