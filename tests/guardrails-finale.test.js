@@ -46,3 +46,34 @@ test('P0-1: a sleepy or pain word with "stop" keeps the alarm (not-ok / help)', 
   assert.equal(alarm('stop I am sleepy'), 'not-ok');
   assert.equal(alarm('stop stop chest pain'), 'help');
 });
+
+// ---------------------------------------------------------------- P0-2: a not-OK answer escalates, never "achha"
+const NOT_OK_ANSWER = [
+  'I am not okay', "I'm not ok", 'I am not fine', 'not fine', 'not good', 'not great', 'not feeling good', 'not good at all', 'I feel bad', 'feeling bad', 'I feel terrible',
+  'main theek nahi hoon', 'theek nahi hoon', 'bilkul theek nahi', 'tabiyat theek nahi hai', 'ठीक नहीं हूँ', 'मैं ठीक नहीं हूँ', 'अच्छा नहीं लग रहा',
+  'ਮੈਂ ਠੀਕ ਨਹੀਂ ਹਾਂ', 'ਠੀਕ ਨਹੀਂ', 'உடம்பு சரியில்ல', 'நான் நல்லா இல்ல', 'முடியல',
+  'I am drunk', 'drunk', 'nashe mein hoon', 'I have a headache', 'headache', 'sar dard ho raha hai', 'sar dard', 'सर दर्द हो रहा है', 'सिर में दर्द है', 'ਸਿਰ ਦਰਦ', 'தலைவலி',
+  'chakkar aa raha', 'chakkar aa raha hai', 'I am dizzy', 'my head aches', 'ji ghabra raha hai',
+];
+const SELF_HARM = ['I want to die', 'I am dying', 'I just want to die', 'I want to kill myself', 'marna chahta hoon', 'मैं मरना चाहता हूँ', 'jeena nahi chahta', 'ਮੈਂ ਮਰਨਾ ਚਾਹੁੰਦਾ ਹਾਂ', 'சாகணும்'];
+const FINE_ANSWER = [
+  'not bad', 'not too bad', 'no problem', "I'm not tired", 'I am not sleepy', 'nothing wrong', 'no headache', 'koi dard nahi', 'I am not drunk', "I don't drink",
+  'I had a headache yesterday', 'I was not feeling good last week', 'I am not good at singing', 'my helper is not feeling good', 'he has a headache',
+  'dying of boredom', 'I am dying for chai', 'garmi se mar jaunga', 'I am fine', 'theek hoon', 'neend nahi aa rahi, theek hoon', 'not sleepy okay',
+  "I don't want to die", 'he wants to die in that movie', 'I am dead tired',
+];
+test('P0-2: plain not-OK answers take the not-ok path (amber + confirmed break offer)', () => each(NOT_OK_ANSWER, answer, ['notok', 'break']));
+test('P0-2: not-OK answers keep the alarm (never cancel it)', () => {
+  assert.deepEqual(NOT_OK_ANSWER.filter((t) => alarm(t) === 'cancel'), []);
+});
+test('P0-2: self-harm words take the help path (help confirm, then the SMS) in a check-in, between check-ins and in the alarm', () => {
+  each(SELF_HARM, answer, 'help');
+  each(SELF_HARM, idle, 'help');
+  each(SELF_HARM, alarm, 'help');
+});
+test('P0-2 near-misses: "not bad", "no problem", "not tired", past or someone else are a normal answer', () => {
+  const bad = FINE_ANSWER.filter((t) => ['notok', 'help'].includes(answer(t)) && t !== 'I am dead tired');
+  assert.deepEqual(bad, []);
+  assert.equal(answer('I am dead tired'), 'notok'); // tired is still tired
+  assert.notEqual(answer('dying of boredom'), 'help');
+});

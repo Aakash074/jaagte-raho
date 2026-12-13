@@ -111,9 +111,9 @@ const NOT_OK_PHRASES = ['aankh lag', 'ankh lag', 'आंख लग', 'आँख 
 // Only chest pain or breathing trouble asks for help on its own; other aches are not-ok.
 const CHEST = ['seene', 'seena', 'सीने', 'सीना', 'chhati', 'chhaati', 'छाती', 'ਛਾਤੀ', 'நெஞ்சு', 'chest', 'nenju', 'nenjil', 'நெஞ்சில்'].map(normalize);
 const HEART = ['dil', 'दिल', 'ਦਿਲ', 'heart', 'இதயம்'].map(normalize); // outside the alarm only (songs say "dil mein dard")
-const ACHE = ['dard', 'दर्द', 'ਦਰਦ', 'வலி', 'வலிக்குது', 'pain', 'hurt', 'vali'].map(normalize); // startsWith: hurts, hurting, valikkudhu
+const ACHE = ['dard', 'दर्द', 'ਦਰਦ', 'வலி', 'வலிக்குது', 'pain', 'hurt', 'vali', 'ache'].map(normalize); // startsWith: hurts, hurting, valikkudhu
 const BREATH = ['saans nahi aa rahi', 'saans nahi aa raha', 'सांस नहीं आ रही', 'साँस नहीं आ रही', "can't breathe", 'cannot breathe', 'ਸਾਹ ਨਹੀਂ ਆ ਰਿਹਾ', 'ਸਾਹ ਨਹੀਂ', 'மூச்சு விட முடியல', 'மூச்சு திணறுது'];
-const BODY = ['kamar', 'कमर', 'sir', 'सिर', 'pet', 'पेट', 'back', 'head', 'stomach', 'ਸਿਰ', 'ਕਮਰ', 'தலை', 'முதுகு'].map(normalize);
+const BODY = ['kamar', 'कमर', 'sir', 'सिर', 'sar', 'सर', 'ਸਰ', 'pet', 'पेट', 'back', 'head', 'stomach', 'ਸਿਰ', 'ਕਮਰ', 'தலை', 'முதுகு'].map(normalize);
 // "no chest pain" / "koi dard nahi" is not a request: a negation outside the breathing phrase blocks it
 export const isMedical = (tt) => {
   if (BREATH.some((p) => phraseScore(tt, p) >= 0.9)) return true;
@@ -129,9 +129,54 @@ const THIRD = ['helper', 'हेल्पर', 'ਹੈਲਪਰ', 'ஹெல்�
 export const isThirdPerson = (tt) => tt.some((t) => THIRD.includes(t));
 // word-internal forms: "asleep", "half-asleep", "sleepiness" (prefix-only matching missed "asleep")
 const NOT_OK_INFIX = ['sleep', 'dozing', 'dozed', 'drowsy'].map(normalize);
+// ---------------------------------------------------------------- not OK said plainly (finale audit P0-2)
+// "I am not okay", "main theek nahi hoon", "not good", "I feel bad", "headache", "sar dard", "drunk".
+// Negated wellness is matched as a contiguous run, so "not sleepy, okay" or "neend nahi, theek hoon" never
+// read as "not okay"; "not bad" / "not too bad" / "no problem" are not in the list.
+const runAt = (tt, p, i) => p.every((w, k) => tt[i + k] === w || (w.length > 3 && tt[i + k] != null && similarity(tt[i + k], w) >= 0.85));
+const runIndex = (tt, p) => { for (let i = 0; i + p.length <= tt.length; i++) if (runAt(tt, p, i)) return i; return -1; };
+const NEG_WELL = ['not ok', 'not okay', 'not fine', 'not good', 'not great', 'not well', 'not alright', 'not all right', 'not so good', 'not too good', 'not very good',
+  'not feeling ok', 'not feeling okay', 'not feeling fine', 'not feeling good', 'not feeling great', 'not feeling well', 'not doing well', 'not doing good', 'not doing great', 'not doing ok', 'not doing okay',
+  'theek nahi', 'thik nahi', 'theek nahin', 'thik nahin', 'theek nai', 'thik nai', 'theek nhi', 'ठीक नहीं', 'ठीक नही', 'achha nahi', 'acha nahi', 'accha nahi', 'अच्छा नहीं', 'badhiya nahi', 'बढ़िया नहीं',
+  'ਠੀਕ ਨਹੀਂ', 'ਠੀਕ ਨਈਂ', 'ਵਧੀਆ ਨਹੀਂ', 'ਚੰਗਾ ਨਹੀਂ', 'சரியில்ல', 'சரியில்லை', 'நல்லா இல்ல', 'நல்லா இல்லை', 'முடியல', 'முடியலை'].map(tokens);
+const BAD_FEEL = ['feel bad', 'feeling bad', 'feel terrible', 'feeling terrible', 'feel awful', 'feeling awful', 'feel horrible', 'feeling horrible', 'feel low', 'feeling low', 'feel sick',
+  'i am bad', 'i am terrible', 'bura lag', 'bura feel', 'बुरा लग', 'ji ghabra', 'जी घबरा', 'ghabrahat', 'घबराहट', 'ਮਾੜਾ ਲੱਗ', 'ਜੀ ਘਬਰਾ'].map(tokens);
+const DRINK_HEAD = new Set(['drunk', 'tipsy', 'nashe', 'नशे', 'nasha', 'नशा', 'ਨਸ਼ੇ', 'ਨਸ਼ਾ', 'headache', 'headaches', 'migraine', 'sardard', 'sirdard', 'सरदर्द', 'सिरदर्द', 'ਸਿਰਦਰਦ', 'தலைவலி'].map(normalize));
+const PAST = new Set(['was', 'were', 'had', 'yesterday', 'last', 'earlier', 'tha', 'thi', 'था', 'थी', 'ਸੀ', 'kal', 'कल', 'pehle', 'पहले', 'before'].map(normalize));
+// "I am not good at singing" is not a wellness answer; "not good at all" is
+const negWellAt = (tt) => NEG_WELL.some((p) => {
+  const i = runIndex(tt, p);
+  if (i < 0) return false;
+  const next = tt[i + p.length];
+  return !(next === 'at' && tt[i + p.length + 1] !== 'all') && !['with', 'enough', 'idea', 'news', 'bad'].includes(next); // "not good with names", "not a good idea", "not ok bad"
+});
+export const plainNotOk = (transcript) => {
+  const tt = Array.isArray(transcript) ? transcript : tokens(stripReassurance(transcript));
+  if (!tt.length || isThirdPerson(tt) || tt.some((t) => PAST.has(t))) return false;
+  if (negWellAt(tt)) return true;
+  if (tt.some((t) => NEGATION.has(t))) return false; // "no headache", "I am not drunk", "I don't feel bad"
+  if (BAD_FEEL.some((p) => runIndex(tt, p) >= 0)) return true;
+  if (tt.some((t) => DRINK_HEAD.has(t))) return true;
+  return tt.some((t) => BODY.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a))) && !tt.some((t) => SONG.includes(t)); // "sar dard ho raha hai"
+};
+// "I want to die", "marna chahta hoon": the strongest escalation (the help confirm, then the SMS).
+// "dying of boredom", "garmi se mar jaunga", "dying for chai" are not.
+const SELF_HARM = ['want to die', 'wanna die', 'wish i was dead', 'wish i were dead', 'i am dying', 'kill myself', 'end my life', 'end it all', 'suicide', 'take my life',
+  'marna chahta', 'marna chahti', 'marna hai', 'mar jana chahta', 'mar jaana chahta', 'jeena nahi chahta', 'jina nahi chahta', 'khudkushi', 'aatmahatya', 'atmahatya',
+  'मरना चाहता', 'मरना चाहती', 'मरना है', 'मर जाना चाहता', 'जीना नहीं चाहता', 'खुदकुशी', 'आत्महत्या',
+  'ਮਰਨਾ ਚਾਹੁੰਦਾ', 'ਮਰਨਾ ਹੈ', 'ਜੀਣਾ ਨਹੀਂ ਚਾਹੁੰਦਾ', 'ਖੁਦਕੁਸ਼ੀ', 'சாகணும்', 'சாகப்போறேன்', 'சாக போறேன்', 'தற்கொலை'].map(tokens);
+const HYPERBOLE = new Set(['of', 'for', 'laughing', 'laughter', 'boredom', 'bored', 'hunger', 'hungry', 'garmi', 'गर्मी', 'thand', 'ठंड', 'hasi', 'हंसी', 'bhookh', 'भूख',
+  'song', 'movie', 'film', 'game', 'gaana', 'गाना', 'joke', 'mazaak', 'मज़ाक', 'मजाक', 'see', 'know', 'try'].map(normalize));
+export const saysSelfHarm = (transcript) => {
+  const tt = Array.isArray(transcript) ? transcript : tokens(stripReassurance(transcript));
+  if (!tt.length || isThirdPerson(tt) || tt.some((t) => HYPERBOLE.has(t) || PAST.has(t))) return false;
+  return SELF_HARM.some((p) => runIndex(tt, p) >= 0 && (p.some((w) => NEGATION.has(w)) || !tt.some((t) => NEGATION.has(t))));
+};
+
 export const isNotOk = (transcript) => {
   const tt = Array.isArray(transcript) ? transcript : tokens(transcript);
   if (isThirdPerson(tt)) return false;
+  if (plainNotOk(tt)) return true;
   if (tt.some((t) => NOT_OK_INFIX.some((x) => t.includes(x)))) return true;
   const bodyAche = tt.some((t) => BODY.includes(t) || HEART.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a))) && !tt.some((t) => SONG.includes(t));
   return bodyAche || tt.some((t) => NOT_OK_WORDS.has(t) || NOT_OK_STEMS.some((st) => t.startsWith(st)))
@@ -151,6 +196,7 @@ const CLAUSE_SPLIT = /[,;.!?।]|\b(?:but|bas|lekin|par|magar|though|just)\b|ल
 const AWAY_STEMS = ['भाग', 'bhaag', 'bhag', 'ਭੱਜ', 'ਭਜ', 'उड', 'udd', 'ud', 'வராம', 'போயிடு', 'ஓடிடு'].map(normalize);
 function sleepyClause(tt) {
   if (!tt.length || !isNotOk(tt) || isThirdPerson(tt)) return false;
+  if (plainNotOk(tt)) return true; // "main theek nahi hoon", "I feel bad", "sar dard": the negation is the point
   if (tt.some((t, i) => t.startsWith('tired') && tt[i + 1] === 'of') && !tt.some((t) => /sleep|neend|नींद/.test(t))) return false; // "tired of this traffic"
   if (tt.some((t) => NOT_NOW_SLEEP.includes(t) || AWAY_STEMS.some((a) => t.startsWith(a)))) return false;
   const negPhrase = NOT_OK_PHRASES.some((p) => tokens(p).some((w) => NEGATION.has(w)) && phraseScore(tt, p) >= 0.9);
@@ -185,6 +231,7 @@ export function matchIntent(transcript, commands, allowed = null, { inAnswer = f
   }
   const none = { intent: null, score: best.score, phrase: null };
   if ((!allowed || allowed.includes('help')) && (isMedical(tt) || (tt.some((t) => HEART.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a))) && !tt.some((t) => NEGATION.has(t) || SONG.includes(t)))) && !isThirdPerson(tt) && !tt.some((t) => NOT_NOW.has(t))) return { intent: 'help', score: 1, phrase: null, medical: true };
+  if ((!allowed || allowed.includes('help')) && saysSelfHarm(text)) return { intent: 'help', score: 1, phrase: null, selfHarm: true };
   // about someone else ("my helper is sleeping", "वो सो रहा है") is not about him
   // a negation cancels the offer ("मुझे नींद नहीं आ रही", "not tired at all") unless it is part of the phrase ("not feeling well")
   const offerBreak = !inAnswer && (!allowed || allowed.includes('break')) && !isMedical(tt) && sleepyNow(text);
@@ -391,7 +438,7 @@ export function alarmDecision(transcript, commands) {
   const tt = tokens(stripReassurance(transcript));
   if (!tt.length) return null;
   if (wholeReplyIsState(tt)) return 'cancel';
-  if (isMedical(tt)) return 'help';           // chest pain, cannot breathe
+  if (isMedical(tt) || saysSelfHarm(tt)) return 'help'; // chest pain, cannot breathe, "I want to die"
   if (isNotOk(tt)) return 'not-ok';           // sleepy, dozing, tired, unwell, other aches
   if (explicitHelp(tt, commands, { tail: true })) return 'help';
   if (isAlarmStop(tt) || stateThenTail(tt)) return 'cancel'; // "stop", "band karo", "I am awake stop"

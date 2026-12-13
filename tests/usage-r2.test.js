@@ -53,7 +53,7 @@ const C = [
   ['idle','my helper is sleeping',null],['idle','हेल्पर सो रहा है',null],['idle','helpline number kya hai',null],
   ["idle","I'm fine",'ok'],['idle','I am fine bhai','ok'],["idle","I'm good",'ok'],["idle","I'm awake",'ok'],['idle','मैं ठीक हूँ','ok'],
   ['idle','ठीक हूं भाई','ok'],['idle','ਮੈਂ ਠੀਕ ਹਾਂ','ok'],['idle','நான் நல்லா இருக்கேன்','ok'],
-  ["idle","I'm not fine",null],['idle','I am not okay',null],['idle','haan',null,'passenger "haan"'],['idle','हाँ हाँ',null,'passenger'],
+  ["idle","I'm not fine",'break','finale audit P0-2: "not fine" is not-ok, like "not feeling well" (break is confirmed first)'],['idle','I am not okay','break','finale audit P0-2'],['idle','haan',null,'passenger "haan"'],['idle','हाँ हाँ',null,'passenger'],
   ['idle','theek hai',null,'radio/passenger chatter, by design'],
   // ---------- check-in answer window (only help/break can fire)
   ['answer','my helper is with me',null],['answer','helper ke saath',null],['answer','हेल्पर ने सिखाया',null],['answer','ஹெல்பர் கூட இருக்கார்',null],
