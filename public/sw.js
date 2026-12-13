@@ -27,6 +27,7 @@ const SHELL = [
   '/trips.css',
   '/auth.js',
   '/lib/auth.js',
+  '/lib/baseline.js',
   '/memory-client.js',
   '/lib/analytics.js',
   '/lib/intent.js',

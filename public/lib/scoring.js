@@ -14,6 +14,11 @@
 
 export const DEFAULT_BASELINE = { latencyMs: 1200, wps: 2.0, peaksPerSec: null, pauseRatio: 0.15, loudness: null, samples: 0 };
 export const LOW_CONFIDENCE = 0.6;
+// Absolute latency caps, whatever the baseline (his learned one included): full latency points only at
+// or under FULL_LATENCY_MAX_MS, none over ABS_SLOW_MS, and a voice reply slower than ABS_SLOW_MS can
+// never read "no change" (band capped at mid -> amber).
+export const FULL_LATENCY_MAX_MS = 4000;
+export const ABS_SLOW_MS = 6000;
 const MIN_DURATION_MS = 400;
 
 export function wordCount(text) {
@@ -28,10 +33,10 @@ export function wordsPerSecond(words, durationMs) {
 export function latencyPoints(ms, base) {
   if (ms == null || !Number.isFinite(ms)) return 0;
   if (ms < 1500) return 30;
-  if (ms > 6000) return 0;
-  if (!base) return ms <= 4000 ? 15 : 0;
+  if (ms > ABS_SLOW_MS) return 0;
+  if (!base) return ms <= FULL_LATENCY_MAX_MS ? 15 : 0;
   const ratio = ms / Math.max(base.latencyMs || 0, 800);
-  if (ratio <= 1.5 && ms <= 4000) return 30;
+  if (ratio <= 1.5 && ms <= FULL_LATENCY_MAX_MS) return 30;
   if (ratio <= 2.5) return 15;
   return 0;
 }
@@ -110,7 +115,9 @@ export function scoreReply(m, base = null) {
   };
   const score = parts.latency + parts.pace + parts.pauses + parts.loudness + parts.answered;
   const latencyRatio = base && m.latencyMs != null ? round2(m.latencyMs / Math.max(base.latencyMs || 0, 800)) : null;
-  return { score, band: band(score), parts, paceRatio: pr, loudnessRatio: lr, latencyRatio };
+  let b = band(score);
+  if (!m.typed && b === 'steady' && Number.isFinite(m.latencyMs) && m.latencyMs > ABS_SLOW_MS) b = 'mid'; // absolute ceiling
+  return { score, band: b, parts, paceRatio: pr, loudnessRatio: lr, latencyRatio };
 }
 
 export const MAX = { latency: 30, pace: 20, pauses: 15, loudness: 15, answered: 20 };
