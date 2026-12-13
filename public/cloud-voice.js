@@ -104,7 +104,7 @@ export function createCloudVoice({
   // ---------- badge ----------
   const keyFor = (code) => {
     const k = String(code || '').slice(0, 2).toLowerCase();
-    return ['en', 'hi', 'pa', 'ta'].includes(k) ? k : 'en';
+    return /^[a-z]{2}$/.test(k) ? k : 'en'; // any language in lines.json / the manifest (data-driven)
   };
   function paint() {
     const el = doc?.getElementById?.('voicePath');
@@ -240,7 +240,7 @@ export function createCloudVoice({
   // should say it instead. source: 'clip' (pre-rendered file) or 'live' (/api/tts).
   async function speak(text, langCode, { volume = 1, rate = 1 } = {}) {
     const code = normCode(langCode);
-    if (forcedOff || !TTS_LANGS.has(code) || !text) { setPath('device', code); return null; }
+    if (forcedOff || !/^[a-z]{2}-[A-Z]{2}$/.test(code) || !text) { setPath('device', code); return null; }
     stop();
     const my = gen;
     const t0 = now();
@@ -254,6 +254,7 @@ export function createCloudVoice({
       let urls = await staticUrls(text, code);
       if (!urls) {
         source = 'live';
+        if (!TTS_LANGS.has(code)) return false; // live Bulbul only for the server's languages
         const on = enabled || (await Promise.race([config, timeout(300)]));
         if (!on || cancelled) return false;
         const url = await fetchLine(text, code, paceFor(rate));
