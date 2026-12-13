@@ -786,6 +786,7 @@ function askedHelp() { S.helpAsked = false; return handleCommand(S.data.commands
 function tapHelp() {
   if (!S.trip || S.trip.alarm || S.phase !== 'trip') return;
   S.helpAsked = true;
+  showHelpCalls(true); // 112 and the contact are one tap away at once, even mid-question
   if (S.inCheckin) toast(U().helpQueued); else stopHearing(); // between questions: right now
 }
 const contactName = () => S.profile?.contactName || U().yourContact;
@@ -1106,6 +1107,7 @@ async function raiseAlarm(reason) {
     escalateAt: Date.now() + (t.escalateAt - t.alarmAt), escalated: false, nagAt: Date.now() + 12000,
   };
   event('alarm', { reason });
+  S.helpAsked = false; showHelpCalls(false); // the alarm has its own help path: no stale "send the message?" after it
   S.esc = null;
   renderEsc();
   showAlarm(true);
