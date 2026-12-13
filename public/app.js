@@ -1657,8 +1657,8 @@ function exportJson() {
 
 // End trip by tap needs a second tap within 5 s (the first one only arms it and says so).
 const END_TAP_MS = 5000;
-function tapEndTrip() {
-  const b = $('endTripBtn');
+function tapEndTrip(e) {
+  const b = e?.currentTarget?.id === 'endTripLive' ? $('endTripLive') : $('endTripBtn');
   if (S.endArmedAt && Date.now() - S.endArmedAt < END_TAP_MS) { S.endArmedAt = 0; b.textContent = b.dataset.label || b.textContent; return endTrip(); }
   S.endArmedAt = Date.now();
   b.dataset.label ||= b.textContent;
@@ -1678,7 +1678,7 @@ function endTrip() {
   store.del('jr.trip');
   if (demo) { S.profile = null; if (store.get('jr.profile')?.demoPreset) store.del('jr.profile'); }
   S.trip = null; S.esc = null;
-  $('alarm').hidden = true; $('tripClock').hidden = true; $('tripTimer').hidden = true; $('nextRow').hidden = true; $('endTripBtn').hidden = true;
+  $('alarm').hidden = true; $('tripClock').hidden = true; $('tripTimer').hidden = true; $('nextRow').hidden = true; $('endTripBtn').hidden = true; $('endTripLive').hidden = true;
   banner('sms');
   toggleLog(false);
   bootStartScreen();
@@ -1800,6 +1800,7 @@ function renderTick() {
   syncSceneMode();
   renderSign(tr);
   renderLadder(now);
+  $('endTripLive').hidden = !(S.phase === 'trip' && !tr.alarm); // visible through the trip, never during the alarm
   { const hb = $('helpBtn'); hb.hidden = !(S.phase === 'trip' && !tr.alarm); if (hb.textContent !== U().helpBtn) { hb.textContent = U().helpBtn; hb.lang = S.lang; } }
   if (S.heardUntil && now > S.heardUntil) { S.heardUntil = 0; $('heardChip').hidden = true; }
   let label = U().next, remaining = 0, span = 1;
@@ -2016,7 +2017,7 @@ function applyTexts() {
   $('startBtn').className = S.resumable ? 'primary' : 'secondary start-own';
   $('demoDriverBtn').className = S.resumable ? 'secondary demo-cta' : 'primary demo-cta';
   $('newTripBtn').textContent = u.newTrip;
-  { const eb = $('endTripBtn'); if (u.endTrip && !S.endArmedAt) { eb.textContent = u.endTrip; eb.lang = S.lang; delete eb.dataset.label; } }
+  for (const eb of [$('endTripBtn'), $('endTripLive')]) if (eb && u.endTrip && !S.endArmedAt) { eb.textContent = u.endTrip; eb.lang = S.lang; delete eb.dataset.label; }
   $('demoCtaMain').textContent = u.demoCta; $('demoCtaMain').lang = S.lang;
   $('demoCtaSub').textContent = u.demoSub; $('demoCtaSub').lang = S.lang;
   $('retryBtn').textContent = u.retry;
@@ -2246,6 +2247,7 @@ async function boot() {
   $('closeLogBtn').onclick = () => toggleLog(false);
   $('exportBtn').onclick = exportJson;
   $('endTripBtn').onclick = tapEndTrip;
+  $('endTripLive').onclick = tapEndTrip; // the same tap-twice confirm, on the live screen
   $('alarmOkBtn').onclick = tapOk;
   $('helpBtn').onclick = tapHelp;
   placeWhy(); whyWide.addEventListener?.('change', placeWhy);

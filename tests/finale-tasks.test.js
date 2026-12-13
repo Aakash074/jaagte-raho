@@ -75,3 +75,11 @@ test('6: #tripTimer shows elapsed time; End trip by tap needs a second tap withi
   assert.match(app, /const END_TAP_MS = 5000;/);
   for (const l of LANGS) { assert.match(D.ui[l].tripTimer, /\{t\}/); assert.ok(D.ui[l].endTripTapAgain); }
 });
+
+test('End trip is on the live screen too (#endTripLive), with the same tap-twice confirm, hidden during the alarm', () => {
+  assert.match(html, /<button id="endTripLive" class="secondary[^"]*" type="button" hidden>/);
+  assert.match(app, /\$\('endTripLive'\)\.onclick = tapEndTrip;/);
+  assert.match(app, /\$\('endTripLive'\)\.hidden = !\(S\.phase === 'trip' && !tr\.alarm\);/);
+  const e2e = readFileSync(new URL('./e2e/typed-demo.mjs', import.meta.url), 'utf8');
+  assert.match(e2e, /await tap\('#endTripLive'\); await sleep\(300\); await tap\('#endTripLive'\);/);
+});
