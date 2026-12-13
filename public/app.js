@@ -1678,6 +1678,8 @@ function endTrip() {
   const ended = recordTrip(S.trip, S.profile); // My trips: compact summary on this phone
   store.del('jr.trip');
   if (demo) { S.profile = null; if (store.get('jr.profile')?.demoPreset) store.del('jr.profile'); }
+  // demo timers (1 min = 1 s) and armed Try-it controls end with the demo: the next real trip runs on real timers
+  if (demo || S.demo) { setDemo(false, { persist: false }); S.sim = initialSim(); }
   S.trip = null; S.esc = null;
   $('alarm').hidden = true; $('tripClock').hidden = true; $('tripTimer').hidden = true; $('nextRow').hidden = true; $('endTripBtn').hidden = true; $('endTripLive').hidden = true;
   banner('sms');
