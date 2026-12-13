@@ -60,7 +60,7 @@ const C = [
   ['answer','ਹੈਲਪਰ ਨਾਲ ਹੈ',null],['answer','help karta hai mera bhai',null],
   ['answer','help mangi',null,'tyre-puncture answer: "asked for help"'],['answer','madad li',null,'tyre-puncture answer'],
   ['answer','mechanic ki help',null,'tyre answer'],['answer','bachao bachao gaana',null,'song answer'],
-  ['answer','accident',null,'answer to worst stretch / ghat story'],['answer','accident hua tha ghat pe',null],
+  ['answer','accident','help','finale bug-bash 2 P0-1: a bare "accident" asks "message your contact?" (spoken yes first); stories with tha / dekha stay answers'],['answer','accident hua tha ghat pe',null],
   ['answer','help','help'],['answer','help me','help'],['answer','मदद करो','help'],['answer','emergency hai','help'],
   ['answer','chai break pe dal roti khayi',null],['answer','tea time pe parle g',null,'answer to "what with your chai"'],
   ['answer','chai peete hain wahan',null,'answer to amberDhaba; pauses 20 min while still driving'],['answer','चाय पीते हैं और समोसा',null],

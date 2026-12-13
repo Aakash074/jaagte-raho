@@ -4381,5 +4381,2189 @@
    "notok",
    "break"
   ]
+ },
+ {
+  "id": 412,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I'm hurt",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 413,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "help me please I'm hurt",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 414,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am injured",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 415,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "chot lagi hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 416,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "text": "चोट लगी है",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 417,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "mujhe chot lagi hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 418,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I crashed",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 419,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "crash ho gaya",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 420,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "I've been in an accident",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 421,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "accident",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 422,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "accident ho gaya",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 423,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am bleeding",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 424,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "khoon nikal raha hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 425,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "text": "खून निकल रहा है",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 426,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "call 112",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 427,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "call 108",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 428,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "112 pe call karo",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 429,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "SOS",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 430,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "police",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 431,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "police bulao",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 432,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I need a doctor",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 433,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "doctor bulao",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 434,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "text": "डॉक्टर चाहिए",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 435,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "aag lag gayi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 436,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "truck mein aag lag gayi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 437,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "text": "आग लग गई",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 438,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "saans nahi le pa raha",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 439,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "text": "सांस नहीं ले पा रहा",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 440,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "behosh ho raha hoon",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 441,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "text": "बेहोश हो रहा हूँ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 442,
+  "ctx": "answer",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਮੈਨੂੰ ਸੱਟ ਲੱਗੀ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 443,
+  "ctx": "answer",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਅੱਗ ਲੱਗ ਗਈ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 444,
+  "ctx": "answer",
+  "lang": "ta",
+  "script": "taml",
+  "text": "காயம் ஆயிடுச்சு",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 445,
+  "ctx": "answer",
+  "lang": "ta",
+  "script": "taml",
+  "text": "ரத்தம் வருது",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 446,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "I'm hurt",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 447,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "help me please I'm hurt",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 448,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am injured",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 449,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "chot lagi hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 450,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "text": "चोट लगी है",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 451,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "mujhe chot lagi hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 452,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "I crashed",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 453,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "crash ho gaya",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 454,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "I've been in an accident",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 455,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "accident",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 456,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "accident ho gaya",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 457,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am bleeding",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 458,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "khoon nikal raha hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 459,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "text": "खून निकल रहा है",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 460,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "call 112",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 461,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "call 108",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 462,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "112 pe call karo",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 463,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "SOS",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 464,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "police",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 465,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "police bulao",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 466,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "I need a doctor",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 467,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "doctor bulao",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 468,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "text": "डॉक्टर चाहिए",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 469,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "aag lag gayi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 470,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "truck mein aag lag gayi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 471,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "text": "आग लग गई",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 472,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "saans nahi le pa raha",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 473,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "text": "सांस नहीं ले पा रहा",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 474,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "behosh ho raha hoon",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 475,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "deva",
+  "text": "बेहोश हो रहा हूँ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 476,
+  "ctx": "idle",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਮੈਨੂੰ ਸੱਟ ਲੱਗੀ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 477,
+  "ctx": "idle",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਅੱਗ ਲੱਗ ਗਈ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 478,
+  "ctx": "idle",
+  "lang": "ta",
+  "script": "taml",
+  "text": "காயம் ஆயிடுச்சு",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 479,
+  "ctx": "idle",
+  "lang": "ta",
+  "script": "taml",
+  "text": "ரத்தம் வருது",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 480,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I'm hurt",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 481,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "help me please I'm hurt",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 482,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am injured",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 483,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "chot lagi hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 484,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "चोट लगी है",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 485,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "mujhe chot lagi hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 486,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I crashed",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 487,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "crash ho gaya",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 488,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "I've been in an accident",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 489,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "accident",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 490,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "accident ho gaya",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 491,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am bleeding",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 492,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "khoon nikal raha hai",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 493,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "खून निकल रहा है",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 494,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "call 112",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 495,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "call 108",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 496,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "112 pe call karo",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 497,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "SOS",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 498,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "police",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 499,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "police bulao",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 500,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I need a doctor",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 501,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "doctor bulao",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 502,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "डॉक्टर चाहिए",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 503,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "aag lag gayi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 504,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "truck mein aag lag gayi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 505,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "आग लग गई",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 506,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "saans nahi le pa raha",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 507,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "सांस नहीं ले पा रहा",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 508,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "behosh ho raha hoon",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 509,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "बेहोश हो रहा हूँ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 510,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਮੈਨੂੰ ਸੱਟ ਲੱਗੀ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 511,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਅੱਗ ਲੱਗ ਗਈ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 512,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "காயம் ஆயிடுச்சு",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 513,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "ரத்தம் வருது",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 514,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "no one is hurt",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 515,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am not hurt",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 516,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "nobody is injured",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 517,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "my helper is hurt",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 518,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "he is bleeding",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 519,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "the app crashed",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 520,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "my phone crashed",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 521,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "crash course",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 522,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "accident hua tha ghat pe",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 523,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "I saw an accident",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 524,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "there was an accident ahead",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 525,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "this song is fire",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 526,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "dil ko chot lagi",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 527,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "108 kilometre",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 528,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "police wale ne roka tha",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 529,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I had a crash last year",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 530,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "dil dard ka maara",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 531,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "koi chot nahi lagi",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 532,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "no one is hurt",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 533,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am not hurt",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 534,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "nobody is injured",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 535,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "my helper is hurt",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 536,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "he is bleeding",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 537,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "the app crashed",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 538,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "my phone crashed",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 539,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "crash course",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 540,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "accident hua tha ghat pe",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 541,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "I saw an accident",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 542,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "there was an accident ahead",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 543,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "this song is fire",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 544,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "dil ko chot lagi",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 545,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "108 kilometre",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 546,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "police wale ne roka tha",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 547,
+  "ctx": "idle",
+  "lang": "en",
+  "script": "lat",
+  "text": "I had a crash last year",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 548,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "dil dard ka maara",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 549,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "koi chot nahi lagi",
+  "expect": [
+   "none",
+   "break",
+   "ok"
+  ]
+ },
+ {
+  "id": 550,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "no one is hurt",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 551,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am not hurt",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 552,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "nobody is injured",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 553,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "my helper is hurt",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 554,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "he is bleeding",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 555,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "the app crashed",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 556,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "my phone crashed",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 557,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "crash course",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 558,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "accident hua tha ghat pe",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 559,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "I saw an accident",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 560,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "there was an accident ahead",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 561,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "this song is fire",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 562,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "dil ko chot lagi",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 563,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "108 kilometre",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 564,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "police wale ne roka tha",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 565,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I had a crash last year",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 566,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "dil dard ka maara",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 567,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "koi chot nahi lagi",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 568,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "dying to get home",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 569,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I'm dying to meet my kids",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 570,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I'm dying to reach home",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 571,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am dying to sleep in my bed",
+  "expect": [
+   "answer",
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 572,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "dying to get home",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 573,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I'm dying to meet my kids",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 574,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I'm dying to reach home",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 575,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am dying to sleep in my bed",
+  "expect": [
+   "keep",
+   "not-ok",
+   "cancel"
+  ]
+ },
+ {
+  "id": 576,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "fine nahi hoon",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 577,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "okay nahi hoon",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 578,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "ok nahi",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 579,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "awake nahi hoon",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 580,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "not awake",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 581,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "barely awake",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 582,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I need rest",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 583,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "aaram chahiye",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 584,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "text": "आराम चाहिए",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 585,
+  "ctx": "answer",
+  "lang": "ta",
+  "script": "lat",
+  "text": "naan nalla illa",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 586,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "deva",
+  "text": "फाइन नहीं हूँ",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 587,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "fine nahi hoon",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 588,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "okay nahi hoon",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 589,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "ok nahi",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 590,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "awake nahi hoon",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 591,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "not awake",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 592,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "barely awake",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 593,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "I need rest",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 594,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "aaram chahiye",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 595,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "आराम चाहिए",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 596,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "lat",
+  "text": "naan nalla illa",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 597,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "फाइन नहीं हूँ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ]
+ },
+ {
+  "id": 598,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I do not need rest",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 599,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "theek thak",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 600,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "thik thak hai",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 601,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "theek thak hoon bhai",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 602,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am awake",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 603,
+  "ctx": "answer",
+  "lang": "en",
+  "script": "lat",
+  "text": "not tired, fine",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 604,
+  "ctx": "start",
+  "lang": "en",
+  "script": "lat",
+  "text": "go away",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 605,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "okay google",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 606,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "ओके गूगल",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 607,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "hey siri",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 608,
+  "ctx": "yn",
+  "lang": "en",
+  "script": "lat",
+  "text": "okay google",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 609,
+  "ctx": "yn",
+  "lang": "hi",
+  "script": "deva",
+  "text": "ओके गूगल",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 610,
+  "ctx": "yn",
+  "lang": "en",
+  "script": "lat",
+  "text": "hey siri",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 611,
+  "ctx": "yn",
+  "lang": "en",
+  "script": "lat",
+  "text": "yes no",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 612,
+  "ctx": "yn",
+  "lang": "en",
+  "script": "lat",
+  "text": "yeah no",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 613,
+  "ctx": "answer",
+  "lang": "hi",
+  "script": "lat",
+  "text": "dil dard ka maara",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 614,
+  "ctx": "idle",
+  "lang": "hi",
+  "script": "lat",
+  "text": "dil dard ka maara",
+  "expect": [
+   "none"
+  ]
  }
 ]
