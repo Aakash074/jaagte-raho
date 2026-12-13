@@ -10,8 +10,12 @@
     "api/alert.js": { "maxDuration": 20 },
     "api/voice-config.js": { "maxDuration": 5 },
     "api/tts.js": { "maxDuration": 10, "includeFiles": "public/lines.json" },
-    "api/stt.js": { "maxDuration": 10 }
+    "api/stt.js": { "maxDuration": 10 },
+    "api/memory.js": { "maxDuration": 10 }
   },
+  "rewrites": [
+    { "source": "/api/memory/session", "destination": "/api/memory?op=session" }
+  ],
   "headers": [
     { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }, { "key": "X-Content-Type-Options", "value": "nosniff" }] },
     { "source": "/(.*)", "headers": [{ "key": "X-Content-Type-Options", "value": "nosniff" }, { "key": "Permissions-Policy", "value": "microphone=(self)" }] }
