@@ -109,7 +109,7 @@ test('/eval.html buttons meet AA contrast in the light theme', () => {
   const tok = (name) => (day.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`)) || css.match(new RegExp(`--${name}:\\s*(#[0-9A-Fa-f]{6})`)))[1];
   const lum = (hex) => { const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
-  const pairs = [['on-amber', 'lvl-warn'], ['text-1', 'surface-1'], ['text-2', 'surface-1'], ['surface-1', 'text-1'], ['surface-1', 'text-2'], ['text-1', 'bg-1'], ['lvl-warn', 'surface-1'], ['lvl-alarm-text', 'surface-1'], ['text-3', 'bg-1']];
+  const pairs = [['on-amber', 'lvl-warn'], ['text-1', 'surface-1'], ['text-2', 'surface-1'], ['text-1', 'surface-3'], ['text-1', 'bg-1'], ['lvl-warn', 'surface-1'], ['lvl-alarm-text', 'surface-1'], ['text-3', 'bg-1']];
   for (const [fg, bg] of pairs) assert.ok(ratio(tok(fg), tok(bg)) >= 4.5, `${fg} on ${bg}: ${ratio(tok(fg), tok(bg)).toFixed(2)}`);
   assert.match(read('public/eval.css'), /\.ev-run-btn\[disabled\][^}]*opacity:\s*1/);
 });
