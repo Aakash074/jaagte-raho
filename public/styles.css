@@ -927,3 +927,27 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .alarm > * { flex-shrink: 0; }
 .alarm-mic { aspect-ratio: 1; }
 @media (max-height: 760px) { .alarm { justify-content: flex-start; } }
+
+/* ---------- the spoken question is the hero type (finale spec fix 3) ----------
+   24 px on the phone (Tamil 22), 30 px at desktop; long lines still step down instead of being cut. */
+.screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 24px; line-height: 1.4; }
+.screen-live .caption:lang(ta):not(.long):not(.xlong):not(.ready-cue), :lang(ta) .screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 22px; }
+@media (min-width: 1100px) {
+  .screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 30px; max-width: 30ch; }
+  .screen-live .caption:lang(ta):not(.long):not(.xlong):not(.ready-cue), :lang(ta) .screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 27px; }
+  .screen-live .caption.long { font-size: 24px; }
+}
+@media (max-height: 640px) { .screen-live .caption:not(.long):not(.xlong):not(.ready-cue) { font-size: 20px; } }
+
+/* ---------- ladder per the finale spec: solid amber into the re-ask, red into the alarm; 32 px nodes on the phone ---------- */
+.lad-fill { background: linear-gradient(90deg, var(--lvl-warn) 0 var(--p2, 53%), var(--lvl-alarm) var(--p2, 53%) 100%); }
+.lad-track, .lad-fill { height: 2px; margin-top: -1px; }
+@media (max-width: 1199px) {
+  .lad-rail { height: 36px; }
+  .lad-ring { width: 32px; height: 32px; margin-left: -16px; margin-top: 2px; }
+  .lad-ring svg { width: 18px; height: 18px; }
+  .ladder { padding-inline: 18px; }
+}
+.lad-ring svg path, .lad-ring svg rect { stroke-width: 1.75; }
+.lad-node[data-state="current"] .lad-ring { box-shadow: inset 0 0 0 2px var(--ring, var(--lvl-ok)); }
+.lad-node[data-key="ask"] { --ring: var(--lvl-ok); }
