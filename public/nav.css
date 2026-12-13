@@ -64,3 +64,9 @@
 }
 /* no typing while driving: the reply buttons only (the form stays in the DOM, setup and login still type) */
 :root[data-theme] :is(#screenLive, #alarm) .typed-form { display: none !important; }
+
+/* language list under the pill */
+.lang-pop { position: fixed; z-index: 1000; margin: 0; padding: 4px; list-style: none; min-width: 180px; background: var(--surface, #fff); border: 1px solid var(--line, #d8d2c4); border-radius: 12px; }
+.lang-pop li { min-height: 44px; display: flex; align-items: center; padding: 0 14px; border-radius: 8px; font-size: var(--fs-body); color: var(--ink, #1a1a1a); cursor: pointer; }
+.lang-pop li[aria-selected="true"] { font-weight: 700; background: var(--surface-2, #f1ece2); }
+.lang-pop li:hover, .lang-pop li:focus-visible { background: var(--surface-2, #f1ece2); outline: 2px solid var(--nh-green, #1f6b4a); outline-offset: -2px; }
