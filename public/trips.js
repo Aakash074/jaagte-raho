@@ -2,7 +2,7 @@
 // needs just two calls: recordTrip() when a trip ends, openTrips() to show the screen.
 // The numbers come from lib/analytics.js; the copy from lines.json "trips" (en fallback).
 
-import { summarizeTrip, saveTrip, loadTrips, aggregate, sampleWeek, F_CAL, F_MISSED } from './lib/analytics.js';
+import { summarizeTrip, saveTrip, loadTrips, aggregate, sampleWeek, F_MISSED } from './lib/analytics.js';
 import { orientRoute, fill } from './lib/intent.js';
 
 const $ = (id) => document.getElementById(id);
@@ -87,10 +87,21 @@ function bandLabel(b) {
   const i = b.from < 5 ? 0 : b.from < 12 ? 1 : b.from < 17 ? 2 : b.from < 21 ? 3 : 0;
   return fill(T('bandFmt'), { a: h12(b.from), b: h12(b.to), p: Array.isArray(p) ? p[i] : '' });
 }
+const dayShort = (ms) => new Date(ms).toLocaleDateString(lang() === 'en' ? 'en-IN' : `${lang()}-IN`, { weekday: 'short', day: 'numeric' });
 const dayLabel = (ms) => new Date(ms).toLocaleDateString(lang() === 'en' ? 'en-IN' : `${lang()}-IN`, { weekday: 'short', day: 'numeric', month: 'short' });
 const roadOf = (route) => (/\((NH\s?\d+)\)/.exec(route || '') || [])[1]?.replace(/NH\s?/, 'NH ') || 'NH';
 const alarmsN = (n) => (n === 1 ? T('alarmsOne') : fill(T('alarmsN'), { n }));
 const routeShort = (route) => String(route || '').replace(/\s*\(.*\)/, '');
+
+// ---------------------------------------------------------------- icons (inline SVG, 1.75 stroke, currentColor)
+function icon(d, size = 20) {
+  const el = s('svg', { viewBox: '0 0 24 24', width: size, height: size, 'aria-hidden': 'true', class: 'ic', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.75', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+  el.append(s('path', { d }));
+  return el;
+}
+const IC_X = 'M6 6l12 12M18 6L6 18';
+const IC_CHEV = 'M9 6l6 6-6 6';
+const tag = (text) => h('span', { class: 'tag tag-warn', text });
 
 // ---------------------------------------------------------------- render
 function render() {
@@ -102,31 +113,41 @@ function render() {
   const a = aggregate(list, { routes: st.routes, orient: orientRoute });
   el.classList.toggle('is-sample', st.sample);
   el.lang = lang();
-  const flag = st.sample ? T('sampleLabel') : null;
-  const sec = (cls, ...kids) => h('section', { class: `trips-card ${cls}`, 'data-sample': flag }, ...kids);
+  const flag = st.sample ? T('sampleData') : null;
+  // every card: eyebrow on the left, the SAMPLE DATA tag on the right when the data is not his
+  const card = (cls, label, ...kids) => h('section', { class: `trips-card ${cls}` },
+    label || flag ? h('div', { class: 'tc-head' }, label ? h('p', { class: 'tr-label', text: label }) : h('span'), flag ? tag(flag) : null) : null, ...kids);
 
   const head = h('div', { class: 'trips-head' },
-    h('h2', { id: 'tripsTitle', text: T('title') }),
-    h('button', { class: 'secondary close-btn trips-close', type: 'button', 'aria-label': T('close'), onclick: closeTrips },
-      h('span', { class: 'close-word', text: T('close') }), h('span', { class: 'close-x', 'aria-hidden': 'true', text: '✕' })));
+    h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: T('title') }), h('h2', { id: 'tripsTitle', text: st.sample ? T('weekTitle') : T('realTitle') })),
+    h('div', { class: 'th-right' }, flag ? tag(flag) : null,
+      h('button', { class: 'trips-close', type: 'button', 'aria-label': T('close'), onclick: closeTrips }, icon(IC_X))));
 
   const top = [];
   if (st.ended) top.push(endedPlate(st.ended));
-  if (canSample) {
-    const input = h('input', { type: 'checkbox', id: 'tripsSample', checked: st.sample || null, onchange: (e) => { st.sample = e.target.checked; render(); } });
-    top.push(h('div', { class: 'trips-toggle' },
-      h('label', { class: 'switch' }, input, h('span', { text: T('sampleToggle') })),
-      h('p', { class: 'fine', text: T('needTwo') })));
-  }
-  if (st.sample) top.push(h('p', { class: 'trips-flag', role: 'note' }, h('b', { text: T('sampleLabel') }), h('span', { text: T('sampleNote') })));
+  if (st.sample) top.push(h('p', { class: 'trips-foot', text: T('sampleFoot') }));
+  if (canSample && (list.length || st.sample)) top.push(sampleSwitch());
 
-  const body = [];
-  if (!list.length) body.push(h('div', { class: 'trips-col' }, sec('trips-empty', h('p', { text: T('empty') })), fleet(sec)));
-  else {
-    body.push(h('div', { class: 'trips-col' }, readouts(a, sec), findings(a, sec)));
-    body.push(h('div', { class: 'trips-col' }, timeline(a, sec), fleet(sec)));
+  let body;
+  if (!list.length) {
+    body = h('div', { class: 'trips-grid' },
+      card('trips-empty g-stats', null,
+        h('h3', { class: 'te-title', text: T('emptyTitle') }),
+        h('p', { class: 'te-body', text: T('emptyBody') }),
+        h('div', { class: 'te-actions' },
+          h('button', { class: 'primary te-demo', type: 'button', text: T('watchDemo'), onclick: () => { closeTrips(); $('demoDriverBtn')?.click(); } }),
+          sampleSwitch())),
+      fleet(card, 'g-fleet'));
+  } else {
+    body = h('div', { class: 'trips-grid' },
+      stats(a, card), timeline(a, card), findings(a, card), more(a, card), fleet(card, 'g-fleet'));
   }
-  el.replaceChildren(head, h('div', { class: 'trips-wrap' }, ...top, h('div', { class: 'trips-grid' }, ...body)));
+  el.replaceChildren(head, h('div', { class: 'trips-wrap' }, ...top, body));
+}
+
+function sampleSwitch() {
+  const input = h('input', { type: 'checkbox', id: 'tripsSample', checked: st.sample || null, onchange: (e) => { st.sample = e.target.checked; render(); $('tripsSample')?.focus(); } });
+  return h('label', { class: 'switch trips-switch' }, input, h('span', { text: T('sampleToggle') }));
 }
 
 function mergeReal() {
@@ -136,58 +157,91 @@ function mergeReal() {
 }
 function startOfToday() { const d = new Date(); d.setHours(0, 0, 0, 0); return d.getTime(); }
 
+function plateTop(road, label) {
+  const chev = icon(IC_CHEV, 14);
+  return h('p', { class: 'nh-top' }, h('span', { class: 'nh-road', text: road }), chev, h('span', { class: 'nh-label', text: label }));
+}
+
 function endedPlate(t) {
-  return h('div', { class: 'nh-sign trips-plate', 'aria-label': T('tripEnded') },
-    h('p', { class: 'nh-top' }, h('span', { class: 'nh-road', text: roadOf(t.route) }), h('span', { 'aria-hidden': 'true', text: '▸' }), h('span', { class: 'nh-label', text: T('tripEnded') })),
+  return h('div', { class: 'nh-sign trips-plate', role: 'group', 'aria-label': T('tripEnded') },
+    plateTop(roadOf(t.route), T('tripEnded')),
     h('p', { class: 'nh-main' }, h('span', { class: 'nh-name', text: routeShort(t.route) || T('lastTrip') }), h('span', { class: 'nh-km', text: dur(t.mins) })),
     h('small', { class: 'nh-note', text: [t.demo ? T('demoTimers') : null, fill(T('checkinsN'), { n: t.pts.length }), alarmsN(t.alarms)].filter(Boolean).join(' · ') }));
 }
 
-function cell(label, value, sub, extra) {
-  return h('div', { class: 'tr-cell' },
-    h('p', { class: 'tr-label', text: label }),
-    h('p', { class: 'tr-value' }, value),
-    sub ? h('p', { class: 'tr-sub', text: sub }) : null, extra || null);
-}
-
-function readouts(a, sec) {
+// stat row: one panel, three cells split by hairlines
+function stats(a, card) {
   const slower = a.slowerPct == null ? '' : Math.abs(a.slowerPct) < 5 ? T('sameAsStart') : a.slowerPct > 0 ? fill(T('slowerBy'), { p: a.slowerPct }) : fill(T('fasterBy'), { p: -a.slowerPct });
-  // median vs start: one track, a tick at the start-of-trip time, the bar to the median
-  let cmp = null;
-  if (a.medianMs != null && a.baselineMs) {
-    const max = Math.max(a.medianMs, a.baselineMs) * 1.25;
-    cmp = h('div', { class: 'tr-cmp', 'aria-hidden': 'true' }, h('b', { style: `width:${(a.medianMs / max) * 100}%` }), h('i', { style: `left:${(a.baselineMs / max) * 100}%` }));
-  }
-  const totalCancel = a.cancelVoice + a.cancelButton;
-  const split = totalCancel
-    ? h('div', { class: 'tr-split', 'aria-hidden': 'true' }, h('b', { style: `flex:${a.cancelVoice}` }), h('i', { style: `flex:${a.cancelButton}` }))
-    : null;
-  const streakText = a.streak === 0 ? T('streakZero') : a.streak === 1 ? T('streakOne') : fill(T('streak'), { n: a.streak });
-  return sec('trips-readouts',
-    h('div', { class: 'tr-grid' },
-      cell(T('trips'), String(a.trips)),
-      cell(T('nightHours'), num(a.nightHours), fill(T('ofHours'), { h: num(a.hours) })),
-      cell(T('answered'), a.answeredPct == null ? '–' : `${a.answeredPct}%`, fill(T('answeredOf'), { a: a.answered, n: a.checkins })),
-      cell(T('medianTime'), secs(a.medianMs), [a.baselineMs ? fill(T('vsStart'), { b: secs(a.baselineMs) }) : null, slower].filter(Boolean).join(' · '), cmp),
-      cell(T('reasks'), num(a.reasksPerTrip)),
-      cell(T('alarms'), num(a.alarmsPerTrip)),
-      h('div', { class: 'tr-cell tr-wide' },
-        h('p', { class: 'tr-label', text: T('cancelled') }),
-        totalCancel
-          ? h('p', { class: 'tr-pair' }, h('span', { class: 'tr-voice' }, h('strong', { text: String(a.cancelVoice) }), ' ', T('byVoice')), h('span', { class: 'tr-button' }, h('strong', { text: String(a.cancelButton) }), ' ', T('byButton')))
-          : h('p', { class: 'tr-sub', text: T('noAlarms') }),
-        split),
-      h('div', { class: 'tr-cell tr-wide tr-streak' },
-        h('p', { class: 'tr-label', text: T('streakTitle') }),
-        h('p', { class: 'tr-streak-line' }, h('span', { class: 'tr-streak-n', text: String(a.streak) }), h('span', { text: streakText })))));
+  const cell = (label, value, delta) => h('div', { class: 'ts-cell' },
+    h('p', { class: 'ts-label', text: label }), h('p', { class: 'ts-value', text: value }), delta ? h('p', { class: 'ts-delta', text: delta }) : null);
+  return card('trips-stats g-stats', null, h('div', { class: 'ts-row' },
+    cell(T('answered'), fill(T('answeredOf'), { a: a.answered, n: a.checkins }), a.answeredPct == null ? null : `${a.answeredPct}%`),
+    cell(T('medianTime'), secs(a.medianMs), [a.baselineMs ? fill(T('yourStart'), { b: secs(a.baselineMs) }) : null, slower].filter(Boolean).join(' · ')),
+    cell(T('stopsTaken'), fill(T('stopsOf'), { a: a.breaks, n: Math.max(a.suggested, a.breaks) }), T('stopsSub'))));
 }
 
-function findings(a, sec) {
+// ---------------------------------------------------------------- night timeline (the hero chart)
+const LVL_CLASS = { s: 'k-ok', a: 'k-warn', r: 'k-alarm' };
+const hhmm = (ms) => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+// 22:00 of the night this trip belongs to; null for a trip mostly outside the night (a daytime demo run)
+function nightStart(t) {
+  if (!(t.nightMins >= t.mins * 0.5)) return null;
+  const d = new Date(t.start);
+  if (d.getHours() < 12) d.setDate(d.getDate() - 1);
+  d.setHours(22, 0, 0, 0);
+  return d.getTime();
+}
+// HTML, positioned in %, so ticks keep their 4 x 14 px shape at every width (an SVG stretched to fit would distort them)
+const pct = (x) => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(2)}%`;
+function axis() {
+  const x = (hAfter22) => hAfter22 / 8;
+  return h('div', { class: 'tl-axis', 'aria-hidden': 'true' },
+    h('div', { class: 'tl-axis-band', style: `left:${pct(x(4))};width:${pct(x(3))}` }, h('span', { text: T('nightBand') })),
+    ...[0, 2, 4, 6, 8].map((k) => h('span', { class: `tl-tick-t${k === 0 ? ' first' : k === 8 ? ' last' : ''}`, style: `left:${pct(x(k))}`, text: `${String((22 + k) % 24).padStart(2, '0')}:00` })));
+}
+function row(t) {
+  const n0 = nightStart(t);
+  const from = n0 ?? t.start, span = n0 != null ? 8 * 3600_000 : Math.max(60_000, t.mins * 60_000, ...t.pts.map((p) => p[0] * 1000));
+  const x = (ms) => (ms - from) / span;
+  const inside = (v) => v >= 0 && v <= 1;
+  const track = h('div', { class: 'tl-track', role: 'img',
+    'aria-label': `${dayLabel(t.start)} · ${routeShort(t.route)} · ${fill(T('checkinsN'), { n: t.pts.length })} · ${alarmsN(t.alarms)}` });
+  if (n0 != null) {
+    track.append(h('i', { class: 'tl-band-r', style: `left:${pct(4 / 8)};width:${pct(3 / 8)}` }));
+    for (const k of [2, 4, 6]) track.append(h('i', { class: 'tl-grid', style: `left:${pct(k / 8)}` }));
+  }
+  for (const sec of t.stops || []) {
+    const v = x(t.start + sec * 1000);
+    if (inside(v)) track.append(h('i', { class: 'tk k-stop', style: `left:${pct(v)}`, title: `${hhmm(t.start + sec * 1000)} · ${T('legStop')}` }));
+  }
+  for (const [sec, ms, score, lv, flags] of t.pts) {
+    const at = t.start + sec * 1000, v = x(at);
+    if (!inside(v)) continue;
+    const missed = Boolean(flags & F_MISSED);
+    const word = missed ? T('missedWord') : { s: T('legSteady'), a: T('legSlower'), r: T('legAlarm') }[lv];
+    track.append(h('i', { class: `tk ${missed ? 'k-miss' : LVL_CLASS[lv] || 'k-ok'}`, style: `left:${pct(v)}`,
+      title: [hhmm(at), ms != null ? `${T('reply')} ${secs(ms)}` : null, word, `${score}/100`].filter(Boolean).join(' · ') }));
+  }
+  return h('li', { class: 'tl-row' },
+    h('div', { class: 'tl-date' }, h('span', { text: dayShort(t.start) }), n0 == null ? h('small', { text: `${hhmm(t.start)}–${hhmm(t.start + t.mins * 60_000)}${t.demo ? ` · ${T('demoTimers')}` : ''}` }) : null),
+    track);
+}
+function timeline(a, card) {
+  const swatch = (cls, label) => h('span', { class: 'tl-leg' }, h('i', { class: cls }), label);
+  const rows = [...a.perTrip].slice(-7).reverse();
+  const anyNight = rows.some((t) => nightStart(t) != null);
+  return card('trips-timeline g-time', T('timeline'),
+    h('p', { class: 'tl-legend' }, swatch('k-ok', T('legSteady')), swatch('k-warn', T('legSlower')), swatch('k-alarm', T('legAlarm')), swatch('k-stop', T('legStop'))),
+    anyNight ? h('div', { class: 'tl-axis-row' }, h('span'), axis()) : null,
+    h('ol', { class: 'tl-list' }, rows.map(row)));
+}
+
+// ---------------------------------------------------------------- findings
+function findings(a, card) {
   const kids = [];
   if (a.riskyBand) {
     const rb = a.riskyBand;
-    kids.push(h('p', { class: 'tr-label', text: T('riskyTitle') }),
-      h('p', { class: 'tf-head', text: bandLabel(rb) }),
+    kids.push(h('p', { class: 'tf-head', text: bandLabel(rb) }),
       h('p', { class: 'tr-sub', text: [rb.ratio ? fill(T('riskyLine'), { x: num(rb.ratio, 1) }) : null, fill(T('riskyScore'), { s: rb.meanScore })].filter(Boolean).join(' · ') }),
       bandStrip(a.bands, rb));
   }
@@ -195,67 +249,82 @@ function findings(a, sec) {
   const name = (stop) => (stop ? stop.name[lang()] || stop.name.en : T('start'));
   kids.push(ss
     ? h('div', { class: 'nh-sign trips-stretch' },
-      h('p', { class: 'nh-top' }, h('span', { class: 'nh-road', text: (ss.road || 'NH').replace(/NH\s?/, 'NH ') }), h('span', { 'aria-hidden': 'true', text: '▸' }), h('span', { class: 'nh-label', text: T('stretchTitle') })),
-      h('p', { class: 'nh-main' }, h('span', { class: 'nh-name', text: `${name(ss.from)} → ${name(ss.to)}` }), h('span', { class: 'nh-km', text: `${num(ss.ratio, 1)}×` })),
+      plateTop((ss.road || 'NH').replace(/NH\s?/, 'NH '), T('stretchTitle')),
+      h('p', { class: 'nh-main' }, h('span', { class: 'nh-name', text: `${name(ss.from)} – ${name(ss.to)}` }), h('span', { class: 'nh-km', text: `${num(ss.ratio, 1)}×` })),
       h('small', { class: 'nh-note', text: fill(T('stretchKm'), { a: ss.fromKm, b: ss.toKm }) }))
     : h('p', { class: 'tr-sub', text: T('stretchNone') }));
-  return sec('trips-findings', ...kids);
+  return card('trips-findings g-find', T('riskyTitle'), ...kids);
 }
 
-// Answer time vs start, per 2-hour band through the night. The slowest band is amber, the rest are quiet.
+// Answer time vs start, per 2-hour band. Only the slowest band is labelled and coloured.
 function bandStrip(bands, risky) {
-  const W = 320, H = 96, pad = 18, list = bands.filter((b) => b.ratio != null);
+  const SW = 320, SH = 84, pad = 18, list = bands.filter((b) => b.ratio != null);
   if (!list.length) return null;
   const max = Math.max(2, ...list.map((b) => b.ratio));
-  const bw = (W - 8) / list.length;
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'tf-strip', role: 'img', 'aria-label': list.map((b) => `${bandLabel(b)}: ${num(b.ratio, 1)}×`).join(', ') });
-  const y1 = H - pad - ((1 / max) * (H - pad - 14));
+  const bw = (SW - 8) / list.length;
+  const svg = s('svg', { viewBox: `0 0 ${SW} ${SH}`, class: 'tf-strip', role: 'img', 'aria-label': list.map((b) => `${bandLabel(b)}: ${num(b.ratio, 1)}×`).join(', ') });
   list.forEach((b, i) => {
-    const bh = Math.max(2, (b.ratio / max) * (H - pad - 14));
-    const x = 4 + i * bw;
-    svg.append(s('rect', { x: x + 3, y: H - pad - bh, width: bw - 6, height: bh, rx: 2, class: b.from === risky.from ? 'hot' : 'bar' }));
-    const t = s('text', { x: x + bw / 2, y: H - 4, 'text-anchor': 'middle', class: 'ax' }); t.textContent = String(h12(b.from)); svg.append(t);
-    const v = s('text', { x: x + bw / 2, y: H - pad - bh - 4, 'text-anchor': 'middle', class: b.from === risky.from ? 'val hot-t' : 'val' }); v.textContent = `${num(b.ratio, 1)}×`; svg.append(v);
+    const bh = Math.max(2, (b.ratio / max) * (SH - pad - 14));
+    const x = 4 + i * bw, hot = b.from === risky.from;
+    svg.append(s('rect', { x: x + 3, y: SH - pad - bh, width: bw - 6, height: bh, rx: 2, class: hot ? 'hot' : 'bar' }));
+    const t = s('text', { x: x + bw / 2, y: SH - 4, 'text-anchor': 'middle', class: 'ax' }); t.textContent = `${String(b.from).padStart(2, '0')}`; svg.append(t);
+    if (hot) { const v = s('text', { x: x + bw / 2, y: SH - pad - bh - 4, 'text-anchor': 'middle', class: 'val' }); v.textContent = `${num(b.ratio, 1)}×`; svg.append(v); }
   });
-  svg.append(s('line', { x1: 2, x2: W - 2, y1, y2: y1, class: 'base' }));
+  svg.append(s('line', { x1: 2, x2: SW - 2, y1: SH - pad + 0.5, y2: SH - pad + 0.5, class: 'base' }));
   return svg;
 }
 
-function spark(t) {
-  const W = 300, H = 44;
-  const pts = t.pts.filter((p) => !(p[4] & F_CAL));
-  const total = Math.max(60, t.mins * 60, ...t.pts.map((p) => p[0]));
-  const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, class: 'tt-spark', 'aria-hidden': 'true', preserveAspectRatio: 'none' });
-  const y = (sc) => 3 + (1 - sc / 100) * (H - 6);
-  svg.append(s('line', { x1: 0, x2: W, y1: y(75), y2: y(75), class: 'th' }));
-  if (pts.length > 1) svg.append(s('polyline', { points: pts.map((p) => `${((p[0] / total) * W).toFixed(1)},${y(p[2]).toFixed(1)}`).join(' ') }));
-  for (const p of pts) if (p[4] & F_MISSED || p[3] === 'r') svg.append(s('circle', { cx: ((p[0] / total) * W).toFixed(1), cy: y(p[2]).toFixed(1), r: 3.5, class: 'al' }));
-  return svg;
+// ---------------------------------------------------------------- more numbers: label left, value right
+function more(a, card) {
+  const r = (label, value, sub, cls = '') => h('div', { class: `tm-row ${cls}` }, h('span', { class: 'tm-label', text: label }), h('span', { class: 'tm-val' }, h('b', { text: value }), sub ? h('small', { text: sub }) : null));
+  const totalCancel = a.cancelVoice + a.cancelButton;
+  const streakText = a.streak === 0 ? T('streakZero') : a.streak === 1 ? T('streakOne') : fill(T('streak'), { n: a.streak });
+  return card('trips-more g-more', T('more'),
+    r(T('trips'), String(a.trips)),
+    r(T('nightHours'), num(a.nightHours), fill(T('ofHours'), { h: num(a.hours) })),
+    r(T('reasks'), num(a.reasksPerTrip)),
+    r(T('alarms'), num(a.alarmsPerTrip)),
+    r(T('cancelled'), totalCancel ? `${a.cancelVoice} ${T('byVoice')} · ${a.cancelButton} ${T('byButton')}` : T('noAlarms')),
+    r(T('streakTitle'), String(a.streak), streakText, 'tm-streak'));
 }
 
-function timeline(a, sec) {
-  const rows = [...a.perTrip].reverse().map((t) => h('li', { class: 'tt-row' },
-    h('div', { class: 'tt-meta' },
-      h('span', { class: 'tt-day', text: dayLabel(t.start) }),
-      h('span', { class: 'tt-route', text: routeShort(t.route) || '–' }),
-      h('span', { class: 'tt-tags' },
-        h('span', { class: 'tt-dur', text: `${dur(t.mins)} ${T('h')}` }),
-        t.demo ? h('span', { class: 'tt-tag', text: T('demoTimers') }) : null,
-        t.sample ? h('span', { class: 'tt-tag', text: T('sampleTag') }) : null,
-        t.alarms ? h('span', { class: 'tt-alarm', text: alarmsN(t.alarms) }) : null)),
-    spark(t)));
-  return sec('trips-timeline', h('p', { class: 'tr-label', text: T('timeline') }), h('p', { class: 'tr-sub tt-sub', text: T('timelineSub') }), h('ol', { class: 'tt-list' }, rows));
-}
-
-function fleet(sec) {
+// ---------------------------------------------------------------- fleet view: text plus a labelled example
+function fleet(card, area) {
+  const ex = sampleWeek(startOfToday());
+  const reds = (t) => t.pts.filter((p) => p[3] === 'r' || p[4] & F_MISSED).length;
+  const pick = [ex[3], ex[1], ex[5]].map((t, i) => ({ t, n: i + 1, red: reds(t) })).sort((x, y) => y.red - x.red);
+  const cols = T('fleetCols');
+  const strip = (t) => {
+    const n0 = nightStart(t) ?? t.start;
+    const svg = s('svg', { viewBox: '0 0 160 14', class: 'tfl-strip', 'aria-hidden': 'true', preserveAspectRatio: 'none' });
+    svg.append(s('rect', { x: 80, y: 0, width: 60, height: 14, class: 'tl-band' }));
+    svg.append(s('line', { x1: 0, x2: 160, y1: 13.5, y2: 13.5, class: 'tl-base' }));
+    for (const [sec, , , lv, fl] of t.pts) if (lv === 'r' || fl & F_MISSED) {
+      const x = ((t.start + sec * 1000 - n0) / (8 * 3600_000)) * 160;
+      svg.append(s('rect', { x: x - 1.5, y: 1, width: 3, height: 12, rx: 1.5, class: 'k-alarm' }));
+    }
+    return svg;
+  };
   const items = T('fleetItems');
-  return sec('trips-fleet',
-    h('h3', { class: 'tfl-title', text: T('fleetTitle') }),
-    h('p', { text: T('fleetBody') }),
-    h('ul', { class: 'tfl-list' }, (Array.isArray(items) ? items : []).map((x) => h('li', { text: x }))),
-    h('p', { class: 'tfl-never', text: T('fleetNever') }),
+  return h('section', { class: `trips-card trips-fleet ${area}` },
+    h('div', { class: 'tc-head' }, h('h3', { class: 'tfl-title', text: T('fleetTitle') }), tag(T('example'))),
+    h('p', { class: 'tfl-sub', text: T('fleetSub') }),
+    h('p', { class: 'tfl-body', text: T('fleetBody2') }),
+    h('table', { class: 'tfl-table' },
+      h('thead', {}, h('tr', {}, ...(Array.isArray(cols) ? cols : []).map((c) => h('th', { scope: 'col', text: c })), h('th', { class: 'tfl-strip-h' }, h('span', { class: 'sr-only', text: T('nightBand') })))),
+      h('tbody', {}, pick.map(({ t, n, red }) => h('tr', {},
+        h('td', { text: fill(T('truck'), { n }) }),
+        h('td', { text: new Date(t.start).toLocaleDateString(lang() === 'en' ? 'en-IN' : `${lang()}-IN`, { weekday: 'short' }) }),
+        h('td', { class: 'num', text: String(red) }),
+        h('td', { class: 'num', text: num(t.mins / 60) }),
+        h('td', { class: 'tfl-strip-c' }, strip(t)))))),
     h('p', { class: 'tfl-consent', text: T('fleetConsent') }),
-    h('p', { class: 'tfl-price', text: T('fleetPrice') }));
+    h('p', { class: 'tfl-price', text: T('fleetPrice') }),
+    h('details', { class: 'tfl-how' },
+      h('summary', { class: 'tfl-how-btn', text: T('howSharing') }),
+      h('p', { text: T('fleetBody') }),
+      h('ul', { class: 'tfl-list' }, (Array.isArray(items) ? items : []).map((x) => h('li', { text: x }))),
+      h('p', { class: 'tfl-never', text: T('fleetNever') })));
 }
 
 // ---------------------------------------------------------------- wiring (no app.js changes needed)

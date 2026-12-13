@@ -92,6 +92,7 @@ export function summarizeTrip(trip, profile = {}, { endedAt = Date.now() } = {})
     cancelButton: cancels.filter((e) => e.heard === '(tapped)').length,
     sms: { preview: sms.filter((e) => e.state === 'demo-off').length, sent: sms.filter((e) => e.state === 'sent').length, other: sms.filter((e) => !['demo-off', 'sent'].includes(e.state)).length },
     breaks: ps.length,
+    stops: ps.map(([a]) => Math.round((a - start) / 1000)), // stops taken, seconds from trip start
     reminders: events.filter((e) => e.type === 'break-reminder').length,
   };
 }
@@ -130,7 +131,7 @@ export function aggregate(trips, { routes = {}, orient = (r) => r } = {}) {
     trips: list.length, hours: 0, nightHours: 0, checkins: 0, answered: 0, answeredPct: null,
     medianMs: null, baselineMs: null, slowerPct: null,
     reasks: 0, alarms: 0, reasksPerTrip: null, alarmsPerTrip: null, cancelVoice: 0, cancelButton: 0,
-    breaks: 0, smsPreview: 0, smsSent: 0, riskyBand: null, bands: [], slowStretch: null,
+    breaks: 0, suggested: 0, smsPreview: 0, smsSent: 0, riskyBand: null, bands: [], slowStretch: null,
     streak: streak(list), perTrip: [],
   };
   if (!list.length) return out;
@@ -167,8 +168,8 @@ export function aggregate(trips, { routes = {}, orient = (r) => r } = {}) {
       }
     }
     out.alarms += t.alarms; out.cancelVoice += t.cancelVoice || 0; out.cancelButton += t.cancelButton || 0;
-    out.breaks += t.breaks || 0; out.smsPreview += t.sms?.preview || 0; out.smsSent += t.sms?.sent || 0;
-    out.perTrip.push({ id: t.id, start: t.start, mins: t.mins, route: t.route, demo: t.demo, sample: Boolean(t.sample), alarms: t.alarms, base, pts: t.pts });
+    out.breaks += t.breaks || 0; out.suggested += (t.alarms || 0) + (t.reminders || 0); out.smsPreview += t.sms?.preview || 0; out.smsSent += t.sms?.sent || 0;
+    out.perTrip.push({ id: t.id, start: t.start, mins: t.mins, nightMins: t.nightMins || 0, route: t.route, demo: t.demo, sample: Boolean(t.sample), alarms: t.alarms, base, pts: t.pts, stops: Array.isArray(t.stops) ? t.stops : [] });
   }
   out.answeredPct = out.checkins ? Math.round((out.answered / out.checkins) * 100) : null;
   out.medianMs = median(lat);
@@ -209,13 +210,13 @@ function rng(seed) {
 }
 // how much slower answers get through the night (0 = like the start), per night of the week
 const NIGHTS = [
-  { k: 0.45, startMin: 21 * 60 + 40, route: 'nh44-ngp-hyd', rev: false },
+  { k: 0.45, startMin: 22 * 60 + 5, route: 'nh44-ngp-hyd', rev: false },
   { k: 1.0, startMin: 22 * 60 + 15, route: 'nh44-ngp-hyd', rev: true },
-  { k: 0.5, startMin: 21 * 60 + 50, route: 'nh48-del-jai', rev: false },
+  { k: 0.5, startMin: 22 * 60 + 10, route: 'nh48-del-jai', rev: false },
   { k: 1.15, startMin: 22 * 60 + 30, route: 'nh44-ngp-hyd', rev: false },
-  { k: 0.4, startMin: 21 * 60 + 30, route: 'nh48-che-blr', rev: false },
+  { k: 0.4, startMin: 22 * 60 + 20, route: 'nh48-che-blr', rev: false },
   { k: 0.35, startMin: 22 * 60, route: 'nh44-ngp-hyd', rev: true },
-  { k: 0.3, startMin: 21 * 60 + 45, route: 'nh48-del-jai', rev: true },
+  { k: 0.3, startMin: 22 * 60 + 25, route: 'nh48-del-jai', rev: true },
 ];
 const ROUTE_KM = { 'nh44-ngp-hyd': 500, 'nh48-del-jai': 270, 'nh48-che-blr': 350 };
 const ROUTE_EN = { 'nh44-ngp-hyd': ['Nagpur', 'Hyderabad', 'NH44'], 'nh48-del-jai': ['Delhi', 'Jaipur', 'NH48'], 'nh48-che-blr': ['Chennai', 'Bengaluru', 'NH48'] };
@@ -235,7 +236,7 @@ export function simulateNight(i, anchor) {
   const start = day.getTime() + N.startMin * MIN;
   const [a, b, road] = ROUTE_EN[N.route];
   const routeEn = N.rev ? `${b} → ${a} (${road})` : `${a} → ${b} (${road})`;
-  const endAt = start + Math.min(ROUTE_KM[N.route] / t.kmPerHour * 60, 9 * 60) * MIN;
+  const endAt = start + Math.min(ROUTE_KM[N.route] / t.kmPerHour * 60, 8 * 60 - (N.startMin - 22 * 60)) * MIN; // inside the 22:00-06:00 night
   const iso = (ms) => new Date(ms).toISOString();
   const trip = { id: `sample-${i + 1}`, startedAt: start, baseline: null, log: [], events: [{ at: iso(start), type: 'trip-start', demo: false, route: routeEn }] };
   const ev = (ms, type, data = {}) => trip.events.push({ at: iso(ms), type, ...data });
@@ -246,7 +247,13 @@ export function simulateNight(i, anchor) {
     const scoredDone = trip.log.filter((e) => e.kind !== 'calibration').length;
     const due = nextCheckinAt({ startedAt: start, calibDone, lastEnd, level, now: lastEnd, scoredDone }, t);
     if (due >= endAt) break;
-    if (calibDone >= 2 && due >= lastBreakAt + t.breakEvery) { lastBreakAt += t.breakEvery; ev(lastBreakAt, 'break-reminder', { stop: null }); }
+    if (calibDone >= 2 && due >= lastBreakAt + t.breakEvery) {
+      lastBreakAt += t.breakEvery; ev(lastBreakAt, 'break-reminder', { stop: null });
+      if (r() < 0.4) { // he stops at the suggested dhaba this time
+        const bs = lastBreakAt + 60_000; ev(bs, 'command', { intent: 'break', heard: 'chai break' }); ev(bs + t.chaiBreak, 'break-end');
+        pausedMs += t.chaiBreak; lastBreakAt = bs + t.chaiBreak; lastEnd = lastBreakAt; continue;
+      }
+    }
     const calibrating = calibDone < 2;
     const tired = calibrating ? 0 : tiredness(new Date(due), N.k, (due - start - pausedMs) / 3_600_000, due < recoverUntil);
     const noise = () => (r() - 0.5) * 0.12;
