@@ -145,15 +145,16 @@ export function assessReply(frames, { questionEnd, start, end, opts = {} } = {})
 //   - no two-tone hold: the 2 most common peak bins under 70% of frames (a two-tone horn).
 export const DEAD_ZONE = Object.freeze({ minSegments: 2, minVoiceMs: 600, shapeMarginDb: 0, minTonal: 0.35, maxSteady2: 0.7 });
 
-export function deadZoneEvidence(frames, floor = null, { from = -Infinity, to = Infinity, ...opts } = {}) {
-  const none = { answered: false, segments: 0, voiceMs: 0 };
+export function deadZoneEvidence(frames, floor = null, { from = -Infinity, to = Infinity, minVoiceMs = DEAD_ZONE.minVoiceMs, ...opts } = {}) {
+  const none = { answered: false, segments: 0, voiceMs: 0, first: null, lastEnd: null };
   if (!frames?.length) return none;
   const fl = floor || trackFloor(frames, frames[frames.length - 1].t, { windowMs: Infinity, ...opts });
   if (!fl) return none;
   const ok = segments(frames, fl, { shapeMarginDb: DEAD_ZONE.shapeMarginDb, ...opts, from, to })
     .filter((x) => !x.reject && (x.tonal == null || x.tonal >= DEAD_ZONE.minTonal) && (x.steady2 == null || x.frames < VAD.steadyMinFrames || x.steady2 < DEAD_ZONE.maxSteady2));
   const voiceMs = ok.reduce((a, x) => a + x.durMs, 0);
-  return { answered: ok.length >= DEAD_ZONE.minSegments && voiceMs >= DEAD_ZONE.minVoiceMs, segments: ok.length, voiceMs };
+  const answered = ok.length >= DEAD_ZONE.minSegments && voiceMs >= Math.max(DEAD_ZONE.minVoiceMs, minVoiceMs);
+  return { answered, segments: ok.length, voiceMs, first: ok.length ? { start: ok[0].start, end: ok[0].end } : null, lastEnd: ok.length ? ok[ok.length - 1].end : null };
 }
 
 // Simple yes/no for the dead-zone lanes (offline, speech-down): did he answer by voice?

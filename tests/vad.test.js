@@ -317,10 +317,40 @@ test('silent driver in every other cab noise => alarm and SMS, online and dead z
 test('app.js: no words online never stops the ladder', () => {
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /if \(!reply\) return onMiss\(/);
-  assert.doesNotMatch(app, /voiceOnly|voice-only/); // the online voice-without-words answer is gone
-  assert.match(app, /(let|const) r1 = await hearUntil\(t0 \+ t\.repeatAt\);/);
-  assert.match(app, /r2 = await hearUntil\(Math\.max\(t0 \+ t\.alarmAt, performance\.now\(\) \+ 2500\)\);/);
+  assert.doesNotMatch(app, /const n2 = |voiceOnly: true \}/); // the online voice-without-words answer is gone
+  // voice-only answers exist only in dead-zone mode (offline / speech-down / simulated drop), via lib/offline.js heardVoice
+  assert.match(app, /const voiceOnly = mode === 'dead-zone';/);
+  assert.match(app, /(let|const) r1 = await (hearUntil|hearAnswer)\(t0 \+ t\.repeatAt\);/);
+  assert.match(app, /r2 = await (hearUntil|hearAnswer)\(Math\.max\(t0 \+ t\.alarmAt, performance\.now\(\) \+ 2500\)\);/);
   // voice heard without words -> the loud yes/no re-ask (still a re-ask, then the ladder)
   assert.match(app, /\|\| \(n1\?\.onset != null && !wordCount\(r1\.transcript\)\);/);
   assert.match(app, /L\(\)\.reaskYesNo/);
+});
+
+// Merge (depth + guard lanes): ONE voice-heard decision. lib/offline.js heardVoice delegates to the
+// strict lib/vad.js evidence on band frames, so V.listenVoiceOnly (energyStep), the alarm cancel by
+// voice and lib/listen.js deadZoneDecision all refuse horn and rain for a silent driver.
+import { heardVoice, energyStep, ALARM_RUN_MS } from '../public/lib/offline.js';
+
+test('one voice decision: heardVoice / energyStep / deadZoneDecision use the strict evidence on band frames', () => {
+  for (const noise of ['horn bursts', 'rain (pink bursts)']) for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const frames = toFrames(norm(NOISES[noise](24 * SR, rng(seed)), 0.05));
+    assert.equal(heardVoice(frames, { from: 4000 }).first, null, `${noise} ${seed} heardVoice`);
+    assert.equal(heardVoice(frames, { from: 4000, minRunMs: ALARM_RUN_MS }).first, null, `${noise} ${seed} alarm cancel`);
+    const step = energyStep(frames, { from: 4000, now: 16000, maxWaitMs: 8000 });
+    assert.equal(step.status, 'silence', `${noise} ${seed} listenVoiceOnly`);
+  }
+  // speech-like syllables in a cab: heard by all three
+  const speech = fr([cab(4000), [360, -24, -30], [150, -40, -30], [360, -22, -30], cab(2000)]);
+  assert.ok(heardVoice(speech, { from: 4000 }).first);
+  assert.equal(energyStep(speech, { from: 4000, now: 7000 }).status, 'speech');
+  assert.equal(deadZoneDecision(speech, { from: 4000, to: 7000, ambient: speech.filter((f) => f.t < 4000) }), 'answered');
+  // a single long burst is not enough evidence anywhere
+  const one = fr([cab(4000), [1500, -24, -30], cab(2000)]);
+  assert.equal(heardVoice(one, { from: 4000 }).first, null);
+  assert.equal(deadZoneDecision(one, { from: 4000, to: 7500, ambient: one.filter((f) => f.t < 4000) }), 'miss');
+  // frames without band data: the old RMS rule is the fallback (unchanged)
+  const rms = [];
+  for (let t = 0; t < 7000; t += 30) rms.push({ t, rms: t >= 4000 && t < 5000 ? 0.2 : 0.01 });
+  assert.ok(heardVoice(rms, { from: 4000 }).first);
 });

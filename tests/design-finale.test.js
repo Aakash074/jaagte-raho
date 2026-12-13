@@ -14,3 +14,36 @@ test('one button system: ghost buttons have no underline, secondary uses --r-sm 
   assert.doesNotMatch(html, />Export JSON</); // no developer text on the driver surface
   assert.match(html, /id="exportBtn" class="link-btn"[^>]*>Download trip data</);
 });
+
+test('banner component: tinted, ruled, one at a time', () => {
+  const b = after('banner component (design spec');
+  assert.match(b, /\.banners \.banner:not\(:last-child\) \{ display: none; \}/);
+  for (const tone of ['warn', 'bad']) assert.match(b, new RegExp(`\\.banner\\.${tone} \\{ background: var\\(--tint-`));
+  assert.match(b, /width: 3px; background: var\(--rule\)/);
+});
+
+test('one tag style for sample, demo and preview labels, never under 13 px', () => {
+  for (const id of ['demoBadge', 'startSample', 'previewNote', 'signNote', 'ccTag']) assert.match(html, new RegExp(`id="${id}" class="[^"]*\\btag\\b`), id);
+  const b = after('one tag for every');
+  assert.match(b, /font-size: 13px;/);
+  assert.match(b, /border-radius: var\(--r-xs\)/);
+  assert.match(b, /\.tag\.tag-amber \{ border-color: var\(--lvl-warn\); color: var\(--lvl-warn\); \}/);
+});
+
+test('dial number uses proportional figures: each odometer column takes its own digit width', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /col\.style\.width = `\$\{ODO_W\[ch\]\}em`/);
+  assert.match(after('proportional figures (design spec fix 6)'), /\.odo \{ font-variant-numeric: proportional-nums;/);
+});
+
+test('the Why panel and the contact card never shrink to nothing in a flex column', () => {
+  assert.match(css, /\.why, \.contact-card, \.heard-chip, \.typed-box \{ flex-shrink: 0; \}/);
+});
+
+test('trend card: no coloured bands or dashes, rules at 40 and 75 only, one end dot', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const live = app.slice(app.indexOf('function renderLive'), app.indexOf('function baseIndex'));
+  assert.doesNotMatch(live, /stroke-dasharray|<rect /);
+  assert.match(live, /\[40, 75\]\.map\(rule\)/);
+  assert.match(after('trend card, flattened'), /\.spark \{ background: none;/);
+});

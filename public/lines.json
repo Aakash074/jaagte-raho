@@ -568,7 +568,8 @@
    "helpDeclined": "Okay, no message. I'm with you.",
    "restOffer": "Sounds like you need rest.",
    "alreadySent": "Message already sent at {time}. Stop the truck, then call them yourself.",
-   "offlinePause": "No internet, bhai. No questions till it's back, but I'll still tell you when it's chai time. If you need help, stop the truck and call home."
+   "offlinePause": "No internet, bhai. No questions till it's back, but I'll still tell you when it's chai time. If you need help, stop the truck and call home.",
+   "deadZoneSay": "No network here, bhai. I'll keep asking. Just answer out loud — I can't read the words, but I can still hear your voice."
   },
   "hi": {
    "askName": "भाई, नाम क्या है आपका?",
@@ -643,7 +644,8 @@
    "helpDeclined": "ठीक है, मैसेज नहीं भेजा। मैं साथ हूँ।",
    "restOffer": "लगता है आराम चाहिए।",
    "alreadySent": "मैसेज {time} बजे भेज दिया है। गाड़ी रोको, फिर खुद फ़ोन कर लो।",
-   "offlinePause": "नेट नहीं चल रहा भाई। नेटवर्क आने तक सवाल रोक रहा हूँ, पर ब्रेक की याद दिलाता रहूँगा। मदद चाहिए तो गाड़ी रोककर फ़ोन करो।"
+   "offlinePause": "नेट नहीं चल रहा भाई। नेटवर्क आने तक सवाल रोक रहा हूँ, पर ब्रेक की याद दिलाता रहूँगा। मदद चाहिए तो गाड़ी रोककर फ़ोन करो।",
+   "deadZoneSay": "यहाँ नेटवर्क नहीं है भाई। सवाल चलते रहेंगे। बस ज़ोर से जवाब दो — शब्द नहीं पढ़ पाऊँगा, पर आवाज़ सुन लूँगा।"
   },
   "pa": {
    "askName": "ਵੀਰੇ, ਨਾਂ ਕੀ ਆ ਤੁਹਾਡਾ?",
@@ -717,7 +719,8 @@
    "helpDeclined": "ਠੀਕ ਆ, ਮੈਸੇਜ ਨਹੀਂ ਭੇਜਿਆ। ਮੈਂ ਨਾਲ ਹਾਂ।",
    "restOffer": "ਲੱਗਦਾ ਆਰਾਮ ਚਾਹੀਦਾ।",
    "alreadySent": "ਮੈਸੇਜ {time} ਵਜੇ ਭੇਜ ਦਿੱਤਾ ਹੈ। ਗੱਡੀ ਰੋਕੋ, ਫਿਰ ਆਪ ਫ਼ੋਨ ਕਰ ਲਓ।",
-   "offlinePause": "ਨੈੱਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ ਵੀਰੇ। ਨੈੱਟਵਰਕ ਆਉਣ ਤੱਕ ਸਵਾਲ ਰੋਕ ਰਿਹਾ ਹਾਂ, ਪਰ ਬ੍ਰੇਕ ਦੀ ਯਾਦ ਦਿਵਾਉਂਦਾ ਰਹਾਂਗਾ। ਮਦਦ ਚਾਹੀਦੀ ਹੋਵੇ ਤਾਂ ਗੱਡੀ ਰੋਕ ਕੇ ਫ਼ੋਨ ਕਰੋ।"
+   "offlinePause": "ਨੈੱਟ ਨਹੀਂ ਚੱਲ ਰਿਹਾ ਵੀਰੇ। ਨੈੱਟਵਰਕ ਆਉਣ ਤੱਕ ਸਵਾਲ ਰੋਕ ਰਿਹਾ ਹਾਂ, ਪਰ ਬ੍ਰੇਕ ਦੀ ਯਾਦ ਦਿਵਾਉਂਦਾ ਰਹਾਂਗਾ। ਮਦਦ ਚਾਹੀਦੀ ਹੋਵੇ ਤਾਂ ਗੱਡੀ ਰੋਕ ਕੇ ਫ਼ੋਨ ਕਰੋ।",
+   "deadZoneSay": "ਇੱਥੇ ਨੈੱਟਵਰਕ ਨਹੀਂ ਹੈ ਵੀਰੇ। ਸਵਾਲ ਚੱਲਦੇ ਰਹਿਣਗੇ। ਬੱਸ ਉੱਚੀ ਜਵਾਬ ਦਿਓ — ਸ਼ਬਦ ਨਹੀਂ ਪੜ੍ਹ ਸਕਾਂਗਾ, ਪਰ ਆਵਾਜ਼ ਸੁਣ ਲਵਾਂਗਾ।"
   },
   "ta": {
    "askName": "அண்ணா, உங்க பேர் என்ன?",
@@ -791,7 +794,8 @@
    "helpDeclined": "சரி, மெசேஜ் அனுப்பல. நான் கூடவே இருக்கேன்.",
    "restOffer": "ஓய்வு வேணும் போல.",
    "alreadySent": "மெசேஜ் {time}-க்கு அனுப்பியாச்சு. வண்டிய நிறுத்திட்டு, நீங்களே போன் பண்ணுங்க.",
-   "offlinePause": "நெட் இல்ல அண்ணா. சிக்னல் வர்ற வரைக்கும் கேள்வி கேக்க மாட்டேன், ஆனா டீ பிரேக் நேரம் வந்தா சொல்லுவேன். உதவி வேணும்னா வண்டிய நிறுத்திட்டு போன் பண்ணுங்க."
+   "offlinePause": "நெட் இல்ல அண்ணா. சிக்னல் வர்ற வரைக்கும் கேள்வி கேக்க மாட்டேன், ஆனா டீ பிரேக் நேரம் வந்தா சொல்லுவேன். உதவி வேணும்னா வண்டிய நிறுத்திட்டு போன் பண்ணுங்க.",
+   "deadZoneSay": "இங்க நெட்வொர்க் இல்ல அண்ணா. கேள்விகள் தொடரும். சத்தமா பதில் சொல்லுங்க — வார்த்தைகள் படிக்க முடியாது, ஆனா உங்க குரல் கேட்கும்."
   }
  },
  "ui": {
@@ -879,7 +883,8 @@
     "demoOff": "Demo: SMS off — set DEMO_CONTACT",
     "demoWho": "demo contact",
     "offline": "No internet, so the app can't send the SMS — call if you can",
-    "demoPreview": "Demo — on a real trip, this SMS would go to {name}'s contact:"
+    "demoPreview": "Demo — on a real trip, this SMS would go to {name}'s contact:",
+    "queued": "Will send when back online"
    },
    "redTwice": "Slow twice in a row — stop",
    "sampleReading": "sample",
@@ -906,7 +911,7 @@
     "Score",
     "Level"
    ],
-   "offlineBanner": "Offline — check-ins paused; break reminders continue",
+   "offlineBanner": "Offline — check-ins keep going on your voice; SMS waits for the network",
    "levelShort": {
     "steady": "No change",
     "amber": "Slower",
@@ -1030,7 +1035,22 @@
     "step": "Sent at the SMS step: {s} s after a question goes unanswered, unless you say “{ok}”.",
     "demoNote": "Demo: nothing is sent.",
     "realNote": "Goes to {who}."
-   }
+   },
+   "tryTitle": "Demo controls: simulate what happens at 3 AM",
+   "trySlow": "Slow reply",
+   "trySilence": "Silence",
+   "tryNetwork": "Network drop",
+   "tryNote": "Applies to the next check-in, through the real scoring, alarm and SMS steps. Marked as simulated in the trip log.",
+   "tryTip": "Tip: pause before answering to see it escalate",
+   "deadZoneBanner": "No network: still listening for your voice",
+   "deadZoneHeard": "offline: voice heard, words not read",
+   "liveTitle": "How you answered vs your usual",
+   "liveTime": "Response time",
+   "livePace": "Pace",
+   "liveLoud": "Loudness",
+   "liveUsual": "usual {v}",
+   "testedLine": "Checked against {n} spoken answers in {langs} languages · {fs} false SMS · run {date}",
+   "testedMore": "See the test results"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1116,7 +1136,8 @@
     "demoOff": "डेमो: SMS बंद — DEMO_CONTACT सेट करें",
     "demoWho": "डेमो नंबर",
     "offline": "नेट नहीं है, इसलिए SMS नहीं जाएगा — हो सके तो फ़ोन करो",
-    "demoPreview": "डेमो — असली सफ़र में यह SMS {name} के दिए नंबर पे जाता:"
+    "demoPreview": "डेमो — असली सफ़र में यह SMS {name} के दिए नंबर पे जाता:",
+    "queued": "नेटवर्क आते ही भेजेंगे"
    },
    "redTwice": "दो बार लगातार धीमे — रुको",
    "sampleReading": "नमूना",
@@ -1143,7 +1164,7 @@
     "स्कोर",
     "लेवल"
    ],
-   "offlineBanner": "ऑफ़लाइन — सवाल बंद; ब्रेक रिमाइंडर चालू",
+   "offlineBanner": "ऑफ़लाइन — सवाल आपकी आवाज़ से चलते रहेंगे; SMS नेटवर्क आने पर",
    "levelShort": {
     "steady": "बदलाव नहीं",
     "amber": "धीमा",
@@ -1267,7 +1288,22 @@
     "step": "SMS वाले कदम पर जाता है: सवाल का जवाब न मिलने के {s} सेकंड बाद, अगर आप “{ok}” न बोलें।",
     "demoNote": "डेमो: कुछ नहीं भेजा जाता।",
     "realNote": "{who} को जाएगा।"
-   }
+   },
+   "tryTitle": "डेमो कंट्रोल: रात 3 बजे क्या होता है, आज़माओ",
+   "trySlow": "धीमा जवाब",
+   "trySilence": "चुप्पी",
+   "tryNetwork": "नेटवर्क गया",
+   "tryNote": "अगले सवाल पे चलेगा — असली स्कोरिंग, अलार्म और SMS के रास्ते से। ट्रिप लॉग में सिम्युलेटेड लिखा जाएगा।",
+   "tryTip": "टिप: जवाब देने से पहले रुको, फिर देखो अलर्ट कैसे बढ़ता है",
+   "deadZoneBanner": "नेटवर्क नहीं: फिर भी आपकी आवाज़ सुन रहा हूँ",
+   "deadZoneHeard": "ऑफ़लाइन: आवाज़ सुनी, शब्द नहीं पढ़े",
+   "liveTitle": "आपका जवाब, आपके रोज़ के मुकाबले",
+   "liveTime": "जवाब का टाइम",
+   "livePace": "रफ़्तार",
+   "liveLoud": "आवाज़",
+   "liveUsual": "रोज़ {v}",
+   "testedLine": "{n} बोले गए जवाबों पे जाँचा, {langs} भाषाएँ · {fs} गलत SMS · {date} को चलाया",
+   "testedMore": "जाँच के नतीजे देखो"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1353,7 +1389,8 @@
     "demoOff": "ਡੈਮੋ: SMS ਬੰਦ — DEMO_CONTACT ਸੈੱਟ ਕਰੋ",
     "demoWho": "ਡੈਮੋ ਨੰਬਰ",
     "offline": "ਨੈੱਟ ਨਹੀਂ, ਇਸ ਲਈ SMS ਨਹੀਂ ਜਾਊ — ਹੋ ਸਕੇ ਤਾਂ ਫ਼ੋਨ ਕਰੋ",
-    "demoPreview": "ਡੈਮੋ — ਅਸਲੀ ਸਫ਼ਰ ਵਿੱਚ ਇਹ SMS {name} ਦੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਜਾਂਦਾ:"
+    "demoPreview": "ਡੈਮੋ — ਅਸਲੀ ਸਫ਼ਰ ਵਿੱਚ ਇਹ SMS {name} ਦੇ ਦਿੱਤੇ ਨੰਬਰ ਤੇ ਜਾਂਦਾ:",
+    "queued": "ਨੈੱਟਵਰਕ ਆਉਂਦੇ ਹੀ ਭੇਜਾਂਗੇ"
    },
    "redTwice": "ਦੋ ਵਾਰ ਲਗਾਤਾਰ ਹੌਲੀ — ਰੁਕੋ",
    "sampleReading": "ਨਮੂਨਾ",
@@ -1380,7 +1417,7 @@
     "ਸਕੋਰ",
     "ਲੈਵਲ"
    ],
-   "offlineBanner": "ਆਫ਼ਲਾਈਨ — ਸਵਾਲ ਬੰਦ; ਬ੍ਰੇਕ ਰਿਮਾਈਂਡਰ ਚਾਲੂ",
+   "offlineBanner": "ਆਫ਼ਲਾਈਨ — ਸਵਾਲ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਨਾਲ ਚੱਲਦੇ ਰਹਿਣਗੇ; SMS ਨੈੱਟਵਰਕ ਆਉਣ ਤੇ",
    "levelShort": {
     "steady": "ਬਦਲਾਅ ਨਹੀਂ",
     "amber": "ਹੌਲੀ",
@@ -1504,7 +1541,22 @@
     "step": "SMS ਵਾਲੇ ਕਦਮ ਤੇ ਜਾਂਦਾ ਹੈ: ਸਵਾਲ ਦਾ ਜਵਾਬ ਨਾ ਮਿਲਣ ਦੇ {s} ਸਕਿੰਟ ਬਾਅਦ, ਜੇ ਤੁਸੀਂ “{ok}” ਨਾ ਕਹੋ।",
     "demoNote": "ਡੈਮੋ: ਕੁਝ ਨਹੀਂ ਭੇਜਿਆ ਜਾਂਦਾ।",
     "realNote": "{who} ਨੂੰ ਜਾਵੇਗਾ।"
-   }
+   },
+   "tryTitle": "ਡੈਮੋ ਕੰਟਰੋਲ: ਰਾਤ 3 ਵਜੇ ਕੀ ਹੁੰਦਾ ਹੈ, ਅਜ਼ਮਾਓ",
+   "trySlow": "ਹੌਲੀ ਜਵਾਬ",
+   "trySilence": "ਚੁੱਪ",
+   "tryNetwork": "ਨੈੱਟਵਰਕ ਗਿਆ",
+   "tryNote": "ਅਗਲੇ ਸਵਾਲ ਤੇ ਚੱਲੇਗਾ — ਅਸਲ ਸਕੋਰਿੰਗ, ਅਲਾਰਮ ਤੇ SMS ਦੇ ਰਾਹ ਨਾਲ। ਟ੍ਰਿਪ ਲੌਗ ਵਿੱਚ ਸਿਮੂਲੇਟਡ ਲਿਖਿਆ ਜਾਵੇਗਾ।",
+   "tryTip": "ਟਿਪ: ਜਵਾਬ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਰੁਕੋ, ਫਿਰ ਵੇਖੋ ਅਲਰਟ ਕਿਵੇਂ ਵਧਦਾ ਹੈ",
+   "deadZoneBanner": "ਨੈੱਟਵਰਕ ਨਹੀਂ: ਫਿਰ ਵੀ ਤੁਹਾਡੀ ਆਵਾਜ਼ ਸੁਣ ਰਿਹਾ ਹਾਂ",
+   "deadZoneHeard": "ਆਫ਼ਲਾਈਨ: ਆਵਾਜ਼ ਸੁਣੀ, ਸ਼ਬਦ ਨਹੀਂ ਪੜ੍ਹੇ",
+   "liveTitle": "ਤੁਹਾਡਾ ਜਵਾਬ, ਤੁਹਾਡੇ ਆਮ ਦੇ ਮੁਕਾਬਲੇ",
+   "liveTime": "ਜਵਾਬ ਦਾ ਟਾਈਮ",
+   "livePace": "ਰਫ਼ਤਾਰ",
+   "liveLoud": "ਆਵਾਜ਼",
+   "liveUsual": "ਆਮ {v}",
+   "testedLine": "{n} ਬੋਲੇ ਜਵਾਬਾਂ ਤੇ ਜਾਂਚਿਆ, {langs} ਭਾਸ਼ਾਵਾਂ · {fs} ਗਲਤ SMS · {date} ਨੂੰ ਚਲਾਇਆ",
+   "testedMore": "ਜਾਂਚ ਦੇ ਨਤੀਜੇ ਵੇਖੋ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1590,7 +1642,8 @@
     "demoOff": "டெமோ: SMS ஆஃப் — DEMO_CONTACT செட் பண்ணுங்க",
     "demoWho": "டெமோ நம்பர்",
     "offline": "நெட் இல்லாததால SMS போகாது — முடிஞ்சா போன் பண்ணுங்க",
-    "demoPreview": "டெமோ — உண்மையான பயணத்துல இந்த SMS {name} குடுத்த நம்பருக்கு போயிருக்கும்:"
+    "demoPreview": "டெமோ — உண்மையான பயணத்துல இந்த SMS {name} குடுத்த நம்பருக்கு போயிருக்கும்:",
+    "queued": "நெட்வொர்க் வந்ததும் அனுப்புவோம்"
    },
    "redTwice": "ரெண்டு தடவை மெதுவா — நிறுத்துங்க",
    "sampleReading": "மாதிரி",
@@ -1617,7 +1670,7 @@
     "ஸ்கோர்",
     "நிலை"
    ],
-   "offlineBanner": "ஆஃப்லைன் — இப்போ கேள்வி இல்ல; டீ பிரேக் நேரம் வந்தா சொல்லுவேன்",
+   "offlineBanner": "ஆஃப்லைன் — கேள்விகள் உங்க குரலோட தொடரும்; SMS நெட்வொர்க் வந்ததும்",
    "levelShort": {
     "steady": "மாற்றம் இல்ல",
     "amber": "மெதுவா",
@@ -1741,7 +1794,22 @@
     "step": "SMS படியில போகும்: கேள்விக்கு பதில் வராம {s} விநாடிக்கு அப்புறம், நீங்க “{ok}” சொல்லலைன்னா.",
     "demoNote": "டெமோ: எதுவும் அனுப்பப்படாது.",
     "realNote": "{who}-க்கு போகும்."
-   }
+   },
+   "tryTitle": "டெமோ கன்ட்ரோல்: ராத்திரி 3 மணிக்கு என்ன ஆகும்னு பாருங்க",
+   "trySlow": "மெதுவான பதில்",
+   "trySilence": "அமைதி",
+   "tryNetwork": "நெட்வொர்க் போச்சு",
+   "tryNote": "அடுத்த கேள்வியில நடக்கும் — உண்மையான ஸ்கோரிங், அலாரம், SMS வழியா. ட்ரிப் லாக்ல சிமுலேட்டட்னு குறிக்கப்படும்.",
+   "tryTip": "டிப்: பதில் சொல்றதுக்கு முன்னாடி கொஞ்சம் நிறுத்துங்க, அலர்ட் எப்படி ஏறுதுன்னு பாருங்க",
+   "deadZoneBanner": "நெட்வொர்க் இல்ல: இருந்தாலும் உங்க குரலைக் கேட்டுட்டு இருக்கேன்",
+   "deadZoneHeard": "ஆஃப்லைன்: குரல் கேட்டது, வார்த்தைகள் படிக்கல",
+   "liveTitle": "உங்க பதில், வழக்கத்தோட ஒப்பிட்டா",
+   "liveTime": "பதில் நேரம்",
+   "livePace": "வேகம்",
+   "liveLoud": "சத்தம்",
+   "liveUsual": "வழக்கம் {v}",
+   "testedLine": "{n} பேசிய பதில்களில் சோதிச்சது, {langs} மொழிகள் · {fs} தவறான SMS · {date} அன்று",
+   "testedMore": "சோதனை முடிவுகளைப் பாருங்க"
   }
  },
  "questions": {

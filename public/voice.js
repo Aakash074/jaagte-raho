@@ -6,6 +6,7 @@ import { cloud } from './cloud-voice.js'; // Sarvam voice, only when the server 
 import { pickVoiceFrom, speechRate, speechPitch, LOUD_RATE, chunkText, guardTimes, planSpeech, langKey, FALLBACK } from './lib/speech.js';
 import { createChain, micConstraints, startTruckNoise, stopTruckNoise, truckNoiseOn } from './audio-chain.js';
 import { meterState } from './lib/vad.js';
+import { energyStep } from './lib/offline.js';
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -351,6 +352,31 @@ export function noiseState() {
 }
 // Demo only: synthetic truck noise through the speakers (and into the analysis input).
 export const truckNoise = { on: truckNoiseOn, start: () => startTruckNoise(audioContext(), { chain: analyser }), stop: stopTruckNoise };
+
+// ---------- Dead-zone listen: no recogniser, mic loudness only (works offline) ----------
+// Same result shape as listen(); transcript is always '' and `offline: true` marks a voice-only reply.
+// The voice decision is lib/offline.js heardVoice (via energyStep), which uses the strict dead-zone
+// evidence of lib/vad.js on band frames (2+ syllables, 600+ ms, no horn / hiss, beeps and our voice excluded).
+export function listenVoiceOnly({ maxWaitMs = 8000, silenceMs = 1500, minRunMs } = {}) {
+  return new Promise(async (resolve) => {
+    await stopListening();
+    const startedAt = performance.now();
+    let settled = false, timer = null;
+    const finish = (status, x = {}) => {
+      if (settled) return;
+      settled = true; clearInterval(timer);
+      if (active && active.finish === finish) active = null;
+      resolve({ status, transcript: '', offline: status === 'speech', startedAt, speechAt: x.speechAt ?? null, lastAt: x.lastAt ?? null, confidence: null, threshold: x.threshold ?? null });
+    };
+    active = { rec: null, finish };
+    timer = setInterval(() => {
+      const now = performance.now();
+      if (!meterRunning()) { if (now - startedAt > maxWaitMs) finish('silence'); return; } // dead mic: silence, the ladder goes on
+      const r = energyStep(framesBetween(startedAt - 3000, now), { from: startedAt, now, maxWaitMs, silenceMs, ...(minRunMs ? { minRunMs } : {}) });
+      if (r.done) finish(r.status, r);
+    }, 100);
+  });
+}
 
 // ---------- Alarm: rising, pulsed (never a sudden full blast) ----------
 let alarmTimer = null;

@@ -7,7 +7,7 @@ const EN = {
   sending: 'Sending SMS…', to: 'to {who}', sent: 'SMS sent to {who} at {time}', sentDetail: 'Twilio message …{sid}',
   keyNotSet: 'SMS not set up: no SMS was sent', offline: "SMS can't be sent offline — call if you can", demoOff: 'Demo: SMS off — set DEMO_CONTACT', demoPreview: "Demo — this SMS would go to {name}'s contact:", demoWho: 'demo contact', callYourself: 'Call or text {who} yourself:',
   rateLimited: 'SMS already sent in the last 5 min', callInstead: 'Not sent again. Call instead:', limit: 'SMS limit reached — call directly', callDirect: 'No SMS was sent. Call:', failed: 'SMS not sent', unknown: 'Unknown error',
-  call: 'Call', text: 'SMS', inFlight: 'SMS already being sent',
+  call: 'Call', text: 'SMS', inFlight: 'SMS already being sent', queued: 'Will send when back online',
 };
 const fmt = (t, v) => String(t).replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
 
@@ -25,7 +25,7 @@ export function smsView(esc, contact, { timeZone, strings, name } = {}) {
     case 'key-not-set':
       return { tone: 'warn', title: s.keyNotSet, detail: fmt(s.callYourself, { who }), links: true };
     case 'offline':
-      return { tone: 'bad', title: s.offline, detail: '', links: true };
+      return { tone: 'bad', title: s.offline, detail: s.queued, links: true }; // queued: retried with the same alert id on reconnect
     case 'demo-off':
       // demo without DEMO_CONTACT: show the exact SMS that would go, as a preview (nothing was sent)
       return { tone: 'info', title: fmt(s.demoPreview, { name: name || '' }), detail: esc.text || '', links: false, preview: true };

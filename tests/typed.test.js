@@ -91,7 +91,7 @@ test('no dead end: unsupported, mic denied and no mic all go to tap / type, neve
   assert.match(app, /if \(NO_VOICE_ERRORS\.has\(e\?\.code\)\) enterTyped\(e\.code\)/); // openMic denied / missing
   assert.match(app, /if \(NO_VOICE_ERRORS\.has\(r\.error\)\) \{ enterTyped\(r\.error\); return hearTyped/); // recognition says so mid-trip
   assert.match(app, /\+\+S\.errRun >= ERRORS_BEFORE_TYPED/); // repeated network failures
-  assert.match(app, /if \(S\.typed\) return hearTyped\(\{ quiet, \.\.\.opts \}\);/); // hear() is the single funnel
+  assert.match(app, /if \(mode === 'typed'\) return hearTyped\(\{ quiet, \.\.\.opts \}\);/); // hear() is the single funnel (precedence: lib/offline.js inputMode)
   // typed answers are marked in the log
   assert.match(app, /source: reply\.source \|\| 'voice'/);
   assert.match(app, /typed: reply\.source === 'typed'/);

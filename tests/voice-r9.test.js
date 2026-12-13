@@ -72,7 +72,7 @@ test('never hears itself: listening stops before speaking, onend guard and read 
   assert.match(speak, /synth\.cancel\(\);/);
   assert.match(voice, /export function cancelSpeech\(\) \{ if \(synth\) synth\.cancel\(\); pendingRead\?\.\(\); speaking = false; \}/); // barge-in
   // the no-answer ladder is counted from the end of the question, so a faster voice does not move it
-  assert.match(app, /(?:const|let) \{ endAt: t0 \} = await say\(question, \{ loud, re \}\);\n\s*const askedAt = Date\.now\(\);\n\n\s*\/\/ No-answer ladder[^\n]*\n\s*(?:const|let) r1 = await hearUntil\(t0 \+ t\.repeatAt\);/); // let: finale P1-6 repeat re-asks
+  assert.match(app, /(?:const|let) \{ endAt: t0 \} = await say\(question, \{ loud, re \}\);\n\s*const askedAt = Date\.now\(\);\n[\s\S]{0,600}?\/\/ No-answer ladder[^\n]*\n\s*(?:const|let) r1 = await hearAnswer\(t0 \+ t\.repeatAt\);/); // let: finale P1-6 repeat re-asks; depth: hearAnswer is hearUntil unless the demo Silence control is armed
 });
 
 test('alarm and SMS timing ladder unchanged', () => {
