@@ -99,3 +99,26 @@ test('P0-3: app.js checks the re-ask reply for help too, not only the first repl
   const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /reply !== r1 && matchIntent\(reply\.transcript, S\.data\.commands, \['help', 'break'\], \{ inAnswer: true \}\)/);
 });
+
+// ---------------------------------------------------------------- P0-4: laughter is never "haan"
+const LAUGH = ['ha ha', 'ha ha ha', 'haha', 'hahaha', 'Hahaha!', 'hehe', 'he he he', 'lol', 'हा हा हा', 'हाहाहा', 'ਹਾ ਹਾ ਹਾ', 'ஹா ஹா ஹா'];
+test('P0-4: laughter alone never cancels the alarm', () => assert.deepEqual(LAUGH.filter((t) => alarm(t) === 'cancel'), []));
+test('P0-4: laughter is not a yes to the name confirm, consent, the SMS or the break confirm', () => {
+  assert.deepEqual(LAUGH.filter((t) => yn(t) === 'yes'), []);
+  for (const mode of ['consent', 'sms', 'break']) assert.deepEqual(LAUGH.filter((t) => confirm(t, mode) === 'yes'), [], mode);
+});
+test('P0-4: laughter is not a name', async () => {
+  const { parseName } = await import('../public/lib/intent.js');
+  assert.equal(parseName('haha').ok, false);
+  assert.equal(parseName('hahaha Raju').name, 'Raju');
+});
+test('P0-4 near-misses: a single "ha" / "haan haan" is still yes; a real answer after a laugh still counts', () => {
+  assert.equal(alarm('haan haan'), 'cancel');
+  assert.equal(alarm('ha'), 'cancel');
+  assert.equal(alarm('haha I am awake'), 'cancel');
+  assert.equal(yn('haan'), 'yes');
+  assert.equal(yn('ha'), 'yes');
+  assert.equal(yn('hahaha yes'), 'yes');
+  assert.equal(confirm('haha haan bhejo', 'sms'), 'yes');
+  assert.equal(alarm('hahaha neend aa rahi hai'), 'not-ok');
+});

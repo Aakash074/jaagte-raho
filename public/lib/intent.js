@@ -22,6 +22,17 @@ export function normalize(s) {
 
 export const tokens = (s) => normalize(s).split(' ').filter(Boolean);
 
+// ---------------------------------------------------------------- laughter (finale audit P0-4)
+// Chrome writes a laugh as "ha ha ha", "hahaha", "hehe", "हाहाहा". It is never "haan": a laugh alone is not a
+// yes to the alarm, the name confirm or consent. A single "ha" is still "haan" (Chrome's short spelling).
+const LAUGH_SYL = new Set(['ha', 'haa', 'he', 'hee', 'hi', 'ho', 'hu', 'हा', 'ही', 'हे', 'हो', 'ਹਾ', 'ਹੀ', 'ஹா', 'ஹி'].map(normalize));
+const LAUGH_WORD = /^(?:(?:ha|he|hi|ho|ah)h?){2,}$|^(?:a?ha){2,}h?$|^l+o+l+$|^lmao$|^rofl$|^(?:हा|ही|हे|हो){2,}$|^(?:ਹਾ|ਹੀ){2,}$|^(?:ஹா|ஹி){2,}$/;
+export const isLaughWord = (t) => LAUGH_WORD.test(t);
+export function stripLaughter(tt) {
+  const laughing = tt.some(isLaughWord) || tt.some((t, i) => LAUGH_SYL.has(t) && LAUGH_SYL.has(tt[i + 1] || ''));
+  return laughing ? tt.filter((t) => !isLaughWord(t) && !LAUGH_SYL.has(t)) : tt;
+}
+
 export function levenshtein(a, b) {
   if (a === b) return 0;
   if (!a.length) return b.length;
@@ -438,7 +449,7 @@ function helpWhole(tt, commands, { strictStart = false } = {}) {
  * What a reply during the alarm means: 'cancel' | 'help' | 'not-ok' | null (keep the alarm).
  */
 export function alarmDecision(transcript, commands) {
-  const tt = tokens(stripReassurance(transcript));
+  const tt = stripLaughter(tokens(stripReassurance(transcript))); // "ha ha ha" alone keeps the alarm
   if (!tt.length) return null;
   if (wholeReplyIsState(tt)) return 'cancel';
   if (isMedical(tt) || saysSelfHarm(tt)) return 'help'; // chest pain, cannot breathe, "I want to die"
@@ -511,7 +522,7 @@ function parseSmsConfirm(tt) {
   return null;
 }
 export function parseConfirm(transcript, { mode = 'sms' } = {}) {
-  const tt = tokens(transcript);
+  const tt = stripLaughter(tokens(transcript)); // a laugh is never a yes
   if (!tt.length) return null;
   if (mode === 'sms') return parseSmsConfirm(tt);
   if (mode === 'consent') return parseConsent(tt);
@@ -544,7 +555,7 @@ const REPEAT_NO = new Set(['no', 'nahi', 'nahin', 'na', 'ना', 'नहीं'
 // first word and an Indian-English tag "no" at the end after a yes-word ("correct no?");
 // then a "no" word (or "not") wins over a "yes" word.
 export function parseYesNo(transcript, yesWords, noWords) {
-  let tt = tokens(transcript);
+  let tt = stripLaughter(tokens(transcript)); // "ha ha ha" is not "haan" to "is your name X?"
   if (!tt.length) return null;
   if (UNSURE.some((p) => phraseScore(tt, p) >= 0.9)) return null;
   if (YES_PHRASES.some((p) => phraseScore(tt, p) >= 0.85)) return 'yes';
@@ -631,7 +642,7 @@ const NAME_FILLER = new Set(['hi', 'hello', 'hey', 'namaste', 'नमस्त�
 export function parseName(transcript) {
   const original = String(transcript || '').replace(/[.,!?।]/g, ' ').split(/\s+/).filter(Boolean);
   if (original.some((w) => NEGATION.has(normalize(w)))) return { ok: false, name: '' }; // "naam nahi bataunga"
-  const keep = original.filter((w) => !NAME_FILLER.has(normalize(w)));
+  const keep = original.filter((w) => !NAME_FILLER.has(normalize(w)) && !isLaughWord(normalize(w))); // "haha" is not a name
   const picked = keep.slice(0, 3).map((w) => (/^[a-z]/i.test(w) ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w));
   const name = picked.join(' ').slice(0, 30).trim();
   return { ok: name.length >= 2, name };
