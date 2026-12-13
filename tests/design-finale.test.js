@@ -29,3 +29,9 @@ test('one tag style for sample, demo and preview labels, never under 13 px', () 
   assert.match(b, /border-radius: var\(--r-xs\)/);
   assert.match(b, /\.tag\.tag-amber \{ border-color: var\(--lvl-warn\); color: var\(--lvl-warn\); \}/);
 });
+
+test('dial number uses proportional figures: each odometer column takes its own digit width', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /col\.style\.width = `\$\{ODO_W\[ch\]\}em`/);
+  assert.match(after('proportional figures (design spec fix 6)'), /\.odo \{ font-variant-numeric: proportional-nums;/);
+});

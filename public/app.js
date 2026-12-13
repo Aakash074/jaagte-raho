@@ -147,6 +147,8 @@ const refreshLevel = () => setLevel(displayLevel());
 
 // ---------------------------------------------------------------- the dial + odometer
 // Rolling odometer: one 0-9 strip per digit column, staggered right to left.
+// Barlow Condensed 600 digit advances (em), measured in Chrome
+const ODO_W = { 0: 0.45, 1: 0.3, 2: 0.43, 3: 0.43, 4: 0.46, 5: 0.43, 6: 0.43, 7: 0.4, 8: 0.44, 9: 0.43 };
 function renderOdo(text) {
   const el = $('scoreNum');
   if (!/^\d{1,3}$/.test(text)) {
@@ -169,6 +171,8 @@ function renderOdo(text) {
   [...el.querySelectorAll('.col')].forEach((col, i) => {
     const ch = digits[i];
     col.classList.toggle('off', ch === ' ');
+    // proportional figures: each column is as wide as its own digit, so "50" never reads "5 0"
+    if (ch !== ' ') col.style.width = `${ODO_W[ch]}em`; else col.style.removeProperty('width');
     const strip = col.firstChild;
     strip.style.transitionDelay = `${(2 - i) * 40}ms`;
     strip.style.transform = `translateY(-${(ch === ' ' ? 0 : Number(ch)) * 1.2}em)`;

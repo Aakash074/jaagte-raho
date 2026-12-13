@@ -1017,3 +1017,8 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .nh-sign .tag { border-color: rgba(233,228,216,.7); color: var(--sign-text); justify-self: start; align-self: flex-start; margin-top: 2px; }
 .start-sample.tag { margin-top: var(--s1); }
 @media (max-width: 380px) { .screen-start .start-sample.tag { font-size: 13px; padding: 0 4px; } }
+
+/* ---------- dial number in proportional figures (design spec fix 6) ---------- */
+.odo { font-variant-numeric: proportional-nums; letter-spacing: 0; }
+.odo .col { transition: width var(--d-base) var(--ease-out); }
+.odo .strip span { text-align: center; }
