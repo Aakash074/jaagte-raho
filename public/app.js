@@ -12,6 +12,7 @@ import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule
 import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, relativeLoudness, answerShape } from './lib/signals.js';
 import { assessReply, noisePolicy, noiseRobust } from './lib/vad.js';
+import { startPause, pauseStatus, probeDue, micBack, onVisibility } from './lib/callpause.js';
 import { mountNoiseMeter } from './noise-meter.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -26,7 +27,11 @@ import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
 import { recordTrip, openTrips } from './trips.js';
+import { parseVoiceCommand, commandGate, languageAnswer, languageChips, nextVoice } from './lib/voicecmd.js';
 import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
+// finale flow: rotating micro-chats, gated sleep words, Tara's memory (docs/finale-flow-spec.md)
+import { chooseQuestion, chooseAmber, prevStop, namedStop, captureSlot } from './lib/flow.js';
+import { memory } from './lib/memory.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -44,7 +49,7 @@ const S = {
   data: null, stops: null,
   demo: params.get('demo') === '1' || (params.get('demo') !== '0' && store.get('jr.demo') === true), // the URL never persists
   // one setting for the screen language and the voice (STT + TTS); English by default
-  lang: ['en', 'hi', 'pa', 'ta', 'kn'].includes(store.get('jr.lang')) ? store.get('jr.lang') : 'en',
+  lang: typeof store.get('jr.lang') === 'string' && store.get('jr.lang') ? store.get('jr.lang') : 'hi', // Hindi by default until he picks; checked against lines.json langs at boot
   profile: null, trip: null,
   phase: 'boot', running: false, stopped: false,
   sms: 'key not set', esc: null, wakeLock: null, banners: new Map(),
@@ -59,7 +64,7 @@ const name = () => S.profile?.name || '';
 
 // ---------------------------------------------------------------- UI primitives
 function showScreen(id) {
-  for (const s of ['screenStart', 'screenError', 'screenLive']) $(s).hidden = s !== id;
+  for (const s of ['screenStart', 'screenError', 'screenLive', 'tripEnd']) $(s).hidden = s !== id;
   scrollTo(0, 0);
 }
 function setCaption(text) {
@@ -77,6 +82,15 @@ function setCaption(text) {
 function setHeard(text) {
   $('heard').textContent = text || '';
   if (text) { S.heardUntil = 0; $('heardChip').hidden = true; } // never both: live words replace the chip
+}
+// Mic level far below his own start-of-trip loudness for 3 replies in a row: "आवाज़ कम है, फ़ोन पास रखें".
+// Only when loudness was measured (no meter or a typed answer: skipped). Display only; the score is unchanged.
+const QUIET_RATIO = 0.4, QUIET_REPLIES = 3;
+function quietCheck(ratio) {
+  if (ratio == null) return;
+  S.quietRun = ratio < QUIET_RATIO ? (S.quietRun || 0) + 1 : 0;
+  if (S.quietRun >= QUIET_REPLIES) { const [t, b] = U().quietMic; banner('quiet', 'warn', t, b); }
+  else if (S.quietRun === 0) banner('quiet');
 }
 // The heard chip: what it heard (or read) and what that did, for 8 s. Display only.
 function showHeardChip(line1, line2) {
@@ -259,7 +273,7 @@ async function say(text, { loud = false, re = null } = {}) {
   S.captionRe = re; // rebuilds this line in the current language on a switch
   setVoiceState('speaking');
   const voiced = V.hasVoice(code());
-  if (!voiced && V.voicesReadyNow()) V.chime(); // no voice (pa/ta/kn on desktop): a chime at the start of the line, not after it
+  if (!voiced && V.voicesReadyNow()) V.chime(); // no voice (pa/ta on desktop): a chime at the start of the line, not after it
   const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: speechRate(code(), { loud }) });
   if (!r.spoken && V.voicesReadyNow()) {
     banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
@@ -366,9 +380,9 @@ function renderTypedBox(ctx) {
   box.dataset.ctx = ctx;
   setTypedWaiting(true);
   const u = U();
-  $('typedChips').replaceChildren(...chipsFor(ctx, u).map((c) => {
+  $('typedChips').replaceChildren(...(ctx === 'lang' ? languageChips(S.data.langs) : chipsFor(ctx, u)).map((c) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = `typed-chip ${c.kind}`; b.textContent = c.label; b.lang = S.lang;
+    b.type = 'button'; b.className = `typed-chip ${c.kind}`; b.textContent = c.label; b.lang = c.lang || S.lang;
     b.onclick = () => TI.submit(c.text, 'tap');
     return b;
   }));
@@ -470,6 +484,7 @@ async function stepConsent() {
   const consent = () => (sarvam ? L().consentSarvam : L().consent);
   // Silence is never a "no": keep asking, gently. Only two explicit "no" answers end setup.
   let nos = 0;
+  await say(L().memoryConsent); // Tara remembers his name, town and a few likes (this phone; his account if signed in)
   await say(consent());
   for (;;) {
     const yn = await askConfirm('consent'); // "fine" / "no problem" are a yes; only a refusal is a no; "hmm" is unsure
@@ -489,6 +504,7 @@ async function stepConsent() {
 
 async function runSetup() {
   S.phase = 'setup';
+  if (!store.get('jr.langChosen')) await askLanguage(); // first open: "Hindi, English, Punjabi ya Tamil?"
   let saved = store.get('jr.profile');
   if (saved?.demoPreset) { store.del('jr.profile'); saved = null; } // a demo preset never reaches real setup
   if (saved?.name && saved?.contact && saved?.consentAt && saved.consent === 'spoken') {
@@ -516,6 +532,7 @@ async function runSetup() {
     parse: (t) => { const p = parseName(t); return { ok: p.ok, value: p.name, show: p.name, read: p.name }; },
   });
   saveDraft({ name: driverName });
+  memory.set('name', driverName);
   S.profile = { name: driverName, lang: S.lang, consentAt };
   let contact = draft.contact;
   if (!contact) {
@@ -546,6 +563,7 @@ async function runSetup() {
 // Consent is still shown on screen; every reply after this is still live voice.
 async function demoDriver() {
   const r = S.stops.routes[0];
+  V.warmClips(code()); // Tara's pre-rendered clips for this language: cached before the first question
   S.profile = { name: S.data.demoName[S.lang], contact: '9876543210', lang: S.lang, routeId: r.id, routeLabel: r.label[S.lang], routeEn: r.label.en, consentAt: new Date().toISOString(), demoPreset: true, contactName: S.data.demoContactName?.[S.lang] };
   $('consentEn').textContent = fill(U().demoConsent, { name: S.profile.name });
   $('consentEn').classList.add('flash-line');
@@ -570,6 +588,7 @@ async function waitForStart({ quick = false } = {}) {
     setCaption(U().waiting);
     $('caption').classList.add('ready-cue');
     const r = await hear({ maxWaitMs: 20000, ctx: 'start' });
+    if (r.status === 'speech' && !S.tapStart && await voiceCommand(r.transcript)) continue; // "light mode", "bhasha badlo", "start trip"
     if (S.tapStart || (r.status === 'speech' && matchIntent(r.transcript, S.data.commands, ['start']).intent)) {
       S.tapStart = false;
       $('caption').classList.remove('ready-cue');
@@ -630,6 +649,7 @@ async function startTrip() {
   event('trip-start', { demo: S.demo, route: S.profile.routeEn || null });
   refreshLevel();
   $('tripClock').hidden = false;
+  if (!S.trip.introDone) { S.trip.introDone = true; persist(); await say(L().taraIntro); } // Tara introduces herself once per trip
   await say(fill(L().tripStart, { name: name() }));
   S.trip.lastEnd = Date.now();
   persist();
@@ -676,6 +696,7 @@ async function driveLoop() {
       await say(L().breakOver);
       continue;
     }
+    if (await callPauseHold(now)) { await sleep(1000); continue; } // the device says the mic is busy (a call): hold new check-ins
     if (tr.calibDone >= 2 && !tr.forceAt && now >= breakDueAt()) {
       tr.lastBreakAt = now;
       const stop = nextStop(route(), tripKm(now));
@@ -698,7 +719,63 @@ async function idle(ms, allowed = ['break', 'help', 'ok']) {
   if (!S.trip?.pausedUntil) setCaption(''); // on a break the caption shows "Chai break · back in m:ss"
   const r = await hear({ maxWaitMs: ms, quiet: true });
   if (S.helpAsked) return askedHelp();
-  if (r.status === 'speech') await handleCommand(r.transcript, allowed);
+  if (r.status === 'speech' && !(await voiceCommand(r.transcript))) await handleCommand(r.transcript, allowed);
+}
+
+// ---------------------------------------------------------------- voice commands (lib/voicecmd.js): voice first, taps are the fallback
+// Language, Tara's voice, screen theme, start / end trip, demo login, emergency contact. Never during an alarm
+// (only "end trip", after a spoken yes), never an SMS, never an alarm cancel. Returns true when it took the reply.
+const VOICE_IDS = () => (Array.isArray(window.__jrVoices) && window.__jrVoices.length ? window.__jrVoices : ['tara-1', 'tara-2', 'tara-3']);
+function setVoice(id) {
+  if (!id) return;
+  S.voiceId = id;
+  store.set('jr.voice', id);
+  window.dispatchEvent(new CustomEvent('jr:voice', { detail: { id } })); // the pre-render lane maps the id to a speaker
+}
+function chooseTheme(t) { store.set('jr.theme', t); setTheme(t); }
+async function askLanguage() {
+  for (let i = 0; i < 2; i++) {
+    await say(L().langAsk);
+    const r = await hear({ maxWaitMs: 8000, ctx: 'lang' }); // tap / type: language chips, not answer chips
+    // spoken: a language name or its script; typed / tapped: only a language chip or a typed language name
+    const lang = languageAnswer(r, { names: S.data.languageNames, langs: Object.keys(S.data.langs) });
+    if (lang) { setLang(lang); store.set('jr.langChosen', true); await say(L().langSet); return lang; }
+  }
+  store.set('jr.langChosen', true); // no valid answer: keep the current language (Hindi by default); "bhasha badlo" or the pill change it later
+  return null;
+}
+async function changeContact() {
+  if (!S.profile || S.profile.demoPreset) return false;
+  const contact = await step({
+    ask: L().askContact, bad: L().badNumber,
+    parse: (t) => { const p = parsePhone(t); return { ok: p.ok, value: p.digits, show: p.digits.replace(/(\d{5})(\d{5})/, '$1 $2'), read: spellDigits(p.digits) }; },
+  });
+  S.profile.contact = contact;
+  if (S.profile.consentAt) store.set('jr.profile', S.profile);
+  persist();
+  await say(L().contactSaved);
+  return true;
+}
+async function voiceCommand(text) {
+  const c = parseVoiceCommand(text, { names: S.data.languageNames, langs: Object.keys(S.data.langs) });
+  const gate = commandGate(c, { alarm: Boolean(S.trip?.alarm), inTrip: Boolean(S.trip) });
+  if (gate === 'block') return false;
+  event('voice-command', { cmd: c.cmd, heard: text });
+  if (gate === 'confirm') { // "end trip": a spoken yes first, also during the alarm
+    await say(L().endConfirm);
+    if ((await askYesNo()) !== 'yes') { event('end-declined', { heard: text }); await say(L().endKept); return true; }
+  }
+  switch (c.cmd) {
+    case 'lang': if (c.lang) { setLang(c.lang); store.set('jr.langChosen', true); await say(L().langSet); } else await askLanguage(); return true;
+    // TODO(prerender): when cloud-voice.js exports VOICES / setVoice / playSample, cycle VOICES via its setVoice(id) and playSample(id, S.lang)
+    case 'voice': setVoice(nextVoice(VOICE_IDS(), S.voiceId || store.get('jr.voice'))); await say(L().voiceChanged); return true;
+    case 'theme': chooseTheme(c.theme); await say(L().themeSet); return true;
+    case 'end': await say(fill(L().tripEnded, { name: name() })).catch(() => {}); endTrip(); throw STOP; // the one end-trip path (voice)
+    case 'start': S.tapStart = true; return true; // waitForStart picks it up
+    case 'demoLogin': window.dispatchEvent(new CustomEvent('jr:demo-login')); return true; // the login lane signs in the demo driver
+    case 'contact': return changeContact();
+    default: return false;
+  }
 }
 // The Help button runs the same path as saying "madad": the spoken confirm first, never an SMS without a yes.
 function askedHelp() { S.helpAsked = false; return handleCommand(S.data.commands.help[0], ['help']); }
@@ -759,18 +836,28 @@ async function handleCommand(text, allowed, opts = {}) {
   return true;
 }
 
-const STORY = /किस्सा|ਕਿੱਸਾ|கதை|அனுபவம்|tell me about/i;
 
-function pickQuestion(calibrating = false) {
-  const qs = S.data.questions[S.lang];
+// Steady / calibrating question: a rotating micro-chat (never the same topic twice in a row).
+// Used questions are kept on this phone across trips, so night 2 does not start over.
+// The demo driver never reads or writes the real driver's memory: a throwaway one for this visit
+const demoMem = {};
+const tara = () => (S.profile?.demoPreset ? { all: () => ({ ...demoMem }), set: (k, v) => { demoMem[k] = v; } } : memory);
+function flowState() {
   const tr = S.trip;
-  if (tr.usedQ.length >= qs.length - 5) tr.usedQ = [];
-  // story prompts invite long answers that would skew the baseline: not for calibration
-  const free = qs.map((_, i) => i).filter((i) => !tr.usedQ.includes(i) && !(calibrating && STORY.test(qs[i])));
-  const i = pick(free);
-  tr.usedQ.push(i);
-  S.liveQ = i;
-  return qs[i];
+  if (!tr.flow) tr.flow = { history: [], used: store.get('jr.flowUsed') || {}, recallDone: false };
+  return tr.flow;
+}
+function pickQuestion(calibrating = false, { next = null, km = 0, level = 'steady' } = {}) {
+  const tr = S.trip;
+  const st = flowState();
+  const demoStep = S.profile?.demoPreset ? tr.log.length : null; // demo: route -> chai -> attention before amber
+  const q = chooseQuestion(S.data.questions[S.lang], st, {
+    calibrating, level, next, prev: prevStop(route(), km), memory: tara().all(), name: name(),
+    stopName: (x) => x.name[S.lang] || x.name.en,
+  }, { demoStep });
+  store.set('jr.flowUsed', st.used);
+  S.liveQ = q;
+  return q.text;
 }
 
 async function runCheckin() {
@@ -789,24 +876,33 @@ async function runCheckinInner() {
   const stop = nextStop(route(), km);
   S.heldStop = stop; // the sign holds this exact stop and km while the question is open
   const stopName = stop && (stop.name[S.lang] || stop.name.en);
-  let question = pickQuestion(calibrating);
+  const steadyNow = calibrating || tr.level === 'steady';
+  let question = steadyNow ? pickQuestion(calibrating, { next: stop, km }) : null;
   const pre = [];
   if (!calibrating && tr.level === 'red') {
+    question = pickQuestion(false, { next: stop, km, level: 'red' }); // red: unchanged warning first, then a question to time
+    S.liveQ = { ...S.liveQ, topic: 'red' };
     pre.push(fill(L().redWarning, { name: name() }));
     if (stop) pre.push(fill(L().redDhaba, { km: stop.distanceKm, stop: stopName }));
   } else if (!calibrating && tr.level === 'amber') {
+    // amber: the only place sleep words are used; the dhaba nudge and short amber questions take turns
     pre.push(L().amberIntro);
-    if (stop) question = fill(L().amberDhaba, { km: stop.distanceKm, stop: stopName });
-    else pre.push(L().amberNoStop);
+    const st = flowState();
+    const q = chooseAmber(S.data.questions[S.lang], st, { dhabaLine: stop ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stopName }) : null });
+    if (!stop) pre.push(L().amberNoStop);
+    S.liveQ = q;
+    question = q.text;
+  } else if (!calibrating && !flowState().hinted) {
+    flowState().hinted = true; // the "chai break" hint once more, at his first scored check-in
+    pre.push(L().hintAgain);
   }
   if (sim === 'network') enterDeadZone('simulated');
   if (S.dz && !S.dz.said) { S.dz.said = true; pre.unshift(L().deadZoneSay); } // once per dead zone: questions go on, answer out loud
   const loud = tr.level === 'red';
   const qStart = performance.now();
   for (const line of pre) await say(line, { loud });
-  const qi = S.liveQ;
-  const amberQ = !calibrating && tr.level === 'amber' && stop;
-  const re = () => (amberQ ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : S.data.questions[S.lang][qi]);
+  const liveQ = S.liveQ;
+  const re = () => question;
   S.ladderArm = true; // display only: the ladder starts its clock when this question ends
   let { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
@@ -829,6 +925,7 @@ async function runCheckinInner() {
     tr.lastEnd = Date.now(); persist();
     return;
   }
+  if (r1.status === 'speech' && await voiceCommand(r1.transcript)) { tr.lastEnd = Date.now(); persist(); return; } // "change voice" as an answer: a command, not scored
   let reply = isUnclear(r1) ? null : r1;
   if (!reply && r1.offline && countsAsAnswer(r1)) reply = r1; // dead zone: a voice heard counts as answered (lib/offline.js)
   let r2 = null;
@@ -929,12 +1026,19 @@ async function runCheckinInner() {
     score: res.score, parts: res.parts, band: res.band, latencyRatio: res.latencyRatio, paceRatio: res.paceRatio,
     loudnessRatio: res.loudnessRatio, reason: reasonText, breakdown: breakdownText(res, m) + (m.simulated ? ` · ${SIM_LOG.slow}` : ''),
     levelBefore, levelAfter: tr.level, missed: false, source: reply.source || 'voice',
+    topic: liveQ?.topic || null,
   };
+  // attention task: did he name the stop? logged only, never scored (STT on names is noisy)
+  if (liveQ?.topic === 'attention' && liveQ.expect) entry.attention = { task: liveQ.sub, stop: liveQ.expect.name.en, named: namedStop(reply.transcript, liveQ.expect) };
+  // Tara remembers a few likes from exact questions (lib/flow.js captureSlot); unclear replies are never kept
+  const cap = !m.typed && liveQ ? captureSlot(liveQ.topic, liveQ.index, reply.transcript, { isCommand: (x) => Boolean(matchIntent(x, S.data.commands, null, { inAnswer: true }).intent) }) : null;
+  if (cap) { tara().set(cap.slot, cap.value); entry.remembered = cap.slot; }
   tr.log.push(entry);
   refreshLevel();
   showScore(entry);
   showHeardChip(`${entry.typed ? U().heardChip.typed : U().heardChip.heard}: “${reply.transcript}”`, replyLine(entry));
   answerBar?.result(entry, tr.baseline);
+  quietCheck(res.loudnessRatio);
   persist(); renderLog();
 
   // he said he is sleepy/tired/unwell: never 'no change noticed' — at least amber, then offer a confirmed break
@@ -1036,6 +1140,12 @@ async function alarmTick() {
   // lib/intent.js alarmDecision: "मैं ठीक हूँ" / "ठीक है" / "I'm not sleeping" cancel; a 3+ word reply
   // that sounds like him also cancels; "नींद आ रही है" / "I am sleepy" keep the alarm and repeat the warning.
   const d = alarmDecision(r.transcript, S.data.commands);
+  if (d == null && parseVoiceCommand(r.transcript)?.cmd === 'end') { // the only command during an alarm, after a spoken yes
+    duck();
+    await voiceCommand(r.transcript);
+    if (S.trip?.alarm && !S.trip.alarm.manual) resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
+    return;
+  }
   if (d === 'help') {
     duck();
     if (!a.escalated) {
@@ -1430,7 +1540,7 @@ function renderContactCard() {
   $('ccTag').textContent = c.preview; $('ccTag').lang = S.lang;
   $('ccSms').textContent = alertText({ name: p.name, reason: 'no-answer', route: p.routeEn || p.routeLabel || '', km: Math.round(tripKm()), time: Date.now() });
   $('ccStep').textContent = fill(c.step, { s: Math.round(T().escalateAt / 1000), ok: U().okBtn }); $('ccStep').lang = S.lang;
-  $('ccNote').textContent = p.demoPreset ? c.demoNote : fill(c.realNote, { who: maskPhone(p.contact) }); $('ccNote').lang = S.lang;
+  $('ccNote').textContent = p.demoPreset ? `${contactName()} · ${c.demoNote}` : fill(c.realNote, { who: p.contactName ? `${p.contactName} (${maskPhone(p.contact)})` : maskPhone(p.contact) }); $('ccNote').lang = S.lang;
 }
 function renderWhy() {
   renderContactCard();
@@ -1510,8 +1620,20 @@ function exportJson() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+// End trip by tap needs a second tap within 5 s (the first one only arms it and says so).
+const END_TAP_MS = 5000;
+function tapEndTrip() {
+  const b = $('endTripBtn');
+  if (S.endArmedAt && Date.now() - S.endArmedAt < END_TAP_MS) { S.endArmedAt = 0; b.textContent = b.dataset.label || b.textContent; return endTrip(); }
+  S.endArmedAt = Date.now();
+  b.dataset.label ||= b.textContent;
+  b.textContent = U().endTripTapAgain; b.lang = S.lang;
+  toast(U().endTripTapAgain);
+  setTimeout(() => { if (S.endArmedAt && Date.now() - S.endArmedAt >= END_TAP_MS) { S.endArmedAt = 0; b.textContent = b.dataset.label; } }, END_TAP_MS + 50);
+}
 function endTrip() {
   if (!S.trip) return;
+  const who = name();
   event('trip-end');
   S.stopped = true;
   V.stopAlarm(); V.cancelSpeech(); stopHearing(); // also releases a pending tap / type answer, so begin() is free again
@@ -1521,11 +1643,27 @@ function endTrip() {
   store.del('jr.trip');
   if (demo) { S.profile = null; if (store.get('jr.profile')?.demoPreset) store.del('jr.profile'); }
   S.trip = null; S.esc = null;
-  $('alarm').hidden = true; $('tripClock').hidden = true; $('nextRow').hidden = true; $('endTripBtn').hidden = true;
+  $('alarm').hidden = true; $('tripClock').hidden = true; $('tripTimer').hidden = true; $('nextRow').hidden = true; $('endTripBtn').hidden = true;
   banner('sms');
   toggleLog(false);
   bootStartScreen();
-  if (ended) openTrips({ ended }); // the end-of-trip view
+  if (ended) showTripEnd(ended, who); // thanks + time, stops, alarms; My trips one tap away
+}
+
+// End-of-trip screen (#tripEnd): shown before My trips, with a link to it.
+const drivenText = (ms) => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m >= 1 ? `${m} min` : mmss(ms); };
+function showTripEnd(ended, who) {
+  const c = U().tripEnd;
+  $('tripEndTitle').textContent = fill(c.title, { name: who || '' }).replace(/^(\S+), \./, '$1.');
+  $('tripEndTime').textContent = fill(c.time, { t: drivenText(ended.end - ended.start) });
+  $('tripEndStops').textContent = fill(c.stops, { n: (ended.stops || []).length });
+  $('tripEndAlarms').textContent = fill(c.alarms, { n: ended.alarms || 0 });
+  $('tripEndTrips').textContent = c.trips;
+  $('tripEndClose').textContent = c.close;
+  for (const id of ['tripEndTitle', 'tripEndTime', 'tripEndStops', 'tripEndAlarms', 'tripEndTrips', 'tripEndClose']) $(id).lang = S.lang;
+  $('tripEndTrips').onclick = () => { showScreen('screenStart'); openTrips({ ended }); };
+  $('tripEndClose').onclick = () => showScreen('screenStart');
+  showScreen('tripEnd');
 }
 
 // ---------------------------------------------------------------- render loop
@@ -1536,6 +1674,8 @@ function renderClock(ms) {
   const txt = sec < 3600 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : `${Math.floor(sec / 3600)}:${String(Math.floor(sec / 60) % 60).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
   const el = $('tripClock');
   if (el.dataset.v === txt) return;
+  const tt = $('tripTimer'); // elapsed trip time on the live screen too
+  tt.hidden = false; tt.textContent = fill(U().tripTimer, { t: txt }); tt.lang = S.lang;
   el.dataset.v = txt;
   el.setAttribute('aria-label', `Trip time ${txt}`);
   el.innerHTML = [...txt].map((c) => (c === ':' ? '<span class="sep">:</span>' : `<span class="d">${c}</span>`)).join('');
@@ -1661,8 +1801,9 @@ function renderTick() {
     if (!a.escalated && now >= a.escalateAt) { a.escalated = true; persist(); escalate(a.reason, a.alertId); }
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
     $('alarmEscalate').classList.toggle('done', a.escalated);
-    $('alarmEscHi').textContent = fill(U().escIn, { n: left });
-    $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to your contact in ${left} s unless you answer`;
+    // the same countdown, now naming who gets it ("13 सेकंड में मुन्नी को SMS जाएगा")
+    $('alarmSmsLine').textContent = fill(U().escInTo, { n: left, who: contactName() }); $('alarmSmsLine').lang = S.lang;
+    $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to ${S.profile?.contactName || 'your contact'} in ${left} s unless you answer`;
   }
 }
 
@@ -1715,11 +1856,26 @@ function micLoop() {
 
 // ---------------------------------------------------------------- environment states
 async function requestWakeLock() {
-  try { if ('wakeLock' in navigator && document.visibilityState === 'visible') S.wakeLock = await navigator.wakeLock.request('screen'); }
-  catch { /* not granted: the banner below still asks to keep the tab open */ }
+  if (document.visibilityState !== 'visible') return; // asked again on visibilitychange
+  try {
+    if (!('wakeLock' in navigator)) throw new Error('no wake lock');
+    S.wakeLock = await navigator.wakeLock.request('screen');
+    banner('screen');
+    // released by the system (battery saver, tab hidden): say so while the trip runs
+    S.wakeLock.addEventListener?.('release', () => { S.wakeLock = null; if (S.trip && document.visibilityState === 'visible') screenOnBanner(); });
+  } catch { if (S.trip || S.running) screenOnBanner(); }
+}
+// "Screen on rakhein" with one tap to ask for the wake lock again
+function screenOnBanner() {
+  const [title, text] = U().screenOn;
+  banner('screen', 'warn', title, text, { label: U().screenOnRetry, run: requestWakeLock });
 }
 
 document.addEventListener('visibilitychange', () => {
+  // call pause (lib/callpause.js onVisibility): hidden ends it; visible again = a check-in now
+  const vis = onVisibility({ pause: S.callPause, trip: S.trip, visible: !document.hidden, now: Date.now() });
+  if (vis.ended) endCallPause('hidden');
+  if (vis.forceAt && S.phase === 'trip' && !S.inCheckin) { S.trip.forceAt = vis.forceAt; stopHearing(); }
   if (document.hidden) {
     document.title = '(!) Keep Jaagte Raho open';
     if (S.trip) event('tab-hidden');
@@ -1887,6 +2043,35 @@ V.onMicLost(async () => {
   }
 });
 
+// Call pause (lib/callpause.js): ONLY the device's own busy-mic signals (V.onMicBusy) hold new
+// check-ins, offlineHold-style, from driveLoop after the alarm branch, so a running alarm, its SMS
+// countdown and the "I'm awake" button are never touched. Probe every 3 s; mic back = a check-in now;
+// after 15 min the ladder resumes anyway (no mic -> the existing no-mic / tap-type path).
+V.onMicBusy((signal) => {
+  if (!S.trip || S.phase !== 'trip' || S.typed) return;
+  const visible = document.visibilityState === 'visible'; // hidden = screen lock / background: never a call pause
+  if (!visible) { if (S.callPause) endCallPause('hidden'); return; }
+  const p = startPause({ signal, trip: S.trip, pause: S.callPause, now: Date.now(), visible });
+  if (p && p !== S.callPause) { S.callPause = p; event('call-pause', { signal }); banner('call', 'warn', ...UB().callPause); }
+});
+function endCallPause(why) { S.callPause = null; banner('call'); event('call-pause-end', { why }); }
+async function callPauseHold(now) {
+  const st = pauseStatus({ pause: S.callPause, trip: S.trip, now, visible: document.visibilityState === 'visible' });
+  if (st === 'end') { endCallPause('hidden'); return false; }
+  if (st === 'run') return false;
+  if (st === 'cap') { S.callPause.capped = true; banner('call'); event('call-pause-cap'); S.trip.forceAt = now; return false; }
+  if (probeDue(S.callPause, now)) {
+    S.callPause.lastProbe = now;
+    if (await V.probeMic()) {
+      const back = micBack({ pause: S.callPause, trip: S.trip, now: Date.now() });
+      S.callPause = back.pause; banner('call'); event('call-pause-end');
+      if (back.forceAt) S.trip.forceAt = back.forceAt; // an immediate check-in
+      return false;
+    }
+  }
+  return true;
+}
+
 // ---------------------------------------------------------------- one tab only
 const TAB = Math.random().toString(36).slice(2);
 const otherTab = () => { const l = store.get('jr.lock'); return l && l.tab !== TAB && Date.now() - l.ts < 6000 ? l : null; };
@@ -1962,7 +2147,9 @@ async function boot() {
   const theme = store.get('jr.theme') || (h >= 22 || h < 5 ? 'dim' : 'night'); // dim by default late at night
   document.documentElement.dataset.theme = theme;
   try {
+    memory.refresh(); // Tara's facts from his account, in the background (never awaited)
     [S.data, S.stops] = await Promise.all([fetch('lines.json').then((r) => r.json()), fetch('stops.json').then((r) => r.json())]);
+    if (!S.data.lines[S.lang] || !S.data.langs?.[S.lang]) S.lang = 'hi'; // a saved language this build does not have
   } catch {
     $('errTitle').textContent = 'Could not load';
     $('errBody').textContent = 'Could not load the app files. Check that the server is running, then retry.';
@@ -1992,8 +2179,12 @@ async function boot() {
   for (const id of ['startBtn', 'demoDriverBtn']) $(id).addEventListener('click', unlockAudio);
   $('startBtn').onclick = () => begin(S.resume);
   $('demoDriverBtn').hidden = false; // the 2-minute demo is always one tap away
-  for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);
-  $('langSelect').onchange = (e) => setLang(e.target.value);
+  // a tap on a language counts as his answer to the language question (it is not asked again)
+  for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => { setLang(b.dataset.lang); store.set('jr.langChosen', true); };
+  $('langSelect').onchange = (e) => { setLang(e.target.value); store.set('jr.langChosen', true); };
+  // #langPill (design lane markup): the tap fallback for "bhasha badlo", same setter
+  document.getElementById('langPill')?.addEventListener('click', () => { const ls = Object.keys(S.data.langs); setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); });
+  window.jrVoice = { setVoice, setLang, setTheme: chooseTheme }; // hooks for the login / pre-render lanes
   // the demo link turns demo timers on for this session only
   $('demoDriverBtn').onclick = () => {
     if (otherTab()) { showFatal('other-tab'); return; } // never wipe a trip running in another tab
@@ -2010,7 +2201,7 @@ async function boot() {
   $('logBtn').onclick = () => toggleLog();
   $('closeLogBtn').onclick = () => toggleLog(false);
   $('exportBtn').onclick = exportJson;
-  $('endTripBtn').onclick = endTrip;
+  $('endTripBtn').onclick = tapEndTrip;
   $('alarmOkBtn').onclick = tapOk;
   $('helpBtn').onclick = tapHelp;
   placeWhy(); whyWide.addEventListener?.('change', placeWhy);

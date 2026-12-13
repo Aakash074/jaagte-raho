@@ -51,6 +51,8 @@ let pendingRead = null;
 const boundaryHandlers = [];
 export const onBoundary = (fn) => boundaryHandlers.push(fn);
 // true once /api/voice-config said Sarvam is on (false with ?voice=device or no key)
+// demo start: fetch this language's pre-rendered clips once so the service worker holds them
+export const warmClips = (langCode) => cloud?.warmClips?.(langCode);
 export const sarvamOn = async () => Boolean(cloud && (await cloud.config) && cloud.enabledNow());
 export const isSpeaking = () => speaking || Boolean(cloud?.isPlaying());
 
@@ -242,6 +244,7 @@ function listenDevice({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs = 
       rec.onerror = (ev) => {
         // Some Android phones cannot share the mic between getUserMedia and the recogniser:
         // release our stream (meter off) and let onend restart recognition alone.
+        if (ev.error === 'audio-capture') micBusy('audio-capture'); // call pause signal (lib/callpause.js)
         if (ev.error === 'audio-capture' && micStream) { releaseMic('audio-capture'); return; }
         const mapped = ERRORS[ev.error];
         if (mapped) finish('error', mapped); // no-speech / aborted: let onend restart
@@ -277,8 +280,38 @@ function listenDevice({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs = 
 // ---------- Mic level (drives the listening ring) ----------
 let audioCtx = null, analyser = null, micStream = null, recognitionOnly = null;
 
+// ---------- Mic busy signals: the device says the mic is taken (a phone call). lib/callpause.js ----------
+// Only device events land here; nothing spoken ever does.
+const busyHandlers = [];
+export const onMicBusy = (fn) => busyHandlers.push(fn);
+function micBusy(signal) { busyHandlers.forEach((fn) => { try { fn(signal); } catch { /* a handler failing must not stop the others */ } }); }
+let ctxWasRunning = false;
+// The mic is usable again: a live, unmuted track (or recognition-only on this phone) and a running context.
+export function micAvailable() {
+  const ctxOk = !audioCtx || audioCtx.state === 'running';
+  if (recognitionOnly) return ctxOk;
+  return ctxOk && Boolean(micStream?.getAudioTracks().some((t) => t.readyState === 'live' && !t.muted));
+}
+// Quiet re-open, every 3 s during a call pause. Recognition-only phones: open and release at once.
+export async function probeMic() {
+  try { await audioContext().resume?.(); } catch { /* still interrupted */ }
+  try {
+    if (recognitionOnly) { const st = await navigator.mediaDevices.getUserMedia(micConstraints()); st.getTracks().forEach((t) => t.stop()); }
+    else await openMic();
+  } catch { return false; }
+  return micAvailable();
+}
+
 export function audioContext() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx.addEventListener?.('statechange', () => {
+      const st = audioCtx.state;
+      if (st === 'running') ctxWasRunning = true;
+      else if (st === 'interrupted') micBusy('ctx-interrupted'); // iOS: a call took the audio session
+      else if (st === 'suspended' && ctxWasRunning) micBusy('ctx-suspended'); // we never suspend it ourselves
+    });
+  }
   if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
   return audioCtx;
 }
@@ -297,10 +330,14 @@ export async function openMic() {
   } catch (err) {
     const e = new Error(err.message);
     e.code = err.name === 'NotAllowedError' || err.name === 'SecurityError' ? 'mic-denied' : 'no-mic';
+    if (err.name === 'NotReadableError' || err.name === 'AbortError') micBusy(`reopen-${err.name}`); // another app holds the mic
     throw e;
   }
   for (const track of micStream.getAudioTracks()) {
+    track.addEventListener('mute', () => micBusy('track-mute')); // Android / iOS: a call took the mic
+    if (track.readyState === 'ended') micBusy('track-ended');
     track.addEventListener('ended', () => {
+      micBusy('track-ended');
       if (micStream && !micStream.getAudioTracks().some((t) => t.readyState === 'live')) {
         micStream = null; analyser?.disconnect(); analyser = null;
         lostHandlers.forEach((fn) => fn());

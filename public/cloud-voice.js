@@ -1,9 +1,25 @@
-// Sarvam voice (optional): Bulbul speaks the app's lines and Saaras transcribes Indic replies,
-// through the app's own /api/tts and /api/stt (the key stays on the server).
-// It is on only when /api/voice-config says {sarvam: true}, and never with ?voice=device.
-// Any error, a slow answer (2.5 s) or no key: the line or reply silently uses the browser path.
+// Sarvam voice: Tara (Bulbul) speaks the app's lines and Saaras transcribes Indic replies.
+// 1. Pre-rendered clip: a line listed in /voice/manifest.json (scripts/prerender.mjs) plays from
+//    the static file, no server round trip (the service worker keeps it after first use). A line
+//    made of several listed lines plays their clips back to back, with no added pause.
+// 2. Else /api/tts (the key stays on the server), only when /api/voice-config says {sarvam: true}.
+// Never with ?voice=device. Any error, a missing clip, a slow answer (2.5 s) or no key: the line
+// or reply silently uses the browser path.
 // Timing (answer latency, pace, loudness) always comes from the on-device mic path in voice.js;
 // this file only swaps the spoken audio and the transcript text.
+
+import { planClips } from './lib/voiceclip.js';
+
+// Tara's voices (same ids as lib/sarvam.js TARA_VOICES; the server accepts only these).
+// The first is the default: every line is pre-rendered for it. The others speak through live
+// /api/tts with { speaker } and have only a pre-rendered sample line (playSample).
+export const VOICES = [
+  { id: 'roopa_hi_conversational', label: 'Roopa' },
+  { id: 'kavya_hi_conversational', label: 'Kavya' },
+  { id: 'simran_hi_conversation', label: 'Simran' },
+];
+export const DEFAULT_VOICE = VOICES[0].id;
+const VOICE_KEY = 'jr.voice';
 
 const START_BUDGET_MS = 2500; // TTS: playback must start within this, or the browser voice says the line
 const STT_WAIT_MS = 2500; // STT: transcript must arrive within this after the reply ended
@@ -44,6 +60,7 @@ export function createCloudVoice({
   startBudgetMs = START_BUDGET_MS,
   sttWaitMs = STT_WAIT_MS,
   autoConfig = true,
+  storage = typeof localStorage !== 'undefined' ? localStorage : null,
 } = {}) {
   const forcedOff = /(?:^|[?&])voice=device(?:&|$)/.test(String(search).replace(/^\?/, '&'));
   let enabled = false;
@@ -56,6 +73,16 @@ export function createCloudVoice({
   let playing = null; // { finish, el }
   let gen = 0; // bumped by stop(): a line still loading is dropped
   const listeners = [];
+  let voice = DEFAULT_VOICE;
+  try { const v = storage?.getItem?.(VOICE_KEY); if (VOICES.some((x) => x.id === v)) voice = v; } catch { /* no storage */ }
+  const isDefault = () => voice === DEFAULT_VOICE;
+  // switch Tara's voice: true if the id is one of VOICES. Remembered on this device.
+  function setVoice(id) {
+    if (!VOICES.some((x) => x.id === id)) return false;
+    voice = id;
+    try { storage?.setItem?.(VOICE_KEY, id); } catch { /* private mode */ }
+    return true;
+  }
 
   const config = forcedOff ? Promise.resolve(false).then(() => { setPath('device'); return false; }) : (autoConfig ? loadConfig() : Promise.resolve(false));
   function loadConfig() {
@@ -66,11 +93,18 @@ export function createCloudVoice({
       .then((on) => { if (!on) setPath('device'); return on; });
   }
   fetchImpl('/lines.json').then((r) => (r && r.ok ? r.json() : null)).then((d) => { if (d) { lines = d; paint(); } }).catch(() => {});
+  // pre-rendered clips: { pace, clips: { en: { <hash>: "en/<hash>.mp3" } } }
+  let manifest = null;
+  const manifestP = forcedOff ? Promise.resolve(null) : Promise.resolve()
+    .then(() => fetchImpl('/voice/manifest.json'))
+    .then((r) => (r && r.ok ? r.json() : null))
+    .then((m) => { manifest = m && typeof m.clips === 'object' && m.clips ? m : null; return manifest; })
+    .catch(() => null);
 
   // ---------- badge ----------
   const keyFor = (code) => {
     const k = String(code || '').slice(0, 2).toLowerCase();
-    return ['en', 'hi', 'pa', 'ta', 'kn'].includes(k) ? k : 'en';
+    return /^[a-z]{2}$/.test(k) ? k : 'en'; // any language in lines.json / the manifest (data-driven)
   };
   function paint() {
     const el = doc?.getElementById?.('voicePath');
@@ -109,19 +143,82 @@ export function createCloudVoice({
   const paceOf = (rate) => Math.round(Math.min(1.2, Math.max(0.9, Number(rate) || 1)) * 20) / 20;
 
   function fetchLine(text, code, pace) {
-    const key = `${code}|${pace}|${text}`;
+    const speaker = isDefault() ? null : voice;
+    const key = `${code}|${pace}|${speaker || ''}|${text}`;
     if (cache.has(key)) return cache.get(key);
-    const p = fetchImpl('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lang: code, pace }) })
-      .then(async (r) => {
-        if (!r || !r.ok || !/^audio\//.test(r.headers?.get?.('content-type') || '')) return null;
-        const blob = await r.blob();
-        if (!blob || blob.size < 44) return null;
-        return URL.createObjectURL(blob);
-      })
-      .catch(() => null)
+    const p = fetchImpl('/api/tts', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lang: code, pace, ...(speaker ? { speaker } : {}) }) })
+      .then(toUrl)
       .then((url) => { if (!url) cache.delete(key); return url; });
     cache.set(key, p);
     return p;
+  }
+  async function toUrl(r) {
+    try {
+      if (!r || !r.ok || !/^audio\//.test(r.headers?.get?.('content-type') || '')) return null;
+      const blob = await r.blob();
+      if (!blob || blob.size < 44) return null;
+      return URL.createObjectURL(blob);
+    } catch { return null; }
+  }
+
+  // ---------- pre-rendered clips ----------
+  // clips are the default voice's: another voice speaks every line live
+  const clipFiles = (text, code) => (manifest && isDefault() ? planClips(text, (k) => manifest.clips?.[keyFor(code)]?.[k]) : null);
+  function fetchClip(rel) {
+    const key = `clip|${rel}`;
+    if (cache.has(key)) return cache.get(key);
+    const p = Promise.resolve().then(() => fetchImpl(`/voice/${rel}`)).then(toUrl).catch(() => null)
+      .then((url) => { if (!url) cache.delete(key); return url; });
+    cache.set(key, p);
+    return p;
+  }
+  // object URLs for every clip of the line, or null (not listed, or a file missing)
+  async function staticUrls(text, code) {
+    if (!manifest) await Promise.race([manifestP, timeout(300)]);
+    const files = clipFiles(text, code);
+    if (!files) return null;
+    const urls = await Promise.all(files.map(fetchClip));
+    return urls.every(Boolean) ? urls : null;
+  }
+  // first demo start: fetch every clip of this language once, so the SW holds them (offline, no wait)
+  const warmed = new Set();
+  function warmClips(langCode) {
+    const lang = keyFor(normCode(langCode));
+    if (forcedOff || warmed.has(lang)) return;
+    warmed.add(lang);
+    const go = () => {
+      const all = Object.values(manifest?.clips?.[lang] || {});
+      let i = 0;
+      const step = () => { if (i < all.length) fetchClip(all[i++]).then(() => setTimeout(step, 30)); };
+      for (let k = 0; k < 3; k++) step();
+    };
+    if (manifest) go(); else manifestP.then((m) => { if (m) go(); });
+  }
+
+  // the settings sheet's play button: that voice's pre-rendered sample line in this language.
+  // Resolves true after it has played, false if there is no sample (or it could not play).
+  async function playSample(id, langCode) {
+    const code = normCode(langCode);
+    if (forcedOff || !VOICES.some((x) => x.id === id)) return false;
+    const m = manifest || (await Promise.race([manifestP, timeout(1000)]));
+    const rel = m?.samples?.[id]?.[keyFor(code)];
+    if (!rel) return false;
+    stop();
+    if (!audio) unlock();
+    const el = audio;
+    const url = el && (await fetchClip(rel));
+    if (!url) return false;
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => { if (done) return; done = true; el.onended = null; el.onerror = null; if (playing?.finish === end) playing = null; resolve(ok); };
+      const end = () => finish(true);
+      playing = { finish: end, el };
+      el.onended = end;
+      el.onerror = () => finish(false);
+      el.src = url;
+      Promise.resolve(el.play()).catch(() => finish(false));
+      setTimeout(() => finish(true), 8000);
+    });
   }
 
   function prefetch(code, rate) {
@@ -130,28 +227,42 @@ export function createCloudVoice({
     const L = lines.lines?.[keyFor(code)] || {};
     const list = PREFETCH.flatMap((k) => (Array.isArray(L[k]) ? L[k] : L[k] ? [L[k]] : []));
     let i = 0;
-    const step = () => { if (i < list.length && enabled) fetchLine(list[i++], code, paceOf(rate)).then(() => setTimeout(step, 150)); };
+    const one = (t) => { const f = clipFiles(t, code); return f ? Promise.all(f.map(fetchClip)) : enabled ? fetchLine(t, code, paceFor(rate)) : Promise.resolve(); };
+    const step = () => { if (i < list.length) one(list[i++]).then(() => setTimeout(step, 150)); };
     setTimeout(step, 400);
   }
 
-  // Speaks the line with Sarvam. Resolves { spoken: true, endAt, mode: 'sarvam' } after the audio
-  // has ended (so the mic opens only after it), or null if the browser voice should say it instead.
+  // live lines at Tara's pace (the manifest's), scaled by the app's rate (loud lines are slower)
+  const paceFor = (rate) => paceOf((Number(rate) || 1) * (Number(manifest?.pace) || 1));
+
+  // Speaks the line with Tara. Resolves { spoken: true, endAt, mode: 'sarvam', source } after the
+  // audio has ended (the LAST clip, so the mic opens only after it), or null if the browser voice
+  // should say it instead. source: 'clip' (pre-rendered file) or 'live' (/api/tts).
   async function speak(text, langCode, { volume = 1, rate = 1 } = {}) {
     const code = normCode(langCode);
-    const on = forcedOff ? false : enabled || (await Promise.race([config, timeout(300)]));
-    if (!on || !TTS_LANGS.has(code) || !text) { setPath('device', code); return null; }
+    if (forcedOff || !/^[a-z]{2}-[A-Z]{2}$/.test(code) || !text) { setPath('device', code); return null; }
     stop();
     const my = gen;
     const t0 = now();
-    const pace = paceOf(rate);
     if (!audio) unlock();
     const el = audio;
     if (!el) { setPath('device', code); return null; }
     let cancelled = false;
+    let source = 'clip';
+    let queue = [];
     const started = (async () => {
-      const url = await fetchLine(text, code, pace);
-      if (!url || cancelled) return false;
-      el.src = url;
+      let urls = await staticUrls(text, code);
+      if (!urls) {
+        source = 'live';
+        if (!TTS_LANGS.has(code)) return false; // live Bulbul only for the server's languages
+        const on = enabled || (await Promise.race([config, timeout(300)]));
+        if (!on || cancelled) return false;
+        const url = await fetchLine(text, code, paceFor(rate));
+        urls = url ? [url] : null;
+      }
+      if (!urls || cancelled) return false;
+      queue = urls.slice(1);
+      el.src = urls[0];
       el.volume = Math.max(0, Math.min(1, volume));
       await el.play();
       return true;
@@ -160,7 +271,7 @@ export function createCloudVoice({
     if (my !== gen) { // cancelled (cancelSpeech) while loading: say nothing, not even with the browser voice
       cancelled = true;
       try { el.pause(); } catch { /* not playing */ }
-      return { spoken: true, endAt: now(), mode: 'sarvam' };
+      return { spoken: true, endAt: now(), mode: 'sarvam', source };
     }
     if (!ok) {
       cancelled = true;
@@ -173,19 +284,32 @@ export function createCloudVoice({
     return new Promise((resolve) => {
       let done = false;
       let guard;
+      let clipAt = now();
       const finish = () => {
         if (done) return;
         done = true; clearTimeout(guard);
         el.onended = null; el.onerror = null;
         if (playing?.finish === finish) playing = null;
-        resolve({ spoken: true, endAt: now(), mode: 'sarvam' });
+        resolve({ spoken: true, endAt: now(), mode: 'sarvam', source });
       };
       playing = { finish, el };
-      el.onended = finish;
+      // the next clip starts the moment one ends: no inter-sentence pause (that is only for the browser voice)
+      const next = () => {
+        if (done) return;
+        if (!queue.length) return finish();
+        el.src = queue.shift();
+        clipAt = now();
+        Promise.resolve(el.play()).catch(finish);
+      };
+      el.onended = next;
       el.onerror = finish;
       // never hang on a lost 'ended': wait while it is still playing, up to the clip length + 3 s
-      const cap = (Number.isFinite(el.duration) && el.duration > 0 ? el.duration * 1000 : 20000) + 3000;
-      const check = () => { if (!el.paused && !el.ended && now() - t0 < cap + startBudgetMs) { guard = setTimeout(check, 500); return; } finish(); };
+      const check = () => {
+        const cap = (Number.isFinite(el.duration) && el.duration > 0 ? el.duration * 1000 : 20000) + 3000;
+        if (!el.paused && !el.ended && now() - clipAt < cap + startBudgetMs) { guard = setTimeout(check, 500); return; }
+        if (queue.length && !done) { next(); guard = setTimeout(check, 1000); return; }
+        finish();
+      };
       guard = setTimeout(check, 1000);
     });
   }
@@ -250,7 +374,9 @@ export function createCloudVoice({
   }
 
   return {
-    speak, stop, listen, config,
+    speak, stop, listen, config, warmClips,
+    VOICES, setVoice, playSample, voice: () => voice,
+    manifest: () => manifestP,
     isPlaying: () => Boolean(playing),
     enabledNow: () => enabled && !forcedOff,
     canSpeak: (langCode) => enabled && !forcedOff && TTS_LANGS.has(normCode(langCode)),

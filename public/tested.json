@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-13T04:59:29.995Z",
+ "generatedAt": "2026-12-13T05:05:50.221Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "068c460",
+ "sha": "7693b64",
  "source": "tests/utterances-{r5,r6,r7,r8,finale,kn}.json through public/lib/intent.js (scripts/eval-corpus.mjs)",
- "total": 2493,
- "pass": 2476,
+ "total": 2698,
+ "pass": 2681,
  "falseSms": 0,
- "smsChances": 1168,
+ "smsChances": 1288,
  "falseAlarmCancels": 0,
- "alarmLines": 947,
+ "alarmLines": 1007,
  "misses": 17,
  "languages": 5,
  "languageList": [
@@ -30,42 +30,42 @@
  "byLang": [
   {
    "lang": "en",
-   "total": 858,
-   "pass": 850,
+   "total": 921,
+   "pass": 913,
    "falseSms": 0,
-   "smsChances": 393,
+   "smsChances": 425,
    "falseAlarmCancels": 0,
-   "alarmLines": 316,
+   "alarmLines": 332,
    "misses": 8
   },
   {
    "lang": "hi",
-   "total": 853,
-   "pass": 845,
+   "total": 941,
+   "pass": 933,
    "falseSms": 0,
-   "smsChances": 393,
+   "smsChances": 445,
    "falseAlarmCancels": 0,
-   "alarmLines": 344,
+   "alarmLines": 370,
    "misses": 8
   },
   {
    "lang": "pa",
-   "total": 165,
-   "pass": 164,
+   "total": 192,
+   "pass": 191,
    "falseSms": 0,
-   "smsChances": 88,
+   "smsChances": 106,
    "falseAlarmCancels": 0,
-   "alarmLines": 73,
+   "alarmLines": 82,
    "misses": 1
   },
   {
    "lang": "ta",
-   "total": 219,
-   "pass": 219,
+   "total": 246,
+   "pass": 246,
    "falseSms": 0,
-   "smsChances": 111,
+   "smsChances": 129,
    "falseAlarmCancels": 0,
-   "alarmLines": 92,
+   "alarmLines": 101,
    "misses": 0
   },
   {
@@ -92,12 +92,12 @@
  "byContext": [
   {
    "ctx": "alarm",
-   "total": 947,
-   "pass": 940,
+   "total": 1007,
+   "pass": 1000,
    "falseSms": 0,
-   "smsChances": 947,
+   "smsChances": 1007,
    "falseAlarmCancels": 0,
-   "alarmLines": 947,
+   "alarmLines": 1007,
    "misses": 7
   },
   {
@@ -142,10 +142,10 @@
   },
   {
    "ctx": "sms",
-   "total": 221,
-   "pass": 220,
+   "total": 281,
+   "pass": 280,
    "falseSms": 0,
-   "smsChances": 221,
+   "smsChances": 281,
    "falseAlarmCancels": 0,
    "alarmLines": 0,
    "misses": 1
@@ -179,6 +179,16 @@
    "falseAlarmCancels": 0,
    "alarmLines": 0,
    "misses": 8
+  },
+  {
+   "ctx": "command",
+   "total": 85,
+   "pass": 85,
+   "falseSms": 0,
+   "smsChances": 0,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 0
   }
  ],
  "tricky": [

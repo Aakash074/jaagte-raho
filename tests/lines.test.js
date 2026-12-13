@@ -19,9 +19,10 @@ test('every line exists in all three languages', () => {
   }
 });
 
+const flatQ = (o) => (typeof o === 'string' ? [o] : Object.values(o).flatMap(flatQ));
 test('at least 40 unique open questions per language, no maths', () => {
   for (const l of LANGS) {
-    const qs = data.questions[l];
+    const qs = flatQ(data.questions[l]);
     assert.ok(qs.length >= 40, `${l}: ${qs.length}`);
     assert.equal(new Set(qs).size, qs.length, `${l} has duplicates`);
     for (const q of qs) {
@@ -30,7 +31,7 @@ test('at least 40 unique open questions per language, no maths', () => {
     }
   }
   // Hindi yes/no questions start with "क्या"; open questions must not
-  for (const q of data.questions.hi) assert.ok(!q.startsWith('क्या '), q);
+  for (const q of flatQ(data.questions.hi)) assert.ok(!q.startsWith('क्या '), q);
 });
 
 test('wording rules: no medical or "safe" claims anywhere in the lines', () => {
@@ -57,7 +58,7 @@ test('no patronising acks', () => {
 test('English is the default language and has natural questions', () => {
   assert.equal(Object.keys(data.langs)[0], 'en');
   assert.equal(data.langs.en.code, 'en-IN');
-  for (const q of data.questions.en) assert.ok(!/^(Do|Did|Are|Is|Have|Can|Will) /.test(q), `yes/no question: ${q}`);
+  for (const q of flatQ(data.questions.en)) assert.ok(!/^(Do|Did|Are|Is|Have|Can|Will) /.test(q), `yes/no question: ${q}`);
   assert.deepEqual(data.ui.en.tagline, 'With you to every stop.');
   assert.equal(data.ui.hi.tagline, 'हर पड़ाव तक, आपके साथ');
 });

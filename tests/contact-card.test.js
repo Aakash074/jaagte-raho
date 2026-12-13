@@ -23,7 +23,7 @@ test('card copy in four languages names the SMS step and says nothing is sent in
   }
   const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(app, /fill\(c\.step, \{ s: Math\.round\(T\(\)\.escalateAt \/ 1000\), ok: U\(\)\.okBtn \}\)/); // 30 s demo, 46 s real
-  assert.match(app, /p\.demoPreset \? c\.demoNote/);
+  assert.match(app, /p\.demoPreset \? `\$\{contactName\(\)\} · \$\{c\.demoNote\}`/);
   const sms = readFileSync(new URL('../public/lib/smstext.js', import.meta.url), 'utf8');
   assert.doesNotMatch(sms, /fetch|XMLHttpRequest|sendBeacon/);
 });

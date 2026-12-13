@@ -18,7 +18,10 @@ test('kn is a full language: langs, honorific ಅಣ್ಣ, Tara is ತಾರಾ
   assert.match(D.ui.kn.listening, /^ತಾರಾ /);
   assert.ok(D.demoName.kn && D.demoContactName.kn);
   for (const b of ['lines', 'ui', 'questions', 'trips', 'memory']) assert.ok(D[b].kn, b);
-  assert.ok(D.questions.kn.length <= D.questions.en.length, 'same index speaks the en question on fallback');
+  // same category and index as en: the fallback speaks the en question at the same place
+  const shape = (q) => (Array.isArray(q) ? q.length : q && typeof q === 'object' ? Object.fromEntries(Object.entries(q).map(([k, v]) => [k, shape(v)])) : typeof q);
+  assert.deepEqual(shape(D.questions.kn), shape(D.questions.en));
+  for (const b of ['lines', 'ui', 'trips', 'memory', 'auth']) assert.deepEqual(Object.keys(D[b].kn).sort(), Object.keys(D[b].en).sort(), b);
 });
 
 test('alarm stop and awake: script and romanised cancel; laughter, negation and other talk never do', () => {
@@ -124,7 +127,8 @@ test('UI lists every language: pill, select, stored setting, fonts', () => {
   assert.match(html, /<option value="kn">/);
   assert.match(html, /Noto\+Sans\+Kannada/);
   assert.match(read('../public/sw.js'), /Noto\+Sans\+Kannada/);
-  assert.match(read('../public/app.js'), /\['en', 'hi', 'pa', 'ta', 'kn'\]\.includes\(store\.get\('jr\.lang'\)\)/);
+  assert.match(read('../public/app.js'), /kn: \['ರಾತ್ರಿ'/); // the spoken time of day
+  assert.ok(Object.keys(D.langs).includes('kn')); // app.js reads its language list from lines.json langs
   assert.match(read('../public/styles.css'), /"Noto Sans Kannada"/);
 });
 
@@ -132,4 +136,30 @@ test('no banned words in the Kannada copy or corpus', () => {
   const banned = ['c2FmZQ==', 'ZHJvd3M=', 'ZmF0aWd1ZQ==', 'YWxjb2hvbA==', 'ZGl6eg==', 'c2FhdGhp', 'aHVtc2FmYXI=', 'Y28tZHJpdmVy'].map((x) => Buffer.from(x, 'base64').toString());
   const all = (JSON.stringify(['lines', 'ui', 'questions', 'trips', 'memory'].map((b) => D[b].kn)) + read('./utterances-kn.json')).toLowerCase();
   for (const w of banned) assert.ok(!all.includes(w), w);
+});
+
+test('voice language question and commands in Kannada', async () => {
+  const VC = await import('../public/lib/voicecmd.js');
+  const opts = { names: D.languageNames, langs: Object.keys(D.langs) };
+  assert.equal(VC.parseLanguageReply('ಕನ್ನಡ', opts), 'kn');
+  assert.equal(VC.parseLanguageReply('Kannada', opts), 'kn');
+  assert.equal(VC.parseLanguageReply('ನಾನು ಚೆನ್ನಾಗಿದ್ದೀನಿ', opts), 'kn'); // answered in Kannada script
+  assert.equal(VC.languageAnswer({ status: 'speech', transcript: 'lang:kn', source: 'typed' }, opts), 'kn');
+  assert.equal(VC.parseVoiceCommand('ಕನ್ನಡದಲ್ಲಿ ಮಾತಾಡಿ', opts)?.lang, 'kn');
+  assert.equal(VC.parseVoiceCommand('Kannada alli maatadi', opts)?.lang, 'kn');
+  assert.equal(VC.parseVoiceCommand('ಟ್ರಿಪ್ ಮುಗಿಸಿ', opts)?.cmd, 'end');
+  assert.equal(VC.parseVoiceCommand('ಭಾಷೆ ಬದಲಾಯಿಸಿ', opts)?.cmd, 'lang');
+  assert.equal(VC.parseVoiceCommand('ಟ್ರಿಪ್ ಮುಗಿಸಬೇಡಿ', opts), null); // fused negation: never a command
+});
+
+test('Tara remembers a Kannada answer, never a sleep word or an "I don\'t know"', async () => {
+  const { captureSlot, SLEEP_LEX } = await import('../public/lib/flow.js');
+  assert.deepEqual(captureSlot('home', 4, 'ನನ್ನ ಊರು ಮಂಡ್ಯ'), { slot: 'hometown', value: 'ಮಂಡ್ಯ' });
+  assert.deepEqual(captureSlot('home', 4, 'ಮೈಸೂರಿಂದ'), { slot: 'hometown', value: 'ಮೈಸೂರು' });
+  assert.deepEqual(captureSlot('home', 4, 'nanna ooru mandya'), { slot: 'hometown', value: 'mandya' });
+  assert.equal(captureSlot('home', 4, 'ಗೊತ್ತಿಲ್ಲ'), null);
+  assert.equal(captureSlot('music', 1, 'ನಿದ್ದೆ ಬರ್ತಿದೆ'), null);
+  // sleep words only in the amber bank
+  const banks = Object.entries(D.questions.kn).filter(([k]) => k !== 'amber').flatMap(([, v]) => [v].flat(Infinity).flatMap((x) => (typeof x === 'string' ? [x] : Object.values(x).flat())));
+  for (const q of banks) assert.ok(!SLEEP_LEX.test(q), q);
 });

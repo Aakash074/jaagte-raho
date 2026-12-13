@@ -319,6 +319,7 @@ function fleet(card, area) {
         h('td', { class: 'num', text: num(t.mins / 60) }),
         h('td', { class: 'tfl-strip-c' }, strip(t)))))),
     h('p', { class: 'tfl-consent', text: T('fleetConsent') }),
+    h('button', { id: 'fleetSignInBtn', class: 'link-btn', type: 'button', text: T('fleetLogin'), onclick: () => { closeTrips(); window.dispatchEvent(new CustomEvent('jr:signin')); } }),
     h('p', { class: 'tfl-price', text: T('fleetPrice') }),
     h('details', { class: 'tfl-how' },
       h('summary', { class: 'tfl-how-btn', text: T('howSharing') }),

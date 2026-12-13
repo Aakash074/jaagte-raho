@@ -23,3 +23,55 @@ test('1: the Help button takes the same path as saying "madad", with the spoken 
   for (const l of LANGS) for (const k of ['helpBtn', 'helpQueued', 'call112', 'callContact', 'yourContact']) assert.ok(D.ui[l][k], `${l}.${k}`);
   assert.equal(D.ui.hi.helpBtn, 'मदद');
 });
+
+test('2: the alarm SMS line names the contact and reuses the same countdown (#alarmSmsLine)', () => {
+  assert.match(html, /<span id="alarmSmsLine"><\/span>/);
+  assert.match(app, /\$\('alarmSmsLine'\)\.textContent = fill\(U\(\)\.escInTo, \{ n: left, who: contactName\(\) \}\)/);
+  // the countdown value is the one already computed from a.escalateAt: no timing change
+  const tick = app.slice(app.indexOf('function renderTick()'), app.indexOf("$('alarmSmsLine')"));
+  assert.match(tick, /const left = Math\.ceil\(Math\.max\(0, a\.escalateAt - now\) \/ 1000\);/);
+  for (const l of LANGS) { assert.match(D.ui[l].escInTo, /\{n\}/); assert.match(D.ui[l].escInTo, /\{who\}/); }
+  assert.equal(D.ui.hi.escInTo.replace('{n}', '13').replace('{who}', D.demoContactName.hi), '13 सेकंड में मुन्नी को SMS जाएगा');
+  assert.match(app, /contactName: S\.data\.demoContactName\?\.\[S\.lang\]/);
+});
+
+test('3: no wake lock (missing or released) shows "screen on" with a one-tap retry', () => {
+  const w = fn('requestWakeLock');
+  assert.match(w, /if \(!\('wakeLock' in navigator\)\) throw/);
+  assert.match(w, /addEventListener\?\.\('release'/);
+  assert.match(w, /screenOnBanner\(\)/);
+  assert.match(fn('screenOnBanner'), /\{ label: U\(\)\.screenOnRetry, run: requestWakeLock \}/);
+  for (const l of LANGS) { assert.equal(D.ui[l].screenOn.length, 2); assert.ok(D.ui[l].screenOnRetry); }
+  assert.equal(D.ui.hi.screenOn[0], 'स्क्रीन चालू रखें');
+});
+
+test('4: a faint voice for 3 replies in a row shows "keep the phone closer"; mic-blocked copy is in his language', () => {
+  const q = fn('quietCheck');
+  assert.match(q, /if \(ratio == null\) return;/); // not measurable: skipped
+  assert.match(app, /const QUIET_RATIO = 0\.4, QUIET_REPLIES = 3;/);
+  assert.match(app, /quietCheck\(res\.loudnessRatio\);/);
+  for (const l of LANGS) assert.equal(D.ui[l].quietMic.length, 2);
+  assert.equal(D.ui.hi.quietMic[1], 'आवाज़ कम है, फ़ोन पास रखें।');
+  for (const l of ['hi', 'pa', 'ta']) for (const k of ['mic', 'micUnavailable', 'micLost', 'micAllow']) {
+    assert.ok(D.ui[l].banners[k] && D.ui[l].banners[k] !== D.ui.en.banners[k], `${l}.banners.${k}`);
+  }
+  for (const l of ['hi', 'pa', 'ta']) assert.notEqual(D.ui[l].errors['mic-denied'][1], D.ui.en.errors['mic-denied'][1]);
+});
+
+test('5: End trip shows #tripEnd (thanks, time driven, stops, alarms) before My trips, with a link to it', () => {
+  for (const id of ['tripEnd', 'tripEndTitle', 'tripEndTime', 'tripEndStops', 'tripEndAlarms', 'tripEndTrips', 'tripEndClose']) assert.match(html, new RegExp(`id="${id}"`));
+  assert.match(fn('endTrip'), /if \(ended\) showTripEnd\(ended, who\);/);
+  assert.doesNotMatch(fn('endTrip'), /openTrips\(/);
+  assert.match(fn('showTripEnd'), /\$\('tripEndTrips'\)\.onclick = \(\) => \{ showScreen\('screenStart'\); openTrips\(\{ ended \}\); \};/);
+  for (const l of LANGS) for (const k of ['title', 'time', 'stops', 'alarms', 'trips', 'close']) assert.ok(D.ui[l].tripEnd[k], `${l}.${k}`);
+});
+
+test('6: #tripTimer shows elapsed time; End trip by tap needs a second tap within 5 s', () => {
+  assert.match(html, /<p id="tripTimer"[^>]*hidden><\/p>/);
+  assert.match(fn('renderClock'), /fill\(U\(\)\.tripTimer, \{ t: txt \}\)/);
+  assert.match(app, /\$\('endTripBtn'\)\.onclick = tapEndTrip;/);
+  const t = fn('tapEndTrip');
+  assert.match(t, /Date\.now\(\) - S\.endArmedAt < END_TAP_MS\) \{[^}]*return endTrip\(\);/);
+  assert.match(app, /const END_TAP_MS = 5000;/);
+  for (const l of LANGS) { assert.match(D.ui[l].tripTimer, /\{t\}/); assert.ok(D.ui[l].endTripTapAgain); }
+});

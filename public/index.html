@@ -49,6 +49,7 @@
     <span id="voicePath" class="voice-path" hidden aria-live="off"></span>
   </div>
   <div class="bar-actions">
+    <button id="authBtn" class="ctl text-ctl auth-btn" type="button">Sign in</button>
     <select id="langSelect" class="ctl lang-select" aria-label="Language">
       <option value="en">EN</option><option value="hi">हि</option><option value="pa">ਪੰ</option><option value="ta">த</option><option value="kn">ಕ</option>
     </select>
@@ -97,10 +98,23 @@
     <button id="demoDriverBtn" class="primary demo-cta" type="button"><span id="demoCtaMain">Watch the 2-minute demo</span><small id="demoCtaSub">Raju · Nagpur → Hyderabad · no setup</small></button>
     <button id="startBtn" class="secondary start-own" type="button">Start my own trip</button>
     <button id="tripsBtn" class="link-btn trips-link" type="button">My trips</button>
+    <p id="authWho" class="fine auth-who" hidden></p>
     <p class="hero-en" lang="en">Voice check-ins for solo night truck drivers. Slow answers mean a stop at the next dhaba.</p>
     <button id="newTripBtn" class="link-btn" type="button" hidden>New trip</button>
     <p id="startNote" class="fine">Works best in Chrome (desktop or Android)</p>
     <button id="installBtn" class="secondary install-btn" type="button" hidden>Install app</button>
+  </section>
+
+  <!-- End of trip: thanks and the night in three numbers, then My trips -->
+  <section id="tripEnd" class="screen screen-error" hidden aria-labelledby="tripEndTitle">
+    <div class="card err-card">
+      <h1 id="tripEndTitle" class="err-title"></h1>
+      <p id="tripEndTime" class="err-body"></p>
+      <p id="tripEndStops" class="err-body"></p>
+      <p id="tripEndAlarms" class="err-body"></p>
+      <button id="tripEndTrips" class="primary" type="button">My trips</button>
+      <button id="tripEndClose" class="link-btn" type="button">Close</button>
+    </div>
   </section>
 
   <section id="screenError" class="screen screen-error" hidden>
@@ -137,6 +151,7 @@
       </div>
       <p class="level-line"><span id="levelWord" class="level-word"></span><span id="twiceChip" class="twice-chip" hidden>2×</span></p>
       <p id="levelSub" class="level-sub"></p>
+      <p id="tripTimer" class="level-sub" hidden></p>
       <div class="next" id="nextRow" hidden>
         <span id="nextLabel" class="next-label">Next question</span>
         <span id="nextCountdown" class="next-count">—</span>
@@ -230,7 +245,7 @@
   </div>
   <div id="alarmTypedSlot" class="typed-slot alarm-typed"></div>
   <p id="alarmStopInfo" class="alarm-stop-info" hidden></p>
-  <p id="alarmEscalate" class="alarm-escalate"><span id="alarmEscHi"></span><small id="alarmEscEn" lang="en"></small></p>
+  <p id="alarmEscalate" class="alarm-escalate"><span id="alarmSmsLine"></span><small id="alarmEscEn" lang="en"></small></p>
   <div id="alarmContact" class="alarm-contact" hidden>
     <p id="alarmSmsStatus" class="sms-status" lang="en"></p>
     <div class="contact-links">
@@ -265,5 +280,6 @@
 
 <script src="pwa.js" defer></script>
 <script type="module" src="app.js"></script>
+<script type="module" src="auth.js"></script>
 </body>
 </html>
