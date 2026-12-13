@@ -325,7 +325,7 @@ function startMeter() {
   meterTimer = setInterval(() => {
     const t = performance.now();
     if (analyser) last = analyser.read();
-    frames.push({ t, rms: last.rms, voiceBand: last.voiceBand, outBand: last.outBand, muted: outputMuted(t) });
+    frames.push({ t, rms: last.rms, voiceBand: last.voiceBand, outBand: last.outBand, tonal: last.tonal, muted: outputMuted(t) });
     while (frames.length && frames[0].t < t - 30_000) frames.shift();
   }, 30);
 }

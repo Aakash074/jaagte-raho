@@ -81,12 +81,29 @@ test('transients under 120 ms are rejected (pothole bump, click)', () => {
 });
 
 test('out-of-band dominant sounds are rejected by shape (rumble / bump), voice is not', () => {
+  assert.equal(VAD.shapeMarginDb, 6);
+  // out band rose 5 dB more than the voice band: within the margin, still speech
+  const m = fr([cab(3000), [400, -25, -20], cab(1000)]);
+  assert.equal(segments(m, trackFloor(m, 2990))[0].reject, null);
   // voice band +15 dB, out band +30 dB: a thump, not speech
   const f = fr([cab(3000), [400, -25, 0], cab(1000)]);
   assert.equal(segments(f, trackFloor(f, 2990))[0].reject, 'shape');
   // speech: voice band rises more than the out band, even with a loud engine already there
   const g = fr([cab(3000), [400, -25, -26], cab(1000)]);
   assert.equal(segments(g, trackFloor(g, 2990))[0].reject, null);
+});
+
+test('a held pitch (horn, held note) is rejected as tonal; moving pitch is speech', () => {
+  const horn = fr([cab(3000), [600, -20, -30, { peakHz: 437.5 }], cab(1000)]);
+  const s = segments(horn, trackFloor(horn, 2990));
+  assert.equal(s[0].reject, 'tonal'); assert.equal(s[0].steady, 1);
+  const pitches = [312, 406, 500, 437, 375, 531, 344, 468, 594, 406];
+  const sp = fr([cab(3000), [600, -20, -30], cab(1000)]).map((f, i) => (f.t >= 3000 && f.t < 3600 ? { ...f, peakHz: pitches[i % 10] } : f));
+  assert.equal(segments(sp, trackFloor(sp, 2990))[0].reject, null);
+  // too short to judge steadiness (under 6 frames): not tonal
+  const tap = fr([cab(3000), [150, -20, -30, { peakHz: 437.5 }], cab(1000)]);
+  assert.equal(segments(tap, trackFloor(tap, 2990))[0].reject, null);
+  assert.equal(VAD.steadyMax, 0.6); assert.equal(VAD.steadyMinFrames, 6);
 });
 
 test('syllable gaps up to hangMs stay one segment', () => {
@@ -217,4 +234,39 @@ test('bandsFromPower: Parseval-calibrated, a 1 kHz sine is voice band, 100 Hz is
   // analyser dB bins -> |X|^2
   const p = powerFromAnalyserDb([20 * Math.log10(0.5 / N), -Infinity], N);
   assert.ok(Math.abs(p[0] - 0.25) < 1e-9); assert.equal(p[1], 0);
+});
+
+// Regression (coordinator): with the VAD in place, TRUE SILENCE still walks the whole ladder:
+// 8 s louder re-ask -> 16 s alarm -> 46 s SMS. Cab noise alone (any level) is silence, never an answer.
+import { timings } from '../public/lib/schedule.js';
+import { ladderState } from '../public/lib/ladder.js';
+import { readFileSync } from 'node:fs';
+
+test('true silence still fires the ladder: re-ask 8 s, alarm 16 s, SMS 46 s', () => {
+  const t = timings(false);
+  assert.equal(t.repeatAt, 8_000); assert.equal(t.alarmAt, 16_000); assert.equal(t.escalateAt, 46_000);
+  // a silent cab and a loud steady cab: no accepted voice in the reply window -> 'silence'
+  for (const db of [-70, -40, -15]) {
+    const f = fr([cab(4000, db), cab(16000, db)]);
+    const a = assessReply(f, { questionEnd: 3990, start: 4000, end: 20000 });
+    assert.equal(a.seg, null, `cab at ${db} dBFS`);
+    assert.equal(decideReply({ words: 0, voiceSeg: a.seg, snrDb: a.snrDb }).kind, 'silence');
+    assert.equal(voiceHeard(f, null, { from: 4000 }), false);
+  }
+  // bumps and horn taps in the window are not an answer either
+  const bumpy = fr([cab(4000), [90, -10, -30], cab(3000), [400, -25, 0], cab(8000)]);
+  const b = assessReply(bumpy, { questionEnd: 3990, start: 4000, end: 20000 });
+  assert.equal(decideReply({ words: 0, voiceSeg: b.seg, snrDb: b.snrDb }).kind, 'silence');
+  // the ladder display still steps through every rung on the same clock
+  const askedAt = 0;
+  assert.equal(ladderState({ now: 1000, askedAt }, t).stage, 'ask');
+  assert.equal(ladderState({ now: 9000, askedAt, reaskAt: 8000 }, t).stage, 'reask');
+  assert.equal(ladderState({ now: 17000, askedAt, reaskAt: 8000, alarm: { since: 16000, escalateAt: 46000, reason: 'no-answer' } }, t).stage, 'alarm');
+  assert.equal(ladderState({ now: 46000, askedAt, reaskAt: 8000, alarm: { since: 16000, escalateAt: 46000, reason: 'no-answer' } }, t).stage, 'sms');
+  // app.js: no reply -> onMiss (alarm + SMS); the only new way out of a miss is decideReply 'voice-only'
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /if \(!reply\) return onMiss\(/);
+  assert.match(app, /decideReply\(\{ words: 0, voiceSeg: n2\.seg, snrDb: n2\.snrDb \}\)\.kind === 'voice-only'/);
+  assert.match(app, /const r1 = await hearUntil\(t0 \+ t\.repeatAt\);/);
+  assert.match(app, /r2 = await hearUntil\(Math\.max\(t0 \+ t\.alarmAt, performance\.now\(\) \+ 2500\)\);/);
 });

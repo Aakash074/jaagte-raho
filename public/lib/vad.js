@@ -19,6 +19,9 @@ export const VAD = Object.freeze({
   minFloorDb: -75,    // a floor never reads lower than this (digital silence would give absurd SNRs)
   noisySnrDb: 6,      // a reply under this SNR is "noisy": judge it on latency, not loudness / pace
   minAnswerMs: 400,   // voice with no words counts only when it lasts this long (see decideReply)
+  shapeMarginDb: 6,   // out-of-band must rise this much MORE than the voice band to be called a thump
+  steadyMax: 0.6,     // a segment whose strongest bin stays put in 60%+ of frames is a horn / held note
+  steadyMinFrames: 6, // ...judged only on segments of 6+ frames (short ones look steady by chance)
 });
 
 export const toDb = (a) => Math.max(-120, 20 * Math.log10(Math.max(Number(a) || 0, 1e-6)));
@@ -61,10 +64,12 @@ export function trackFloor(frames, now, opts = {}) {
 
 // Voiced segments above floor + onDb. Each one says why it was rejected, if it was:
 //   'transient' : shorter than transientMs (pothole bump, door, a click)
-//   'shape'     : the out-of-band energy rose more than the voice band (rumble, bump, hiss), so
-//                 the sound is not speech-shaped
+//   'shape'     : the out-of-band energy rose 6+ dB more than the voice band (rumble, bump,
+//                 hiss), so the sound is not speech-shaped (speech lifts both bands about equally:
+//                 its pitch sits under 300 Hz and its hiss over 3400 Hz)
+//   'tonal'     : one pitch held still (a horn, a held music note); speech pitch keeps moving
 export function segments(frames, floor, opts = {}) {
-  const { onDb, hangMs, transientMs, from = -Infinity, to = Infinity } = { ...VAD, ...opts };
+  const { onDb, hangMs, transientMs, shapeMarginDb, steadyMax, steadyMinFrames, from = -Infinity, to = Infinity } = { ...VAD, ...opts };
   if (!floor) return [];
   const step = stepMs(frames);
   const thr = floor.floorDb + onDb;
@@ -82,10 +87,17 @@ export function segments(frames, floor, opts = {}) {
     const voiceRiseDb = powerMeanDb(s.frames.map(vDb)) - floor.floorDb;
     const outs = s.frames.map(oDb).filter((x) => x != null);
     const outRiseDb = outs.length && floor.outFloorDb != null ? powerMeanDb(outs) - floor.outFloorDb : null;
+    const tones = s.frames.map((f) => f.tonal).filter((x) => x != null);
+    const tonal = tones.length ? pct(tones, 50) : null;
+    // steady pitch: share of frames whose strongest voice-band bin is the segment's most common one
+    const peaks = s.frames.map((f) => f.peakHz).filter((x) => x != null);
+    const cnt = new Map(); for (const h of peaks) cnt.set(h, (cnt.get(h) || 0) + 1);
+    const steady = peaks.length ? Math.max(...cnt.values()) / peaks.length : null;
     let reject = null;
     if (durMs < transientMs) reject = 'transient';
-    else if (outRiseDb != null && outRiseDb > voiceRiseDb) reject = 'shape';
-    return { start: s.firstT, end: s.lastT, durMs, voiceRiseDb: round1(voiceRiseDb), outRiseDb: outRiseDb == null ? null : round1(outRiseDb), reject };
+    else if (outRiseDb != null && outRiseDb > voiceRiseDb + shapeMarginDb) reject = 'shape';
+    else if (steady != null && peaks.length >= steadyMinFrames && steady >= steadyMax) reject = 'tonal';
+    return { start: s.firstT, end: s.lastT, durMs, voiceRiseDb: round1(voiceRiseDb), outRiseDb: outRiseDb == null ? null : round1(outRiseDb), tonal: tonal == null ? null : Math.round(tonal * 100) / 100, steady: steady == null ? null : Math.round(steady * 100) / 100, reject };
   });
 }
 
@@ -203,12 +215,21 @@ export function meterLine(s) {
 export function bandsFromPower(power, N, sampleRate, winSumSq, { lo = 300, hi = 3400, floorHz = 20 } = {}) {
   const hz = sampleRate / N;
   let v = 0, o = 0;
+  const top = [0, 0, 0, 0];
+  let peakMs = 0, peakHz = null;
   for (let k = 1; k < power.length && k < N / 2; k++) {
     const f = k * hz;
     const ms = (2 * power[k]) / (N * winSumSq);
-    if (f >= lo && f <= hi) v += ms; else if (f >= floorHz) o += ms;
+    if (f >= lo && f <= hi) {
+      v += ms;
+      if (ms > top[3]) { top[3] = ms; top.sort((x, y) => y - x); }
+      if (ms > peakMs) { peakMs = ms; peakHz = f; }
+    } else if (f >= floorHz) o += ms;
   }
-  return { voiceBand: Math.sqrt(v), outBand: Math.sqrt(o) };
+  // tonal: share of voice-band power in its 4 strongest bins. A horn or a held music note puts
+  // most of it in a few bins; speech spreads it over many harmonics and formants.
+  const tonal = v > 0 ? top.reduce((a, x) => a + x, 0) / v : 0;
+  return { voiceBand: Math.sqrt(v), outBand: Math.sqrt(o), tonal, peakHz };
 }
 
 // Web Audio AnalyserNode.getFloatFrequencyData gives 20*log10(|X_k| / N) with a Blackman window.

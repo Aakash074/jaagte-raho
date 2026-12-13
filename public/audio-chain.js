@@ -40,8 +40,8 @@ export function createChain(ctx, stream) {
       let s = 0;
       for (let i = 0; i < td.length; i++) s += td[i] * td[i];
       b.getFloatFrequencyData(fd);
-      const { voiceBand, outBand } = bandsFromPower(powerFromAnalyserDb(fd, N), N, ctx.sampleRate, winSumSq);
-      return { rms: Math.sqrt(s / td.length), voiceBand, outBand };
+      const { voiceBand, outBand, tonal } = bandsFromPower(powerFromAnalyserDb(fd, N), N, ctx.sampleRate, winSumSq);
+      return { rms: Math.sqrt(s / td.length), voiceBand, outBand, tonal };
     },
     disconnect() { try { src.disconnect(); input.disconnect(); hp.disconnect(); } catch { /* gone */ } },
   };
