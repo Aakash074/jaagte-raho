@@ -1053,7 +1053,8 @@
    "liveUsual": "usual {v}",
    "testedLine": "Checked against {n} spoken answers in {langs} languages · {fs} false SMS · run {date}",
    "testedMore": "See the test results",
-   "endTripFirst": "End the trip first: menu → End trip"
+   "endTripFirst": "End the trip first: menu → End trip",
+   "tryWait": "Works after your first 2 answers."
   },
   "hi": {
    "start": "शुरू करो",
@@ -1309,7 +1310,8 @@
    "liveUsual": "रोज़ {v}",
    "testedLine": "{n} बोले गए जवाबों पे जाँचा, {langs} भाषाएँ · {fs} गलत SMS · {date} को चलाया",
    "testedMore": "जाँच के नतीजे देखो",
-   "endTripFirst": "पहले सफ़र खत्म करो: मेनू → End trip"
+   "endTripFirst": "पहले सफ़र खत्म करो: मेनू → End trip",
+   "tryWait": "आपके पहले 2 जवाबों के बाद चलेगा।"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1565,7 +1567,8 @@
    "liveUsual": "ਆਮ {v}",
    "testedLine": "{n} ਬੋਲੇ ਜਵਾਬਾਂ ਤੇ ਜਾਂਚਿਆ, {langs} ਭਾਸ਼ਾਵਾਂ · {fs} ਗਲਤ SMS · {date} ਨੂੰ ਚਲਾਇਆ",
    "testedMore": "ਜਾਂਚ ਦੇ ਨਤੀਜੇ ਵੇਖੋ",
-   "endTripFirst": "ਪਹਿਲਾਂ ਸਫ਼ਰ ਖਤਮ ਕਰੋ: ਮੀਨੂ → End trip"
+   "endTripFirst": "ਪਹਿਲਾਂ ਸਫ਼ਰ ਖਤਮ ਕਰੋ: ਮੀਨੂ → End trip",
+   "tryWait": "ਤੁਹਾਡੇ ਪਹਿਲੇ 2 ਜਵਾਬਾਂ ਤੋਂ ਬਾਅਦ ਚੱਲੇਗਾ।"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1821,7 +1824,8 @@
    "liveUsual": "வழக்கம் {v}",
    "testedLine": "{n} பேசிய பதில்களில் சோதிச்சது, {langs} மொழிகள் · {fs} தவறான SMS · {date} அன்று",
    "testedMore": "சோதனை முடிவுகளைப் பாருங்க",
-   "endTripFirst": "முதல்ல பயணத்தை முடிங்க: மெனு → End trip"
+   "endTripFirst": "முதல்ல பயணத்தை முடிங்க: மெனு → End trip",
+   "tryWait": "உங்க முதல் 2 பதிலுக்கு அப்புறம் வேலை செய்யும்."
   }
  },
  "questions": {

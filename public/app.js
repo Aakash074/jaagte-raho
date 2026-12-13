@@ -2054,14 +2054,15 @@ async function simSilence(deadline) {
   return { status: 'silence', transcript: '' };
 }
 function tapSim(kind) {
+  if (!(S.trip?.calibDone >= 2)) return; // during the start-of-trip answers nothing can be simulated yet
   S.sim = armSim(S.sim, kind);
   const tr = S.trip;
   // ask the next check-in now, so the viewer sees the effect straight away
-  if (tr && !tr.alarm && !tr.pausedUntil && !S.inCheckin && tr.calibDone >= 2 && (kind === 'slow' ? S.sim.slow : S.sim.next)) { tr.forceAt = Date.now(); V.stopListening(); }
+  if (tr && !tr.alarm && !tr.pausedUntil && !S.inCheckin && tr.calibDone >= 2 && (kind === 'slow' ? S.sim.slow : S.sim.next)) { tr.forceAt = Date.now(); stopHearing(); }
   renderDepth();
 }
 function renderDepth() {
-  tryIt?.render(S.sim, Boolean(S.trip && S.phase === 'trip' && simAllowed(S)));
+  tryIt?.render(S.sim, Boolean(S.trip && S.phase === 'trip' && simAllowed(S)), (S.trip?.calibDone ?? 0) >= 2);
   if (S.tested) {
     const t = fill(U().testedLine, { n: S.tested.total.toLocaleString('en-IN'), langs: S.tested.languages, fs: S.tested.falseSms, date: S.tested.dateLabel });
     for (const a of document.querySelectorAll('.tested-link')) if (a.textContent !== t) { a.textContent = t; a.lang = S.lang; }

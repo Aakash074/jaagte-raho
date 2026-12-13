@@ -40,3 +40,13 @@ test('P2: denied then granted mic: "Try voice again" in the tap / type banner, n
   const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
   for (const l of ['en', 'hi', 'pa', 'ta']) assert.ok(D.ui[l].typed.retry && D.ui[l].typed.stillBlocked, l);
 });
+
+test('P2: Try-it buttons are disabled with a hint until the 2 start-of-trip answers exist', () => {
+  const tryit = readFileSync(new URL('../public/tryit.js', import.meta.url), 'utf8');
+  assert.match(tryit, /b\[k\]\.disabled = !ready;/);
+  assert.match(tryit, /ready \? S\.tryTip : S\.tryWait/);
+  assert.match(fn('tapSim'), /if \(!\(S\.trip\?\.calibDone >= 2\)\) return;/);
+  assert.match(app, /simAllowed\(S\)\), \(S\.trip\?\.calibDone \?\? 0\) >= 2\);/);
+  const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
+  for (const l of ['en', 'hi', 'pa', 'ta']) assert.ok(D.ui[l].tryWait, l);
+});
