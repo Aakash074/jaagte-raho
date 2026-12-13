@@ -81,7 +81,7 @@ function renderRedTeam(R, k) {
     id('Head').textContent = `Blind set 1: ${F.falseSms} false SMS in ${F.smsChances} → ${fixed ? 'fixed' : `${R.falseSms} still`}`;
     id('Sub').textContent = `${BLIND} First run at commit ${F.sha}: ${F.pass}/${F.total} correct, ${F.falseSms} false SMS in ${F.smsChances} chances, missed help ${F.missedHelp}/${F.helpLines}. These lines then guided fixes, so this set is no longer blind. Today: ${R.pass}/${R.total} correct, false SMS ${R.falseSms}/${R.smsChances}, missed help ${R.missedHelp}/${R.helpLines}, false alarm stops ${R.falseAlarmCancels}/${R.alarmLines}.`;
   } else {
-    id('Head').textContent = `Blind set 2 (${SET1_FIXED ? 'written after the fixes' : 'new reviewers, new lines'}): ${R.pass}/${R.total}, false SMS ${R.falseSms}/${R.smsChances}`;
+    id('Head').textContent = `Blind set 2 (${SET1_FIXED ? 'new reviewers, never seen by the fixers; run on the fixed build' : 'new reviewers, new lines'}): ${R.pass}/${R.total}, false SMS ${R.falseSms}/${R.smsChances}`;
     id('Sub').textContent = `${BLIND} New reviewers, new lines, never seen by anyone fixing the app; run unchanged. Missed help: ${R.missedHelp}/${R.helpLines}. False alarm stops: ${R.falseAlarmCancels}/${R.alarmLines}${R.falseAlarmCancels ? '' : ` (95% upper bound: ${zeroEventPhrase(R.alarmLines)})`}. ${R.falseSms ? `False SMS: 95% interval ${wilsonText(R.falseSms, R.smsChances)}.` : `False SMS: 95% upper bound ${zeroEventPhrase(R.smsChances)}.`} Correct: ${pct(R.pass, R.total)}, 95% interval ${wilsonText(R.pass, R.total)}.`;
   }
   table(id('Lang'), ['Language', 'Lines', 'Correct', 'False SMS', 'Missed help', 'False alarm stops'],
