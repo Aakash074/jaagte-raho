@@ -1050,7 +1050,8 @@
    "liveLoud": "Loudness",
    "liveUsual": "usual {v}",
    "testedLine": "Checked against {n} spoken answers in {langs} languages · {fs} false SMS · run {date}",
-   "testedMore": "See the test results"
+   "testedMore": "See the test results",
+   "endTripFirst": "End the trip first: menu → End trip"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1303,7 +1304,8 @@
    "liveLoud": "आवाज़",
    "liveUsual": "रोज़ {v}",
    "testedLine": "{n} बोले गए जवाबों पे जाँचा, {langs} भाषाएँ · {fs} गलत SMS · {date} को चलाया",
-   "testedMore": "जाँच के नतीजे देखो"
+   "testedMore": "जाँच के नतीजे देखो",
+   "endTripFirst": "पहले सफ़र खत्म करो: मेनू → End trip"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1556,7 +1558,8 @@
    "liveLoud": "ਆਵਾਜ਼",
    "liveUsual": "ਆਮ {v}",
    "testedLine": "{n} ਬੋਲੇ ਜਵਾਬਾਂ ਤੇ ਜਾਂਚਿਆ, {langs} ਭਾਸ਼ਾਵਾਂ · {fs} ਗਲਤ SMS · {date} ਨੂੰ ਚਲਾਇਆ",
-   "testedMore": "ਜਾਂਚ ਦੇ ਨਤੀਜੇ ਵੇਖੋ"
+   "testedMore": "ਜਾਂਚ ਦੇ ਨਤੀਜੇ ਵੇਖੋ",
+   "endTripFirst": "ਪਹਿਲਾਂ ਸਫ਼ਰ ਖਤਮ ਕਰੋ: ਮੀਨੂ → End trip"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1809,7 +1812,8 @@
    "liveLoud": "சத்தம்",
    "liveUsual": "வழக்கம் {v}",
    "testedLine": "{n} பேசிய பதில்களில் சோதிச்சது, {langs} மொழிகள் · {fs} தவறான SMS · {date} அன்று",
-   "testedMore": "சோதனை முடிவுகளைப் பாருங்க"
+   "testedMore": "சோதனை முடிவுகளைப் பாருங்க",
+   "endTripFirst": "முதல்ல பயணத்தை முடிங்க: மெனு → End trip"
   }
  },
  "questions": {

@@ -11,3 +11,11 @@ test('P1-3: End trip and the error screen release a pending tap / type answer (n
   assert.match(fn('showFatal'), /stopHearing\(\)/);
   assert.match(fn('stopHearing'), /TI\.cancel\(\)/);
 });
+
+test('P1-4: Back mid-trip is held with an "End trip first" toast; closing a running trip asks first', () => {
+  assert.match(fn('begin'), /guardBack\(\);/);
+  assert.match(app, /addEventListener\('popstate', \(\) => \{ if \(tripLive\(\)\) \{ history\.pushState\(\{ jr: 'trip' \}, ''\); toast\(U\(\)\.endTripFirst\); \} \}\);/);
+  assert.match(app, /addEventListener\('beforeunload'/);
+  const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
+  for (const l of ['en', 'hi', 'pa', 'ta']) assert.ok(D.ui[l].endTripFirst, l);
+});

@@ -1864,6 +1864,13 @@ function unlockAudio() {
   try { V.audioContext(); } catch { /* no Web Audio */ }
 }
 
+// Android Back mid-trip must not silently leave a running trip: one history entry is held while the app
+// runs; Back re-pushes it and says how to end the trip. Closing or reloading the tab asks first.
+function guardBack() { if (!history.state?.jr) history.pushState({ jr: 'trip' }, ''); }
+const tripLive = () => Boolean(S.running && !S.stopped && (S.trip || S.phase === 'ready' || S.phase === 'setup'));
+addEventListener('popstate', () => { if (tripLive()) { history.pushState({ jr: 'trip' }, ''); toast(U().endTripFirst); } });
+addEventListener('beforeunload', (e) => { if (tripLive() && S.trip) { e.preventDefault(); e.returnValue = ''; } });
+
 async function begin(resume, opts = {}) {
   if (!S.running && otherTab()) { showFatal('other-tab'); return; }
   if (S.running) return; // rapid taps
@@ -1871,6 +1878,7 @@ async function begin(resume, opts = {}) {
   S.stopped = false;
   S.lockSince = Date.now(); holdLock();
   $('startBtn').disabled = true;
+  guardBack();
   try {
     V.audioContext();
     const hint = setTimeout(() => banner('mic', 'warn', UB().mic, UB().micAllow), 1500);
