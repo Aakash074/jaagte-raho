@@ -33,7 +33,7 @@ const st = { lines: null, demoName: null, langs: null, step: 'number', number: '
 
 function load() {
   st.loading ||= fetch('lines.json').then((r) => r.json())
-    .then((l) => { st.lines = l.auth || {}; st.demoName = l.demoName || {}; st.langs = l.langs || {}; st.mem = l.memory || {}; })
+    .then((l) => { st.lines = l.auth || {}; st.demoName = l.demoName || {}; st.langs = l.langs || {}; st.mem = l.memory || {}; st.fleet = l.fleetDrivers || []; st.company = l.fleetCompany || ''; })
     .catch(() => { st.lines = {}; st.demoName = {}; });
   return st.loading;
 }
@@ -241,7 +241,7 @@ export async function openFleet() {
   const num = (x) => (x == null ? '–' : Number(x).toFixed(1).replace(/\.0$/, ''));
   el.replaceChildren(
     h('div', { class: 'trips-head' },
-      h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: T('fleetRole') }), h('h2', { id: 'fleetTitle', text: T('fleetTitle') })),
+      h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: [T('fleetRole'), st.company].filter(Boolean).join(' · ') }), h('h2', { id: 'fleetTitle', text: T('fleetTitle') })),
       h('div', { class: 'th-right' }, tag(flag), closeBtn(() => { el.hidden = true; $('demoDriverBtn')?.focus(); }))),
     h('div', { class: 'trips-wrap' },
       h('section', { class: 'trips-card trips-fleet' },
@@ -249,7 +249,7 @@ export async function openFleet() {
         h('table', { class: 'tfl-table' },
           h('thead', {}, h('tr', {}, (Array.isArray(cols) ? cols : []).map((c) => h('th', { scope: 'col', text: c })))),
           h('tbody', {}, fleetRows().map((r) => h('tr', {},
-            h('td', { text: fill(T('driverN'), { n: r.n }) }),
+            h('td', { text: st.fleet?.[r.n - 1] || fill(T('driverN'), { n: r.n }) }),
             h('td', { class: 'num', text: String(r.nights) }),
             h('td', { class: 'num', text: String(r.alarms) }),
             h('td', { class: 'num', text: num(r.nightHours) }),
@@ -267,7 +267,7 @@ function refresh() {
   if (who) {
     let text = '';
     if (s?.role === 'fleet') text = `${T('fleetRole')} · ${formatMobile(s.number)}`;
-    else if (s?.demo) text = `${st.demoName?.[lang()] || 'Raju'} · ${T('driverRole')}`;
+    else if (s?.demo) text = `${st.demoName?.[lang()] || 'Ramesh'} · ${T('driverRole')}`;
     else if (s) text = [s.name, `+91 ${formatMobile(s.number)}`].filter(Boolean).join(' · ');
     who.replaceChildren(text ? h('span', { text: fill(T('signedAs'), { name: text }) }) : '',
       s?.role === 'fleet' ? h('button', { id: 'openFleetBtn', class: 'link-btn', type: 'button', text: T('fleetTitle'), onclick: () => openFleet() }) : '',

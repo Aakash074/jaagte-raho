@@ -47,7 +47,7 @@ test('P2: 1 kilometre (singular); names refuse a negation; server cuts the route
   assert.equal(fill(data.lines.en.redDhaba, { km: 1, stop: 'Guru Kripa Dhaba' }), 'Guru Kripa Dhaba is 1 kilometre ahead.');
   assert.match(fill(data.lines.en.redDhaba, { km: 11, stop: 'X' }), /11 kilometres/);
   assert.equal(parseName('naam nahi bataunga').ok, false);
-  const txt = alertText({ name: 'Raju', reason: 'no-answer', route: 'Nagpur to Hyderabad via the old highway past Medchal Secunderabad and the ring road', km: 123, time: Date.UTC(2026, 10, 29, 16) });
+  const txt = alertText({ name: 'Ramesh', reason: 'no-answer', route: 'Nagpur to Hyderabad via the old highway past Medchal Secunderabad and the ring road', km: 123, time: Date.UTC(2026, 10, 29, 16) });
   assert.match(txt, /Route: Nagpur to Hyderabad via the old highway past Medchal…, approx km 123/);
 });
 

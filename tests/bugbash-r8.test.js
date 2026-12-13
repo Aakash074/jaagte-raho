@@ -13,11 +13,11 @@ const body = (name) => { const i = app.indexOf(name); return app.slice(i, app.in
 const t = Date.UTC(2026, 10, 29, 16);
 
 test('P1-1: the reviewer\'s names and routes keep their vowel signs', () => {
-  const txt = alertText({ name: 'राजू', reason: 'no-answer', route: 'नागपुर से हैदराबाद', km: 12, time: t });
-  assert.match(txt, /राजू/); assert.match(txt, /नागपुर से हैदराबाद/);
+  const txt = alertText({ name: 'रमेश', reason: 'no-answer', route: 'नागपुर से हैदराबाद', km: 12, time: t });
+  assert.match(txt, /रमेश/); assert.match(txt, /नागपुर से हैदराबाद/);
   assert.doesNotMatch(txt, /नगपर स हदरबद/);
-  assert.match(alertText({ name: 'ਰਾਜੂ', reason: 'help', route: '', km: 1, time: t }), /ਰਾਜੂ/);
-  assert.match(alertText({ name: 'ராஜு', reason: 'help', route: '', km: 1, time: t }), /ராஜு/);
+  assert.match(alertText({ name: 'ਰਮੇਸ਼', reason: 'help', route: '', km: 1, time: t }), /ਰਮੇਸ਼/);
+  assert.match(alertText({ name: 'ரமேஷ்', reason: 'help', route: '', km: 1, time: t }), /ரமேஷ்/);
 });
 
 test('P1-2: a network-class failure stays pending and is retried with the same alert id', () => {
@@ -51,7 +51,7 @@ test('P2: demo contact never masked in log or export; alarm plate re-localised; 
   assert.equal((app.match(/p\.demoPreset \? 'demo contact' : maskPhone\(p\.contact\)/g) || []).length, 2);
   assert.match(app, /if \(S\.trip\?\.alarm && S\.heldStop\) fillAlarmSign\(S\.heldStop\);/);
   assert.equal(parseRoute('🚚🚚 ➡️ 🏠').ok, false);
-  assert.doesNotMatch(alertText({ name: 'Raju', reason: 'help', route: '🚚🚚 ➡️ 🏠', km: 12, time: t }), /Route: ,/);
+  assert.doesNotMatch(alertText({ name: 'Ramesh', reason: 'help', route: '🚚🚚 ➡️ 🏠', km: 12, time: t }), /Route: ,/);
   assert.match(read('../public/styles.css'), /\.nh-alarm \{ flex-shrink: 0; \}/);
   assert.equal(saysNotOk('ਅੱਖਾਂ ਬੰਦ ਹੋ ਰਹੀਆਂ'), true);
   assert.equal(matchIntent('ஓய்வு வேணும்', D.commands, ['break', 'help', 'ok']).intent, 'break');

@@ -10,13 +10,13 @@ const D = JSON.parse(read('../public/lines.json'));
 const t = Date.UTC(2026, 10, 29, 16);
 
 test('P1-1: Hindi, Punjabi and Tamil names keep their vowel signs in the SMS', () => {
-  for (const name of ['राजू', 'ਰਾਜੂ', 'ராஜு', 'श्रीकांत', 'ਗੁਰਪ੍ਰੀਤ', 'கிருஷ்ணன்']) {
+  for (const name of ['रमेश', 'ਰਮੇਸ਼', 'ரமேஷ்', 'श्रीकांत', 'ਗੁਰਪ੍ਰੀਤ', 'கிருஷ்ணன்']) {
     const txt = alertText({ name, reason: 'no-answer', route: 'नागपुर → हैदराबाद (NH44)', km: 12, time: t });
     assert.ok(txt.includes(`Jaagte Raho: ${name} `), `${name} -> ${txt}`);
     assert.ok(txt.includes(`Please call ${name} now`), name);
   }
-  assert.match(alertText({ name: 'राजू', reason: 'help', route: 'नागपुर → हैदराबाद (NH44)', km: 1, time: t }), /नागपुर → हैदराबाद/);
-  assert.doesNotMatch(alertText({ name: 'Raju<script>', reason: 'help', route: '', km: 1, time: t }), /[<>]/); // still sanitised
+  assert.match(alertText({ name: 'रमेश', reason: 'help', route: 'नागपुर → हैदराबाद (NH44)', km: 1, time: t }), /नागपुर → हैदराबाद/);
+  assert.doesNotMatch(alertText({ name: 'Ramesh<script>', reason: 'help', route: '', km: 1, time: t }), /[<>]/); // still sanitised
 });
 
 test('P1-2: "nearest dhaba" uses the held stop, refreshed only once it is passed', () => {

@@ -1801,7 +1801,7 @@ function renderTick() {
     if (!a.escalated && now >= a.escalateAt) { a.escalated = true; persist(); escalate(a.reason, a.alertId); }
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
     $('alarmEscalate').classList.toggle('done', a.escalated);
-    // the same countdown, now naming who gets it ("13 सेकंड में मुन्नी को SMS जाएगा")
+    // the same countdown, now naming who gets it ("13 सेकंड में सुनीता को SMS जाएगा")
     $('alarmSmsLine').textContent = fill(U().escInTo, { n: left, who: contactName() }); $('alarmSmsLine').lang = S.lang;
     $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to ${S.profile?.contactName || 'your contact'} in ${left} s unless you answer`;
   }

@@ -9,8 +9,8 @@ const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.ur
 test('the preview card shows exactly the SMS the server would send', () => {
   const t = Date.UTC(2026, 11, 12, 21, 40);
   for (const a of [
-    { name: 'Raju', reason: 'no-answer', route: 'Nagpur → Hyderabad (NH 44)', km: 37.4, time: t },
-    { name: 'राजू', reason: 'red-level', route: '', km: null, time: t },
+    { name: 'Ramesh', reason: 'no-answer', route: 'Nagpur → Hyderabad (NH 44)', km: 37.4, time: t },
+    { name: 'रमेश', reason: 'red-level', route: '', km: null, time: t },
     { name: 'Gurpreet <b>', reason: 'help', route: 'A very long route name that goes on and on past sixty characters for sure yes', km: 3, time: t },
   ]) assert.equal(previewText(a), serverText(a));
 });

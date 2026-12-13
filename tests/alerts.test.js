@@ -4,7 +4,7 @@ import { createAlertService, alertText, toE164, twilioReason, validateAlert, RAT
 import { smsView, contactLinks, maskPhone } from '../public/lib/sms.js';
 
 const ENV = { TWILIO_ACCOUNT_SID: 'ACfake000', TWILIO_AUTH_TOKEN: 'fake-token-never-shown', TWILIO_FROM: '+15550000000' };
-const alert = (o = {}) => ({ alertId: 'a1', tripId: 't1', name: 'Raju', contact: '9812345610', reason: 'no-answer', route: 'Nagpur → Hyderabad (NH44)', km: 48, time: Date.UTC(2026, 10, 29, 21, 14), ...o });
+const alert = (o = {}) => ({ alertId: 'a1', tripId: 't1', name: 'Ramesh', contact: '9812345610', reason: 'no-answer', route: 'Nagpur → Hyderabad (NH44)', km: 48, time: Date.UTC(2026, 10, 29, 21, 14), ...o });
 
 function mockFetch(responses) {
   const calls = [];
@@ -175,7 +175,7 @@ test('a failed alert can be retried later with the same id; a bad number fails w
 test('SMS text is Hindi + English, carries no transcript, and is short', () => {
   const t = alertText(alert());
   assert.match(t, /jawab nahi diya \/ did not answer the check-in/);
-  assert.match(t, /Raju/);
+  assert.match(t, /Ramesh/);
   assert.match(t, /approx km 48/);
   assert.match(t, /IST/);
   assert.ok(t.length <= 320);
@@ -235,10 +235,10 @@ test('P0 demo: with DEMO_CONTACT set, a demo alert goes only to DEMO_CONTACT', a
 });
 
 test('P0 demo: the screen says SMS is off and offers no links', () => {
-  const v = smsView({ state: 'demo-off', text: 'Jaagte Raho: Raju did not answer…' }, null, { name: 'Raju' });
-  assert.match(v.title, /Demo — this SMS would go to Raju's contact:/);
+  const v = smsView({ state: 'demo-off', text: 'Jaagte Raho: Ramesh did not answer…' }, null, { name: 'Ramesh' });
+  assert.match(v.title, /Demo — this SMS would go to Ramesh's contact:/);
   assert.doesNotMatch(v.title, /DEMO_CONTACT/); // never a developer string on screen
-  assert.equal(v.detail, 'Jaagte Raho: Raju did not answer…');
+  assert.equal(v.detail, 'Jaagte Raho: Ramesh did not answer…');
   assert.equal(v.preview, true);
   assert.equal(v.links, false);
 });

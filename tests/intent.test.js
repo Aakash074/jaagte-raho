@@ -73,13 +73,13 @@ test('phone numbers: digits, words, double, +91', () => {
 });
 
 test('names strip filler words', () => {
-  assert.equal(parseName('मेरा नाम राजू है').name, 'राजू');
-  assert.equal(parseName('main raju hoon').name, 'Raju');
-  assert.equal(parseName('Raju').name, 'Raju');
+  assert.equal(parseName('मेरा नाम रमेश है').name, 'रमेश');
+  assert.equal(parseName('main ramesh hoon').name, 'Ramesh');
+  assert.equal(parseName('Ramesh').name, 'Ramesh');
   assert.equal(parseName('है').ok, false);
   // Regression (bug bash P2-1)
-  assert.equal(parseName('I am Raju').name, 'Raju');
-  assert.equal(parseName('राजू बोल रहा हूँ').name, 'राजू');
+  assert.equal(parseName('I am Ramesh').name, 'Ramesh');
+  assert.equal(parseName('रमेश बोल रहा हूँ').name, 'रमेश');
   assert.equal(parseName('राम प्रसाद यादव').name, 'राम प्रसाद यादव');
   const long = parseName('Chandrasekharan Venkataraghavan');
   assert.ok(long.ok);
@@ -112,6 +112,6 @@ test('next stop ahead on the route', () => {
 });
 
 test('fill and similarity helpers', () => {
-  assert.equal(fill('{name} भाई, {x}', { name: 'राजू' }), 'राजू भाई, ');
+  assert.equal(fill('{name} भाई, {x}', { name: 'रमेश' }), 'रमेश भाई, ');
   assert.equal(similarity('theek', 'thik') >= 0.6, true);
 });

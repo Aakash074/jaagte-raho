@@ -224,7 +224,7 @@ test('memory callbacks only when the slot is filled; home town is asked once eve
   let callbacks = 0;
   const rand = seeded(9);
   for (let i = 0; i < 200; i++) {
-    const q = chooseQuestion(D.questions.hi, st, { memory: { hometown: 'नागपुर' }, name: 'राजू', stopName }, { rand });
+    const q = chooseQuestion(D.questions.hi, st, { memory: { hometown: 'नागपुर' }, name: 'रमेश', stopName }, { rand });
     if (q.topic === 'home') assert.notEqual(q.index, 4, 'home town already known');
     if (q.topic === 'memory') { callbacks++; assert.ok(q.text.includes('नागपुर') && !/\{\w+\}/.test(q.text), q.text); }
   }

@@ -31,7 +31,7 @@ test('2: the alarm SMS line names the contact and reuses the same countdown (#al
   const tick = app.slice(app.indexOf('function renderTick()'), app.indexOf("$('alarmSmsLine')"));
   assert.match(tick, /const left = Math\.ceil\(Math\.max\(0, a\.escalateAt - now\) \/ 1000\);/);
   for (const l of LANGS) { assert.match(D.ui[l].escInTo, /\{n\}/); assert.match(D.ui[l].escInTo, /\{who\}/); }
-  assert.equal(D.ui.hi.escInTo.replace('{n}', '13').replace('{who}', D.demoContactName.hi), '13 सेकंड में मुन्नी को मैसेज चला जाएगा');
+  assert.equal(D.ui.hi.escInTo.replace('{n}', '13').replace('{who}', D.demoContactName.hi), '13 सेकंड में सुनीता को मैसेज जाएगा');
   assert.match(app, /contactName: S\.data\.demoContactName\?\.\[S\.lang\]/);
 });
 

@@ -73,8 +73,8 @@ test('P2: "hmm" never confirms a setup value; route clamped to 60 for SMS; greet
   assert.ok([...clamp(long)].length <= 60);
   assert.match(clamp(long), /…$/);
   assert.equal(clamp('Nagpur → Hyderabad (NH44)'), 'Nagpur → Hyderabad (NH44)');
-  assert.equal(parseName('Hi, I am Raju').name, 'Raju');
-  assert.equal(parseName('Hello this is Raju').name, 'Raju');
+  assert.equal(parseName('Hi, I am Ramesh').name, 'Ramesh');
+  assert.equal(parseName('Hello this is Ramesh').name, 'Ramesh');
 });
 
 test('P2: a confirmed chai break steps red down; "break later" is not a break', () => {

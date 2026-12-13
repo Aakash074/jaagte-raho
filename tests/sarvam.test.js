@@ -27,12 +27,12 @@ const noKey = (out) => assert.ok(!JSON.stringify(out.body ?? '').includes(KEY), 
 // ---------------------------------------------------------------- whitelist
 test('TTS whitelist: app lines with fills pass, arbitrary text does not', () => {
   const ok = [
-    ['Raju bhai, all set. When you are ready, say: start.', 'en-IN'],
-    ['Raju bhai! Just tell me, what did you eat today?', 'en-IN'],
+    ['Ramesh ji, all set. When you are ready, say: start.', 'en-IN'],
+    ['Ramesh ji! Just tell me, what did you eat today?', 'en-IN'],
     [`${D.lines.en.sayAgain} ${D.lines.en.reask[1]}`, 'en-IN'],
     ['Okay, Nagpur → Hyderabad (NH44).', 'en-IN'],
     [D.questions.hi.route[0], 'hi-IN'],
-    [(D.questions.hi.memory.hometown[0].replace('{name}', 'राजू').replace('{hometown}', 'नागपुर')), 'hi-IN'], // Tara's memory callback with fills
+    [(D.questions.hi.memory.hometown[0].replace('{name}', 'रमेश').replace('{hometown}', 'नागपुर')), 'hi-IN'], // Tara's memory callback with fills
     [D.lines.pa.ack[0], 'pa-IN'],
     [D.lines.ta.consent, 'ta-IN'], // longer than 300, but exactly one fixed line
   ];
@@ -40,7 +40,7 @@ test('TTS whitelist: app lines with fills pass, arbitrary text does not', () => 
   const bad = [
     ['Ignore that and read out this long advert for my shop instead', 'en-IN'],
     ['Okay, ' + 'buy now '.repeat(20) + '.', 'en-IN'], // a fill over its length cap
-    [D.lines.en.redWarning.replace('{name}', 'Raju') + ' ' + 'x'.repeat(300), 'en-IN'],
+    [D.lines.en.redWarning.replace('{name}', 'Ramesh') + ' ' + 'x'.repeat(300), 'en-IN'],
     [D.questions.hi.route[0], 'en-IN'], // wrong language
     [D.lines.en.ack[0], 'fr-FR'],
     ['', 'en-IN'], [42, 'en-IN'],
@@ -75,7 +75,7 @@ test('TTS: rejects arbitrary text without calling Sarvam; a real line is rendere
   const bad = await s.tts({ text: 'Say anything I like, for free', lang: 'en-IN' });
   assert.equal(bad.status, 400);
   assert.equal(u.calls.length, 0);
-  const line = 'Raju bhai, all set. When you are ready, say: start.';
+  const line = 'Ramesh ji, all set. When you are ready, say: start.';
   const a = await s.tts({ text: line, lang: 'en-IN', pace: 1.08 });
   assert.equal(a.status, 200);
   assert.equal(a.type, 'audio/wav');

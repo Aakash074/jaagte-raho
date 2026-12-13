@@ -24,7 +24,7 @@ function call(handler, { method = 'GET', body, raw, parsed, headers = {} } = {})
     if (parsed === undefined) { if (raw !== undefined) req.end(raw); else if (body !== undefined) req.end(JSON.stringify(body)); else req.end(); }
   });
 }
-const alertBody = (o = {}) => ({ alertId: 'v1', tripId: 'vt1', name: 'राजू', contact: '9812345610', reason: 'no-answer', route: 'Nagpur → Hyderabad (NH44)', km: 12, time: Date.now(), ...o });
+const alertBody = (o = {}) => ({ alertId: 'v1', tripId: 'vt1', name: 'रमेश', contact: '9812345610', reason: 'no-answer', route: 'Nagpur → Hyderabad (NH44)', km: 12, time: Date.now(), ...o });
 
 test('config on a public deployment: SMS off, no demo contact, no-store', async () => {
   const r = await call(config);
@@ -38,7 +38,7 @@ test('alert on a public deployment never calls Twilio: demo -> preview, real -> 
   const demo = await call(alert, { method: 'POST', body: alertBody({ alertId: 'v-demo', tripId: 'vt-demo', contact: '9876543210', demo: true }) });
   assert.equal(demo.status, 200);
   assert.equal(demo.json.state, 'demo-off');
-  assert.match(demo.json.text, /राजू/); // Indic name intact in the preview text
+  assert.match(demo.json.text, /रमेश/); // Indic name intact in the preview text
   const real = await call(alert, { method: 'POST', body: alertBody() });
   assert.equal(real.json.state, 'key-not-set');
   const parsed = await call(alert, { method: 'POST', parsed: alertBody({ alertId: 'v2', tripId: 'vt2' }) }); // Vercel pre-parsed body

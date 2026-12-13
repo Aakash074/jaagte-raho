@@ -24,7 +24,7 @@ test('serves the app (not a default page) with no keys', () => withServer({ env:
 }));
 
 test('alert endpoint answers "SMS not set up" without keys', () => withServer({ env: {} }, async (base) => {
-  const out = await (await fetch(base + '/api/alert', { method: 'POST', body: JSON.stringify({ alertId: 'a', tripId: 't1', name: 'Raju', contact: '9812345610' }) })).json();
+  const out = await (await fetch(base + '/api/alert', { method: 'POST', body: JSON.stringify({ alertId: 'a', tripId: 't1', name: 'Ramesh', contact: '9812345610' }) })).json();
   assert.equal(out.state, 'key-not-set');
   assert.equal(out.reason, 'SMS not set up');
 }));

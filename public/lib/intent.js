@@ -781,7 +781,7 @@ const NAME_FILLER = new Set(['hi', 'hello', 'hey', 'namaste', 'नमस्त�
   'ನನ್ನ', 'ನನ್', 'ಹೆಸರು', 'ಹೆಸ್ರು', 'ನಾನು', 'ಅಣ್ಣ', 'ನಮಸ್ಕಾರ', 'ಮಾತಾಡ್ತಿರೋದು', 'ಮಾತಾಡ್ತಿದ್ದೀನಿ', 'ಅಂತ', 'nanna', 'nan', 'hesaru', 'naanu', 'namaskara', 'antha', 'anta', 'ಹೌದು', 'ಸರಿ',
   'yes', 'no', 'ok', 'okay', 'haan', 'han', 'हाँ', 'हां', 'nahi', 'नहीं', 'sahi', 'सही', 'correct', 'ਹਾਂ', 'ஆமா'].map(normalize));
 
-// "मेरा नाम राजू है" / "I am Raju" / "राजू बोल रहा हूँ" -> name. Up to 3 words; long names are
+// "मेरा नाम रमेश है" / "I am Ramesh" / "रमेश बोल रहा हूँ" -> name. Up to 3 words; long names are
 // cut to 30 characters instead of being refused.
 export function parseName(transcript) {
   const original = String(transcript || '').replace(/[.,!?।]/g, ' ').split(/\s+/).filter(Boolean);
