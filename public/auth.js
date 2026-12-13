@@ -10,6 +10,12 @@ const $ = (id) => document.getElementById(id);
 let ls = null;
 try { ls = window.localStorage; } catch { /* storage blocked */ }
 const auth = createAuth({ storage: ls });
+
+// Hooks for other lanes: onSignedIn(({ phone, pin, role }) => ...) after a verified PIN (demo logins
+// included), onSignedOut(() => ...). Each returns an unsubscribe. Also on window.jrAuth for plain scripts.
+export const onSignedIn = (fn) => auth.onSignedIn(fn);
+export const onSignedOut = (fn) => auth.onSignedOut(fn);
+if (typeof window !== 'undefined') window.jrAuth = { onSignedIn, onSignedOut, open: () => openSignIn(), current: () => auth.current() };
 const st = { lines: null, demoName: null, langs: null, step: 'number', number: '', entry: '', pin1: '', error: '', listening: false, opener: null, loading: null };
 
 function load() {
@@ -222,9 +228,8 @@ export async function openFleet() {
 // ---------------------------------------------------------------- header + start screen state
 function refresh() {
   const s = auth.current();
-  const hb = $('authBtn'), sb = $('signInBtn'), who = $('authWho');
+  const hb = $('authBtn'), who = $('authWho');
   if (hb) hb.textContent = s ? T('signOut') : T('signIn');
-  if (sb) { sb.hidden = Boolean(s); sb.textContent = T('signIn'); }
   if (who) {
     let text = '';
     if (s?.role === 'fleet') text = `${T('fleetRole')} · ${formatMobile(s.number)}`;
@@ -245,8 +250,7 @@ function signOut() {
 function wire() {
   const hb = $('authBtn');
   if (hb) hb.onclick = () => (auth.current() ? signOut() : openSignIn());
-  const sb = $('signInBtn');
-  if (sb) sb.onclick = () => openSignIn();
+  window.addEventListener('jr:signin', () => openSignIn()); // from the My trips fleet card
   document.addEventListener('keydown', (e) => {
     const sheet = $('authSheet');
     if (sheet && !sheet.hidden && !e.metaKey && !e.ctrlKey) {
@@ -264,7 +268,7 @@ function wire() {
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   load().then(refresh);
   const q = new URLSearchParams(location.search).get('auth'); // direct links for review screenshots
-  if (q === '1') openSignIn();
+  if (q === '1' || new URLSearchParams(location.search).get('login') === '1') openSignIn();
   if (q === 'fleet') openFleet();
 }
 if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire(); }

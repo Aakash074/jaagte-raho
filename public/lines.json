@@ -2117,7 +2117,8 @@
    "howSharing": "How sharing works",
    "more": "More numbers",
    "reply": "reply",
-   "missedWord": "no answer"
+   "missedWord": "no answer",
+   "fleetLogin": "Fleet sign in"
   },
   "hi": {
    "title": "मेरी ट्रिप",
@@ -2215,7 +2216,8 @@
    "howSharing": "शेयर कैसे होता है",
    "more": "और आंकड़े",
    "reply": "जवाब",
-   "missedWord": "जवाब नहीं"
+   "missedWord": "जवाब नहीं",
+   "fleetLogin": "फ़्लीट साइन इन"
   },
   "pa": {
    "title": "ਮੇਰੇ ਸਫ਼ਰ",
@@ -2313,7 +2315,8 @@
    "howSharing": "ਸਾਂਝਾ ਕਿਵੇਂ ਹੁੰਦਾ ਹੈ",
    "more": "ਹੋਰ ਅੰਕੜੇ",
    "reply": "ਜਵਾਬ",
-   "missedWord": "ਜਵਾਬ ਨਹੀਂ"
+   "missedWord": "ਜਵਾਬ ਨਹੀਂ",
+   "fleetLogin": "ਫਲੀਟ ਸਾਈਨ ਇਨ"
   },
   "ta": {
    "title": "என் பயணங்கள்",
@@ -2411,7 +2414,8 @@
    "howSharing": "பகிர்வு எப்படி",
    "more": "மேலும் எண்கள்",
    "reply": "பதில்",
-   "missedWord": "பதில் இல்லை"
+   "missedWord": "பதில் இல்லை",
+   "fleetLogin": "ஃப்ளீட் உள்நுழை"
   }
  },
  "auth": {

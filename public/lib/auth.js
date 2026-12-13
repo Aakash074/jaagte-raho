@@ -59,6 +59,11 @@ function safeStore(storage) {
 export function createAuth({ storage = null, crypto = globalThis.crypto, now = () => Date.now(), iterations = ITERATIONS } = {}) {
   const db = safeStore(storage);
   const opts = { iterations, subtle: crypto.subtle };
+  // hooks for other lanes (e.g. a server memory session): fired after a PIN is verified, and on sign-out.
+  // The PIN is passed in memory only, never stored; a throwing hook never breaks sign-in.
+  const hooks = { in: [], out: [] };
+  const fire = (list, arg) => { for (const fn of list) { try { const r = fn(arg); r?.catch?.(() => {}); } catch { /* hook failed: sign-in still stands */ } } };
+  const on = (list, fn) => { list.push(fn); return () => { const i = list.indexOf(fn); if (i >= 0) list.splice(i, 1); }; };
   const accounts = () => { const a = db.get(ACCOUNTS_KEY); return a && typeof a === 'object' ? a : {}; };
   const saveAccount = (n, rec) => db.set(ACCOUNTS_KEY, { ...accounts(), [n]: rec });
 
@@ -106,7 +111,9 @@ export function createAuth({ storage = null, crypto = globalThis.crypto, now = (
       if (demoOf(n) || accounts()[n]) return { ok: false, error: 'exists' };
       if (!validPin(pin)) return { ok: false, error: 'badPin' };
       if (pin !== pin2) return { ok: false, error: 'noMatch' };
-      return { ok: true, session: startSession(n, await makeRecord(pin, { role: 'driver' })) };
+      const session = startSession(n, await makeRecord(pin, { role: 'driver' }));
+      fire(hooks.in, { phone: n, pin, role: session.role });
+      return { ok: true, session };
     },
     async signIn(input, pin) {
       const n = normalizeMobile(input);
@@ -117,7 +124,11 @@ export function createAuth({ storage = null, crypto = globalThis.crypto, now = (
       const wait = (rec.lockUntil || 0) - now();
       if (wait > 0) return { ok: false, error: 'locked', waitMs: wait };
       if (!validPin(pin)) return { ok: false, error: 'badPin' };
-      if (sameHash(await hashPin(pin, rec.salt, { ...opts, iterations: rec.iter || iterations }), rec.hash)) return { ok: true, session: startSession(n, rec) };
+      if (sameHash(await hashPin(pin, rec.salt, { ...opts, iterations: rec.iter || iterations }), rec.hash)) {
+        const session = startSession(n, rec);
+        fire(hooks.in, { phone: n, pin, role: session.role });
+        return { ok: true, session };
+      }
       rec.fails = (rec.fails || 0) + 1;
       if (rec.fails >= MAX_TRIES) { rec.fails = 0; rec.lockUntil = now() + LOCK_MS; saveAccount(n, rec); return { ok: false, error: 'locked', waitMs: LOCK_MS }; }
       saveAccount(n, rec);
@@ -125,6 +136,8 @@ export function createAuth({ storage = null, crypto = globalThis.crypto, now = (
     },
     demo(kind) { const d = DEMO[kind]; return this.signIn(d.number, d.pin); },
     current() { const s = db.get(SESSION_KEY); return s && normalizeMobile(s.number) ? s : null; },
-    signOut() { db.del(SESSION_KEY); },
+    signOut() { const was = db.get(SESSION_KEY); db.del(SESSION_KEY); if (was) fire(hooks.out); },
+    onSignedIn: (fn) => on(hooks.in, fn),
+    onSignedOut: (fn) => on(hooks.out, fn),
   };
 }

@@ -171,16 +171,18 @@ test('never a wall: sign-in is optional, Skip exists, demo is one tap from the l
   const html = read('index.html');
   const app = read('app.js');
   const ui = read('auth.js');
-  assert.ok(html.includes('id="authBtn"') && html.includes('id="signInBtn"'), 'header and start-screen sign-in');
+  assert.ok(html.includes('id="authBtn"'), 'header sign-in');
+  assert.ok(!html.includes('id="signInBtn"'), 'no sign-in on the driver main path');
+  assert.ok(read('trips.js').includes("id: 'fleetSignInBtn'") && ui.includes("'jr:signin'"), 'fleet card opens sign-in');
+  assert.ok(ui.includes("get('login') === '1'"), '?login=1 opens the sheet');
   assert.ok(html.includes('<script type="module" src="auth.js"></script>'));
   assert.ok(!app.includes('auth'), 'app.js does not gate on sign-in');
   // the start screen still has the demo and own-trip buttons before any sign-in control
   const start = html.slice(html.indexOf('id="screenStart"'), html.indexOf('id="screenError"'));
-  assert.ok(start.indexOf('id="demoDriverBtn"') < start.indexOf('id="signInBtn"'));
-  assert.ok(start.includes('id="startBtn"'));
+  assert.ok(start.includes('id="demoDriverBtn"') && start.includes('id="startBtn"'));
   assert.ok(ui.includes("id: 'authSkip'") && ui.includes('onclick: closeSheet'), 'Skip closes the sheet');
   const opens = ui.split('\n').filter((l) => l.includes('openSignIn(') && !l.includes('export async function'));
-  assert.ok(opens.length >= 2 && opens.every((l) => l.includes('onclick') || l.includes("q === '1'")), 'sheet only opens on a tap (or the review link)');
+  assert.ok(opens.length >= 2 && opens.every((l) => /onclick|jr:signin|open: \(\)|q === '1'/.test(l)), 'sheet only opens on a tap (or the login link)');
   assert.ok(!/fetch\((?!'lines\.json')/.test(ui) && !/fetch\(/.test(read('lib/auth.js')), 'nothing is sent anywhere');
 });
 
@@ -234,4 +236,27 @@ test('big keypad, no small inputs; the number can be said (setup parsePhone)', a
   assert.ok(p.ok);
   assert.equal(normalizeMobile(p.digits), '9876544321');
   assert.ok(ui.indexOf("authDemoDriver") < ui.indexOf("const entry") || ui.indexOf('demoBtn(\'driver\'') > 0, 'demo buttons stay in the sheet');
+});
+
+test('hooks: onSignedIn({ phone, pin, role }) after a verified PIN (demo too), onSignedOut on sign-out', async () => {
+  const a = createAuth({ storage: new MemStore() });
+  const ins = []; let outs = 0;
+  const off = a.onSignedIn((x) => ins.push(x));
+  a.onSignedOut(() => { outs++; });
+  a.onSignedIn(() => { throw new Error('a broken hook'); }); // never breaks sign-in
+  assert.ok((await a.create('7000012345', '4821', '4821')).ok);
+  assert.deepEqual(ins.at(-1), { phone: '7000012345', pin: '4821', role: 'driver' });
+  a.signOut(); assert.equal(outs, 1);
+  a.signOut(); assert.equal(outs, 1, 'no session, no event');
+  await a.signIn('7000012345', '0000');
+  assert.equal(ins.length, 1, 'a wrong PIN fires nothing');
+  await a.demo('fleet');
+  assert.deepEqual(ins.at(-1), { phone: '9876500000', pin: '1234', role: 'fleet' });
+  await a.demo('driver');
+  assert.equal(ins.at(-1).role, 'driver');
+  off(); a.signOut(); await a.demo('driver');
+  assert.equal(ins.length, 3, 'unsubscribe works');
+  const ui = read('auth.js');
+  assert.ok(ui.includes('export const onSignedIn') && ui.includes('export const onSignedOut') && ui.includes('window.jrAuth'));
+  assert.ok(!/fetch\(['"`]\/api/.test(ui), 'login itself calls no API');
 });
