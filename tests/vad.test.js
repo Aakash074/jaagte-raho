@@ -1,0 +1,220 @@
+// lib/vad.js: noise-robust voice activity for a loud cab. Every threshold has a test here.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  VAD, toDb, fromDb, trackFloor, segments, speechOnset, replySnr, assessReply, voiceHeard,
+  noisePolicy, noiseRobust, decideReply, meterState, meterLine, bandsFromPower, powerFromAnalyserDb, BLACKMAN_SUMSQ_PER_N,
+} from '../public/lib/vad.js';
+import { scoreReply, DEFAULT_BASELINE } from '../public/lib/scoring.js';
+import { relativeLoudness } from '../public/lib/signals.js';
+
+// frames every 30 ms; spec: [ms, voiceDb, outDb, extra]
+function fr(spec, { t0 = 0, step = 30 } = {}) {
+  const out = [];
+  let t = t0;
+  for (const [ms, v, o = -60, extra = {}] of spec) {
+    for (let i = 0; i < ms / step; i++) {
+      const vd = typeof v === 'function' ? v(i) : v;
+      out.push({ t, rms: fromDb(vd), voiceBand: fromDb(vd), outBand: fromDb(o), ...extra });
+      t += step;
+    }
+  }
+  return out;
+}
+const cab = (ms, db = -40) => [ms, (i) => db + (i % 3) * 0.5, -30];
+
+test('dB helpers', () => {
+  assert.equal(Math.round(toDb(1)), 0);
+  assert.equal(Math.round(toDb(0.1)), -20);
+  assert.equal(toDb(0), -120);
+  assert.ok(Math.abs(fromDb(-20) - 0.1) < 1e-9);
+});
+
+test('floor tracks the cab: 20th percentile over the last 8 s', () => {
+  const f = fr([cab(10000, -40)]);
+  const fl = trackFloor(f, 9990);
+  assert.ok(fl.floorDb >= -40 && fl.floorDb <= -39, String(fl.floorDb));
+  assert.equal(fl.outFloorDb, -30);
+  assert.ok(fl.n <= Math.ceil(VAD.windowMs / 30) && fl.n >= 260);
+});
+
+test('floor follows the cab getting louder (highway after idle) within the window', () => {
+  const f = fr([cab(8000, -50), cab(9000, -35)]);
+  assert.ok(trackFloor(f, 7990).floorDb < -48);
+  assert.ok(trackFloor(f, 16990).floorDb > -36);
+});
+
+test('floor ignores muted frames (the app talking) and speech peaks', () => {
+  const f = fr([cab(3000, -45), [3000, -10, -40, { muted: true }], cab(2000, -45)]);
+  assert.ok(trackFloor(f, 7990).floorDb < -43);
+  assert.equal(trackFloor(fr([[100, -40]]), 90), null); // under 5 frames: unknown
+  assert.equal(trackFloor(fr([[3000, -150]]), 2990).floorDb, VAD.minFloorDb);
+});
+
+test('onset: voice band 8+ dB above the floor for 120+ ms', () => {
+  const f = fr([cab(3000), [600, -25, -30], cab(1000)]);
+  const fl = trackFloor(f, 2990);
+  assert.equal(speechOnset(f, fl, { from: 0 }), 3000);
+  // only +6 dB: under onDb, not voice
+  const g = fr([cab(3000), [600, -34, -30], cab(1000)]);
+  assert.equal(speechOnset(g, trackFloor(g, 2990)), null);
+  assert.equal(VAD.onDb, 8);
+});
+
+test('onset respects from/to and never uses muted frames (our own voice)', () => {
+  const f = fr([cab(3000), [900, -15, -30, { muted: true }], cab(600), [600, -20, -30]]);
+  const fl = trackFloor(f, 2990);
+  assert.equal(speechOnset(f, fl), 4500);
+  assert.equal(speechOnset(f, fl, { from: 0, to: 4400 }), null);
+});
+
+test('transients under 120 ms are rejected (pothole bump, click)', () => {
+  const f = fr([cab(3000), [90, -15, -30], cab(1000)]);
+  const s = segments(f, trackFloor(f, 2990));
+  assert.equal(s.length, 1);
+  assert.equal(s[0].reject, 'transient');
+  assert.equal(speechOnset(f, trackFloor(f, 2990)), null);
+  assert.equal(VAD.transientMs, 120);
+  // 150 ms is long enough
+  const g = fr([cab(3000), [150, -15, -30], cab(1000)]);
+  assert.equal(segments(g, trackFloor(g, 2990))[0].reject, null);
+});
+
+test('out-of-band dominant sounds are rejected by shape (rumble / bump), voice is not', () => {
+  // voice band +15 dB, out band +30 dB: a thump, not speech
+  const f = fr([cab(3000), [400, -25, 0], cab(1000)]);
+  assert.equal(segments(f, trackFloor(f, 2990))[0].reject, 'shape');
+  // speech: voice band rises more than the out band, even with a loud engine already there
+  const g = fr([cab(3000), [400, -25, -26], cab(1000)]);
+  assert.equal(segments(g, trackFloor(g, 2990))[0].reject, null);
+});
+
+test('syllable gaps up to hangMs stay one segment', () => {
+  const f = fr([cab(3000), [300, -20, -30], [90, -40, -30], [300, -20, -30], cab(600)]);
+  const s = segments(f, trackFloor(f, 2990));
+  assert.equal(s.length, 1);
+  assert.ok(s[0].durMs >= 680);
+  const g = fr([cab(3000), [300, -20, -30], [300, -40, -30], [300, -20, -30], cab(600)]);
+  assert.equal(segments(g, trackFloor(g, 2990)).length, 2);
+});
+
+test('per-reply SNR in dB', () => {
+  const f = fr([cab(3000, -40), [900, -26, -30], cab(600, -40)]);
+  const fl = trackFloor(f, 2990);
+  const snr = replySnr(f, fl, 3000, 3900);
+  assert.ok(snr >= 13 && snr <= 15, String(snr));
+  // nothing above floor+3: the 90th percentile gives a low number, not null
+  assert.ok(replySnr(f, fl, 4000, 4500) < 3);
+  assert.equal(replySnr(f, null, 0, 100), null);
+  assert.equal(replySnr(f, fl, 99999, 100000), null);
+});
+
+test('assessReply: floor at question end, onset, longest segment, SNR', () => {
+  const f = fr([cab(3000), [900, -30, -30], cab(300), [400, -12, -30], cab(600)]);
+  const a = assessReply(f, { questionEnd: 2990, start: 3000, end: 5200 });
+  assert.equal(a.onset, 3000);
+  assert.equal(a.seg.start, 3000);
+  assert.ok(a.snrDb > 8);
+  assert.equal(assessReply([], { questionEnd: 0, start: 0, end: 10 }).floor, null);
+});
+
+test('voiceHeard: speech yes; steady noise, bumps and transients no', () => {
+  const speech = fr([cab(3000), [600, -24, -30], cab(1000)]);
+  assert.equal(voiceHeard(speech), true);
+  assert.equal(voiceHeard(speech, trackFloor(speech, 2990)), true);
+  assert.equal(voiceHeard(fr([cab(5000, -20)])), false); // loud but steady: noise, not voice
+  assert.equal(voiceHeard(fr([cab(3000), [90, -10, -30], cab(1000)])), false);
+  assert.equal(voiceHeard(fr([cab(3000), [400, -25, 0], cab(1000)])), false);
+  assert.equal(voiceHeard([]), false);
+  assert.equal(voiceHeard(speech, null, { from: 3700 }), false);
+});
+
+test('low-SNR policy: under 6 dB is noisy; two in a row -> loud yes/no re-ask', () => {
+  assert.equal(VAD.noisySnrDb, 6);
+  assert.deepEqual(noisePolicy({ snrDb: 14 }), { noisy: false, noisyStreak: 0, reask: 'normal' });
+  const a = noisePolicy({ snrDb: 4 });
+  assert.deepEqual(a, { noisy: true, noisyStreak: 1, reask: 'normal' });
+  assert.deepEqual(noisePolicy({ snrDb: 5.9, noisyStreak: a.noisyStreak }), { noisy: true, noisyStreak: 2, reask: 'loud-yesno' });
+  assert.equal(noisePolicy({ snrDb: 6 }).noisy, false);
+  assert.equal(noisePolicy({ snrDb: 20, noisyStreak: 5 }).noisyStreak, 0); // a clean reply resets
+  assert.equal(noisePolicy({ snrDb: null, noisyStreak: 1 }).noisy, false); // no meter: never noisy
+});
+
+test('noisy reply: loudness / pace / pauses dropped, latency kept', () => {
+  const m = { latencyMs: 900, words: 4, wps: 0.8, peaksPerSec: 1, pauseRatio: 0.6, longestPauseMs: 2500, loudness: 0.5 };
+  const r = noiseRobust(m, true);
+  assert.equal(r.latencyMs, 900);
+  assert.equal(r.noisy, true);
+  assert.equal(r.loudness, null); assert.equal(r.pauseRatio, null); assert.equal(r.peaksPerSec, null);
+  assert.equal(noiseRobust(m, false), m);
+});
+
+test('NEVER escalate on noise alone: a noisy reply with normal latency stays steady', () => {
+  const base = { ...DEFAULT_BASELINE, latencyMs: 1000, wps: 2.5, loudness: 6, pauseRatio: 0.1 };
+  // the cab drowned him: quiet-looking, slow-looking, paused-looking, but answered on time
+  const m = { latencyMs: 1100, words: 4, wps: 1.0, peaksPerSec: 1, pauseRatio: 0.7, longestPauseMs: 2600, loudness: 1.2, confidence: 0.8, short: false, onTopic: true, reasked: false };
+  assert.notEqual(scoreReply(m, base).band, 'steady'); // without the policy, noise would cost him
+  assert.equal(scoreReply(noiseRobust(m, true), base).band, 'steady');
+  // but a genuinely slow reply still counts, noise or not: latency is the noise-robust signal
+  assert.equal(scoreReply(noiseRobust({ ...m, latencyMs: 7000 }, true), base).band, 'mid');
+});
+
+test('decideReply: words answer; noise alone is silence; speech-shaped voice in noise is voice-only', () => {
+  assert.equal(decideReply({ words: 2, snrDb: 3 }).kind, 'answer');
+  assert.equal(decideReply({ words: 2, snrDb: 3 }).noisy, true);
+  assert.equal(decideReply({ words: 0, voiceSeg: null, snrDb: 2 }).kind, 'silence');
+  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 900, reject: 'shape' }, snrDb: 4 }).kind, 'silence');
+  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 300, reject: null }, snrDb: 4 }).kind, 'silence'); // < 400 ms
+  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 900, reject: null }, snrDb: 9 }).kind, 'voice-only');
+  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 900, reject: null }, snrDb: 25 }).kind, 'silence'); // quiet cab: not a noise problem
+  assert.equal(decideReply({ words: 0, voiceSeg: { durMs: 900, reject: null }, snrDb: null }).kind, 'silence');
+  assert.equal(VAD.minAnswerMs, 400);
+});
+
+test('loudness is relative to the cab floor', () => {
+  const quiet = [{ t: 0, rms: 0.05 }, { t: 30, rms: 0.05 }];
+  const loud = [{ t: 0, rms: 0.25 }, { t: 30, rms: 0.25 }];
+  // same voice, 5x the engine: same ratio, so a loud cab does not read as a loud voice
+  assert.equal(relativeLoudness(quiet, 0.02, 0, 30, 0.01), relativeLoudness(loud, 0.1, 0, 30, 0.05));
+  assert.equal(relativeLoudness(quiet, 0.02, 0, 30, 0), 12.5); // floor clamped at 0.004
+  assert.equal(relativeLoudness(quiet, 0.5, 0, 30, 0.01), 0);
+});
+
+test('meter state + line: dBFS and dB above noise, never SPL', () => {
+  const f = fr([cab(8000, -42), [600, -28, -30]]);
+  const s = meterState(f, f[f.length - 1].t);
+  assert.ok(s.floorDb <= -41 && s.floorDb >= -42.5);
+  assert.equal(s.live, true);
+  assert.ok(s.snrDb >= 13 && s.snrDb <= 15);
+  assert.equal(s.noisy, false);
+  assert.match(meterLine(s), /^Cab noise: −4[12] dBFS · Voice \+1[345] dB above noise$/);
+  const idle = meterState(fr([cab(8000, -42)]), 7990, { lastReplySnr: 4 });
+  assert.equal(idle.live, false); assert.equal(idle.snrDb, 4); assert.equal(idle.noisy, true);
+  assert.match(meterLine(idle), /noisy: timing only/);
+  assert.equal(meterLine(meterState([], 0)), 'Cab noise: measuring…');
+  assert.ok(!/SPL|dB\(A\)/.test(meterLine(s)));
+});
+
+test('bandsFromPower: Parseval-calibrated, a 1 kHz sine is voice band, 100 Hz is out of band', () => {
+  const N = 1024, sr = 16000;
+  const win = Array.from({ length: N }, (_, n) => 0.42 - 0.5 * Math.cos((2 * Math.PI * n) / N) + 0.08 * Math.cos((4 * Math.PI * n) / N));
+  const sumSq = win.reduce((a, w) => a + w * w, 0);
+  assert.ok(Math.abs(sumSq / N - BLACKMAN_SUMSQ_PER_N) < 0.01);
+  const spec = (hz, amp) => {
+    const p = new Float64Array(N / 2 + 1);
+    for (let k = 0; k <= N / 2; k++) {
+      let re = 0, im = 0;
+      for (let n = 0; n < N; n++) { const x = amp * Math.sin((2 * Math.PI * hz * n) / sr) * win[n]; re += x * Math.cos((2 * Math.PI * k * n) / N); im -= x * Math.sin((2 * Math.PI * k * n) / N); }
+      p[k] = re * re + im * im;
+    }
+    return p;
+  };
+  const v = bandsFromPower(spec(1000, 0.5), N, sr, sumSq);
+  assert.ok(Math.abs(toDb(v.voiceBand) - toDb(0.5 / Math.SQRT2)) < 0.5, String(toDb(v.voiceBand)));
+  assert.ok(v.outBand < v.voiceBand / 30);
+  const o = bandsFromPower(spec(100, 0.5), N, sr, sumSq);
+  assert.ok(o.outBand > o.voiceBand * 30);
+  // analyser dB bins -> |X|^2
+  const p = powerFromAnalyserDb([20 * Math.log10(0.5 / N), -Infinity], N);
+  assert.ok(Math.abs(p[0] - 0.25) < 1e-9); assert.equal(p[1], 0);
+});

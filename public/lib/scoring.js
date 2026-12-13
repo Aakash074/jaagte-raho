@@ -37,7 +37,7 @@ export function latencyPoints(ms, base) {
 }
 
 export function paceRatio(m, base) {
-  if (!base) return null;
+  if (!base || m.noisy) return null; // noisy reply (lib/vad.js noiseRobust): judged on latency
   if (m.words >= 3 && base.wps) return round2(m.wps / base.wps);
   if (m.words < 3 && m.peaksPerSec && base.peaksPerSec) return round2(m.peaksPerSec / base.peaksPerSec);
   return null;
@@ -63,7 +63,7 @@ export function pausePoints(m, base) {
 }
 
 export function loudnessRatio(m, base) {
-  if (!base || !base.loudness || !m.loudness) return null;
+  if (!base || !base.loudness || !m.loudness || m.noisy) return null;
   return round2(m.loudness / base.loudness);
 }
 
