@@ -28,6 +28,8 @@ const SHELL = [
   '/trips.js',
   '/trips.css',
   '/theme.css',
+  '/ambient.css',
+  '/ambient.js',
   '/tara.js',
   '/auth.js',
   '/lib/auth.js',
