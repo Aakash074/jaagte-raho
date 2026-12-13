@@ -186,7 +186,6 @@ const REPEAT = ['what', 'what?', 'What was that?', 'say again', 'repeat', 'repea
 const NOT_REPEAT = ['what music', 'kya khaaya maine dal roti', 'repeat song chal raha hai', 'what a night', 'phir se chai piyunga', 'dal roti', 'I am fine', 'help', ''];
 test('P1-6: repeat requests are recognised in all 4 languages', async () => {
   const { isRepeatRequest } = await import('../public/lib/intent.js');
-const VCMD = await import('../public/lib/voicecmd.js');
   assert.deepEqual(REPEAT.filter((t) => !isRepeatRequest(t)), []);
   assert.deepEqual(NOT_REPEAT.filter((t) => isRepeatRequest(t)), []);
 });

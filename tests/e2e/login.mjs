@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const BASE = process.env.E2E_URL || 'http://localhost:4318';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const MOCK_CONFIG = 'export default { projectId: "mock-project" };';
+const MOCK_CONFIG = JSON.stringify({ configured: true, config: { projectId: 'mock-project' } });
 const MOCK = `export const FIREBASE_VERSION = 'mock';
 export async function sendCode(phone10) { window.__otpSent = phone10; return { async confirm(code) { return code === '123456' ? { ok: true, idToken: 'mock-token' } : { ok: false, error: 'codeWrong' }; } }; }
 export const resetForTests = () => {};`;
@@ -34,7 +34,8 @@ try {
     if (d.method === 'Fetch.requestPaused') {
       const u = d.params.request.url;
       if (/gstatic\.com\/firebasejs/.test(u)) { firebaseHits.push(u); send('Fetch.failRequest', { requestId: d.params.requestId, errorReason: 'BlockedByClient' }); }
-      else send('Fetch.fulfillRequest', { requestId: d.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }], body: Buffer.from(/firebase-config/.test(u) ? MOCK_CONFIG : MOCK).toString('base64') });
+      else if (/\/api\/firebase-config/.test(u)) send('Fetch.fulfillRequest', { requestId: d.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'application/json' }], body: Buffer.from(MOCK_CONFIG).toString('base64') });
+      else send('Fetch.fulfillRequest', { requestId: d.params.requestId, responseCode: 200, responseHeaders: [{ name: 'Content-Type', value: 'text/javascript' }], body: Buffer.from(MOCK).toString('base64') });
     }
   });
   const ev = async (expr) => (await send('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true })).result?.result?.value;
@@ -48,7 +49,7 @@ try {
 
   await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable');
   await send('Network.setBypassServiceWorker', { bypass: true }); // the swap below must not be served from the sw cache
-  await send('Fetch.enable', { patterns: [{ urlPattern: '*firebase-otp.js*' }, { urlPattern: '*firebase-config.js*' }, { urlPattern: '*gstatic.com/firebasejs*' }] });
+  await send('Fetch.enable', { patterns: [{ urlPattern: '*firebase-otp.js*' }, { urlPattern: '*/api/firebase-config*' }, { urlPattern: '*gstatic.com/firebasejs*' }] });
   await send('Page.navigate', { url: BASE + '/' });
   await waitFor(`${sheetOpen} && !!document.getElementById('authNumber')`, 'sign-in landing on a cold visit');
 
@@ -95,7 +96,7 @@ try {
 
   // SMS code (mocked Firebase)
   await tap('#authBtn'); await sleep(200); await tap('#authBtn');
-  await waitFor(`${sheetOpen} && !!document.getElementById('authOtp')`, 'code-by-SMS button shown');
+  await waitFor(`${sheetOpen} && document.getElementById('authOtp')?.hidden === false`, 'code-by-SMS button shown (server says configured)');
   await type(num, '98765 43210');
   await tap('#authOtp');
   await waitFor(`document.getElementById('authCode')?.autocomplete === 'one-time-code'`, 'SMS code step');

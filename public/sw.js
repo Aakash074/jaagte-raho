@@ -4,7 +4,7 @@
 // of the release commit, or a date stamp). Vercel runs no build step here, so this string is the
 // cache key: a new value makes browsers install the new worker, precache the new shell and drop
 // the old cache. The page then shows "New version, tap to reload" (it never reloads by itself).
-const VERSION = '2026-12-13u';
+const VERSION = '2026-12-13x';
 const CACHE = `jr-${VERSION}`;
 const FONT_CACHE = 'jr-fonts-1'; // Google Fonts files are immutable; kept across releases
 
@@ -27,13 +27,16 @@ const SHELL = [
   '/typed.js',
   '/trips.js',
   '/trips.css',
+  '/theme.css',
+  '/tara.js',
   '/auth.js',
   '/lib/auth.js',
-  '/firebase-config.js',
   '/firebase-otp.js',
   '/lib/baseline.js',
   '/memory-client.js',
   '/lib/tripstats.js',
+  '/db-client.js',
+  '/lib/dbsync.js',
   '/lib/intent.js',
   '/lib/flow.js',
   '/lib/memory.js',
@@ -59,6 +62,7 @@ const SHELL = [
   '/tryit.js',
   '/depth.css',
   '/eval.html',
+  '/mentor.html',
   '/eval.js',
   '/tested.json',
   '/voice-sim.json',

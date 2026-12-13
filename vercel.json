@@ -9,12 +9,15 @@
     "api/config.js": { "maxDuration": 5 },
     "api/alert.js": { "maxDuration": 20 },
     "api/voice-config.js": { "maxDuration": 5 },
+    "api/firebase-config.js": { "maxDuration": 5 },
     "api/tts.js": { "maxDuration": 10, "includeFiles": "public/lines.json" },
     "api/stt.js": { "maxDuration": 10 },
-    "api/memory.js": { "maxDuration": 10 }
+    "api/memory.js": { "maxDuration": 10 },
+    "api/db.js": { "maxDuration": 20, "includeFiles": "db/001_init.sql" }
   },
   "rewrites": [
-    { "source": "/api/memory/session", "destination": "/api/memory?op=session" }
+    { "source": "/api/memory/session", "destination": "/api/memory?op=session" },
+    { "source": "/api/db/:op", "destination": "/api/db?op=:op" }
   ],
   "headers": [
     { "source": "/api/(.*)", "headers": [{ "key": "Cache-Control", "value": "no-store" }, { "key": "X-Content-Type-Options", "value": "nosniff" }] },

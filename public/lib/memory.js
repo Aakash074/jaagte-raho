@@ -1,11 +1,10 @@
 // Tara's memory for the flow: memory.get(slot) / memory.set(slot, value) / memory.all().
 // Backed by the app-wide client in memory-client.js (localStorage-first and synchronous; Mem0 syncs in
 // the background after sign-in). Nothing here awaits the network, so check-ins and escalation never wait.
-import { memory as client, SLOTS } from '../memory-client.js';
+import { memory as client, SLOTS, ALIAS } from '../memory-client.js';
 
 export { SLOTS };
 export const LEGACY_KEY = 'jr.tara'; // the flow lane's first store: moved into the client once
-const ALIAS = { home: 'hometown' };
 
 let backend = client;
 let migrated = false;

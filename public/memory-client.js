@@ -7,15 +7,9 @@
 // - No sign-in, a server with no keys (503) or no signal: this phone only, exactly as before.
 // Only these slots: name, hometown (alias "home"), chai, dhaba, family, music. <= 40 chars, plain text.
 //
-// MERGE NOTES
-// - auth lane (public/auth.js): after a successful auth.signIn(number, pin) / create(...) / demo(kind),
-//   call `memory.signIn(number, pin)` (do not await it, it is background). On signOut(), call
-//   `memory.signOut()`. The PIN goes to /api/memory/session once and is never stored here; only the
-//   signed token (12 h) is kept. A "Forget" button calls `memory.forget()` and shows ui.memoryForgotten.
-// - flow lane (Tara slot store, 'jr.tara'): replace its reads/writes with
-//   `memory.get(slot)` and `memory.set(slot, value)` (its "home" slot maps to "hometown" here), and on
-//   app start call `memory.refresh()` without awaiting. Show ui.memoryConsent where Tara asks the first
-//   memory question. Never call refresh()/forget() from inside the check-in or escalation path.
+// Used by auth.js (signIn / signOut / forget) and lib/memory.js (the flow's get/set facade). The PIN goes
+// to /api/memory/session once and is never stored; only the signed token (12 h) is kept. Never call
+// refresh() / forget() from inside the check-in or escalation path.
 import { BASELINE_KEY } from './lib/baseline.js';
 
 export const SLOTS = ['name', 'hometown', 'chai', 'dhaba', 'family', 'music'];
@@ -25,7 +19,7 @@ export const TIMEOUT_MS = 2000;
 const FACTS_KEY = 'jr.memory';
 const TOKEN_KEY = 'jr.memToken';
 const DIRTY_KEY = 'jr.memDirty';
-const PLAIN = /^[\p{L}\p{M}\p{N} .,'’\-]+$/u;
+const PLAIN = /^[\p{L}\p{M}\p{N} .,'’-]+$/u;
 
 export const slotOf = (s) => { const k = ALIAS[s] || s; return SLOTS.includes(k) ? k : null; };
 export function cleanValue(v) {

@@ -7,6 +7,8 @@
 //   A missed reply (no answer by the alarm deadline) -> red from any level.
 // During calibration the level does not change (but a miss still goes red, always).
 
+import { BAND_CUTOFF } from './scoring.js';
+
 export const LEVELS = ['steady', 'amber', 'red'];
 export const RANK = { steady: 0, amber: 1, red: 2 };
 
@@ -53,7 +55,7 @@ function describe(before, s) {
 export function dialTone(level, score) {
   if (level === 'red') return 'red';
   if (score == null) return null;
-  return score >= 75 ? 'steady' : score >= 40 ? 'amber' : 'red';
+  return score >= BAND_CUTOFF.steady ? 'steady' : score >= BAND_CUTOFF.amber ? 'amber' : 'red';
 }
 // Good (steady-band) answers needed to step down one level: red -> amber, amber -> steady.
 export const stepsDown = (level) => (level === 'red' || level === 'amber' ? 1 : 0);

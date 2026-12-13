@@ -6,7 +6,7 @@ import * as V from './voice.js';
 import { createScene } from './scene.js';
 import { createOrb } from './orb.js';
 import { createDial } from './dial.js';
-import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond, MAX } from './lib/scoring.js';
+import { scoreReply, computeBaseline, isUnclear, reasons, breakdownText, wordCount, wordsPerSecond } from './lib/scoring.js';
 import { initialState, applyBand, applyMiss, dialTone, stepsDown, levelWordKey } from './lib/levels.js';
 import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule.js';
 import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
@@ -30,6 +30,7 @@ import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
 import { recordTrip, openTrips } from './trips.js';
+import { queueAlert } from './db-client.js';
 import { parseVoiceCommand, commandGate, languageAnswer, languageChips, nextVoice } from './lib/voicecmd.js';
 import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
 // finale flow: rotating micro-chats, gated sleep words, Tara's memory (docs/finale-flow-spec.md)
@@ -790,7 +791,6 @@ async function voiceCommand(text) {
   }
   switch (c.cmd) {
     case 'lang': if (c.lang) { setLang(c.lang); store.set('jr.langChosen', true); await say(L().langSet); } else await askLanguage(); return true;
-    // TODO(prerender): when cloud-voice.js exports VOICES / setVoice / playSample, cycle VOICES via its setVoice(id) and playSample(id, S.lang)
     case 'voice': setVoice(nextVoice(VOICE_IDS(), S.voiceId || store.get('jr.voice'))); await say(L().voiceChanged); return true;
     case 'theme': chooseTheme(c.theme); await say(L().themeSet); return true;
     case 'end': await say(fill(L().tripEnded, { name: name() })).catch(() => {}); endTrip(); throw STOP; // the one end-trip path (voice)
@@ -1259,6 +1259,9 @@ async function escalate(reason, alertId) {
   if (tr.alarm) { tr.alarm.esc = S.esc; persist(); }
   event('sms', { reason, state: out.state, detail: out.reason || null, sidLast4: out.sidLast4 || null, duplicate: Boolean(out.duplicate) });
   renderEsc();
+  // his account keeps a record of the alert (level + SMS state, no words): queued, synchronous, never awaited
+  const word = (x, d) => String(x || '').toLowerCase().replace(/[^a-z-]/g, '').replace(/^-+/, '').slice(0, 24) || d;
+  queueAlert({ id: String(alertId || '').replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 64) || `a${Date.now()}`, tripId: tr.id ? String(tr.id).replace(/[^A-Za-z0-9_.:-]/g, '').slice(0, 64) : null, at: Date.now(), level: word(reason, 'alarm'), smsStatus: word(out.state, null) });
   return out;
 }
 
@@ -1359,7 +1362,7 @@ function toast(text) {
   t.textContent = text;
   t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
 }
-const THEMES = ['night', 'dim', 'day'];
+const THEMES = ['day', 'night']; // light by default; dark (night) only by choice
 const THEME_ICON = {
   night: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
   dim: 'M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20Zm0 2a8 8 0 0 1 0 16Z',
@@ -1719,7 +1722,7 @@ function fillAlarmSign(stop) {
   box.hidden = !stop;
   if (!stop) return;
   const r = route();
-  $('alarmRoad').textContent = (r?.id.match(/^nh(\d+)/i) || [, ''])[1] ? `NH ${r.id.match(/^nh(\d+)/i)[1]}` : 'NH';
+  $('alarmRoad').textContent = (r?.id.match(/^nh(\d+)/i) || ['', ''])[1] ? `NH ${r.id.match(/^nh(\d+)/i)[1]}` : 'NH';
   $('alarmSignLabel').textContent = U().nextStop;
   $('alarmSignName').textContent = stop.name[S.lang] || stop.name.en;
   $('alarmSignKm').textContent = `${stop.distanceKm} km`;
@@ -1772,7 +1775,7 @@ function renderSign(tr) {
 function fillSign(stop, nm, r) {
   const sign = $('nextSign');
   sign.dataset.stop = nm;
-  $('signRoad').textContent = (r.id.match(/^nh(\d+)/i) || [, ''])[1] ? `NH ${r.id.match(/^nh(\d+)/i)[1]}` : 'NH';
+  $('signRoad').textContent = (r.id.match(/^nh(\d+)/i) || ['', ''])[1] ? `NH ${r.id.match(/^nh(\d+)/i)[1]}` : 'NH';
   $('signLabel').textContent = U().nextStop;
   $('signName').textContent = nm;
   $('signName').lang = S.lang;
@@ -2178,8 +2181,8 @@ async function begin(resume, opts = {}) {
 }
 
 async function boot() {
-  const h = new Date().getHours();
-  const theme = store.get('jr.theme') || (h >= 22 || h < 5 ? 'dim' : 'night'); // dim by default late at night
+  const saved = store.get('jr.theme');
+  const theme = saved === 'night' || saved === 'dim' ? 'night' : 'day'; // light by default; never switches by itself
   document.documentElement.dataset.theme = theme;
   try {
     memory.refresh(); // Tara's facts from his account, in the background (never awaited)
@@ -2218,7 +2221,16 @@ async function boot() {
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => { setLang(b.dataset.lang); store.set('jr.langChosen', true); };
   $('langSelect').onchange = (e) => { setLang(e.target.value); store.set('jr.langChosen', true); };
   // #langPill (design lane markup): the tap fallback for "bhasha badlo", same setter
-  document.getElementById('langPill')?.addEventListener('click', () => { const ls = Object.keys(S.data.langs); setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); });
+  // voice first: a tap makes Tara ask "which language?" and listen (same askLanguage as first open);
+  // with no speech recognition the tap cycles the language as before. The full list is in the ☰ sheet.
+  let langAsking = false;
+  document.getElementById('langPill')?.addEventListener('click', async () => {
+    const ls = Object.keys(S.data.langs);
+    if (!V.support().recognition || S.trip || S.phase === 'setup') { setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); return; }
+    if (langAsking) return;
+    langAsking = true; document.body.classList.add('lang-asking');
+    try { await askLanguage(); } catch { /* no mic: the sheet still has every language */ } finally { langAsking = false; document.body.classList.remove('lang-asking'); }
+  });
   window.jrVoice = { setVoice, setLang, setTheme: chooseTheme }; // hooks for the login / pre-render lanes
   // the demo link turns demo timers on for this session only
   $('demoDriverBtn').onclick = () => {
@@ -2275,13 +2287,6 @@ async function boot() {
   reduceMQ.addEventListener?.('change', (e) => { scene.setReducedMotion(e.matches); orb.setReducedMotion(e.matches); dial.setReducedMotion(e.matches); });
   setTheme(theme);
   placeTrend();
-  // with no saved choice, dim switches on live at 22:00 and off at 05:00
-  setInterval(() => {
-    if (store.get('jr.theme')) return;
-    const hr = new Date().getHours();
-    const want = hr >= 22 || hr < 5 ? 'dim' : 'night';
-    if (document.documentElement.dataset.theme !== want) setTheme(want);
-  }, 60_000);
   setScenery(store.get('jr.scenery') || 'on');
   window.__jr = { scene: scene.stats };
   setDial(null, '---');

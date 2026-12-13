@@ -11,14 +11,28 @@ export function percentile(values, p) {
 
 // Adaptive noise floor: the quiet end of recent ambient frames (engine hum, road noise).
 // Threshold for "voice" sits well above it, so steady cabin noise never counts as speech.
+// Voice threshold over the floor (RMS units, 0..1): the highest of these wins.
+export const THRESHOLD = Object.freeze({
+  floorPct: 20,     // the floor is the 20th percentile of ambient RMS
+  floorMult: 2.2,   // voice is at least 2.2x the floor...
+  floorAdd: 0.015,  // ...and at least this much above it (a near-silent floor)
+  min: 0.02,        // never below this absolute RMS
+  minAmbient: 10,   // ambient frames needed before the engine-peak rule applies
+  peakPct: 95,      // engine peak = 95th percentile of ambient RMS...
+  peakMult: 1.2,    // ...plus 20% headroom
+});
+// relativeLoudness clamps the floor here (about -48 dBFS) so a near-silent room cannot blow the ratio up
+const LOUDNESS_FLOOR_MIN = 0.004;
+
 export function noiseFloor(frames) {
-  return percentile(frames.map((f) => f.rms), 20);
+  return percentile(frames.map((f) => f.rms), THRESHOLD.floorPct);
 }
 
 // ambient: optional recent cabin frames; a revving engine raises the threshold above its own peaks.
 export function voiceThreshold(floor, ambient = null) {
-  const peak = ambient && ambient.length >= 10 ? percentile(ambient.map((f) => f.rms), 95) * 1.2 : 0;
-  return Math.max(floor * 2.2, floor + 0.015, 0.02, peak);
+  const T = THRESHOLD;
+  const peak = ambient && ambient.length >= T.minAmbient ? percentile(ambient.map((f) => f.rms), T.peakPct) * T.peakMult : 0;
+  return Math.max(floor * T.floorMult, floor + T.floorAdd, T.min, peak);
 }
 
 // First moment the signal stays above threshold for minRunMs (a cough/click is shorter).
@@ -109,7 +123,7 @@ export function meanVoicedRms(frames, threshold, start, end) {
 export function relativeLoudness(frames, threshold, start, end, floor) {
   const v = meanVoicedRms(frames, threshold, start, end);
   if (!v) return 0;
-  return round2(v / Math.max(floor || 0, 0.004));
+  return round2(v / Math.max(floor || 0, LOUDNESS_FLOOR_MIN));
 }
 
 const STOP = new Set(['है', 'हैं', 'में', 'से', 'को', 'का', 'की', 'के', 'पे', 'पर', 'क्या', 'कौन', 'कहाँ', 'कब', 'कैसे', 'कैसा', 'सा', 'सी', 'आप', 'आपका', 'आपके', 'आपकी', 'आज', 'तो', 'हो', 'था', 'थे', 'थी', 'और', 'भी', 'एक',

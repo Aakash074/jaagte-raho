@@ -6,6 +6,7 @@ import { createAuth, normalizeMobile, formatMobile, cleanPhoneInput, formatParti
 import { sampleWeek, aggregate, F_MISSED } from './lib/tripstats.js';
 import { fill, parsePhone } from './lib/intent.js';
 import { memory } from './memory-client.js';
+import { dbSync } from './db-client.js';
 
 const $ = (id) => document.getElementById(id);
 let ls = null;
@@ -24,11 +25,19 @@ let memNote = ''; // one line under "Signed in": consent once on the first sign-
 onSignedIn(() => { try { if (!localStorage.getItem(CONSENT_KEY)) { localStorage.setItem(CONSENT_KEY, '1'); memNote = 'consent'; } } catch { memNote = 'consent'; } });
 function forgetMemory() {
   memNote = '';
+  try { dbSync.forget().catch(() => false); } catch { /* phone only */ } // his account rows: DELETE /api/db/me
   try { memory.forget().catch(() => false).then(() => { memNote = 'forgotten'; refresh(); }); } catch { memNote = 'forgotten'; }
   refresh();
 }
 const M = (k) => st.mem?.[lang()]?.[k] ?? st.mem?.en?.[k] ?? '';
 if (typeof window !== 'undefined') window.jrAuth = { onSignedIn, onSignedOut, open: () => openSignIn(), current: () => auth.current(), fillSpoken: (a) => fillSpoken(a) };
+// The account server (/api/db): used when it answers configured:true; otherwise (503, no signal, error)
+// sign-in stays on this phone exactly as before. A wrong PIN or a lockout from the server is final.
+let dbOn = null;
+const dbReady = () => (dbOn ||= dbSync.status().then((x) => x === true, () => false));
+async function serverAuth(fn) {
+  try { if (!(await dbReady())) return null; return await fn(); } catch { return null; }
+}
 const st = { lines: null, demoName: null, langs: null, step: 'number', number: '', entry: '', pin1: '', error: '', listening: false, opener: null, loading: null };
 
 function load() {
@@ -61,7 +70,8 @@ function root(id, label) {
 
 // ---------------------------------------------------------------- sheet
 export async function openSignIn() {
-  await Promise.all([load(), fbReady]);
+  await load();
+  checkOtp().then((on) => { fbConfig = on; showOtp(); }); // never blocks the sheet
   st.opener = document.activeElement;
   st.step = 'number'; st.entry = ''; st.pin1 = ''; st.error = ''; st.otp = null; st.sending = false;
   const el = root('authSheet', 'authTitle');
@@ -154,7 +164,9 @@ async function submit() {
   if (st.step === 'number') {
     const p = phoneProblem(st.entry);
     if (p) { st.error = T(p === 'start' ? 'badStart' : 'badNumber'); syncNumberUI(); $('authNumber')?.focus(); return; }
-    const kind = auth.lookup(st.entry);
+    let kind = auth.lookup(st.entry);
+    if (kind) { busy = true; const k = await serverAuth(() => dbSync.lookup(normalizeMobile(st.entry))); busy = false; if (k) kind = k; }
+    if (!kind) { st.error = T('badNumber'); syncNumberUI(); return; }
     st.number = normalizeMobile(st.entry); st.step = kind === 'known' ? 'pin' : 'create'; st.entry = ''; st.error = '';
     renderSheet(); $('authCode')?.focus(); return;
   }
@@ -165,7 +177,7 @@ async function submit() {
     r = st.otp ? await st.otp.confirm(st.entry) : { ok: false, error: 'codeFail' };
     if (r.ok) r = auth.signInVerified(st.number, { via: 'otp', idToken: r.idToken });
   } else {
-    r = st.step === 'confirm' ? await auth.create(st.number, st.pin1, st.entry) : await auth.signIn(st.number, st.entry);
+    r = await signInVia(st.step === 'confirm' ? 'create' : 'pin', st.number, st.entry, st.pin1);
   }
   busy = false;
   if (!r.ok && r.error === 'noMatch') { st.step = 'create'; st.pin1 = ''; }
@@ -174,14 +186,14 @@ async function submit() {
   if (!r.ok) $('authCode')?.focus();
 }
 
-// SMS code (Firebase, behind firebase-config.js): loaded only on this tap
+// SMS code (Firebase): SDK and config are loaded only on this tap
 async function getOtp() {
   if (busy || phoneProblem(st.entry)) { submit(); return; }
   busy = true;
   st.number = st.entry; st.error = ''; st.sending = true; renderSheet();
   try {
     const { sendCode } = await import('./firebase-otp.js');
-    st.otp = await sendCode(st.number, { config: fbConfig, container: $('authRecaptcha'), lang: lang() === 'en' ? 'en' : lang() });
+    st.otp = await sendCode(st.number, { container: $('authRecaptcha'), lang: lang() === 'en' ? 'en' : lang() });
     st.step = 'otp'; st.entry = '';
   } catch {
     st.otp = null; st.step = 'number'; st.entry = st.number; st.error = T('codeFail');
@@ -190,8 +202,30 @@ async function getOtp() {
   renderSheet();
   (st.step === 'otp' ? $('authCode') : $('authNumber'))?.focus();
 }
-let fbConfig = null;
-const fbReady = import('./firebase-config.js').then((m) => { fbConfig = m.default || null; }).catch(() => { fbConfig = null; });
+// show "Get code by SMS" only when the server says Firebase is configured (checked on sheet open, 1.5 s max)
+let fbConfig = false; // true once /api/firebase-config answers configured:true
+function showOtp() {
+  const b = $('authOtp'); if (b) b.hidden = !fbConfig;
+  const later = $('authOtpLater'); if (later) later.hidden = Boolean(fbConfig);
+}
+export async function checkOtp({ fetchImpl = globalThis.fetch, timeoutMs = 1500 } = {}) {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), timeoutMs);
+    const r = await fetchImpl('/api/firebase-config', { signal: ctl.signal, cache: 'no-store' }).finally(() => clearTimeout(t));
+    const j = r.ok ? await r.json() : null;
+    return j?.configured === true;
+  } catch { return false; }
+}
+
+// server first (when configured), else this phone; the server's answer is mapped to the same shape
+async function signInVia(step, number, pin, pin1) {
+  if (step === 'create' && pin !== pin1) return auth.create(number, pin1, pin); // 'noMatch' locally
+  const sr = await serverAuth(() => (step === 'create' ? dbSync.signUp(number, pin, { lang: lang() }) : dbSync.signIn(number, pin)));
+  if (sr?.ok) return auth.adopt(number, sr, pin);
+  if (sr) return sr;
+  return step === 'create' ? auth.create(number, pin1, pin) : auth.signIn(number, pin);
+}
 
 // say the number: one listen with the browser recogniser, parsed by setup's parsePhone; fills the input
 function sayNumber() {
@@ -260,7 +294,7 @@ function renderSheet() {
   const label = { number: T('mobile'), pin: T('enterPin'), create: T('newPin'), confirm: T('pinAgain'), otp: T('enterCode') }[step];
   const after = step === 'number'
     ? [h('button', { id: 'authNext', class: 'primary auth-next', type: 'submit', disabled: phoneProblem(st.entry) !== null || null, text: T('next') }),
-      fbConfig ? h('button', { id: 'authOtp', class: 'secondary auth-say', type: 'button', disabled: phoneProblem(st.entry) !== null || st.sending || null, text: st.sending ? T('sending') : T('getCode'), onclick: getOtp }) : null,
+      h('button', { id: 'authOtp', class: 'secondary auth-say', type: 'button', hidden: !fbConfig || null, disabled: phoneProblem(st.entry) !== null || st.sending || null, text: st.sending ? T('sending') : T('getCode'), onclick: getOtp }),
       canSay() ? h('button', { id: 'authSay', class: 'secondary auth-say', type: 'button', text: T('sayNumber'), onclick: sayNumber }) : null]
     : [h('button', { id: 'authGo', class: 'primary auth-next', type: 'submit', text: step === 'create' ? T('next') : step === 'confirm' ? T('create') : T('go') }),
       h('p', { class: 'auth-num' }, h('span', { text: step === 'otp' ? fill(T('codeSent'), { n: `+91 ${formatMobile(st.number)}` }) : `+91 ${formatMobile(st.number)}` }),
@@ -272,11 +306,11 @@ function renderSheet() {
     keypad(),
     ...after,
     h('div', { id: 'authRecaptcha' }),
-    fbConfig ? null : h('p', { class: 'trips-foot', text: T('otpLater') }));
+    h('p', { id: 'authOtpLater', class: 'trips-foot', hidden: fbConfig || null, text: T('otpLater') }));
   const entry = h('section', { class: 'trips-card' }, form);
 
   const creds = (kind) => h('small', { class: 'auth-creds', lang: 'en', text: `${formatMobile(DEMO[kind].number)} · PIN ${DEMO[kind].pin}` });
-  const demo = (kind) => async () => done(await auth.demo(kind));
+  const demo = (kind) => async () => { if (busy) return; busy = true; try { done(await signInVia('pin', DEMO[kind].number, DEMO[kind].pin)); } finally { busy = false; } };
 
   // landing for new users: "Demo login" is as big as the number path; fleet demo and Skip stay quiet
   el.replaceChildren(
@@ -309,32 +343,54 @@ export function fleetRows(anchor = startOfToday()) {
   }).sort((x, y) => y.alarms - x.alarms);
 }
 
-export async function openFleet() {
+// The fleet owner's drivers from the database when there are rows (GET /api/db/fleet); the demo
+// fleet there is seeded server-side and flagged sample, so the SAMPLE tag stays. Otherwise the
+// on-phone sample week, as before. The fetch is background: the sample table shows first.
+let fleetLive = null;
+export async function openFleet({ fromServer = false } = {}) {
   await load();
   const el = root('fleetView', 'fleetTitle');
-  el.classList.add('is-sample');
+  const live = fleetLive && fleetLive.drivers.length ? fleetLive : null;
+  const isSample = !live || live.sample;
+  el.classList.toggle('is-sample', isSample);
   el.lang = lang();
   const flag = T('sampleData');
-  const cols = T('cols');
+  const cols = Array.isArray(T('cols')) ? T('cols') : [];
   const num = (x) => (x == null ? '–' : Number(x).toFixed(1).replace(/\.0$/, ''));
+  const rows = live
+    ? live.drivers.map((r) => h('tr', {},
+      h('td', { text: r.name || '–' }),
+      h('td', { class: 'num', text: String(r.nights) }),
+      h('td', { class: 'num', text: String(r.alarms) }),
+      h('td', { class: 'num', text: num(r.hours) })))
+    : fleetRows().map((r) => h('tr', {},
+      h('td', { text: st.fleet?.[r.n - 1] || fill(T('driverN'), { n: r.n }) }),
+      h('td', { class: 'num', text: String(r.nights) }),
+      h('td', { class: 'num', text: String(r.alarms) }),
+      h('td', { class: 'num', text: num(r.nightHours) }),
+      h('td', { class: 'num', text: r.answeredPct == null ? '–' : `${r.answeredPct}%` })));
+  const sub = live ? T('fleetSub').replace(/\d+/, String(live.drivers.length)) : T('fleetSub');
   el.replaceChildren(
     h('div', { class: 'trips-head' },
-      h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: [T('fleetRole'), st.company].filter(Boolean).join(' · ') }), h('h2', { id: 'fleetTitle', text: T('fleetTitle') })),
-      h('div', { class: 'th-right' }, tag(flag), closeBtn(() => { el.hidden = true; $('demoDriverBtn')?.focus(); }))),
+      h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: [T('fleetRole'), live?.fleet || st.company].filter(Boolean).join(' · ') }), h('h2', { id: 'fleetTitle', text: T('fleetTitle') })),
+      h('div', { class: 'th-right' }, isSample ? tag(flag) : null, closeBtn(() => { el.hidden = true; $('demoDriverBtn')?.focus(); }))),
     h('div', { class: 'trips-wrap' },
-      h('section', { class: 'trips-card trips-fleet' },
-        h('div', { class: 'tc-head' }, h('p', { class: 'tr-label', text: T('fleetSub') }), tag(flag)),
+      h('section', { class: 'trips-card trips-fleet', 'data-source': live ? 'db' : 'phone' },
+        h('div', { class: 'tc-head' }, h('p', { class: 'tr-label', text: sub }), isSample ? tag(flag) : null),
         h('table', { class: 'tfl-table' },
-          h('thead', {}, h('tr', {}, (Array.isArray(cols) ? cols : []).map((c) => h('th', { scope: 'col', text: c })))),
-          h('tbody', {}, fleetRows().map((r) => h('tr', {},
-            h('td', { text: st.fleet?.[r.n - 1] || fill(T('driverN'), { n: r.n }) }),
-            h('td', { class: 'num', text: String(r.nights) }),
-            h('td', { class: 'num', text: String(r.alarms) }),
-            h('td', { class: 'num', text: num(r.nightHours) }),
-            h('td', { class: 'num', text: r.answeredPct == null ? '–' : `${r.answeredPct}%` })))))),
-      h('p', { class: 'trips-foot', text: T('fleetFoot') })));
+          h('thead', {}, h('tr', {}, (live ? cols.slice(0, 4) : cols).map((c) => h('th', { scope: 'col', text: c })))),
+          h('tbody', {}, rows))),
+      isSample ? h('p', { class: 'trips-foot', text: T('fleetFoot') }) : null));
+  const wasHidden = el.hidden;
   el.hidden = false;
-  el.querySelector('.trips-close')?.focus();
+  if (wasHidden || !fromServer) el.querySelector('.trips-close')?.focus();
+  if (!fromServer && auth.current()?.role === 'fleet' && dbSync.signed()) {
+    dbSync.fleet().then((data) => {
+      if (!data || !data.drivers.length) return;
+      fleetLive = data;
+      if (!el.hidden) openFleet({ fromServer: true });
+    }).catch(() => {});
+  }
 }
 
 // ---------------------------------------------------------------- header + start screen state
@@ -357,6 +413,8 @@ function refresh() {
 
 function signOut() {
   memNote = '';
+  fleetLive = null;
+  try { dbSync.signOut(); } catch { /* ignore */ }
   auth.signOut();
   if ($('fleetView')) $('fleetView').hidden = true;
   refresh();
@@ -373,7 +431,7 @@ function wire() {
   new MutationObserver(() => {
     refresh();
     if ($('authSheet') && !$('authSheet').hidden) { const v = field()?.value; renderSheet(); if (v && field()) field().value = v; }
-    if ($('fleetView') && !$('fleetView').hidden) openFleet();
+    if ($('fleetView') && !$('fleetView').hidden) openFleet({ fromServer: true });
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   load().then(refresh);
   const q = new URLSearchParams(location.search).get('auth'); // direct links for review screenshots

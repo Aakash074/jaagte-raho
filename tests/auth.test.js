@@ -2,7 +2,7 @@
 // skip, sign-out and storage that throws. Logic in public/lib/auth.js; the sheet in public/auth.js.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { createAuth, normalizeMobile, cleanPhoneInput, formatPartial, phoneProblem, validPin, hashPin, DEMO, ACCOUNTS_KEY, SESSION_KEY, ITERATIONS, MAX_TRIES, LOCK_MS } from '../public/lib/auth.js';
 
 const PUB = new URL('../public/', import.meta.url).pathname;
@@ -314,9 +314,8 @@ test('SMS code (Firebase): lazy, pinned, mocked here; a verified code fires the 
   const fo = read('firebase-otp.js');
   assert.match(fo, /FIREBASE_VERSION = '\d+\.\d+\.\d+'/);
   assert.ok(fo.includes('https://www.gstatic.com/firebasejs/${FIREBASE_VERSION}') && fo.includes('firebase-auth.js') && fo.includes("size: 'invisible'"));
-  const cfg = (await import('../public/firebase-config.js')).default;
-  assert.ok(cfg === null || (cfg.projectId === 'jaagte-raho-7f1c5' && cfg.apiKey));
-  assert.ok(read('sw.js').includes("'/firebase-otp.js'") && read('sw.js').includes("'/firebase-config.js'"));
+  assert.ok(read('sw.js').includes("'/firebase-otp.js'"));
+  assert.ok(!existsSync(PUB + 'firebase-config.js'), 'no web config file in public/');
 
   const { sendCode, resetForTests } = await import('../public/firebase-otp.js');
   resetForTests();
@@ -330,7 +329,14 @@ test('SMS code (Firebase): lazy, pinned, mocked here; a verified code fires the 
   assert.deepEqual(calls, [['captcha', 'invisible'], ['send', '+919876543210']]);
   assert.deepEqual(await c.confirm('000000'), { ok: false, error: 'codeWrong' });
   assert.deepEqual(await c.confirm('123456'), { ok: true, idToken: 'tok' });
-  await assert.rejects(sendCode('9876543210', { config: null, loadSdk: async () => sdk }));
+  // config comes from the server at tap time; not configured -> no SDK, a clean failure
+  const notCfg = async () => ({ ok: true, json: async () => ({ configured: false }) });
+  await assert.rejects(sendCode('9876543210', { fetchImpl: notCfg, loadSdk: async () => { throw new Error('SDK must not load'); } }));
+  resetForTests(); calls.length = 0;
+  const cfgFetch = async (u) => { assert.equal(u, '/api/firebase-config'); return { ok: true, json: async () => ({ configured: true, config: { projectId: 'p', apiKey: 'k', authDomain: 'd', appId: 'a' } }) }; };
+  await sendCode('9876543210', { fetchImpl: cfgFetch, container: {}, loadSdk: async () => sdk });
+  assert.deepEqual(calls, [['captcha', 'invisible'], ['send', '+919876543210']]);
+  calls.length = 0;
 
   const a = createAuth({ storage: new MemStore() });
   const ins = [];
@@ -348,4 +354,36 @@ test('driver-path copy: no login/OTP jargon in any language', () => {
     assert.ok(!/OTP|लॉगिन|ਲੌਗਇਨ/.test(String(x)), `${l}.${k}`);
   }
   for (const l of Object.keys(A)) for (const k of ['badStart', 'getCode', 'enterCode', 'codeSent', 'codeFail', 'codeWrong']) assert.ok(A[l][k], `${l}.${k}`);
+});
+
+test('GET /api/firebase-config: from env FIREBASE_WEB_CONFIG, else configured:false; sheet checks it with a timeout', async () => {
+  const { firebaseConfigBody } = await import('../lib/firebase.js');
+  assert.deepEqual(firebaseConfigBody({}), { configured: false });
+  assert.deepEqual(firebaseConfigBody({ FIREBASE_WEB_CONFIG: '{bad' }), { configured: false });
+  assert.deepEqual(firebaseConfigBody({ FIREBASE_WEB_CONFIG: JSON.stringify({ apiKey: 'k' }) }), { configured: false });
+  const full = { apiKey: 'k', authDomain: 'x.firebaseapp.com', projectId: 'x', appId: '1:2:web:3', storageBucket: 's', messagingSenderId: '4', extra: 'dropped' };
+  const b = firebaseConfigBody({ FIREBASE_WEB_CONFIG: JSON.stringify(full) });
+  assert.equal(b.configured, true);
+  assert.equal(b.config.extra, undefined);
+  assert.equal(b.config.projectId, 'x');
+  // server.js route and the Vercel function
+  const { createServer } = await import('../server.js');
+  const srv = createServer({ env: { FIREBASE_WEB_CONFIG: JSON.stringify(full) } }).listen(0);
+  await new Promise((r) => srv.once('listening', r));
+  try {
+    const j = await (await fetch(`http://127.0.0.1:${srv.address().port}/api/firebase-config`)).json();
+    assert.equal(j.configured, true);
+  } finally { srv.close(); }
+  const { default: fn } = await import('../api/firebase-config.js');
+  let out; const res = { statusCode: 0, setHeader() {}, end(x) { out = x; }, status(c) { this.statusCode = c; return this; }, json(x) { out = JSON.stringify(x); } };
+  fn({ method: 'GET', headers: {} }, res);
+  assert.equal(JSON.parse(out).configured, false, 'no env on this machine');
+  assert.ok(JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8')).functions['api/firebase-config.js']);
+  // the sheet: lazy check, 1.5 s, any failure hides the button
+  const { checkOtp } = await import('../public/auth.js');
+  assert.equal(await checkOtp({ fetchImpl: async () => ({ ok: true, json: async () => ({ configured: true }) }) }), true);
+  assert.equal(await checkOtp({ fetchImpl: async () => ({ ok: true, json: async () => ({ configured: false }) }) }), false);
+  assert.equal(await checkOtp({ fetchImpl: async () => { throw new Error('offline'); } }), false);
+  assert.equal(await checkOtp({ fetchImpl: (u, o) => new Promise((_, rej) => o.signal.addEventListener('abort', () => rej(new Error('abort')))), timeoutMs: 50 }), false);
+  assert.ok(read('auth.js').includes("checkOtp().then((on) => { fbConfig = on; showOtp(); })"), 'never blocks the sheet');
 });
