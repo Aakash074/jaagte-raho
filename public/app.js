@@ -2123,7 +2123,7 @@ function renderTabLock() {
   if (S.phase !== 'start') return;
   const busy = Boolean(otherTab());
   $('startBtn').disabled = busy;
-  if (busy) $('startNote').textContent = 'A trip is running in another tab. Use that tab.';
+  if (busy) { $('startNote').textContent = 'A trip is running in another tab. Use that tab.'; if ($('howItWorks')) $('howItWorks').open = true; }
   else $('startNote').textContent = U().chromeNote;
 }
 
@@ -2208,6 +2208,7 @@ async function boot() {
   if (!navigator.onLine) {
     banner('net', 'bad', UB().offline, U().offlineBanner);
     $('startNote').textContent = 'Setup needs internet: Chrome speech recognition is an online service.';
+    if ($('howItWorks')) $('howItWorks').open = true; // a warning must be seen, not folded away
   }
   bootStartScreen();
   // read the saved trip at tap time (S.resume is refreshed by bootStartScreen, also after End trip)
