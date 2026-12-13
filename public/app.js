@@ -124,7 +124,7 @@ function showHeardChip(line1, line2) {
 const secs = (ms) => (ms / 1000).toFixed(1);
 function replyLine(e) {
   const hc = U().heardChip;
-  if (e.typed) return U().typed.notTimed;
+  if (e.typed && e.latencyMs == null) return U().typed.notTimed;
   if (e.latencyMs == null) return '';
   const usual = e.baseline?.latencyMs;
   return fill(hc.answeredIn, { s: secs(e.latencyMs) }) + (usual && e.kind !== 'calibration' ? ` · ${fill(hc.usual, { s: secs(usual) })}` : '');
@@ -1022,9 +1022,10 @@ async function runCheckinInner() {
     confidence: reply.confidence, short: shape.short, onTopic: shape.onTopic, reasked,
     noiseFloor: Math.round(floor * 10000) / 10000,
     snrDb: nz?.snrDb ?? null, floorDb: nz?.floor?.floorDb ?? null,
-    typed: reply.source === 'typed', // typed / tapped: counts as answered, never timed
+    typed: reply.source === 'typed', // typed / tapped: counts as answered; timed to the first keystroke / tap
   }, policy.noisy);
-  if (m.typed) { m.latencyMs = null; m.wps = 0; m.peaksPerSec = null; m.pauseRatio = null; m.longestPauseMs = 0; m.loudness = null; }
+  // typed: the reply delay is question end -> first keystroke / tap (typed.js speechAt); nothing else is timed
+  if (m.typed) { m.latencyMs = Number.isFinite(firstHeard.speechAt) ? Math.max(0, Math.round(firstHeard.speechAt - t0)) : null; m.wps = 0; m.peaksPerSec = null; m.pauseRatio = null; m.longestPauseMs = 0; m.loudness = null; }
   if (S.sim.slow && !calibrating && simAllowed(S)) { Object.assign(m, simulateSlow(m)); event('simulated', { kind: SIM_LOG.slow }); }
   // sleepy during the start-of-trip questions: never part of his baseline; offer the break, then start the baseline over
   if (calibrating && saysNotOk(reply.transcript)) {

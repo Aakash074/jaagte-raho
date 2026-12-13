@@ -106,11 +106,14 @@ export function isUnclear(reply) {
 /** m: { latencyMs, words, wps, peaksPerSec, pauseRatio, longestPauseMs, loudness, confidence, short, onTopic, reasked }
  *  base: baseline object, or null while calibrating */
 export function scoreReply(m, base = null) {
-  // a typed / tapped answer counts as answered but is never timed: typing speed is not talking speed
+  // a typed / tapped answer: pace, pauses and loudness are not judged (typing speed is not talking speed),
+  // but its reply delay (question end -> first keystroke / tap) is, exactly like a spoken one. Only an
+  // old typed entry with no delay recorded keeps the full latency points.
+  const typedUntimed = m.typed && !Number.isFinite(m.latencyMs);
   const pr = m.typed ? null : paceRatio(m, base);
   const lr = loudnessRatio(m, base);
   const parts = {
-    latency: m.typed ? MAX.latency : latencyPoints(m.latencyMs, base),
+    latency: typedUntimed ? MAX.latency : latencyPoints(m.latencyMs, base),
     pace: pacePoints(pr),
     pauses: pausePoints(m, base),
     loudness: loudnessPoints(lr),
@@ -119,7 +122,7 @@ export function scoreReply(m, base = null) {
   const score = parts.latency + parts.pace + parts.pauses + parts.loudness + parts.answered;
   const latencyRatio = base && m.latencyMs != null ? round2(m.latencyMs / Math.max(base.latencyMs || 0, 800)) : null;
   let b = band(score);
-  if (!m.typed && b === 'steady' && Number.isFinite(m.latencyMs) && m.latencyMs > ABS_SLOW_MS) b = 'mid'; // absolute ceiling
+  if (b === 'steady' && Number.isFinite(m.latencyMs) && m.latencyMs > ABS_SLOW_MS) b = 'mid'; // absolute ceiling (typed too)
   return { score, band: b, parts, paceRatio: pr, loudnessRatio: lr, latencyRatio };
 }
 

@@ -2,7 +2,7 @@
 // denied or missing, or recognition keeps failing (venue Wi-Fi). Not a second pipeline:
 // a typed or tapped answer comes back in the same shape as V.listen(), so it goes through the
 // same intent matching, guardrails, scoring, alarm and SMS logic as a spoken one.
-// The only difference: source 'typed', and the scorer does not time it (typing is not talking).
+// The only difference: source 'typed', and only the reply delay (to the first keystroke / tap) is timed.
 
 // One pending answer at a time, like one recognition session at a time.
 export function createTypedInput({ now = () => performance.now(), setTimer = setTimeout, clearTimer = clearTimeout } = {}) {
@@ -27,7 +27,7 @@ export function createTypedInput({ now = () => performance.now(), setTimer = set
         pending = { resolve, timer, startedAt };
       });
     },
-    // the first keystroke marks when the answer started (shown, never scored)
+    // the first keystroke marks when the answer started: the reply delay is scored from it
     keystroke() { if (pending && firstAt == null) firstAt = now(); },
     submit(text, via = 'typed') {
       const t = String(text ?? '').replace(/\s+/g, ' ').trim();

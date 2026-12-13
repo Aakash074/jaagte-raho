@@ -10,7 +10,7 @@ const BAND = { steady: 'like your usual', mid: 'slower than usual', bad: 'much s
 // "answered in 2.4 s · your usual 1.6 s" (or "typed: not timed")
 export function replyTime(e) {
   if (e.missed) return 'no answer';
-  if (e.typed || e.source === 'typed') return 'typed: not timed';
+  if ((e.typed || e.source === 'typed') && e.latencyMs == null) return 'typed: not timed';
   if (e.latencyMs == null) return 'reply time not measured';
   const usual = e.baseline?.latencyMs;
   return usual ? `answered in ${sec(e.latencyMs)} s · your usual ${sec(usual)} s` : `answered in ${sec(e.latencyMs)} s`;

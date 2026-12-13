@@ -41,3 +41,24 @@ test('#5: the browser chain passes peakHz into the VAD frames, so a held horn is
   const seg = segments(frames, trackFloor(frames, 2990), { from: 3000 });
   assert.equal(seg[0].reject, 'tonal');
 });
+
+test('#6: a typed answer is timed from the question to the first keystroke, so a slow one cannot score 90+', async () => {
+  const { scoreReply } = await import('../public/lib/scoring.js');
+  const { createTypedInput } = await import('../public/typed.js');
+  const base = { latencyMs: 1500, wps: 2, pauseRatio: 0.15, loudness: null, samples: 2 };
+  const typed = { typed: true, words: 3, wps: 0, pauseRatio: null, longestPauseMs: 0, loudness: null, confidence: null, short: false, onTopic: true, reasked: false };
+  // quick first keystroke: full marks, as before
+  assert.equal(scoreReply({ ...typed, latencyMs: 1200 }, base).band, 'steady');
+  // 7 s before the first key: no latency points, and never "no change"
+  const slow = scoreReply({ ...typed, latencyMs: 7000 }, base);
+  assert.equal(slow.parts.latency, 0);
+  assert.ok(slow.score < 90, `slow typed answer scored ${slow.score}`);
+  assert.notEqual(slow.band, 'steady');
+  // typed.js: speechAt is the first keystroke, not the submit
+  let t = 0; const ti = createTypedInput({ now: () => t, setTimer: () => 0, clearTimer: () => {} });
+  const p = ti.listen(); t = 6500; ti.keystroke(); t = 9000; ti.submit('road clear');
+  const r = await p;
+  assert.equal(r.speechAt - r.startedAt, 6500);
+  // app.js uses it as the latency instead of throwing it away
+  assert.match(app, /if \(m\.typed\) \{ m\.latencyMs = Number\.isFinite\(firstHeard\.speechAt\) \? Math\.max\(0, Math\.round\(firstHeard\.speechAt - t0\)\) : null;/);
+});
