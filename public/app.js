@@ -26,6 +26,7 @@ import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
 import { recordTrip, openTrips } from './trips.js';
+import { parseVoiceCommand, commandGate, parseLanguageReply, nextVoice } from './lib/voicecmd.js';
 import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
 
 const $ = (id) => document.getElementById(id);
@@ -489,6 +490,7 @@ async function stepConsent() {
 
 async function runSetup() {
   S.phase = 'setup';
+  if (!store.get('jr.langChosen')) await askLanguage(); // first open: "Hindi, English, Punjabi ya Tamil?"
   let saved = store.get('jr.profile');
   if (saved?.demoPreset) { store.del('jr.profile'); saved = null; } // a demo preset never reaches real setup
   if (saved?.name && saved?.contact && saved?.consentAt && saved.consent === 'spoken') {
@@ -570,6 +572,7 @@ async function waitForStart({ quick = false } = {}) {
     setCaption(U().waiting);
     $('caption').classList.add('ready-cue');
     const r = await hear({ maxWaitMs: 20000, ctx: 'start' });
+    if (r.status === 'speech' && !S.tapStart && await voiceCommand(r.transcript)) continue; // "light mode", "bhasha badlo", "start trip"
     if (S.tapStart || (r.status === 'speech' && matchIntent(r.transcript, S.data.commands, ['start']).intent)) {
       S.tapStart = false;
       $('caption').classList.remove('ready-cue');
@@ -696,7 +699,61 @@ async function idle(ms, allowed = ['break', 'help', 'ok']) {
   if (ms < 700) return sleep(Math.max(ms, 50));
   if (!S.trip?.pausedUntil) setCaption(''); // on a break the caption shows "Chai break · back in m:ss"
   const r = await hear({ maxWaitMs: ms, quiet: true });
-  if (r.status === 'speech') await handleCommand(r.transcript, allowed);
+  if (r.status === 'speech' && !(await voiceCommand(r.transcript))) await handleCommand(r.transcript, allowed);
+}
+
+// ---------------------------------------------------------------- voice commands (lib/voicecmd.js): voice first, taps are the fallback
+// Language, Tara's voice, screen theme, start / end trip, demo login, emergency contact. Never during an alarm
+// (only "end trip", after a spoken yes), never an SMS, never an alarm cancel. Returns true when it took the reply.
+const VOICE_IDS = () => (Array.isArray(window.__jrVoices) && window.__jrVoices.length ? window.__jrVoices : ['tara-1', 'tara-2', 'tara-3']);
+function setVoice(id) {
+  if (!id) return;
+  S.voiceId = id;
+  store.set('jr.voice', id);
+  window.dispatchEvent(new CustomEvent('jr:voice', { detail: { id } })); // the pre-render lane maps the id to a speaker
+}
+function chooseTheme(t) { store.set('jr.theme', t); setTheme(t); }
+async function askLanguage() {
+  for (let i = 0; i < 2; i++) {
+    await say(L().langAsk);
+    const r = await hear({ maxWaitMs: 8000 });
+    const lang = r.status === 'speech' ? parseLanguageReply(r.transcript) : null; // a named language, else the script he answered in
+    if (lang) { setLang(lang); store.set('jr.langChosen', true); await say(L().langSet); return lang; }
+  }
+  store.set('jr.langChosen', true); // keep the current language; "bhasha badlo" or the language pill change it later
+  return null;
+}
+async function changeContact() {
+  if (!S.profile || S.profile.demoPreset) return false;
+  const contact = await step({
+    ask: L().askContact, bad: L().badNumber,
+    parse: (t) => { const p = parsePhone(t); return { ok: p.ok, value: p.digits, show: p.digits.replace(/(\d{5})(\d{5})/, '$1 $2'), read: spellDigits(p.digits) }; },
+  });
+  S.profile.contact = contact;
+  if (S.profile.consentAt) store.set('jr.profile', S.profile);
+  persist();
+  await say(L().contactSaved);
+  return true;
+}
+async function voiceCommand(text) {
+  const c = parseVoiceCommand(text);
+  const gate = commandGate(c, { alarm: Boolean(S.trip?.alarm), inTrip: Boolean(S.trip) });
+  if (gate === 'block') return false;
+  event('voice-command', { cmd: c.cmd, heard: text });
+  if (gate === 'confirm') { // "end trip": a spoken yes first, also during the alarm
+    await say(L().endConfirm);
+    if ((await askYesNo()) !== 'yes') { await say(L().endKept); return true; }
+  }
+  switch (c.cmd) {
+    case 'lang': if (c.lang) { setLang(c.lang); store.set('jr.langChosen', true); await say(L().langSet); } else await askLanguage(); return true;
+    case 'voice': setVoice(nextVoice(VOICE_IDS(), S.voiceId || store.get('jr.voice'))); await say(L().voiceChanged); return true;
+    case 'theme': chooseTheme(c.theme); await say(L().themeSet); return true;
+    case 'end': endTrip(); return true;
+    case 'start': S.tapStart = true; return true; // waitForStart picks it up
+    case 'demoLogin': window.dispatchEvent(new CustomEvent('jr:demo-login')); return true; // the login lane signs in the demo driver
+    case 'contact': return changeContact();
+    default: return false;
+  }
 }
 
 async function handleCommand(text, allowed, opts = {}) {
@@ -802,6 +859,7 @@ async function runCheckinInner() {
     tr.lastEnd = Date.now(); persist();
     return;
   }
+  if (r1.status === 'speech' && await voiceCommand(r1.transcript)) { tr.lastEnd = Date.now(); persist(); return; } // "change voice" as an answer: a command, not scored
   let reply = isUnclear(r1) ? null : r1;
   if (!reply && r1.offline && countsAsAnswer(r1)) reply = r1; // dead zone: a voice heard counts as answered (lib/offline.js)
   let r2 = null;
@@ -1009,6 +1067,12 @@ async function alarmTick() {
   // lib/intent.js alarmDecision: "मैं ठीक हूँ" / "ठीक है" / "I'm not sleeping" cancel; a 3+ word reply
   // that sounds like him also cancels; "नींद आ रही है" / "I am sleepy" keep the alarm and repeat the warning.
   const d = alarmDecision(r.transcript, S.data.commands);
+  if (d == null && parseVoiceCommand(r.transcript)?.cmd === 'end') { // the only command during an alarm, after a spoken yes
+    duck();
+    await voiceCommand(r.transcript);
+    if (S.trip?.alarm && !S.trip.alarm.manual) resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
+    return;
+  }
   if (d === 'help') {
     duck();
     if (!a.escalated) {
@@ -1966,6 +2030,9 @@ async function boot() {
   $('demoDriverBtn').hidden = false; // the 2-minute demo is always one tap away
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);
   $('langSelect').onchange = (e) => setLang(e.target.value);
+  // #langPill (design lane markup): the tap fallback for "bhasha badlo", same setter
+  document.getElementById('langPill')?.addEventListener('click', () => { const ls = ['hi', 'en', 'pa', 'ta']; setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); });
+  window.jrVoice = { setVoice, setLang, setTheme: chooseTheme }; // hooks for the login / pre-render lanes
   // the demo link turns demo timers on for this session only
   $('demoDriverBtn').onclick = () => {
     if (otherTab()) { showFatal('other-tab'); return; } // never wipe a trip running in another tab

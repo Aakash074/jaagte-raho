@@ -3,6 +3,7 @@
 // public/tested.json) and by tests/tested.test.js (checks the committed numbers are current).
 import { readFileSync, existsSync } from 'node:fs';
 import * as I from '../public/lib/intent.js';
+import { parseVoiceCommand } from '../public/lib/voicecmd.js';
 
 const { matchIntent, alarmDecision, parseYesNo, parseConfirm, saysNotOk } = I;
 
@@ -34,7 +35,7 @@ export function loadCorpus() {
   return out;
 }
 
-const SUPPORTED = () => new Set(['alarm', 'idle', 'answer', 'start', 'sms', 'brk', 'consent', 'yn', ...(I.isRepeatRequest ? ['repeat'] : [])]);
+const SUPPORTED = () => new Set(['alarm', 'idle', 'answer', 'start', 'sms', 'brk', 'consent', 'yn', 'command', ...(I.isRepeatRequest ? ['repeat'] : [])]);
 
 // What the app does with this utterance in this context (mirrors app.js and tests/usage-r*.test.js).
 export function readUtterance(u, D) {
@@ -48,6 +49,7 @@ export function readUtterance(u, D) {
     case 'brk': return normGot(parseConfirm(t, { mode: 'break' }));
     case 'consent': return normGot(parseConfirm(t, { mode: 'consent' }));
     case 'repeat': return I.isRepeatRequest(t) ? 'repeat' : 'none';
+    case 'command': return parseVoiceCommand(t)?.cmd || 'none'; // voice commands (lib/voicecmd.js)
     case 'yn': return normGot(parseYesNo(t, D.yes.filter((w) => !HMM.has(w)), D.no));
     default: throw new Error(`unknown context ${u.ctx}`);
   }

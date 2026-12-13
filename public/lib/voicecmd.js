@@ -1,0 +1,115 @@
+// Voice commands for settings and actions (voice first, taps are the fallback), in hi / en / pa / ta.
+// A command is the WHOLE reply: the command phrase plus filler words only, with no negation. So
+// "mujhe light chahiye", "the trip was long", "I like your voice" are never commands.
+// Guardrails: no command cancels an alarm or sends an SMS; during an alarm every command is ignored,
+// except "end trip", which needs a spoken yes first (commandGate).
+import { tokens, normalize, hasNegation } from './intent.js';
+
+const P = (list) => list.map(tokens).sort((a, b) => b.length - a.length);
+
+const LANG_NAMES = {
+  hi: ['hindi', 'हिंदी', 'हिन्दी', 'ਹਿੰਦੀ', 'இந்தி', 'ஹிந்தி'],
+  en: ['english', 'angrezi', 'angreji', 'inglish', 'अंग्रेज़ी', 'अंग्रेजी', 'इंग्लिश', 'ਅੰਗਰੇਜ਼ੀ', 'ਅੰਗਰੇਜੀ', 'ਇੰਗਲਿਸ਼', 'ஆங்கிலம்', 'இங்கிலீஷ்'],
+  pa: ['punjabi', 'panjabi', 'पंजाबी', 'ਪੰਜਾਬੀ', 'பஞ்சாபி'],
+  ta: ['tamil', 'तमिल', 'ਤਮਿਲ', 'தமிழ்', 'டமில்', 'தமிழ்ல'],
+};
+const NAME_TO_LANG = new Map();
+for (const [l, ns] of Object.entries(LANG_NAMES)) for (const n of ns) NAME_TO_LANG.set(normalize(n), l);
+
+// Words that may sit around a command without changing it.
+const FILLER = new Set(['please', 'plz', 'pls', 'tara', 'तारा', 'ਤਾਰਾ', 'தாரா', 'bhai', 'भाई', 'ji', 'जी', 'ਜੀ', 'ਵੀਰੇ', 'அண்ணா', 'yaar', 'यार', 'ok', 'okay', 'ओके', 'arre', 'अरे', 'hey',
+  'can', 'you', 'could', 'the', 'my', 'your', 'to', 'a', 'now', 'abhi', 'अभी', 'jaldi', 'जल्दी', 'karo', 'करो', 'kar', 'कर', 'do', 'दो', 'de', 'दे', 'dijiye', 'कीजिए', 'ਕਰੋ', 'ਕਰ', 'ਦਿਓ',
+  'please', 'switch', 'turn', 'on', 'set', 'it', 'mode', 'मोड', 'ਮੋਡ', 'மோட்', 'screen', 'स्क्रीन', 'ਸਕ੍ਰੀਨ', 'ஸ்கிரீன்', 'mein', 'में', 'ਵਿੱਚ', 'ਚ', 'me', 'pannu', 'பண்ணு', 'பண்ணுங்க',
+  'i', 'want', 'let', 'us', 'lets', 'let\'s', 'hai', 'है', 'ho', 'chaliye'].map(normalize));
+
+const CMDS = [
+  ['lang', P(['change language', 'language change', 'change the language', 'switch language', 'other language', 'bhasha badlo', 'bhasha badal', 'bhasha badliye', 'language badlo', 'zubaan badlo',
+    'भाषा बदलो', 'भाषा बदल', 'भाषा बदलिए', 'लैंग्वेज बदलो', 'ਭਾਸ਼ਾ ਬਦਲੋ', 'ਬੋਲੀ ਬਦਲੋ', 'மொழி மாத்து', 'மொழி மாத்துங்க', 'மொழியை மாத்து', 'language maathu'])],
+  ['voice', P(['change voice', 'change your voice', 'change the voice', 'voice change', 'other voice', 'another voice', 'different voice', 'next voice', 'awaaz badlo', 'awaz badlo', 'aawaz badlo', 'awaaz badal',
+    'dusri awaaz', 'doosri awaaz', 'आवाज़ बदलो', 'आवाज बदलो', 'आवाज़ बदल', 'दूसरी आवाज़', 'दूसरी आवाज', 'ਆਵਾਜ਼ ਬਦਲੋ', 'ਆਵਾਜ ਬਦਲੋ', 'ਹੋਰ ਆਵਾਜ਼', 'குரல் மாத்து', 'குரலை மாத்து', 'வேற குரல்', 'voice maathu'])],
+  ['dark', P(['dark mode', 'night mode', 'dark karo', 'andhera karo', 'andhera mode', 'andhere wala', 'raat mode', 'raat wala mode', 'make it dark', 'screen dark',
+    'डार्क मोड', 'नाइट मोड', 'अंधेरा करो', 'अँधेरा करो', 'रात मोड', 'ਡਾਰਕ ਮੋਡ', 'ਨਾਈਟ ਮੋਡ', 'ਹਨੇਰਾ ਕਰੋ', 'டார்க் மோட்', 'நைட் மோட்', 'இருட்டா வை', 'இருட்டு மோட்'])],
+  ['light', P(['light mode', 'day mode', 'light theme', 'make it light', 'make it bright', 'screen light', 'roshni karo', 'ujala karo', 'ujaala karo', 'din mode', 'din wala mode',
+    'लाइट मोड', 'डे मोड', 'उजाला करो', 'रोशनी करो', 'दिन मोड', 'ਲਾਈਟ ਮੋਡ', 'ਡੇ ਮੋਡ', 'ਚਾਨਣ ਕਰੋ', 'லைட் மோட்', 'டே மோட்', 'வெளிச்சமா வை'])],
+  ['end', P(['end trip', 'end the trip', 'stop the trip', 'stop trip', 'finish trip', 'finish the trip', 'trip over', 'trip khatam', 'trip khatam karo', 'trip khatm', 'trip band karo', 'trip end karo', 'trip end',
+    'safar khatam', 'yatra khatam', 'ट्रिप खत्म', 'ट्रिप खतम', 'ट्रिप खत्म करो', 'ट्रिप बंद करो', 'सफ़र खत्म', 'सफर खत्म', 'यात्रा खत्म', 'ਟ੍ਰਿਪ ਖ਼ਤਮ', 'ਟ੍ਰਿਪ ਖਤਮ', 'ਸਫ਼ਰ ਖ਼ਤਮ', 'ਸਫਰ ਖਤਮ',
+    'ட்ரிப் முடி', 'ட்ரிப் முடிச்சுடு', 'பயணம் முடிஞ்சது', 'பயணத்தை முடி', 'trip mudi'])],
+  ['start', P(['start trip', 'start the trip', 'begin trip', 'trip start', 'trip start karo', 'trip shuru karo', 'trip shuru', 'safar shuru', 'ट्रिप शुरू करो', 'ट्रिप शुरू', 'ट्रिप स्टार्ट', 'सफ़र शुरू',
+    'ਟ੍ਰਿਪ ਸ਼ੁਰੂ ਕਰੋ', 'ਟ੍ਰਿਪ ਸ਼ੁਰੂ', 'ட்ரிப் ஸ்டார்ட்', 'பயணம் ஆரம்பி'])],
+  ['demoLogin', P(['demo login', 'demo log in', 'login demo', 'log in as demo', 'login as demo', 'demo driver', 'demo driver login', 'demo account', 'demo se login', 'डेमो लॉगिन', 'डेमो लॉग इन', 'डेमो ड्राइवर',
+    'ਡੈਮੋ ਲੌਗਇਨ', 'ਡੈਮੋ ਲਾਗਇਨ', 'டெமோ லாகின்', 'டெமோ லாக் இன்'])],
+  ['contact', P(['change contact', 'change the contact', 'change emergency contact', 'emergency contact', 'set contact', 'set emergency contact', 'new contact', 'change number', 'change the number', 'new number',
+    'contact badlo', 'emergency contact badlo', 'emergency number badlo', 'number badlo', 'naya number', 'contact number badlo', 'कॉन्टैक्ट बदलो', 'नंबर बदलो', 'नया नंबर', 'नंबर बदलना है', 'ਨੰਬਰ ਬਦਲੋ', 'ਨਵਾਂ ਨੰਬਰ', 'ਕਾਂਟੈਕਟ ਬਦਲੋ',
+    'நம்பர் மாத்து', 'நம்பரை மாத்து', 'புது நம்பர்', 'காண்டாக்ட் மாத்து'])],
+];
+// "Punjabi mein bolo", "speak in Tamil", "हिंदी में बोलो", "தமிழ்ல பேசு", "English please"
+const SPEAK = new Set(['bolo', 'boliye', 'baat', 'karo', 'बोलो', 'बोलिए', 'बात', 'ਬੋਲੋ', 'ਗੱਲ', 'பேசு', 'பேசுங்க', 'speak', 'talk', 'in', 'switch', 'change', 'language', 'bhasha', 'भाषा', 'ਭਾਸ਼ਾ', 'மொழி',
+  'to', 'mein', 'में', 'ਵਿੱਚ', 'ਚ', 'please', 'tara', 'bhai', 'ji', 'जी', 'ਜੀ', 'chalo', 'चलो', 'mode'].map(normalize));
+const SPEAK_VERB = new Set(['bolo', 'boliye', 'baat', 'बोलो', 'बोलिए', 'बात', 'ਬੋਲੋ', 'ਗੱਲ', 'பேசு', 'பேசுங்க', 'speak', 'talk', 'switch', 'change', 'language', 'bhasha', 'भाषा', 'ਭਾਸ਼ਾ', 'மொழி'].map(normalize));
+
+/** A language named in a reply ("Hindi", "ਪੰਜਾਬੀ", "தமிழ்", "angrezi"), or null. */
+export function langFromName(transcript) {
+  const found = new Set(tokens(transcript).map((t) => NAME_TO_LANG.get(t)).filter(Boolean));
+  return found.size === 1 ? [...found][0] : null;
+}
+/** The script of a reply: Devanagari -> hi, Gurmukhi -> pa, Tamil -> ta; Latin or mixed -> null. */
+export function langFromScript(transcript) {
+  const s = String(transcript || '');
+  const n = { hi: (s.match(/[ऀ-ॿ]/g) || []).length, pa: (s.match(/[਀-੿]/g) || []).length, ta: (s.match(/[஀-௿]/g) || []).length };
+  const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
+  return best[1] >= 2 ? best[0] : null;
+}
+/** Answer to "which language?": a named language wins, else the script he answered in. */
+export const parseLanguageReply = (transcript) => langFromName(transcript) || langFromScript(transcript);
+
+function matchWhole(tt, phrases) {
+  for (const p of phrases) {
+    for (let i = 0; i + p.length <= tt.length; i++) {
+      if (!p.every((w, k) => tt[i + k] === w)) continue;
+      const rest = [...tt.slice(0, i), ...tt.slice(i + p.length)];
+      if (rest.length <= 3 && rest.every((t) => FILLER.has(t))) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * A voice command in the whole reply, or null.
+ * -> { cmd: 'lang', lang } | { cmd: 'voice' } | { cmd: 'theme', theme: 'night' | 'day' } | { cmd: 'end' } | { cmd: 'start' }
+ *    | { cmd: 'demoLogin' } | { cmd: 'contact' }
+ */
+export function parseVoiceCommand(transcript) {
+  const tt = tokens(transcript);
+  if (!tt.length || tt.length > 8 || hasNegation(transcript)) return null;
+  // "Punjabi mein bolo", "speak in Tamil", "தமிழ்ல பேசு": a language name plus speak / change words only
+  const named = langFromName(transcript);
+  if (named && tt.length >= 2 && tt.some((t) => SPEAK_VERB.has(t) || t === normalize('தமிழ்ல')) && tt.every((t) => NAME_TO_LANG.has(t) || SPEAK.has(t))) return { cmd: 'lang', lang: named };
+  for (const [cmd, phrases] of CMDS) {
+    if (!matchWhole(tt, phrases)) continue;
+    if (cmd === 'lang') return { cmd, lang: named };
+    if (cmd === 'dark') return { cmd: 'theme', theme: 'night' };
+    if (cmd === 'light') return { cmd: 'theme', theme: 'day' };
+    return { cmd };
+  }
+  return null;
+}
+
+/**
+ * Where a command may run. 'run' | 'confirm' (a spoken yes first) | 'block'.
+ * During an alarm nothing runs: only "end trip" is allowed, after a confirm. "start" only before a trip,
+ * "end" only during one; "demo login" only before a trip.
+ */
+export function commandGate(c, { alarm = false, inTrip = false } = {}) {
+  if (!c) return 'block';
+  if (alarm) return c.cmd === 'end' ? 'confirm' : 'block';
+  if (c.cmd === 'end') return inTrip ? 'confirm' : 'block';
+  if (c.cmd === 'start' || c.cmd === 'demoLogin') return inTrip ? 'block' : 'run';
+  return 'run';
+}
+
+/** Next speaker id in a short list (Tara's voices), wrapping round. */
+export function nextVoice(ids, current) {
+  if (!ids?.length) return null;
+  const i = ids.indexOf(current);
+  return ids[(i + 1) % ids.length];
+}

@@ -50,7 +50,8 @@ test('P1-4: offline pauses check-ins truthfully; an alarm already running says S
 
 test('P1-5: the demo profile is never saved, never offered as "same as last time", cleared at End trip', () => {
   assert.match(app, /!S\.profile\.demoPreset\) store\.set\('jr\.profile'/);
-  assert.equal((app.match(/store\.set\('jr\.profile'/g) || []).length, 2); // setup (spoken consent) + setLang (guarded)
+  assert.equal((app.match(/store\.set\('jr\.profile'/g) || []).length, 3); // setup (spoken consent) + setLang (guarded) + voice "change contact" (demo returns first)
+  assert.match(app, /if \(!S\.profile \|\| S\.profile\.demoPreset\) return false;/);
   assert.match(app, /if \(saved\?\.demoPreset\) \{ store\.del\('jr\.profile'\); saved = null; \}/);
   assert.match(app, /saved\.consent === 'spoken'/);
   assert.match(app, /consentAt, consent: 'spoken' \}/);

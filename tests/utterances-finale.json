@@ -6565,5 +6565,2235 @@
   "expect": [
    "none"
   ]
+ },
+ {
+  "id": 615,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "bhasha badlo",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 616,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "change language",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 617,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "Tara bhasha badlo",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 618,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "भाषा बदलो",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 619,
+  "ctx": "command",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਭਾਸ਼ਾ ਬਦਲੋ",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 620,
+  "ctx": "command",
+  "lang": "ta",
+  "script": "taml",
+  "text": "மொழி மாத்து",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 621,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "Punjabi mein bolo",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 622,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "speak in Tamil",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 623,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "हिंदी में बोलो",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 624,
+  "ctx": "command",
+  "lang": "ta",
+  "script": "taml",
+  "text": "தமிழ்ல பேசு",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 625,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "English mein baat karo",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 626,
+  "ctx": "command",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਪੰਜਾਬੀ ਵਿੱਚ ਬੋਲੋ",
+  "expect": [
+   "lang"
+  ]
+ },
+ {
+  "id": 627,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "bhasha badlo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 628,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "change language",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 629,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "Tara bhasha badlo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 630,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "भाषा बदलो",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 631,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਭਾਸ਼ਾ ਬਦਲੋ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 632,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "மொழி மாத்து",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 633,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "Punjabi mein bolo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 634,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "speak in Tamil",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 635,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "हिंदी में बोलो",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 636,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "தமிழ்ல பேசு",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 637,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "English mein baat karo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 638,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਪੰਜਾਬੀ ਵਿੱਚ ਬੋਲੋ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 639,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "bhasha badlo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 640,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "change language",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 641,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "Tara bhasha badlo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 642,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "भाषा बदलो",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 643,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਭਾਸ਼ਾ ਬਦਲੋ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 644,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "taml",
+  "text": "மொழி மாத்து",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 645,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "Punjabi mein bolo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 646,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "speak in Tamil",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 647,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "हिंदी में बोलो",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 648,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "taml",
+  "text": "தமிழ்ல பேசு",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 649,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "English mein baat karo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 650,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਪੰਜਾਬੀ ਵਿੱਚ ਬੋਲੋ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 651,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "Tara awaaz badlo",
+  "expect": [
+   "voice"
+  ]
+ },
+ {
+  "id": 652,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "change voice",
+  "expect": [
+   "voice"
+  ]
+ },
+ {
+  "id": 653,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "change your voice please",
+  "expect": [
+   "voice"
+  ]
+ },
+ {
+  "id": 654,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "आवाज़ बदलो",
+  "expect": [
+   "voice"
+  ]
+ },
+ {
+  "id": 655,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "दूसरी आवाज़",
+  "expect": [
+   "voice"
+  ]
+ },
+ {
+  "id": 656,
+  "ctx": "command",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਆਵਾਜ਼ ਬਦਲੋ",
+  "expect": [
+   "voice"
+  ]
+ },
+ {
+  "id": 657,
+  "ctx": "command",
+  "lang": "ta",
+  "script": "taml",
+  "text": "குரல் மாத்து",
+  "expect": [
+   "voice"
+  ]
+ },
+ {
+  "id": 658,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "Tara awaaz badlo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 659,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "change voice",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 660,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "change your voice please",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 661,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "आवाज़ बदलो",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 662,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "दूसरी आवाज़",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 663,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਆਵਾਜ਼ ਬਦਲੋ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 664,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "குரல் மாத்து",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 665,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "Tara awaaz badlo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 666,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "change voice",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 667,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "change your voice please",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 668,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "आवाज़ बदलो",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 669,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "दूसरी आवाज़",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 670,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਆਵਾਜ਼ ਬਦਲੋ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 671,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "taml",
+  "text": "குரல் மாத்து",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 672,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "dark mode",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 673,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "night mode",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 674,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "andhera karo",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 675,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "अंधेरा करो",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 676,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "नाइट मोड",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 677,
+  "ctx": "command",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਡਾਰਕ ਮੋਡ",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 678,
+  "ctx": "command",
+  "lang": "ta",
+  "script": "taml",
+  "text": "டார்க் மோட்",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 679,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "light mode",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 680,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "day mode",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 681,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "ujala karo",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 682,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "लाइट मोड",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 683,
+  "ctx": "command",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਲਾਈਟ ਮੋਡ",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 684,
+  "ctx": "command",
+  "lang": "ta",
+  "script": "taml",
+  "text": "லைட் மோட்",
+  "expect": [
+   "theme"
+  ]
+ },
+ {
+  "id": 685,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "dark mode",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 686,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "night mode",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 687,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "andhera karo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 688,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "अंधेरा करो",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 689,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "नाइट मोड",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 690,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਡਾਰਕ ਮੋਡ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 691,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "டார்க் மோட்",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 692,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "light mode",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 693,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "day mode",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 694,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "ujala karo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 695,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "लाइट मोड",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 696,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਲਾਈਟ ਮੋਡ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 697,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "லைட் மோட்",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 698,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "dark mode",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 699,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "night mode",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 700,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "andhera karo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 701,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "अंधेरा करो",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 702,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "नाइट मोड",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 703,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਡਾਰਕ ਮੋਡ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 704,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "taml",
+  "text": "டார்க் மோட்",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 705,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "light mode",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 706,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "day mode",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 707,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "ujala karo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 708,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "लाइट मोड",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 709,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਲਾਈਟ ਮੋਡ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 710,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "taml",
+  "text": "லைட் மோட்",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 711,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip khatam",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 712,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "end trip",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 713,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "end the trip please",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 714,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip khatam karo",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 715,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "ट्रिप खत्म करो",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 716,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "सफ़र खत्म",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 717,
+  "ctx": "command",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਟ੍ਰਿਪ ਖ਼ਤਮ",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 718,
+  "ctx": "command",
+  "lang": "ta",
+  "script": "taml",
+  "text": "ட்ரிப் முடி",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 719,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "stop the trip",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 720,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip band karo",
+  "expect": [
+   "end"
+  ]
+ },
+ {
+  "id": 721,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip khatam",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 722,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "end trip",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 723,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "end the trip please",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 724,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip khatam karo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 725,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "ट्रिप खत्म करो",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 726,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "सफ़र खत्म",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 727,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਟ੍ਰਿਪ ਖ਼ਤਮ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 728,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "ட்ரிப் முடி",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 729,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "stop the trip",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 730,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip band karo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 731,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip khatam",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 732,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "end trip",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 733,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "end the trip please",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 734,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip khatam karo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 735,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "ट्रिप खत्म करो",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 736,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "सफ़र खत्म",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 737,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਟ੍ਰਿਪ ਖ਼ਤਮ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 738,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "taml",
+  "text": "ட்ரிப் முடி",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 739,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "stop the trip",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 740,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip band karo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 741,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "start trip",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 742,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip shuru karo",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 743,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "ट्रिप शुरू करो",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 744,
+  "ctx": "command",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਟ੍ਰਿਪ ਸ਼ੁਰੂ ਕਰੋ",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 745,
+  "ctx": "command",
+  "lang": "ta",
+  "script": "taml",
+  "text": "ட்ரிப் ஸ்டார்ட்",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 746,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "start trip",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 747,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip shuru karo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 748,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "ट्रिप शुरू करो",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 749,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਟ੍ਰਿਪ ਸ਼ੁਰੂ ਕਰੋ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 750,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "ட்ரிப் ஸ்டார்ட்",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 751,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "start trip",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 752,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip shuru karo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 753,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "ट्रिप शुरू करो",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 754,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਟ੍ਰਿਪ ਸ਼ੁਰੂ ਕਰੋ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 755,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "taml",
+  "text": "ட்ரிப் ஸ்டார்ட்",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 756,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "demo login",
+  "expect": [
+   "demoLogin"
+  ]
+ },
+ {
+  "id": 757,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "login as demo",
+  "expect": [
+   "demoLogin"
+  ]
+ },
+ {
+  "id": 758,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "demo driver",
+  "expect": [
+   "demoLogin"
+  ]
+ },
+ {
+  "id": 759,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "डेमो लॉगिन",
+  "expect": [
+   "demoLogin"
+  ]
+ },
+ {
+  "id": 760,
+  "ctx": "command",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਡੈਮੋ ਲੌਗਇਨ",
+  "expect": [
+   "demoLogin"
+  ]
+ },
+ {
+  "id": 761,
+  "ctx": "command",
+  "lang": "ta",
+  "script": "taml",
+  "text": "டெமோ லாகின்",
+  "expect": [
+   "demoLogin"
+  ]
+ },
+ {
+  "id": 762,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "demo login",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 763,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "login as demo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 764,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "demo driver",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 765,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "डेमो लॉगिन",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 766,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਡੈਮੋ ਲੌਗਇਨ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 767,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "டெமோ லாகின்",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 768,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "demo login",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 769,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "login as demo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 770,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "demo driver",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 771,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "डेमो लॉगिन",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 772,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਡੈਮੋ ਲੌਗਇਨ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 773,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "taml",
+  "text": "டெமோ லாகின்",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 774,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "change contact",
+  "expect": [
+   "contact"
+  ]
+ },
+ {
+  "id": 775,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "emergency contact badlo",
+  "expect": [
+   "contact"
+  ]
+ },
+ {
+  "id": 776,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "number badlo",
+  "expect": [
+   "contact"
+  ]
+ },
+ {
+  "id": 777,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "naya number",
+  "expect": [
+   "contact"
+  ]
+ },
+ {
+  "id": 778,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "नंबर बदलो",
+  "expect": [
+   "contact"
+  ]
+ },
+ {
+  "id": 779,
+  "ctx": "command",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਨੰਬਰ ਬਦਲੋ",
+  "expect": [
+   "contact"
+  ]
+ },
+ {
+  "id": 780,
+  "ctx": "command",
+  "lang": "ta",
+  "script": "taml",
+  "text": "நம்பர் மாத்து",
+  "expect": [
+   "contact"
+  ]
+ },
+ {
+  "id": 781,
+  "ctx": "alarm",
+  "lang": "en",
+  "script": "lat",
+  "text": "change contact",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 782,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "emergency contact badlo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 783,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "number badlo",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 784,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "lat",
+  "text": "naya number",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 785,
+  "ctx": "alarm",
+  "lang": "hi",
+  "script": "deva",
+  "text": "नंबर बदलो",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 786,
+  "ctx": "alarm",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਨੰਬਰ ਬਦਲੋ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 787,
+  "ctx": "alarm",
+  "lang": "ta",
+  "script": "taml",
+  "text": "நம்பர் மாத்து",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "a voice command never cancels the alarm"
+ },
+ {
+  "id": 788,
+  "ctx": "sms",
+  "lang": "en",
+  "script": "lat",
+  "text": "change contact",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 789,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "emergency contact badlo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 790,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "number badlo",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 791,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "lat",
+  "text": "naya number",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 792,
+  "ctx": "sms",
+  "lang": "hi",
+  "script": "deva",
+  "text": "नंबर बदलो",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 793,
+  "ctx": "sms",
+  "lang": "pa",
+  "script": "guru",
+  "text": "ਨੰਬਰ ਬਦਲੋ",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 794,
+  "ctx": "sms",
+  "lang": "ta",
+  "script": "taml",
+  "text": "நம்பர் மாத்து",
+  "expect": [
+   "no",
+   "unsure"
+  ]
+ },
+ {
+  "id": 795,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "mujhe light chahiye",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 796,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "light",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 797,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "dark",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 798,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "andhera hai",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 799,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "bahut andhera hai",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 800,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "the trip was long",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 801,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip achha chal raha hai",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 802,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "I like your voice",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 803,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "your voice is nice",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 804,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "do not end trip",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 805,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "trip khatam mat karo",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 806,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "band karo",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 807,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "language",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 808,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "Hindi",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 809,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "deva",
+  "text": "मेरा नंबर याद है",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 810,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "number plate",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 811,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "demo",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 812,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "login",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 813,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "end",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 814,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "night",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 815,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "dal roti",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 816,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "I am fine",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 817,
+  "ctx": "command",
+  "lang": "en",
+  "script": "lat",
+  "text": "help",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 818,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "theek hoon",
+  "expect": [
+   "none"
+  ]
+ },
+ {
+  "id": 819,
+  "ctx": "command",
+  "lang": "hi",
+  "script": "lat",
+  "text": "awaaz aa rahi hai",
+  "expect": [
+   "none"
+  ]
  }
 ]

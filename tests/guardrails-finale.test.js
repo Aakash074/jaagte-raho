@@ -186,6 +186,7 @@ const REPEAT = ['what', 'what?', 'What was that?', 'say again', 'repeat', 'repea
 const NOT_REPEAT = ['what music', 'kya khaaya maine dal roti', 'repeat song chal raha hai', 'what a night', 'phir se chai piyunga', 'dal roti', 'I am fine', 'help', ''];
 test('P1-6: repeat requests are recognised in all 4 languages', async () => {
   const { isRepeatRequest } = await import('../public/lib/intent.js');
+const VCMD = await import('../public/lib/voicecmd.js');
   assert.deepEqual(REPEAT.filter((t) => !isRepeatRequest(t)), []);
   assert.deepEqual(NOT_REPEAT.filter((t) => isRepeatRequest(t)), []);
 });
@@ -217,6 +218,7 @@ test('P1-8 near-misses: real sleepy / sick replies still take the not-ok path', 
 // ---------------------------------------------------------------- the evidence set: tests/utterances-finale.json (same format as r8)
 const SET = JSON.parse(readFileSync(new URL('./utterances-finale.json', import.meta.url)));
 const { isRepeatRequest } = await import('../public/lib/intent.js');
+const VCMD = await import('../public/lib/voicecmd.js');
 const runSet = (u) => {
   const t = u.text;
   switch (u.ctx) {
@@ -227,6 +229,7 @@ const runSet = (u) => {
     case 'sms': case 'consent': case 'brk': return confirm(t, u.ctx === 'brk' ? 'break' : u.ctx);
     case 'yn': return yn(t);
     case 'start': return start(t);
+    case 'command': return VCMD.parseVoiceCommand(t)?.cmd || 'none';
     default: throw new Error(u.ctx);
   }
 };
@@ -275,4 +278,69 @@ test('bug-bash 2 P2: go away / okay google / yes no / dil dard ka maara', () => 
   assert.equal(yn('correct no?'), 'yes'); // Indian-English tag "no" still fine
   assert.notEqual(answer('dil dard ka maara'), 'help');
   assert.notEqual(idle('dil dard ka maara'), 'help');
+});
+
+// ---------------------------------------------------------------- voice commands (voice first; taps are the fallback)
+const VC = await import('../public/lib/voicecmd.js');
+const CMD_CASES = {
+  lang: ['bhasha badlo', 'change language', 'Tara bhasha badlo', 'भाषा बदलो', 'ਭਾਸ਼ਾ ਬਦਲੋ', 'மொழி மாத்து', 'Punjabi mein bolo', 'speak in Tamil', 'हिंदी में बोलो', 'தமிழ்ல பேசு', 'English mein baat karo', 'ਪੰਜਾਬੀ ਵਿੱਚ ਬੋਲੋ'],
+  voice: ['Tara awaaz badlo', 'change voice', 'change your voice please', 'आवाज़ बदलो', 'दूसरी आवाज़', 'ਆਵਾਜ਼ ਬਦਲੋ', 'குரல் மாத்து'],
+  theme: ['dark mode', 'night mode', 'andhera karo', 'अंधेरा करो', 'नाइट मोड', 'ਡਾਰਕ ਮੋਡ', 'டார்க் மோட்', 'light mode', 'day mode', 'ujala karo', 'लाइट मोड', 'ਲਾਈਟ ਮੋਡ', 'லைட் மோட்'],
+  end: ['trip khatam', 'end trip', 'end the trip please', 'trip khatam karo', 'ट्रिप खत्म करो', 'सफ़र खत्म', 'ਟ੍ਰਿਪ ਖ਼ਤਮ', 'ட்ரிப் முடி', 'stop the trip', 'trip band karo'],
+  start: ['start trip', 'trip shuru karo', 'ट्रिप शुरू करो', 'ਟ੍ਰਿਪ ਸ਼ੁਰੂ ਕਰੋ', 'ட்ரிப் ஸ்டார்ட்'],
+  demoLogin: ['demo login', 'login as demo', 'demo driver', 'डेमो लॉगिन', 'ਡੈਮੋ ਲੌਗਇਨ', 'டெமோ லாகின்'],
+  contact: ['change contact', 'emergency contact badlo', 'number badlo', 'naya number', 'नंबर बदलो', 'ਨੰਬਰ ਬਦਲੋ', 'நம்பர் மாத்து'],
+};
+const CMD_NO = ['mujhe light chahiye', 'light', 'dark', 'andhera hai', 'bahut andhera hai', 'the trip was long', 'trip achha chal raha hai', 'I like your voice', 'your voice is nice', 'do not end trip', 'trip khatam mat karo',
+  'band karo', 'language', 'Hindi', 'मेरा नंबर याद है', 'number plate', 'demo', 'login', 'end', 'night', 'dal roti', 'I am fine', 'help', 'theek hoon', 'awaaz aa rahi hai'];
+test('voice commands: every command parses in all 4 languages', () => {
+  const bad = [];
+  for (const [cmd, list] of Object.entries(CMD_CASES)) for (const t of list) if (VC.parseVoiceCommand(t)?.cmd !== cmd) bad.push(`${t} -> ${JSON.stringify(VC.parseVoiceCommand(t))}`);
+  assert.deepEqual(bad, []);
+  assert.equal(VC.parseVoiceCommand('Punjabi mein bolo').lang, 'pa');
+  assert.equal(VC.parseVoiceCommand('dark mode').theme, 'night');
+  assert.equal(VC.parseVoiceCommand('लाइट मोड').theme, 'day');
+});
+test('voice commands near-misses: not a whole-reply command, negated, or a plain answer', () => {
+  assert.deepEqual(CMD_NO.filter((t) => VC.parseVoiceCommand(t)), []);
+});
+test('voice commands never cancel an alarm, send an SMS or take the help path; they are not not-ok answers', () => {
+  const all = Object.values(CMD_CASES).flat();
+  assert.deepEqual(all.filter((t) => ['cancel', 'help'].includes(alarm(t))), []);
+  assert.deepEqual(all.filter((t) => ['help'].includes(answer(t)) || idle(t) === 'help'), []);
+  assert.deepEqual(all.filter((t) => confirm(t, 'sms') === 'yes'), []);
+});
+test('voice command gate: nothing runs during an alarm except "end trip" with a confirm', () => {
+  for (const [cmd, list] of Object.entries(CMD_CASES)) {
+    const c = VC.parseVoiceCommand(list[0]);
+    assert.equal(VC.commandGate(c, { alarm: true, inTrip: true }), cmd === 'end' ? 'confirm' : 'block', cmd);
+  }
+  assert.equal(VC.commandGate({ cmd: 'end' }, { inTrip: true }), 'confirm'); // end trip always asks
+  assert.equal(VC.commandGate({ cmd: 'end' }, { inTrip: false }), 'block');
+  assert.equal(VC.commandGate({ cmd: 'start' }, { inTrip: true }), 'block');
+  assert.equal(VC.commandGate({ cmd: 'demoLogin' }, { inTrip: true }), 'block');
+  assert.equal(VC.commandGate({ cmd: 'voice' }, { inTrip: true }), 'run');
+  assert.equal(VC.commandGate(null, {}), 'block');
+});
+test('language by voice: a named language or the script of the reply', () => {
+  const want = { Hindi: 'hi', 'हिंदी': 'hi', Punjabi: 'pa', 'ਪੰਜਾਬੀ': 'pa', Tamil: 'ta', 'தமிழ்': 'ta', English: 'en', angrezi: 'en', 'मैं हिंदी बोलूँगा': 'hi', 'ਮੈਂ ਠੀਕ ਹਾਂ': 'pa', 'நான் நல்லா இருக்கேன்': 'ta', 'नमस्ते': 'hi' };
+  for (const [t, l] of Object.entries(want)) assert.equal(VC.parseLanguageReply(t), l, t);
+  assert.equal(VC.parseLanguageReply('hello'), null);
+  assert.equal(VC.parseLanguageReply('Hindi ya Tamil'), null); // two languages: ask again
+  assert.equal(VC.nextVoice(['a', 'b', 'c'], 'c'), 'a');
+  assert.equal(VC.nextVoice(['a', 'b'], null), 'a');
+  for (const l of ['hi', 'en', 'pa', 'ta']) for (const k of ['langAsk', 'langSet', 'voiceChanged', 'themeSet', 'endConfirm', 'endKept', 'contactSaved']) assert.ok(D.lines[l][k], `${l}.${k}`);
+});
+test('voice commands: app.js wiring (idle, check-in unscored, alarm end-only with confirm, start screen, first-open language, pill, hooks)', () => {
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /!\(await voiceCommand\(r\.transcript\)\)\) await handleCommand\(r\.transcript, allowed\)/);
+  const help = src.indexOf("matchIntent(r1.transcript, S.data.commands, ['help', 'break'], { inAnswer: true })");
+  const vc = src.indexOf("if (r1.status === 'speech' && await voiceCommand(r1.transcript))");
+  assert.ok(help > 0 && vc > help && vc < src.indexOf('let reply = isUnclear(r1)'), 'help first, then the command, before scoring');
+  assert.match(src, /d == null && parseVoiceCommand\(r\.transcript\)\?\.cmd === 'end'/);
+  assert.match(src, /if \(gate === 'confirm'\) \{[^}]*askYesNo/);
+  assert.match(src, /if \(!store\.get\('jr\.langChosen'\)\) await askLanguage\(\)/);
+  assert.match(src, /getElementById\('langPill'\)\?\.addEventListener/);
+  assert.match(src, /new CustomEvent\('jr:demo-login'\)/);
+  assert.match(src, /new CustomEvent\('jr:voice'/);
 });
