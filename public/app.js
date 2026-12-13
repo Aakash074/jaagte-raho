@@ -1362,7 +1362,7 @@ function toast(text) {
   t.textContent = text;
   t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
 }
-const THEMES = ['night', 'dim', 'day'];
+const THEMES = ['day', 'night']; // light by default; dark (night) only by choice
 const THEME_ICON = {
   night: 'M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z',
   dim: 'M12 2a10 10 0 1 0 0 20a10 10 0 0 0 0-20Zm0 2a8 8 0 0 1 0 16Z',
@@ -2181,8 +2181,8 @@ async function begin(resume, opts = {}) {
 }
 
 async function boot() {
-  const h = new Date().getHours();
-  const theme = store.get('jr.theme') || (h >= 22 || h < 5 ? 'dim' : 'night'); // dim by default late at night
+  const saved = store.get('jr.theme');
+  const theme = saved === 'night' || saved === 'dim' ? 'night' : 'day'; // light by default; never switches by itself
   document.documentElement.dataset.theme = theme;
   try {
     memory.refresh(); // Tara's facts from his account, in the background (never awaited)
@@ -2221,7 +2221,16 @@ async function boot() {
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => { setLang(b.dataset.lang); store.set('jr.langChosen', true); };
   $('langSelect').onchange = (e) => { setLang(e.target.value); store.set('jr.langChosen', true); };
   // #langPill (design lane markup): the tap fallback for "bhasha badlo", same setter
-  document.getElementById('langPill')?.addEventListener('click', () => { const ls = Object.keys(S.data.langs); setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); });
+  // voice first: a tap makes Tara ask "which language?" and listen (same askLanguage as first open);
+  // with no speech recognition the tap cycles the language as before. The full list is in the ☰ sheet.
+  let langAsking = false;
+  document.getElementById('langPill')?.addEventListener('click', async () => {
+    const ls = Object.keys(S.data.langs);
+    if (!V.support().recognition || S.trip || S.phase === 'setup') { setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); return; }
+    if (langAsking) return;
+    langAsking = true; document.body.classList.add('lang-asking');
+    try { await askLanguage(); } catch { /* no mic: the sheet still has every language */ } finally { langAsking = false; document.body.classList.remove('lang-asking'); }
+  });
   window.jrVoice = { setVoice, setLang, setTheme: chooseTheme }; // hooks for the login / pre-render lanes
   // the demo link turns demo timers on for this session only
   $('demoDriverBtn').onclick = () => {
@@ -2278,13 +2287,6 @@ async function boot() {
   reduceMQ.addEventListener?.('change', (e) => { scene.setReducedMotion(e.matches); orb.setReducedMotion(e.matches); dial.setReducedMotion(e.matches); });
   setTheme(theme);
   placeTrend();
-  // with no saved choice, dim switches on live at 22:00 and off at 05:00
-  setInterval(() => {
-    if (store.get('jr.theme')) return;
-    const hr = new Date().getHours();
-    const want = hr >= 22 || hr < 5 ? 'dim' : 'night';
-    if (document.documentElement.dataset.theme !== want) setTheme(want);
-  }, 60_000);
   setScenery(store.get('jr.scenery') || 'on');
   window.__jr = { scene: scene.stats };
   setDial(null, '---');

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="night">
+<html lang="en" data-theme="day">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -30,6 +30,7 @@
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="depth.css">
 <link rel="stylesheet" href="trips.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <canvas id="road" class="road" aria-hidden="true"></canvas>
@@ -59,6 +60,9 @@
     <button id="themeBtn" class="ctl icon-btn" type="button" aria-label="Screen: night">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path id="themeIcon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="currentColor"/></svg>
     </button>
+    <button id="settingsBtn" class="ctl icon-btn settings-btn" type="button" aria-label="Settings" aria-controls="settingsSheet" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    </button>
     <button id="logBtn" class="ctl icon-btn" type="button" aria-label="Trip log" aria-controls="log" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M5 12h14M5 18h9" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
     </button>
@@ -71,32 +75,15 @@
 <main id="app">
   <!-- Start / resume / error states: one primary action each -->
   <section id="screenStart" class="screen screen-start" hidden>
-    <div class="start-hero" aria-hidden="true">
-      <div class="dial dial-mini" data-level="steady"><canvas id="startDial" class="dial-canvas"></canvas>
-        <div id="startReadout" class="odo-wrap start-readout" hidden>
-          <span class="odo-row"><span class="odo start-num">86</span><span class="odo-unit">/100</span></span>
-          <span id="startWord" class="dial-word">Alertness</span>
-          <small id="startSample" class="start-sample tag">sample</small>
-        </div>
-      </div>
-      <div class="nh-sign nh-mini">
-        <p class="nh-top"><span class="nh-road">NH 44</span><span>▸</span><span id="previewLabel" class="nh-label">Next stop</span></p>
-        <p class="nh-main"><span id="previewName" class="nh-name">Apna Dhaba</span><span class="nh-km">12 km</span></p>
-        <small id="previewNote" class="nh-note tag">sample stop</small>
-      </div>
-    </div>
+    <div class="tara-hero" aria-hidden="true"><canvas id="startOrb" class="tara-orb"></canvas></div>
+    <p id="taraAsk" class="tara-ask"><span class="tara-name">Tara</span><span id="taraAskText">Namaste, main Tara hoon. Hindi, English, Punjabi ya Tamil, aap kaunsi bhasha bolenge?</span></p>
+    <p id="taraHint" class="tara-hint"></p>
     <p id="browserNote" class="browser-note" hidden><span id="browserNoteText">For the demo, open in Chrome</span> <button id="copyLinkBtn" class="secondary copy-link" type="button">Copy link</button></p>
     <h1 id="heroTitle" class="hero-title">With you to every stop.</h1>
     <p id="heroSub" class="hero-sub">Everything by voice.</p>
-    <div id="langPick" class="lang-pick" role="radiogroup" aria-label="Language">
-      <button type="button" role="radio" data-lang="en" lang="en">English</button>
-      <button type="button" role="radio" data-lang="hi" lang="hi">हिंदी</button>
-      <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
-      <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
-      <button type="button" role="radio" data-lang="kn" lang="kn">ಕನ್ನಡ</button>
-    </div>
     <button id="demoDriverBtn" class="primary demo-cta" type="button"><span id="demoCtaMain">Watch the 2-minute demo</span><small id="demoCtaSub">Ramesh · Nagpur → Hyderabad · no setup</small></button>
     <button id="startBtn" class="secondary start-own" type="button">Start my own trip</button>
+    <button id="langPill" class="lang-pill" type="button" aria-label="Language"><svg class="lp-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="langPillText">English</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="tripsBtn" class="link-btn trips-link" type="button">My trips</button>
     <p id="authWho" class="fine auth-who" hidden></p>
     <p class="hero-en" lang="en">Voice check-ins for solo night truck drivers. Slow answers mean a stop at the next dhaba.</p>
@@ -194,6 +181,7 @@
         <a id="callContact" class="secondary">Call your contact</a>
       </div>
       <div id="whyPhoneSlot" class="why-slot"></div>
+      <button id="endTripLive" class="end-live" type="button" hidden><span id="endTripLiveText">End trip</span></button>
     </div>
 
     <aside id="checkPanel" class="col-right sheet" aria-label="Check-ins">
@@ -227,9 +215,28 @@
   </section>
 </main>
 
+<!-- Judge-only furniture app.js still draws (sample dial + plate). Never on the driver path. -->
+<div id="judgeShelf" class="judge-shelf" hidden aria-hidden="true">
+    <div class="start-hero">
+      <div class="dial dial-mini" data-level="steady"><canvas id="startDial" class="dial-canvas"></canvas>
+        <div id="startReadout" class="odo-wrap start-readout" hidden>
+          <span class="odo-row"><span class="odo start-num">86</span><span class="odo-unit">/100</span></span>
+          <span id="startWord" class="dial-word">Alertness</span>
+          <small id="startSample" class="start-sample tag">sample</small>
+        </div>
+      </div>
+      <div class="nh-sign nh-mini">
+        <p class="nh-top"><span class="nh-road">NH 44</span><span>▸</span><span id="previewLabel" class="nh-label">Next stop</span></p>
+        <p class="nh-main"><span id="previewName" class="nh-name">Apna Dhaba</span><span class="nh-km">12 km</span></p>
+        <small id="previewNote" class="nh-note tag">sample stop</small>
+      </div>
+    </div>
+</div>
+
 <!-- Alarm: breathing 1 Hz pulse (never a strobe); sound and haptics carry the urgency -->
 <div id="alarm" class="alarm" hidden role="alertdialog" aria-labelledby="alarmTitle">
   <div class="alarm-core" aria-hidden="true"></div>
+  <canvas id="alarmOrb" class="tara-orb alarm-orb" aria-hidden="true"></canvas>
   <div class="alarm-ring" aria-hidden="true"></div>
   <div id="alarmLadder" class="ladder ladder-alarm" role="img" hidden></div>
   <p id="alarmScore" class="alarm-score"></p>
@@ -240,13 +247,14 @@
   </div>
   <p id="alarmSay" class="alarm-say">Say: I&#39;m awake</p>
   <div class="alarm-mic" aria-hidden="true"><b id="alarmMicRing"></b><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
+  <a id="alarmHelp" class="alarm-help" href="tel:112"><span id="alarmHelpText">Help · 112</span></a>
   <div class="alarm-actions">
     <button id="alarmOkBtn" class="alarm-ok" type="button">I&#39;m awake</button>
     <button id="alarmStopBtn" class="alarm-stop" type="button">Nearest dhaba</button>
   </div>
   <div id="alarmTypedSlot" class="typed-slot alarm-typed"></div>
   <p id="alarmStopInfo" class="alarm-stop-info" hidden></p>
-  <p id="alarmEscalate" class="alarm-escalate"><span id="alarmSmsLine"></span><small id="alarmEscEn" lang="en"></small></p>
+  <p id="alarmEscalate" class="alarm-escalate"><span id="alarmSmsLine"></span><i id="smsBar" class="sms-bar" aria-hidden="true"><b></b></i><small id="alarmEscEn" lang="en"></small></p>
   <div id="alarmContact" class="alarm-contact" hidden>
     <p id="alarmSmsStatus" class="sms-status" lang="en"></p>
     <div class="contact-links">
@@ -279,7 +287,26 @@
   <p class="fine" lang="en">Compares your answers with your own start of trip. A wake-up aid, not a medical device. It does not replace sleep.</p>
 </aside>
 
+<!-- Settings (one quiet button, ☰): language, dark screen, trip log and details. Presentation glue in tara.js -->
+<div id="settingsSheet" class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+  <div class="ss-card">
+    <div class="ss-head"><h2 id="settingsTitle">Settings</h2><button id="settingsClose" class="ctl text-ctl" type="button">Close</button></div>
+    <p id="ssLangLabel" class="ss-label">Language</p>
+    <div id="langPick" class="lang-pick ss-lang" role="radiogroup" aria-labelledby="ssLangLabel">
+      <button type="button" role="radio" data-lang="en" lang="en">English</button>
+      <button type="button" role="radio" data-lang="hi" lang="hi">हिंदी</button>
+      <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
+      <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
+      <button type="button" role="radio" data-lang="kn" lang="kn">ಕನ್ನಡ</button>
+    </div>
+    <label class="ss-switch"><span id="ssDarkLabel">Dark screen</span><input id="themeToggle" type="checkbox" role="switch"></label>
+    <button id="ssLog" class="ss-link" type="button">Trip log and details</button>
+    <button id="ssAuth" class="ss-link" type="button" hidden>Sign in</button>
+  </div>
+</div>
+
 <script src="pwa.js" defer></script>
+<script type="module" src="tara.js"></script>
 <script type="module" src="app.js"></script>
 <script type="module" src="auth.js"></script>
 </body>
