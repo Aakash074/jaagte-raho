@@ -975,3 +975,18 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .cc-step svg { width: 16px; height: 16px; flex: none; margin-top: 3px; color: var(--text-2); }
 .cc-note { margin: var(--s1) 0 0; font-size: 14px; color: var(--text-2); }
 .typed-box:not(.waiting) .typed-chip, .typed-box:not(.waiting) .typed-send { opacity: .5; cursor: default; }
+
+/* ---------- one button and radius system (finale spec §2, fix 8) ----------
+   primary = amber pill (one per screen); secondary = surface + strong hairline, --r-sm; ghost (.link-btn) = no
+   border, no underline; danger = red outline, End trip only. Pills only for primary, alarm buttons and round icon controls. */
+.primary { min-height: 56px; font-size: 22px; border-radius: var(--r-pill); box-shadow: 0 8px 24px -10px rgba(var(--glow-sodium), .45); }
+@media (min-width: 1100px) { .primary { min-height: 52px; } }
+.secondary { min-height: 48px; padding: 0 var(--s4); border-radius: var(--r-sm); border: 1px solid var(--hairline-strong); background: var(--surface-1); color: var(--text-1); font-size: 16px; font-weight: 600; transition: transform var(--d-micro) var(--ease-out), background-color var(--d-fast); }
+.secondary:hover { background: var(--surface-2); }
+.secondary.danger { background: transparent; border-color: var(--lvl-alarm); color: var(--lvl-alarm-text); }
+.link-btn, .demo-link { min-height: 44px; padding: 0 var(--s3); border: none; border-radius: var(--r-sm); background: transparent; color: var(--text-2); text-decoration: none; font-size: 16px; font-weight: 500; }
+.link-btn:hover { background: var(--surface-2); color: var(--text-1); }
+.primary:active, .secondary:active, .link-btn:active { transform: scale(.97); transition-duration: var(--d-micro); }
+.primary[disabled], .secondary[disabled], .link-btn[disabled] { opacity: .5; }
+.lang-pick button { min-height: 56px; border-radius: var(--r-sm); border-color: var(--hairline-strong); }
+.lang-pick button[aria-checked="true"] { background: var(--tint-warn); color: var(--text-1); border: 2px solid var(--lvl-warn); }
