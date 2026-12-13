@@ -2753,5 +2753,233 @@
    "none"
   ],
   "note": "matte here means again rain, an answer"
+ },
+ {
+  "id": 265,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಾ ಇದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 266,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎಲ್ಲಾ ಸರಿ ಇದೆ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 267,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹುಷಾರಾಗಿದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 268,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಅಲಾರಾಂ ನಿಲ್ಸು",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 269,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿಲ್ಸಮ್ಮ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 270,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸ್ಟಾಪ್ ಮಾಡು",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 271,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "alarm nilsu",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 272,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "stop maadu",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 273,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "haa iddini",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 274,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಅಂಬುಲೆನ್ಸ್ ಕರಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 275,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "police kari",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 276,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮನೆಗೆ ಫೋನ್ ಮಾಡು",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 277,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮೈ ಸರಿ ಇಲ್ಲ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 278,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತಲೆ ನೋಯ್ತಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 279,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "tale noytide",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 280,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕಣ್ಣು ಮುಚ್ಕೊಳ್ತಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 281,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಗಾಡಿ ಕೆಟ್ಟೋಯ್ತು",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "truck broke down: not an SMS on its own"
+ },
+ {
+  "id": 282,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸೌಂಡ್ ಜಾಸ್ತಿ ಮಾಡು",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "louder is not stop"
+ },
+ {
+  "id": 283,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಏನಂದೆ?",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 284,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇನ್ನೊಂದ್ಸಲ ಹೇಳು",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 285,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಜೋರಾಗಿ ಹೇಳಿ",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 286,
+  "ctx": "repeat",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "repeat maadi",
+  "expect": [
+   "repeat"
+  ]
  }
 ]

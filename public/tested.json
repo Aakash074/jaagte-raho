@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-13T04:55:07.642Z",
+ "generatedAt": "2026-12-13T04:59:29.995Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "c323372",
+ "sha": "068c460",
  "source": "tests/utterances-{r5,r6,r7,r8,finale,kn}.json through public/lib/intent.js (scripts/eval-corpus.mjs)",
- "total": 2471,
- "pass": 2454,
+ "total": 2493,
+ "pass": 2476,
  "falseSms": 0,
- "smsChances": 1150,
+ "smsChances": 1168,
  "falseAlarmCancels": 0,
- "alarmLines": 929,
+ "alarmLines": 947,
  "misses": 17,
  "languages": 5,
  "languageList": [
@@ -70,12 +70,12 @@
   },
   {
    "lang": "kn",
-   "total": 264,
-   "pass": 264,
+   "total": 286,
+   "pass": 286,
    "falseSms": 0,
-   "smsChances": 127,
+   "smsChances": 145,
    "falseAlarmCancels": 0,
-   "alarmLines": 104,
+   "alarmLines": 122,
    "misses": 0
   },
   {
@@ -92,12 +92,12 @@
  "byContext": [
   {
    "ctx": "alarm",
-   "total": 929,
-   "pass": 922,
+   "total": 947,
+   "pass": 940,
    "falseSms": 0,
-   "smsChances": 929,
+   "smsChances": 947,
    "falseAlarmCancels": 0,
-   "alarmLines": 929,
+   "alarmLines": 947,
    "misses": 7
   },
   {
@@ -172,8 +172,8 @@
   },
   {
    "ctx": "repeat",
-   "total": 45,
-   "pass": 37,
+   "total": 49,
+   "pass": 41,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,

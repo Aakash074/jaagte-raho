@@ -398,6 +398,7 @@ const STATE_PHRASES = [
   'naanu echara iddini', 'naanu ecchara iddini', 'echara idini', 'eddiddini', 'chennagiddini', 'naanu chennagiddini', 'chennagidini', 'aaramagiddini', 'aramagiddini', 'aaram iddini', 'aram iddini',
   'sariyagiddini', 'sari iddini', 'naanu ok', 'ok iddini', 'fine iddini', 'malagilla', 'naanu malagilla', 'nidde barthilla', 'nidde bartilla', 'nidde barta illa', 'keltiddini', 'kelthiddini',
   'ille iddini', 'ella sari', 'ella ok', 'bombat',
+  'ಹಾ ಇದ್ದೀನಿ', 'ಎಲ್ಲಾ ಸರಿ ಇದೆ', 'ಹುಷಾರಾಗಿದ್ದೀನಿ', 'ಏನೂ ಪ್ರಾಬ್ಲಮ್ ಇಲ್ಲ', 'haa iddini', 'ella sari ide', 'husharagiddini', 'hushaaraagiddini', 'enu problem illa',
 ].map(tokens);
 const CANCEL_FILLER = new Set(['veere', 'veer', 'anna', 'bro', 'boss', 'haan', 'han', 'haa', 'ha', 'हाँ', 'हां', 'हा', 'ji', 'जी', 'bhai', 'भाई', 'yaar', 'यार', 'sir', 'umm', 'um', 'uh', 'hmm', 'arre', 'अरे', 'ok', 'okay', 'ओके',
   'yes', 'yeah', 'ya', 'theek hai', 'ਹਾਂ', 'ਜੀ', 'ਵੀਰੇ', 'அண்ணா', 'சரி', 'ஆமா', 'ஓகே', 'achha', 'acha', 'accha', 'अच्छा', 'sorry', 'bilkul', 'बिल्कुल', 'ਬਿਲਕੁਲ', 'totally', 'perfectly', 'now', 'abhi', 'अभी',
@@ -448,7 +449,8 @@ const REPEAT_PHRASES = ['what', 'what was that', 'what did you say', 'what is th
   'என்ன', 'என்ன சொன்னீங்க', 'என்ன கேட்டீங்க', 'மறுபடி', 'மறுபடியும்', 'மறுபடியும் சொல்லுங்க', 'திரும்ப சொல்லுங்க', 'கேக்கல', 'புரியல',
   'ಏನು', 'ಏನ್', 'ಏನಂದ್ರಿ', 'ಏನಂದ್ರು', 'ಏನ್ ಹೇಳಿದ್ರಿ', 'ಏನು ಹೇಳಿದ್ರಿ', 'ಏನ್ ಕೇಳಿದ್ರಿ', 'ಏನು ಕೇಳಿದ್ರಿ', 'ಮತ್ತೆ ಹೇಳಿ', 'ಮತ್ತೊಂದ್ಸಲ ಹೇಳಿ', 'ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ', 'ಇನ್ನೊಂದು ಸಲ ಹೇಳಿ', 'ಮತ್ತೊಂದ್ಸಲ', 'ಇನ್ನೊಂದ್ಸಲ',
   'ಕೇಳಿಸ್ಲಿಲ್ಲ', 'ಕೇಳಿಸಲಿಲ್ಲ', 'ಅರ್ಥ ಆಗ್ಲಿಲ್ಲ', 'ಅರ್ಥ ಆಗಲಿಲ್ಲ', 'enu', 'yenu', 'en', 'enandri', 'yenandri', 'en helidri', 'enu helidri', 'en kelidri', 'matte heli', 'mathe heli',
-  'innondsala heli', 'mattondsala heli', 'kelislilla', 'artha aaglilla', 'artha aagalilla'].map(tokens).sort((a, b) => b.length - a.length);
+  'innondsala heli', 'mattondsala heli', 'kelislilla', 'artha aaglilla', 'artha aagalilla',
+  'ಏನಂದೆ', 'ಇನ್ನೊಂದ್ಸಲ ಹೇಳು', 'ಮತ್ತೆ ಹೇಳು', 'ಜೋರಾಗಿ ಹೇಳಿ', 'ಜೋರಾಗಿ ಹೇಳು', 'ರಿಪೀಟ್ ಮಾಡಿ', 'ರಿಪೀಟ್ ಮಾಡು', 'enande', 'innondsala helu', 'joragi heli', 'joraagi helu', 'repeat maadi', 'repeat maadu'].map(tokens).sort((a, b) => b.length - a.length);
 const REPEAT_FILLER = new Set(['please', 'plz', 'bhai', 'भाई', 'ਵੀਰੇ', 'அண்ணா', 'ji', 'जी', 'ਜੀ', 'sir', 'boss', 'yaar', 'यार', 'can', 'could', 'you', 'say', 'it', 'that', 'the', 'question',
   'bolo', 'बोलो', 'bol', 'बोल', 'na', 'ना', 'haan', 'हाँ', 'हां', 'arre', 'अरे', 'sorry', 'hmm', 'umm', 'ਬੋਲੋ', 'சொல்லுங்க', 'again', 'once', 'more', 'ek', 'baar', 'बार', 'एक', 'mujhe', 'मुझे', 'i', 'me', 'ಅಣ್ಣ', 'anna', 'ಹೇಳಿ', 'heli', 'ಪ್ಲೀಸ್', 'ಸ್ವಲ್ಪ', 'swalpa', 'ಮತ್ತೆ', 'matte', 'ಸಾರಿ', 'ನಂಗೆ', 'nange', 'ಪ್ರಶ್ನೆ', 'ಆ'].map(normalize));
 export function isRepeatRequest(transcript) {
@@ -477,6 +479,7 @@ const STOP_PHRASES = [
   // kn
   'ಸಾಕು', 'ಸಾಕು ಸಾಕು', 'ಸಾಕು ನಿಲ್ಲಿಸಿ', 'ನಿಲ್ಲಿಸಿ', 'ನಿಲ್ಸಿ', 'ನಿಲ್ಲಿಸು', 'ನಿಲ್ಸು', 'ಅಲಾರಾಂ ನಿಲ್ಲಿಸಿ', 'ಅಲಾರ್ಮ್ ನಿಲ್ಲಿಸಿ', 'ಆಫ್ ಮಾಡಿ', 'ಆಫ್ ಮಾಡು', 'ಬಂದ್ ಮಾಡಿ', 'ಬಂದ್ ಮಾಡು', 'ಸುಮ್ನಿರು', 'ಸುಮ್ನೆ ಇರು', 'ಸ್ಟಾಪ್', 'ಸ್ಟಾಪ್ ಮಾಡಿ', 'ಕ್ಯಾನ್ಸಲ್',
   'saaku', 'saku', 'saaku saaku', 'nillisi', 'nilsi', 'nillisu', 'alarm nillisi', 'off maadi', 'off madi', 'band maadi', 'band madi', 'summniru', 'sumne iru', 'stop maadi',
+  'ಅಲಾರಾಂ ನಿಲ್ಸು', 'ನಿಲ್ಸಮ್ಮ', 'ಸ್ಟಾಪ್ ಮಾಡು', 'ಸೌಂಡ್ ಕಡಿಮೆ ಮಾಡು', 'alarm nilsu', 'nilsamma', 'stop maadu', 'off maadu', 'band maadu', 'sumniru',
 ].map(tokens).sort((a, b) => b.length - a.length);
 const HEAR_PHRASES = ['i can hear you', 'i can hear', 'can hear you', 'i hear you', 'yes i hear you', 'loud and clear', 'i got you', 'i am listening to you',
   'sunai de raha', 'sunai de raha hai', 'awaaz aa rahi hai', 'सुनाई दे रहा', 'सुनाई दे रहा है', 'आवाज़ आ रही है', 'ਸੁਣਾਈ ਦੇ ਰਿਹਾ', 'ਸੁਣ ਰਿਹਾ ਹਾਂ', 'கேக்குது', 'கேட்குது', 'நல்லா கேக்குது',
@@ -529,7 +532,8 @@ const ALARM_HELP_EXTRA = ['ambulance', 'call ambulance', 'call an ambulance', 'a
   'heart attack', 'हार्ट अटैक', 'ਹਾਰਟ ਅਟੈਕ', 'ஹார்ட் அட்டாக்', 'gaadi palat gayi', 'गाड़ी पलट गई', 'गाडी पलट गई', 'truck palat gaya', 'ट्रक पलट गया', 'call my wife', 'call wife', 'call home', 'call my family', 'call my brother', 'call my son',
   'biwi ko phone karo', 'ghar phone karo', 'ghar pe phone karo', 'बीवी को फोन करो', 'घर फोन करो', 'ਘਰ ਫ਼ੋਨ ਕਰੋ', 'வீட்டுக்கு போன் பண்ணு',
   'ಆಂಬುಲೆನ್ಸ್', 'ಆಂಬುಲೆನ್ಸ್ ಕರೀರಿ', 'ಆಂಬುಲೆನ್ಸ್ ಕರೆಯಿರಿ', 'ambulance kareeri', 'ಪೊಲೀಸ್ ಕರೀರಿ', 'police kareeri', 'ಆಕ್ಸಿಡೆಂಟ್ ಆಯ್ತು', 'ಆಕ್ಸಿಡೆಂಟ್ ಆಗಿದೆ', 'accident aaytu', 'accident aaithu', 'accident aagide',
-  'ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್', 'ಗಾಡಿ ಪಲ್ಟಿ ಆಯ್ತು', 'ಲಾರಿ ಪಲ್ಟಿ ಆಯ್ತು', 'lorry palti aaytu', 'gaadi palti aaytu', 'ಮನೆಗೆ ಫೋನ್ ಮಾಡಿ', 'manege phone maadi', 'ಹೆಂಡ್ತಿಗೆ ಫೋನ್ ಮಾಡಿ', 'hendtige phone maadi'];
+  'ಹಾರ್ಟ್ ಅಟ್ಯಾಕ್', 'ಗಾಡಿ ಪಲ್ಟಿ ಆಯ್ತು', 'ಲಾರಿ ಪಲ್ಟಿ ಆಯ್ತು', 'lorry palti aaytu', 'gaadi palti aaytu', 'ಮನೆಗೆ ಫೋನ್ ಮಾಡಿ', 'manege phone maadi', 'ಹೆಂಡ್ತಿಗೆ ಫೋನ್ ಮಾಡಿ', 'hendtige phone maadi',
+  'ಅಂಬುಲೆನ್ಸ್ ಕರಿ', 'ಆಂಬುಲೆನ್ಸ್ ಕರಿ', 'ambulance kari', 'ಪೊಲೀಸ್ ಕರಿ', 'police kari', 'ಮನೆಗೆ ಫೋನ್ ಮಾಡು', 'manege phone maadu'];
 // "call my wife": a request verb makes a family member the one to call, not the one talked about
 const CALL_VERB = new Set(['call', 'phone', 'फोन', 'bulao', 'बुलाओ', 'ਫ਼ੋਨ', 'ਫੋਨ', 'போன்', 'ಫೋನ್', 'ಕರೀರಿ', 'kareeri'].map(normalize));
 function explicitHelp(tt, commands, { tail = false } = {}) {
