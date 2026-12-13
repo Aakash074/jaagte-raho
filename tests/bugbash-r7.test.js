@@ -26,7 +26,7 @@ test('P1-2: only navigator.onLine === false pauses; a recogniser network error w
   assert.match(hear, /if \(!navigator\.onLine\) goOffline\('browser'\);\s+else banner\('net', 'bad', UB\(\)\.speech, U\(\)\.speechUnreachable\);/);
   assert.doesNotMatch(app, /goOffline\('recogniser'\)/);
   assert.match(body('function offlineHold'), /return !navigator\.onLine \|\|/);
-  assert.match(data.ui.en.speechUnreachable, /Can't make out your words: speech service not reachable/);
+  assert.match(data.ui.en.speechUnreachable, /Can't catch your words right now/);
   // an open question is never held: no early return on offline inside the check-in
   assert.doesNotMatch(body('async function runCheckinInner'), /S\.offline/);
 });

@@ -44,7 +44,7 @@ test('copy: demo preview, Tamil baseline, offline and speech lines, paused and s
   assert.equal(D.ui.ta.baselineSet, 'உங்க வழக்கமான பேச்சு வேகம் தெரிஞ்சுக்கிட்டேன்');
   assert.doesNotMatch(JSON.stringify(D.ui.hi), /आपकी सफ़र/);
   assert.match(D.lines.en.network, /No internet/); assert.match(D.lines.hi.network, /नेट नहीं चल रहा/); assert.match(D.lines.ta.network, /நெட் இல்ல/);
-  assert.equal(D.ui.en.speechUnreachable, "Can't make out your words: speech service not reachable");
+  assert.equal(D.ui.en.speechUnreachable, "Can't catch your words right now");
   assert.equal(D.ui.hi.offlinePaused, 'सवाल बंद'); assert.equal(D.ui.pa.offlinePaused, 'ਸਵਾਲ ਬੰਦ');
   assert.equal(D.ui.en.stepDown, 'One quick reply brings this down a step');
 });
