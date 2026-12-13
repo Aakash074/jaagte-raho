@@ -34,3 +34,13 @@ test('2: the alarm SMS line names the contact and reuses the same countdown (#al
   assert.equal(D.ui.hi.escInTo.replace('{n}', '13').replace('{who}', D.demoContactName.hi), '13 सेकंड में मुन्नी को SMS जाएगा');
   assert.match(app, /contactName: S\.data\.demoContactName\?\.\[S\.lang\]/);
 });
+
+test('3: no wake lock (missing or released) shows "screen on" with a one-tap retry', () => {
+  const w = fn('requestWakeLock');
+  assert.match(w, /if \(!\('wakeLock' in navigator\)\) throw/);
+  assert.match(w, /addEventListener\?\.\('release'/);
+  assert.match(w, /screenOnBanner\(\)/);
+  assert.match(fn('screenOnBanner'), /\{ label: U\(\)\.screenOnRetry, run: requestWakeLock \}/);
+  for (const l of LANGS) { assert.equal(D.ui[l].screenOn.length, 2); assert.ok(D.ui[l].screenOnRetry); }
+  assert.equal(D.ui.hi.screenOn[0], 'स्क्रीन चालू रखें');
+});

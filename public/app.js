@@ -1716,8 +1716,19 @@ function micLoop() {
 
 // ---------------------------------------------------------------- environment states
 async function requestWakeLock() {
-  try { if ('wakeLock' in navigator && document.visibilityState === 'visible') S.wakeLock = await navigator.wakeLock.request('screen'); }
-  catch { /* not granted: the banner below still asks to keep the tab open */ }
+  if (document.visibilityState !== 'visible') return; // asked again on visibilitychange
+  try {
+    if (!('wakeLock' in navigator)) throw new Error('no wake lock');
+    S.wakeLock = await navigator.wakeLock.request('screen');
+    banner('screen');
+    // released by the system (battery saver, tab hidden): say so while the trip runs
+    S.wakeLock.addEventListener?.('release', () => { S.wakeLock = null; if (S.trip && document.visibilityState === 'visible') screenOnBanner(); });
+  } catch { if (S.trip || S.running) screenOnBanner(); }
+}
+// "Screen on rakhein" with one tap to ask for the wake lock again
+function screenOnBanner() {
+  const [title, text] = U().screenOn;
+  banner('screen', 'warn', title, text, { label: U().screenOnRetry, run: requestWakeLock });
 }
 
 document.addEventListener('visibilitychange', () => {

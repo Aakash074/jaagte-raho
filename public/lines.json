@@ -1060,7 +1060,12 @@
    "call112": "Call 112",
    "callContact": "Call {who}",
    "yourContact": "your contact",
-   "escInTo": "SMS to {who} in {n} s"
+   "escInTo": "SMS to {who} in {n} s",
+   "screenOn": [
+    "Screen on",
+    "Keep the screen on, or this phone may sleep and miss the check-in."
+   ],
+   "screenOnRetry": "Keep it on"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1323,7 +1328,12 @@
    "call112": "112 पर फ़ोन",
    "callContact": "{who} को फ़ोन",
    "yourContact": "आपके संपर्क",
-   "escInTo": "{n} सेकंड में {who} को SMS जाएगा"
+   "escInTo": "{n} सेकंड में {who} को SMS जाएगा",
+   "screenOn": [
+    "स्क्रीन चालू रखें",
+    "स्क्रीन चालू रखें, वरना फ़ोन सो सकता है और सवाल छूट सकता है।"
+   ],
+   "screenOnRetry": "चालू रखो"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1586,7 +1596,12 @@
    "call112": "112 ਤੇ ਫ਼ੋਨ",
    "callContact": "{who} ਨੂੰ ਫ਼ੋਨ",
    "yourContact": "ਤੁਹਾਡੇ ਸੰਪਰਕ",
-   "escInTo": "{n} ਸਕਿੰਟ ਵਿੱਚ {who} ਨੂੰ SMS ਜਾਊ"
+   "escInTo": "{n} ਸਕਿੰਟ ਵਿੱਚ {who} ਨੂੰ SMS ਜਾਊ",
+   "screenOn": [
+    "ਸਕ੍ਰੀਨ ਚਾਲੂ ਰੱਖੋ",
+    "ਸਕ੍ਰੀਨ ਚਾਲੂ ਰੱਖੋ, ਨਹੀਂ ਤਾਂ ਫ਼ੋਨ ਸੌਂ ਸਕਦਾ ਹੈ ਤੇ ਸਵਾਲ ਛੁੱਟ ਸਕਦਾ ਹੈ।"
+   ],
+   "screenOnRetry": "ਚਾਲੂ ਰੱਖੋ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1849,7 +1864,12 @@
    "call112": "112-க்கு போன்",
    "callContact": "{who}-க்கு போன்",
    "yourContact": "உங்க தொடர்பு",
-   "escInTo": "{n} விநாடியில {who}-க்கு SMS போகும்"
+   "escInTo": "{n} விநாடியில {who}-க்கு SMS போகும்",
+   "screenOn": [
+    "ஸ்கிரீன் ஆன்ல வைங்க",
+    "ஸ்கிரீனை ஆன்ல வைங்க, இல்லைன்னா போன் தூங்கி கேள்வி தவறலாம்."
+   ],
+   "screenOnRetry": "ஆன்ல வை"
   }
  },
  "questions": {
