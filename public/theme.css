@@ -619,3 +619,8 @@
   :root[data-theme] .alarm-actions { margin-top: 0 !important; }
   :root[data-theme] .alarm-stop { min-height: 112px; }
 }
+@media (min-width: 1100px) {
+  :root[data-theme] .alarm-actions { order: 6; }
+  :root[data-theme] .alarm-typed { order: 10; }
+  :root[data-theme] .alarm-contact { order: 11; }
+}
