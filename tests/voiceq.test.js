@@ -95,7 +95,7 @@ test('voice.js: every speak goes through the queue; the alarm passes urgent; cli
   assert.match(v, /const tail = speechEndAt \+ ECHO_TAIL_MS - performance\.now\(\);/);
   assert.match(v, /fade: \(\) => fadeOut\(150\)/);
   const app = readFileSync(`${PUB}app.js`, 'utf8');
-  assert.equal((app.match(/urgent: true/g) || []).length, 2, 'urgent only on the two alarm lines (warning, nag)');
+  assert.equal((app.match(/urgent: true/g) || []).length, 3, 'urgent only on the three alarm lines (warning, cab call-out, nag)');
   assert.match(app, /await say\(warn\(\), \{ loud: true, re: warn, urgent: true \}\)/);
 });
 

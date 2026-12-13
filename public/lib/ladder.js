@@ -50,3 +50,17 @@ export function ladderState({ now, askedAt = null, reaskAt = null, alarm = null 
 
 // "19.0 s": the seconds cursor (desktop only; the phone strip shows no numbers)
 export const cursorText = (ms) => (ms == null ? '' : `${(ms / 1000).toFixed(1)} s`);
+
+// Escalation order (mentor #3): vibrate (with the re-ask) -> loud alarm -> a loud call-out to anyone else
+// in the cab -> only then the SMS to his contact. The call-out is due CAB_LEAD_MS before the SMS time.
+// The SMS waits for the call-out to have been spoken, but never more than CAB_GRACE_MS past its own
+// time: silence always escalates, even if the call-out never plays.
+export const CAB_LEAD_MS = 6000;
+export const CAB_GRACE_MS = 15000;
+export const cabDue = (a, now) => Boolean(a && !a.cabSaid && a.cabAt != null && now >= a.cabAt);
+export function smsDue(a, now) {
+  if (!a || a.escalated) return false;
+  if (now < a.escalateAt) return false;
+  if (a.cabAt == null || a.cabSaid) return true; // an alarm saved before this step existed: unchanged timing
+  return now >= a.escalateAt + CAB_GRACE_MS;
+}

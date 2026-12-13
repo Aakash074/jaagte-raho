@@ -42,5 +42,5 @@ test('P1-4: a reverse route keeps the spoken order, stops and km', () => {
 
 test('P1-5: confirms have a deadline and the SMS timer runs on the wall clock', () => {
   assert.match(APP, /CONFIRM_DEADLINE_MS = 20_000/);
-  assert.match(APP, /if \(!a\.escalated && now >= a\.escalateAt\)/);
+  assert.match(APP, /if \(smsDue\(a, now\)\) \{ a\.escalated = true/); // wall clock, after the cab call-out (lib/ladder.js smsDue)
 });
