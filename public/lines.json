@@ -995,7 +995,10 @@
     "noSms": "no SMS sent",
     "answeredIn": "answered in {s} s",
     "usual": "your usual {s} s"
-   }
+   },
+   "demoCta": "Watch the 2-minute demo",
+   "demoSub": "Raju · Nagpur → Hyderabad · no setup",
+   "startOwn": "Start my own trip"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1213,7 +1216,10 @@
     "noSms": "कोई SMS नहीं गया",
     "answeredIn": "{s} सेकंड में जवाब",
     "usual": "आम तौर पर {s} सेकंड"
-   }
+   },
+   "demoCta": "2 मिनट का डेमो देखो",
+   "demoSub": "राजू · नागपुर → हैदराबाद · कोई सेटअप नहीं",
+   "startOwn": "अपना सफ़र शुरू करो"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1431,7 +1437,10 @@
     "noSms": "ਕੋਈ SMS ਨਹੀਂ ਗਿਆ",
     "answeredIn": "{s} ਸਕਿੰਟ ਵਿੱਚ ਜਵਾਬ",
     "usual": "ਆਮ ਤੌਰ ਤੇ {s} ਸਕਿੰਟ"
-   }
+   },
+   "demoCta": "2 ਮਿੰਟ ਦਾ ਡੈਮੋ ਵੇਖੋ",
+   "demoSub": "ਰਾਜੂ · ਨਾਗਪੁਰ → ਹੈਦਰਾਬਾਦ · ਕੋਈ ਸੈੱਟਅੱਪ ਨਹੀਂ",
+   "startOwn": "ਆਪਣਾ ਸਫ਼ਰ ਸ਼ੁਰੂ ਕਰੋ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1649,7 +1658,10 @@
     "noSms": "SMS எதுவும் போகல",
     "answeredIn": "{s} விநாடியில பதில்",
     "usual": "வழக்கமா {s} விநாடி"
-   }
+   },
+   "demoCta": "2 நிமிட டெமோ பாருங்க",
+   "demoSub": "ராஜு · நாக்பூர் → ஹைதராபாத் · செட்அப் தேவையில்ல",
+   "startOwn": "உங்க பயணத்தை தொடங்குங்க"
   }
  },
  "questions": {

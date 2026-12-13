@@ -20,6 +20,8 @@ const MODES = {
 };
 
 async function run(mode, port) {
+  // never attach to someone else's browser: the debugging port must be free
+  if (await fetch(`http://127.0.0.1:${port}/json/version`).then(() => true, () => false)) throw new Error(`port ${port} busy`);
   const prof = mkdtempSync(join(tmpdir(), 'jr-e2e-'));
   const chrome = spawn(CHROME, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${prof}`, '--no-first-run', '--window-size=390,844', 'about:blank'], { stdio: 'ignore' });
   let ws; let id = 0; const pending = new Map(); const errors = [];
@@ -75,7 +77,7 @@ async function run(mode, port) {
 }
 
 const only = process.argv[2];
-let port = 9410;
+let port = 9410 + Math.floor(Math.random() * 80) * 3;
 let failed = 0;
 for (const mode of Object.keys(MODES).filter((m) => !only || m === only)) {
   try { await run(mode, port++); } catch (e) { failed++; console.log(`not ok - ${mode}: ${e.message}`); }

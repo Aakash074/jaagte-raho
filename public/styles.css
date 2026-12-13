@@ -890,3 +890,9 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .why-row[data-level="amber"] dd.rule { border-left-color: var(--lvl-warn); }
 .why-row[data-level="red"] dd.rule { border-left-color: var(--lvl-alarm); }
 .why-tag { display: inline-block; font-family: var(--font-display); font-size: 13px; text-transform: uppercase; letter-spacing: .06em; padding: 0 6px; border: 1px solid var(--hairline-strong); border-radius: var(--r-xs); color: var(--text-2); }
+
+/* ---------- start: the demo is the primary door (finale spec fix 1) ---------- */
+.demo-cta.primary { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: var(--s2) var(--s6); width: min(100%, 360px); font-size: 24px; line-height: 1.15; }
+.demo-cta.primary small { font-family: var(--font-ui); font-size: 14px; font-weight: 500; color: var(--on-amber); opacity: .82; }
+.demo-cta.secondary small { display: none; }
+.screen-start .secondary.start-own, .screen-start .secondary.demo-cta { min-height: 48px; padding: 0 var(--s5); border: 1px solid var(--hairline-strong); border-radius: var(--r-sm); font-size: 16px; font-weight: 600; }

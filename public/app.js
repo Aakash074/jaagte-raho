@@ -1662,9 +1662,13 @@ function applyTexts() {
   $('startWord').textContent = u.alertLabel; $('startWord').lang = S.lang;
   $('startSample').textContent = u.sampleReading; $('startSample').lang = S.lang;
   if (S.stops) { const st = S.stops.routes[0].stops[0]; $('previewName').textContent = st.name[S.lang] || st.name.en; $('previewName').lang = S.lang; }
-  $('startBtn').textContent = S.resumable ? u.resume : u.start;
+  // the demo is the primary door (no setup, no mic prompt first); a saved trip to continue takes the amber button instead
+  $('startBtn').textContent = S.resumable ? u.resume : u.startOwn;
+  $('startBtn').className = S.resumable ? 'primary' : 'secondary start-own';
+  $('demoDriverBtn').className = S.resumable ? 'secondary demo-cta' : 'primary demo-cta';
   $('newTripBtn').textContent = u.newTrip;
-  $('demoDriverBtn').textContent = u.demoDriver;
+  $('demoCtaMain').textContent = u.demoCta; $('demoCtaMain').lang = S.lang;
+  $('demoCtaSub').textContent = u.demoSub; $('demoCtaSub').lang = S.lang;
   $('retryBtn').textContent = u.retry;
   $('langSelect').value = S.lang;
   $('langSelect').setAttribute('aria-label', u.langLabel);
@@ -1743,6 +1747,12 @@ function renderTabLock() {
   else $('startNote').textContent = U().chromeNote;
 }
 
+// iOS Safari: speechSynthesis and Web Audio are only unlocked by a call made synchronously inside the tap.
+function unlockAudio() {
+  try { if ('speechSynthesis' in window) speechSynthesis.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 })); } catch { /* no TTS */ }
+  try { V.audioContext(); } catch { /* no Web Audio */ }
+}
+
 async function begin(resume, opts = {}) {
   if (!S.running && otherTab()) { showFatal('other-tab'); return; }
   if (S.running) return; // rapid taps
@@ -1809,6 +1819,8 @@ async function boot() {
   }
   bootStartScreen();
   // read the saved trip at tap time (S.resume is refreshed by bootStartScreen, also after End trip)
+  // iOS: unlock speech and sound first, inside the tap itself, before any await
+  for (const id of ['startBtn', 'demoDriverBtn']) $(id).addEventListener('click', unlockAudio);
   $('startBtn').onclick = () => begin(S.resume);
   $('demoDriverBtn').hidden = false; // the 2-minute demo is always one tap away
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);

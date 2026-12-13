@@ -25,3 +25,20 @@ for (const l of ['en', 'hi', 'pa', 'ta']) {
     assert.equal(alarmDecision(l === 'en' ? "I'm fine" : l === 'hi' ? 'मैं ठीक हूँ' : l === 'pa' ? 'ਮੈਂ ਠੀਕ ਹਾਂ' : 'நல்லா இருக்கேன்', D.commands), 'cancel');
   });
 }
+
+test('iOS: speech and Web Audio are unlocked synchronously by the Start and demo taps', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /speechSynthesis\.speak\(Object\.assign\(new SpeechSynthesisUtterance\(' '\), \{ volume: 0 \}\)\)/);
+  const boot = app.slice(app.indexOf('async function boot()'));
+  // registered before the handlers that await anything
+  assert.ok(boot.indexOf("$(id).addEventListener('click', unlockAudio)") < boot.indexOf("$('startBtn').onclick"));
+  assert.ok(boot.indexOf("$(id).addEventListener('click', unlockAudio)") < boot.indexOf("$('demoDriverBtn').onclick"));
+});
+
+test('the 2-minute demo is the primary button on the start screen', () => {
+  const demo = html.match(/<button id="demoDriverBtn" class="([^"]+)"/)[1];
+  const start = html.match(/<button id="startBtn" class="([^"]+)"/)[1];
+  assert.match(demo, /\bprimary\b/); assert.doesNotMatch(start, /\bprimary\b/);
+  assert.ok(html.indexOf('id="demoDriverBtn"') < html.indexOf('id="startBtn"'));
+  for (const l of ['en', 'hi', 'pa', 'ta']) for (const k of ['demoCta', 'demoSub', 'startOwn']) assert.ok(D.ui[l][k], `${l}.${k}`);
+});
