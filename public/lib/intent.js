@@ -126,6 +126,22 @@ const HELP_ROOT = /^(help|madad|मदद|ਮਦਦ|உதவி|ஹெல்ப
 const NOT_OK_STEMS = ['neend', 'nind', 'नींद', 'नीद', 'thak', 'थक', 'ਥੱਕ', 'ਥਕ', 'सुस्त', 'sust', 'टायर्ड', 'டயர்ட', 'thook', 'ਸੁਸਤ', 'ਨੀਂਦ', 'தூங்க', 'தூக்க', 'களைப்', 'அசந்', 'அசதி', 'sleep', 'doz', 'drows', 'yawn', 'exhaust',
   'jhapk', 'झपक', 'oongh', 'ungh', 'ऊंघ', 'उंघ', 'ਝਪਕ', 'मयक', 'மயக்க', 'चक्कर', 'chakkar', 'ਚੱਕਰ', 'tired', 'sick', 'dizz', 'bukhar', 'bukhaar', 'बुखार', 'ਬੁਖ਼ਾਰ', 'ਬੁਖਾਰ', 'fever', 'காய்ச்சல்', 'ulti', 'उल्टी', 'vomit',
   'ನಿದ್ದೆ', 'ನಿದ್ರೆ', 'nidde', 'nidre', 'ತೂಕಡಿ', 'tookadi', 'tukadi', 'ಸುಸ್ತ', 'ಮಂಪರು', 'mamparu', 'ಆಯಾಸ', 'ಜ್ವರ', 'jwara', 'jvara', 'ವಾಂತಿ', 'vaanti', 'vanti'].map(normalize);
+// Words that merely START with a stem but are not about him: "dozen" (doz), "thakur" (thak, a name / dhaba).
+const STEM_EXCEPT = new Set(['dozen', 'dozens', 'thakur', 'thakurs', 'thakuron', 'thakurji', 'thakkar'].map(normalize));
+const stemHit = (t) => !STEM_EXCEPT.has(t) && NOT_OK_STEMS.some((st) => t.startsWith(st));
+// Did not / could not sleep: "soya nahi", "raat bhar soya nahi", "so nahi paya", "सो नहीं पाया" (even with "kal raat").
+// "soya nahi hoon / tha" is the "I'm not asleep" state ("सोया नहीं हूँ भाई" cancels the alarm), so a following
+// hoon / tha keeps the bare "soya nahi" out; "so nahi raha" (I'm not sleeping) is not in the list at all.
+const SLEPT_NOT = ['soya nahi', 'soya nahin', 'soya nai', 'soyi nahi', 'soyi nahin', 'सोया नहीं', 'सोया नही', 'सोई नहीं'].map(tokens);
+const COULD_NOT_SLEEP = ['so nahi paya', 'so nahin paya', 'so nahi paaya', 'so nahi payi', 'so nahi paayi', 'so nahi saka', 'so nahi saki', 'so hi nahi paya', 'neend puri nahi hui', 'neend poori nahi hui',
+  'सो नहीं पाया', 'सो नहीं पायी', 'सो नहीं पाई', 'सो नहीं सका', 'सो नहीं सकी', 'सो ही नहीं पाया', 'नींद पूरी नहीं हुई'].map(tokens);
+const STATE_TAIL = new Set(['hoon', 'hun', 'hu', 'हूँ', 'हूं', 'हू', 'tha', 'thi', 'था', 'थी', 'raha', 'रहा'].map(normalize));
+const runsAt = (tt, p) => { const out = []; for (let i = 0; i + p.length <= tt.length; i++) if (p.every((w, k) => tt[i + k] === w)) out.push(i + p.length); return out; };
+export const sleptBadly = (transcript) => {
+  const tt = Array.isArray(transcript) ? transcript : tokens(transcript);
+  if (COULD_NOT_SLEEP.some((p) => runsAt(tt, p).length)) return true;
+  return SLEPT_NOT.some((p) => runsAt(tt, p).some((end) => !STATE_TAIL.has(tt[end])));
+};
 const NOT_OK_WORDS = new Set(['सो', 'ill', 'unwell', 'thakan', 'ਨੀਂਦਰ', 'சொக்குது', 'சுத்துது', 'ಮಲಗಬೇಕು', 'malagbeku', 'malagabeku'].map(normalize));
 const NOT_OK_PHRASES = ['aankh lag', 'ankh lag', 'आंख लग', 'आँख लग', 'ਅੱਖ ਲੱਗ', 'tabiyat kharab', 'तबीयत खराब', 'तबियत खराब', 'sir ghoom', 'सिर घूम', 'sar ghoom',
   'not well', 'not feeling well', 'eyes closing', 'eyes are closing', 'கண்ணு சொக்கு', 'தலை சுத்து', 'so jaunga', 'so gaya', 'so raha', 'so jata', 'so leta', 'so jaun', 'सोना है', 'sona hai',
@@ -303,7 +319,7 @@ export const isNotOk = (transcript) => {
   if (plainNotOk(tt)) return true;
   if (tt.some((t) => NOT_OK_INFIX.some((x) => t.includes(x)))) return true;
   const bodyAche = tt.some((t) => BODY.includes(t) || HEART.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a))) && !tt.some((t) => SONG.includes(t));
-  return bodyAche || tt.some((t) => NOT_OK_WORDS.has(t) || NOT_OK_STEMS.some((st) => t.startsWith(st)))
+  return bodyAche || sleptBadly(tt) || tt.some((t) => NOT_OK_WORDS.has(t) || stemHit(t))
     || NOT_OK_PHRASES.some((p) => phraseScore(tt, p) >= 0.9);
 };
 
@@ -326,9 +342,10 @@ function sleepyClause(tt) {
   if (plainNotOk(tt)) return true; // "main theek nahi hoon", "I feel bad", "sar dard": the negation is the point
   if (tt.some((t, i) => (t.startsWith('tired') || t === 'sick') && tt[i + 1] === 'of') && !tt.some((t) => /sleep|neend|नींद/.test(t))) return false; // "tired of this traffic", "sick of this"
   // finale P1-8: joking or slang, not a state: "this is sick", "sick song", "sleep well", "slept well last night"
-  const sickOnly = !tt.some((t) => t !== 'sick' && (NOT_OK_STEMS.some((st) => t.startsWith(st)) || NOT_OK_INFIX.some((x) => t.includes(x))));
+  const sickOnly = !tt.some((t) => t !== 'sick' && (stemHit(t) || NOT_OK_INFIX.some((x) => t.includes(x))));
   if (sickOnly && tt.includes('sick') && tt.some((t) => ['this', 'that', 'it', 'its', 'song', 'songs', 'gaana', 'beat', 'music', 'movie', 'track'].includes(t))) return false;
   if (tt.some((t, i) => /^(sleep|slept)/.test(t) && ['well', 'tight', 'good'].includes(tt[i + 1]))) return false;
+  if (sleptBadly(tt)) return true; // "kal raat so nahi paya": the past night is the point, not a habit
   if (tt.some((t) => NOT_NOW_SLEEP.includes(t) || AWAY_STEMS.some((a) => t.startsWith(a)))) return false;
   const negPhrase = NOT_OK_PHRASES.some((p) => tokens(p).some((w) => NEGATION.has(w)) && phraseScore(tt, p) >= 0.9);
   return negPhrase || !tt.some((t) => NEGATION.has(t));
@@ -348,6 +365,23 @@ export function sleepyNow(transcript) {
  * - Between check-ins (not inAnswer), "neend aa rahi hai" / "not feeling well" offer a break.
  * - inAnswer: a break phrase must name a break explicitly and be short.
  */
+// A long help sentence: an explicit ask for help ("help me", "need help", "madad chahiye", "bachao") plus his own
+// distress in the same reply ("please send help I am feeling very dizzy", "mujhe madad chahiye sir ghoom raha hai").
+// Never when the ask is negated ("I don't need help"), about someone else, past / news, or a song.
+const HELP_ASK = ['help me', 'need help', 'send help', 'please help', 'get help', 'call help', 'help karo', 'help chahiye', 'madad karo', 'madad chahiye', 'madad kar do', 'madad kijiye',
+  'मदद करो', 'मदद चाहिए', 'मदद कर दो', 'मदद कीजिए', 'हेल्प करो', 'हेल्प चाहिए', 'ਮਦਦ ਕਰੋ', 'ਮਦਦ ਚਾਹੀਦੀ', 'உதவி பண்ணுங்க', 'உதவி வேணும்', 'ಸಹಾಯ ಮಾಡಿ', 'ಸಹಾಯ ಬೇಕು', 'sahaya maadi', 'sahaya beku',
+  'bachao', 'बचाओ', 'ਬਚਾਓ', 'காப்பாத்துங்க', 'ಕಾಪಾಡಿ', 'kaapadi'].map(tokens);
+const HELP_HEARSAY = new Set(['gaane', 'gaana', 'गाने', 'bolte', 'बोलते', 'kehte', 'कहते', 'movie', 'film', 'फिल्म', 'song', 'songs'].map(normalize)); // songs, films, what people say
+export function longHelp(transcript) {
+  const tt = Array.isArray(transcript) ? transcript : tokens(stripReassurance(transcript));
+  if (tt.length < 4 || isThirdPerson(tt) || tt.some((t) => (NOT_NOW.has(t) && t !== 'the') || SONG.includes(t) || HELP_HEARSAY.has(t))) return false; // English "the" is not Hindi "थे"
+  const asked = HELP_ASK.some((p) => runsAt(tt, p).some((end) => {
+    const start = end - p.length;
+    return ![tt[start - 1], tt[start - 2], tt[end], tt[end + 1]].some((w) => w != null && NEGATION.has(w)); // "don't need help", "madad nahi chahiye"
+  }));
+  return asked && (isNotOk(tt) || saysInjury(tt) || isMedical(tt));
+}
+
 export function matchIntent(transcript, commands, allowed = null, { inAnswer = false, threshold = 0.8 } = {}) {
   const text = stripReassurance(transcript);
   const tt = tokens(text);
@@ -364,6 +398,7 @@ export function matchIntent(transcript, commands, allowed = null, { inAnswer = f
   if ((!allowed || allowed.includes('help')) && (isMedical(tt) || (tt.some((t) => HEART.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a))) && !tt.some((t) => NEGATION.has(t) || SONG.includes(t)))) && !isThirdPerson(tt) && !tt.some((t) => NOT_NOW.has(t))) return { intent: 'help', score: 1, phrase: null, medical: true };
   if ((!allowed || allowed.includes('help')) && saysInjury(tt)) return { intent: 'help', score: 1, phrase: null, medical: true }; // "I'm hurt", "call 112"
   if ((!allowed || allowed.includes('help')) && saysSelfHarm(text)) return { intent: 'help', score: 1, phrase: null, selfHarm: true };
+  if ((!allowed || allowed.includes('help')) && longHelp(tt)) return { intent: 'help', score: 1, phrase: null, longHelp: true }; // the app still confirms before any SMS
   // about someone else ("my helper is sleeping", "वो सो रहा है") is not about him
   // a negation cancels the offer ("मुझे नींद नहीं आ रही", "not tired at all") unless it is part of the phrase ("not feeling well")
   const offerBreak = !inAnswer && (!allowed || allowed.includes('break')) && !isMedical(tt) && sleepyNow(text);
@@ -413,7 +448,7 @@ const STATE_PHRASES = [
   // hi (Latin)
   'jaag raha', 'jag raha', 'main jaag raha', 'main jag raha', 'mai jaag raha', 'mai jag raha', 'jaag gaya', 'jag gaya', 'uth gaya', 'main uth gaya', 'theek', 'thik', 'main theek', 'main thik', 'sun raha', 'main sun raha',
   'so nahi raha', 'neend nahi aa rahi', 'theek sai', 'jagal bani', 'hum jagal bani', 'jaga hua', 'main jaga hua', 'mai thik', 'mai theek', 'sab theek', 'sab thik',
-  'jaag rya', 'main jaag rya', 'jaag rela', 'jagat bani', 'hum theek bani', 'theek bani', 'nahi so raha', 'soya nahi',
+  'jaag rya', 'main jaag rya', 'jaag rela', 'jagat bani', 'hum theek bani', 'theek bani', 'nahi so raha', 'soya nahi hoon', 'main soya nahi hoon', 'soya nahi hu',
   'main jaagda', 'jaagda', 'jaag riha', 'theek aan', 'main theek aan', 'naan muzhichirukken', 'muzhichirukken', 'naan thoongala',
   // hi (Devanagari)
   'जाग रहा', 'मैं जाग रहा', 'जाग गया', 'जग गया', 'उठ गया', 'मैं उठ गया', 'ठीक', 'मैं ठीक', 'सुन रहा', 'मैं सुन रहा', 'सो नहीं रहा', 'मैं सो नहीं रहा', 'नींद नहीं आ रही',

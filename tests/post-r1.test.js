@@ -62,3 +62,24 @@ test('#6: a typed answer is timed from the question to the first keystroke, so a
   // app.js uses it as the latency instead of throwing it away
   assert.match(app, /if \(m\.typed\) \{ m\.latencyMs = Number\.isFinite\(firstHeard\.speechAt\) \? Math\.max\(0, Math\.round\(firstHeard\.speechAt - t0\)\) : null;/);
 });
+
+test('#16: intent fixes (did-not-sleep, prefix collisions, long help sentences)', async () => {
+  const { saysNotOk, isNotOk, matchIntent, alarmDecision } = await import('../public/lib/intent.js');
+  const C = JSON.parse(read('../public/lines.json')).commands;
+  const answer = (t) => matchIntent(t, C, null, { inAnswer: true }).intent;
+  // did not / could not sleep = not OK (also with "kal raat")
+  for (const t of ['soya nahi', 'raat bhar soya nahi', 'so nahi paya', 'kal raat so nahi paya', 'main so nahi paya hoon', 'सो नहीं पाया', 'रात भर सोया नहीं']) {
+    assert.equal(saysNotOk(t), true, t);
+    assert.notEqual(alarmDecision(t, C), 'cancel', t);
+  }
+  // ...but "I'm not asleep / not sleeping" still cancels the alarm
+  for (const t of ['सोया नहीं हूँ भाई', 'main soya nahi hoon', 'so nahi raha hoon', 'मैं सो नहीं रहा']) assert.equal(alarmDecision(t, C), 'cancel', t);
+  // prefix collisions: dozen is not doz(ing), thakur is not thak(a)
+  for (const t of ['ek dozen kele', 'dozen trucks on the road', 'thakur dhaba pe chai', 'thakur ji ka dhaba']) assert.equal(isNotOk(t), false, t);
+  for (const t of ['dozing off', 'thak gaya', 'thaka hua hoon']) assert.equal(isNotOk(t), true, t);
+  // long help sentences: an explicit ask + his own distress is the help path (the app confirms before any SMS)
+  for (const t of ['please send help I am feeling very dizzy and I think I might pass out soon', 'can you please help me I am not feeling well at all tonight',
+    'mujhe madad chahiye mera sir ghoom raha hai aur aankhen band ho rahi hain', 'help me with the route I am tired']) assert.equal(answer(t), 'help', t);
+  for (const t of ["I don't need help, just a bit tired", 'mujhe madad nahi chahiye thoda thak gaya hoon', 'my friend needs help he is sick', 'kal raat madad chahiye thi bahut thak gaya tha', 'gaane mein bachao bachao bolte hain neend aati hai'])
+    assert.notEqual(answer(t), 'help', t);
+});
