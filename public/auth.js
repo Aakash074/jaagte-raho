@@ -216,6 +216,7 @@ let fbConfig = false; // true once /api/firebase-config answers configured:true
 function showOtp() {
   const b = $('authOtp'); if (b) b.hidden = !fbConfig;
   const later = $('authOtpLater'); if (later) later.hidden = Boolean(fbConfig);
+  const hint = $('authTry'); if (hint) hint.hidden = !fbConfig;
 }
 export async function checkOtp({ fetchImpl = globalThis.fetch, timeoutMs = 1500 } = {}) {
   try {
@@ -318,7 +319,8 @@ function renderSheet() {
     h('p', { id: 'authOtpLater', class: 'trips-foot', hidden: fbConfig || null, text: T('otpLater') }));
   const entry = h('section', { class: 'trips-card' }, form);
 
-  const creds = (kind) => h('small', { class: 'auth-creds', lang: 'en', text: `${formatMobile(DEMO[kind].number)} · PIN ${DEMO[kind].pin}` });
+  // no credentials on screen: the demo buttons sign in by themselves; the SMS hint only when Firebase OTP works
+  const tryHint = () => h('small', { id: 'authTry', class: 'auth-creds', hidden: !fbConfig || null, text: T('tryIt') });
   const demo = (kind) => async () => { if (busy) return; busy = true; try { done(await signInVia('pin', DEMO[kind].number, DEMO[kind].pin)); } finally { busy = false; } };
 
   // landing for new users: "Demo login" is as big as the number path; fleet demo and Skip stay quiet
@@ -329,11 +331,10 @@ function renderSheet() {
     h('div', { class: 'trips-wrap auth-wrap' },
       h('section', { class: 'trips-card auth-demo' },
         h('button', { id: 'authDemoDriver', class: 'primary', type: 'button', text: T('demoDriver'), onclick: demo('driver') }),
-        creds('driver')),
+        tryHint()),
       entry,
       h('p', { class: 'auth-demo' },
-        h('button', { id: 'authDemoFleet', class: 'link-btn', type: 'button', text: T('demoFleet'), onclick: demo('fleet') }),
-        creds('fleet')),
+        h('button', { id: 'authDemoFleet', class: 'link-btn', type: 'button', text: T('demoFleet'), onclick: demo('fleet') })),
       h('p', { class: 'trips-foot', text: T('onPhone') }),
       auth.storageWorks() ? null : h('p', { class: 'trips-foot', text: T('noStorage') })));
 }
