@@ -34,7 +34,7 @@ function checkinRow(e, calIndex) {
   const heard = e.missed ? null : e.transcript;
   const source = e.missed ? null : e.source || 'voice';
   if (e.kind === 'calibration' && !e.missed) {
-    return { at: e.at, heard, source, readAs: `start-of-trip answer ${calIndex} of 2`, rule: `${replyTime(e)} · builds your usual pace`, action: calIndex >= 2 ? 'your usual is set' : 'one more to go', level: 'steady' };
+    return { at: e.at, heard, source, reply: replyTime(e), readAs: `start-of-trip answer ${calIndex} of 2`, rule: 'builds your usual pace', action: calIndex >= 2 ? 'your usual is set' : 'one more to go', level: 'steady' };
   }
   const rules = [];
   if (e.missed) rules.push('no answer by 8 s → asked again louder; none by 16 s → alarm');
@@ -52,7 +52,7 @@ function checkinRow(e, calIndex) {
   else if (e.levelAfter === 'amber') action = 'amber: asks again in 5 min, names the next dhaba';
   else if (e.levelAfter === 'red') action = 'red: asks again in 5 min';
   else action = 'next check-in at the normal gap';
-  return { at: e.at, heard, source, readAs, rule: rules.join(' · '), action, level: e.levelAfter };
+  return { at: e.at, heard, source, reply: replyTime(e), readAs, rule: rules.join(' · '), action, level: e.levelAfter };
 }
 
 function eventRow(ev) {

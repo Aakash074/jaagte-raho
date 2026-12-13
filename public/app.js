@@ -1311,7 +1311,7 @@ function renderWhy() {
     const time = document.createElement('time'); time.textContent = fmtTime(r.at);
     const dl = document.createElement('dl');
     const heard = r.heard ? `“${r.heard}”` : r.source === 'tap' ? '(button)' : '(no answer)';
-    for (const [k, v, cls] of [['Heard', heard, r.source === 'typed' ? 'typed' : ''], ['Read as', r.readAs], ['Rule', r.rule, 'rule'], ['Action', r.action]]) {
+    for (const [k, v, cls] of [['Heard', heard, r.source === 'typed' ? 'typed' : ''], ...(r.reply ? [['Reply', r.reply, 'reply']] : []), ['Read as', r.readAs], ['Rule', r.rule, 'rule'], ['Action', r.action]]) {
       const dt = document.createElement('dt'); dt.textContent = k;
       const dd = document.createElement('dd'); dd.textContent = v; if (cls) dd.className = cls;
       if (k === 'Heard' && r.heard) dd.lang = S.lang;

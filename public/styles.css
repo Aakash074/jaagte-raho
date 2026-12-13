@@ -951,3 +951,4 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .lad-ring svg path, .lad-ring svg rect { stroke-width: 1.75; }
 .lad-node[data-state="current"] .lad-ring { box-shadow: inset 0 0 0 2px var(--ring, var(--lvl-ok)); }
 .lad-node[data-key="ask"] { --ring: var(--lvl-ok); }
+.why-row dd.reply { font-variant-numeric: tabular-nums; color: var(--text-1); font-weight: 600; }

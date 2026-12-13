@@ -56,3 +56,14 @@ test('plain words only, display only', () => {
   assert.deepEqual(traceRows(null), []);
   assert.match(verdict([]), /Nothing decided yet/);
 });
+
+test('every check-in row carries its own reply time vs the usual (the per-reply latency counter)', () => {
+  const rows = traceRows(trip, { limit: 10 });
+  const amber = rows.find((r) => r.at === t(3));
+  assert.equal(amber.reply, 'answered in 3.4 s · your usual 1.6 s');
+  assert.equal(rows.find((r) => r.at === t(5)).reply, 'no answer');
+  assert.equal(rows.find((r) => r.at === t(1)).reply, 'answered in 1.5 s');
+  assert.equal(rows.find((r) => r.at === t(7)).reply, undefined); // event rows have none
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(app, /\['Reply', r\.reply, 'reply'\]/);
+});
