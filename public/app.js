@@ -546,6 +546,7 @@ async function runSetup() {
 // Consent is still shown on screen; every reply after this is still live voice.
 async function demoDriver() {
   const r = S.stops.routes[0];
+  V.warmClips(code()); // Tara's pre-rendered clips for this language: cached before the first question
   S.profile = { name: S.data.demoName[S.lang], contact: '9876543210', lang: S.lang, routeId: r.id, routeLabel: r.label[S.lang], routeEn: r.label.en, consentAt: new Date().toISOString(), demoPreset: true, contactName: S.data.demoContactName?.[S.lang] };
   $('consentEn').textContent = fill(U().demoConsent, { name: S.profile.name });
   $('consentEn').classList.add('flash-line');

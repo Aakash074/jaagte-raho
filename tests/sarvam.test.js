@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { PassThrough } from 'node:stream';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createSarvam, allowedText, voiceConfigBody, ttsModel, ttsSpeaker, MAX_AUDIO_BYTES } from '../lib/sarvam.js';
+import { createSarvam, allowedText, voiceConfigBody, ttsModel, ttsSpeaker, MAX_AUDIO_BYTES, TARA_SPEAKER, TTS_FALLBACK_SPEAKER } from '../lib/sarvam.js';
 import { createServer } from '../server.js';
 import { createCloudVoice } from '../public/cloud-voice.js';
 
@@ -51,8 +51,8 @@ test('TTS model setting: v4-flash by default, env override only to a listed mode
   assert.equal(ttsModel({}), 'bulbul:v4-flash');
   assert.equal(ttsModel({ SARVAM_TTS_MODEL: 'bulbul:v3' }), 'bulbul:v3');
   assert.equal(ttsModel({ SARVAM_TTS_MODEL: 'something-else' }), 'bulbul:v4-flash');
-  assert.equal(ttsSpeaker({}, 'bulbul:v3'), 'shubh');
-  assert.equal(ttsSpeaker({}, 'bulbul:v4-flash'), null);
+  assert.equal(ttsSpeaker({}, 'bulbul:v3'), TTS_FALLBACK_SPEAKER, 'Tara on v3');
+  assert.equal(ttsSpeaker({}, 'bulbul:v4-flash'), TARA_SPEAKER, 'Tara by default, the same speaker as the pre-rendered clips');
   assert.equal(ttsSpeaker({ SARVAM_TTS_SPEAKER: 'Priya' }), 'priya');
 });
 
@@ -113,14 +113,14 @@ test('TTS: upstream errors and malformed answers -> 502 with a fixed message, ne
   assert.equal(out.status, 502); noKey(out);
 });
 
-test('TTS: v4-flash says 400 -> retried once on bulbul:v3 with speaker shubh', async () => {
+test('TTS: v4-flash says 400 -> retried once on bulbul:v3 with Tara\'s v3 speaker', async () => {
   const u = upstream((n) => (n === 1 ? { ok: false, status: 400, json: async () => ({}) } : okTts()));
   const s = createSarvam({ env, fetchImpl: u.fetchImpl });
   const out = await s.tts({ text: D.lines.ta.ack[0], lang: 'ta-IN' });
   assert.equal(out.status, 200);
   assert.equal(bodyOf(u.calls[0]).model, 'bulbul:v4-flash');
   assert.equal(bodyOf(u.calls[1]).model, 'bulbul:v3');
-  assert.equal(bodyOf(u.calls[1]).speaker, 'shubh');
+  assert.equal(bodyOf(u.calls[1]).speaker, TTS_FALLBACK_SPEAKER);
   await s.tts({ text: D.lines.ta.ack[1], lang: 'ta-IN' });
   assert.equal(bodyOf(u.calls[2]).model, 'bulbul:v3', 'Tamil stays on v3');
 });
