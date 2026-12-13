@@ -27,6 +27,9 @@ import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
 import { recordTrip, openTrips } from './trips.js';
 import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
+// finale flow: rotating micro-chats, gated sleep words, Tara's memory (docs/finale-flow-spec.md)
+import { chooseQuestion, chooseAmber, prevStop, namedStop, captureSlot } from './lib/flow.js';
+import { memory } from './lib/memory.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -452,6 +455,7 @@ async function stepConsent() {
   const consent = () => (sarvam ? L().consentSarvam : L().consent);
   // Silence is never a "no": keep asking, gently. Only two explicit "no" answers end setup.
   let nos = 0;
+  await say(L().memoryConsent); // Tara remembers his name, town and a few likes, on this phone only
   await say(consent());
   for (;;) {
     const yn = await askConfirm('consent'); // "fine" / "no problem" are a yes; only a refusal is a no; "hmm" is unsure
@@ -498,6 +502,7 @@ async function runSetup() {
     parse: (t) => { const p = parseName(t); return { ok: p.ok, value: p.name, show: p.name, read: p.name }; },
   });
   saveDraft({ name: driverName });
+  memory.set('name', driverName);
   S.profile = { name: driverName, lang: S.lang, consentAt };
   let contact = draft.contact;
   if (!contact) {
@@ -612,6 +617,7 @@ async function startTrip() {
   event('trip-start', { demo: S.demo, route: S.profile.routeEn || null });
   refreshLevel();
   $('tripClock').hidden = false;
+  if (!S.trip.introDone) { S.trip.introDone = true; persist(); await say(L().taraIntro); } // Tara introduces herself once per trip
   await say(fill(L().tripStart, { name: name() }));
   S.trip.lastEnd = Date.now();
   persist();
@@ -674,7 +680,7 @@ async function driveLoop() {
 }
 
 // Between questions the mic listens only for commands; other speech (radio, passenger) is ignored.
-async function idle(ms, allowed = ['break', 'help', 'ok']) {
+async function idle(ms, allowed = ['break', 'help', 'ok', 'end']) {
   if (ms < 700) return sleep(Math.max(ms, 50));
   if (!S.trip?.pausedUntil) setCaption(''); // on a break the caption shows "Chai break · back in m:ss"
   const r = await hear({ maxWaitMs: ms, quiet: true });
@@ -709,23 +715,38 @@ async function handleCommand(text, allowed, opts = {}) {
     await say(out.state === 'sent' ? L().alertSent : L().alertNotSent);
   } else if (m.intent === 'ok') {
     tr.forceAt = Date.now(); // "main theek hoon" outside an alarm = an extra check-in now
+  } else if (m.intent === 'end') {
+    // "trip khatam": only between check-ins (never in the alarm), always with a spoken yes
+    await say(L().endConfirm);
+    const yn = await askConfirm('break');
+    if (yn !== 'yes') { event('end-declined', { heard: text }); await say(L().endDeclined); persist(); return true; }
+    await say(fill(L().tripEnded, { name: name() }));
+    endTrip();
+    throw STOP;
   }
   persist();
   return true;
 }
 
-const STORY = /किस्सा|ਕਿੱਸਾ|கதை|அனுபவம்|tell me about/i;
 
-function pickQuestion(calibrating = false) {
-  const qs = S.data.questions[S.lang];
+// Steady / calibrating question: a rotating micro-chat (never the same topic twice in a row).
+// Used questions are kept on this phone across trips, so night 2 does not start over.
+function flowState() {
   const tr = S.trip;
-  if (tr.usedQ.length >= qs.length - 5) tr.usedQ = [];
-  // story prompts invite long answers that would skew the baseline: not for calibration
-  const free = qs.map((_, i) => i).filter((i) => !tr.usedQ.includes(i) && !(calibrating && STORY.test(qs[i])));
-  const i = pick(free);
-  tr.usedQ.push(i);
-  S.liveQ = i;
-  return qs[i];
+  if (!tr.flow) tr.flow = { history: [], used: store.get('jr.flowUsed') || {}, recallDone: false };
+  return tr.flow;
+}
+function pickQuestion(calibrating = false, { next = null, km = 0 } = {}) {
+  const tr = S.trip;
+  const st = flowState();
+  const demoStep = S.profile?.demoPreset ? tr.log.length : null; // demo: route -> chai -> attention before amber
+  const q = chooseQuestion(S.data.questions[S.lang], st, {
+    calibrating, next, prev: prevStop(route(), km), memory: memory.all(), name: name(),
+    stopName: (x) => x.name[S.lang] || x.name.en,
+  }, { demoStep });
+  store.set('jr.flowUsed', st.used);
+  S.liveQ = q;
+  return q.text;
 }
 
 async function runCheckin() {
@@ -744,24 +765,33 @@ async function runCheckinInner() {
   const stop = nextStop(route(), km);
   S.heldStop = stop; // the sign holds this exact stop and km while the question is open
   const stopName = stop && (stop.name[S.lang] || stop.name.en);
-  let question = pickQuestion(calibrating);
+  const steadyNow = calibrating || tr.level === 'steady';
+  let question = steadyNow ? pickQuestion(calibrating, { next: stop, km }) : null;
   const pre = [];
   if (!calibrating && tr.level === 'red') {
+    question = pickQuestion(false, { next: stop, km }); // red: unchanged warning first, then a question to time
+    S.liveQ = { ...S.liveQ, topic: 'red' };
     pre.push(fill(L().redWarning, { name: name() }));
     if (stop) pre.push(fill(L().redDhaba, { km: stop.distanceKm, stop: stopName }));
   } else if (!calibrating && tr.level === 'amber') {
+    // amber: the only place sleep words are used; the dhaba nudge and short amber questions take turns
     pre.push(L().amberIntro);
-    if (stop) question = fill(L().amberDhaba, { km: stop.distanceKm, stop: stopName });
-    else pre.push(L().amberNoStop);
+    const st = flowState();
+    const q = chooseAmber(S.data.questions[S.lang], st, { dhabaLine: stop ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stopName }) : null });
+    if (!stop) pre.push(L().amberNoStop);
+    S.liveQ = q;
+    question = q.text;
+  } else if (!calibrating && !flowState().hinted) {
+    flowState().hinted = true; // the "chai break" hint once more, at his first scored check-in
+    pre.push(L().hintAgain);
   }
   if (sim === 'network') enterDeadZone('simulated');
   if (S.dz && !S.dz.said) { S.dz.said = true; pre.unshift(L().deadZoneSay); } // once per dead zone: questions go on, answer out loud
   const loud = tr.level === 'red';
   const qStart = performance.now();
   for (const line of pre) await say(line, { loud });
-  const qi = S.liveQ;
-  const amberQ = !calibrating && tr.level === 'amber' && stop;
-  const re = () => (amberQ ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : S.data.questions[S.lang][qi]);
+  const liveQ = S.liveQ;
+  const re = () => question;
   S.ladderArm = true; // display only: the ladder starts its clock when this question ends
   let { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
@@ -882,7 +912,13 @@ async function runCheckinInner() {
     score: res.score, parts: res.parts, band: res.band, latencyRatio: res.latencyRatio, paceRatio: res.paceRatio,
     loudnessRatio: res.loudnessRatio, reason: reasonText, breakdown: breakdownText(res, m) + (m.simulated ? ` · ${SIM_LOG.slow}` : ''),
     levelBefore, levelAfter: tr.level, missed: false, source: reply.source || 'voice',
+    topic: liveQ?.topic || null,
   };
+  // attention task: did he name the stop? logged only, never scored (STT on names is noisy)
+  if (liveQ?.topic === 'attention' && liveQ.expect) entry.attention = { task: liveQ.sub, stop: liveQ.expect.name.en, named: namedStop(reply.transcript, liveQ.expect) };
+  // Tara remembers a few likes from exact questions (lib/flow.js captureSlot); unclear replies are never kept
+  const cap = !m.typed && liveQ ? captureSlot(liveQ.topic, liveQ.index, reply.transcript, { isCommand: (x) => Boolean(matchIntent(x, S.data.commands, null, { inAnswer: true }).intent) }) : null;
+  if (cap) { memory.set(cap.slot, cap.value); entry.remembered = cap.slot; }
   tr.log.push(entry);
   refreshLevel();
   showScore(entry);

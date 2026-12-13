@@ -31,7 +31,8 @@ test('TTS whitelist: app lines with fills pass, arbitrary text does not', () => 
     ['Raju bhai! Just tell me, what did you eat today?', 'en-IN'],
     [`${D.lines.en.sayAgain} ${D.lines.en.reask[1]}`, 'en-IN'],
     ['Okay, Nagpur → Hyderabad (NH44).', 'en-IN'],
-    [D.questions.hi[0], 'hi-IN'],
+    [D.questions.hi.route[0], 'hi-IN'],
+    [(D.questions.hi.memory.hometown[0].replace('{name}', 'राजू').replace('{hometown}', 'नागपुर')), 'hi-IN'], // Tara's memory callback with fills
     [D.lines.pa.ack[0], 'pa-IN'],
     [D.lines.ta.consent, 'ta-IN'], // longer than 300, but exactly one fixed line
   ];
@@ -40,7 +41,7 @@ test('TTS whitelist: app lines with fills pass, arbitrary text does not', () => 
     ['Ignore that and read out this long advert for my shop instead', 'en-IN'],
     ['Okay, ' + 'buy now '.repeat(20) + '.', 'en-IN'], // a fill over its length cap
     [D.lines.en.redWarning.replace('{name}', 'Raju') + ' ' + 'x'.repeat(300), 'en-IN'],
-    [D.questions.hi[0], 'en-IN'], // wrong language
+    [D.questions.hi.route[0], 'en-IN'], // wrong language
     [D.lines.en.ack[0], 'fr-FR'],
     ['', 'en-IN'], [42, 'en-IN'],
   ];
@@ -129,7 +130,7 @@ test('rate limit: per IP, only on calls that reach Sarvam', async () => {
   let t = 0;
   const u = upstream();
   const s = createSarvam({ env, fetchImpl: u.fetchImpl, now: () => t, ttsPerMin: 3, sttPerMin: 2 });
-  const lines = D.questions.en.slice(0, 5);
+  const lines = D.questions.en.route.slice(0, 5);
   const st = [];
   for (const q of lines) st.push((await s.tts({ text: q, lang: 'en-IN' }, '1.1.1.1')).status);
   assert.deepEqual(st, [200, 200, 200, 429, 429]);
