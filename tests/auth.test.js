@@ -167,7 +167,7 @@ test('no plaintext PIN anywhere in storage after a full run', async () => {
   assert.ok(!/"pin"/i.test(raw));
 });
 
-test('never a wall: sign-in is optional, Skip exists, demo is one tap from the landing', () => {
+test('never a wall: Skip exists, demo and own trip work without sign-in', () => {
   const html = read('index.html');
   const app = read('app.js');
   const ui = read('auth.js');
@@ -180,9 +180,9 @@ test('never a wall: sign-in is optional, Skip exists, demo is one tap from the l
   // the start screen still has the demo and own-trip buttons before any sign-in control
   const start = html.slice(html.indexOf('id="screenStart"'), html.indexOf('id="screenError"'));
   assert.ok(start.includes('id="demoDriverBtn"') && start.includes('id="startBtn"'));
-  assert.ok(ui.includes("id: 'authSkip'") && ui.includes('onclick: closeSheet'), 'Skip closes the sheet');
+  assert.ok(ui.includes("id: 'authSkip'") && ui.includes('onclick: skip') && /function skip\(\) \{[^\n]*closeSheet\(\)/.test(ui), 'Skip closes the sheet');
   const opens = ui.split('\n').filter((l) => l.includes('openSignIn(') && !l.includes('export async function'));
-  assert.ok(opens.length >= 2 && opens.every((l) => /onclick|jr:signin|open: \(\)|q === '1'/.test(l)), 'sheet only opens on a tap (or the login link)');
+  assert.ok(opens.length >= 2 && opens.every((l) => /onclick|jr:signin|open: \(\)|q === '1'|shouldLand\(/.test(l)), 'sheet opens on a tap, the login link, or the cold-visit landing');
   assert.ok(!/fetch\((?!'lines\.json')/.test(ui) && !/fetch\(/.test(read('lib/auth.js')), 'nothing is sent anywhere');
 });
 
@@ -235,7 +235,7 @@ test('big keypad, no small inputs; the number can be said (setup parsePhone)', a
   const p = parsePhone('nine eight seven six five double four three two one');
   assert.ok(p.ok);
   assert.equal(normalizeMobile(p.digits), '9876544321');
-  assert.ok(ui.indexOf("authDemoDriver") < ui.indexOf("const entry") || ui.indexOf('demoBtn(\'driver\'') > 0, 'demo buttons stay in the sheet');
+  assert.ok(ui.includes("id: 'authDemoDriver'") && ui.includes("id: 'authDemoFleet'"), 'demo buttons stay in the sheet');
 });
 
 test('hooks: onSignedIn({ phone, pin, role }) after a verified PIN (demo too), onSignedOut on sign-out', async () => {
@@ -259,4 +259,23 @@ test('hooks: onSignedIn({ phone, pin, role }) after a verified PIN (demo too), o
   const ui = read('auth.js');
   assert.ok(ui.includes('export const onSignedIn') && ui.includes('export const onSignedOut') && ui.includes('window.jrAuth'));
   assert.ok(!/fetch\(['"`]\/api/.test(ui), 'login itself calls no API');
+});
+
+test('landing: login screen on a cold visit only; session or Skip go straight to start', async () => {
+  const { shouldLand } = await import('../public/auth.js');
+  const P = (q = '') => new URLSearchParams(q);
+  assert.equal(shouldLand({ session: null, skipped: false, params: P(), startShown: true }), true, 'cold visit');
+  assert.equal(shouldLand({ session: null, skipped: false, params: P('?demo=1'), startShown: true }), true, '?demo=1 lands on login too');
+  assert.equal(shouldLand({ session: { number: '9876543210' }, skipped: false, params: P(), startShown: true }), false, 'returning user');
+  assert.equal(shouldLand({ session: null, skipped: true, params: P(), startShown: true }), false, 'skipped before');
+  assert.equal(shouldLand({ session: null, skipped: false, params: P(), startShown: false }), false, 'never over a live trip');
+  assert.equal(shouldLand({ session: null, skipped: false, params: P('?trips=1'), startShown: true }), false);
+  const ui = read('auth.js');
+  // demo in <= 2 taps: "Demo login" (primary, first on the landing) then the start screen's demo button
+  assert.ok(ui.indexOf("id: 'authDemoDriver', class: 'primary'") > 0);
+  assert.ok(ui.indexOf("id: 'authDemoDriver'") < ui.indexOf('      entry,'), 'Demo login comes before the keypad');
+  assert.ok(ui.includes("id: 'authDemoFleet', class: 'link-btn'") && ui.includes("id: 'authSkip', class: 'link-btn'"));
+  const A = JSON.parse(read('lines.json')).auth.en;
+  assert.equal(A.demoDriver, 'Demo login');
+  assert.equal(A.demoFleet, 'Fleet owner demo');
 });

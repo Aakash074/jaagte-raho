@@ -56,6 +56,24 @@ export async function openSignIn() {
   el.hidden = false;
   el.querySelector('.auth-key')?.focus();
 }
+// Skip (for mentors): remembered on this phone, like a session
+const SKIP_KEY = 'jr.authSkip';
+function skip() { try { localStorage.setItem(SKIP_KEY, '1'); } catch { /* this visit only */ } closeSheet(); }
+const skipped = () => { try { return localStorage.getItem(SKIP_KEY) === '1'; } catch { return false; } };
+
+// First cold visit: the sign-in screen is the landing, once the start screen is up (never over a
+// live or resumed trip). A remembered session or an earlier Skip goes straight to the start screen.
+export function shouldLand({ session, skipped: sk, params, startShown }) {
+  if (session || sk || !startShown) return false;
+  return !['trips', 'auth'].some((k) => params.get(k));
+}
+function landWhenReady(tries = 0) {
+  const start = $('screenStart');
+  const startShown = Boolean(start && !start.hidden);
+  if (!startShown && tries < 40) { setTimeout(() => landWhenReady(tries + 1), 100); return; }
+  if (shouldLand({ session: auth.current(), skipped: skipped(), params: new URLSearchParams(location.search), startShown })) openSignIn();
+}
+
 function closeSheet() {
   const el = $('authSheet');
   if (!el || el.hidden) return;
@@ -165,19 +183,22 @@ function renderSheet() {
     top,
     h('p', { class: 'trips-foot', text: T('otpLater') }));
 
-  const demoBtn = (kind, text) => h('div', { class: 'auth-demo' },
-    h('button', { id: kind === 'driver' ? 'authDemoDriver' : 'authDemoFleet', class: 'secondary', type: 'button', text, onclick: async () => done(await auth.demo(kind)) }),
-    h('small', { class: 'auth-creds', lang: 'en', text: `${formatMobile(DEMO[kind].number)} · PIN ${DEMO[kind].pin}` }));
+  const creds = (kind) => h('small', { class: 'auth-creds', lang: 'en', text: `${formatMobile(DEMO[kind].number)} · PIN ${DEMO[kind].pin}` });
+  const demo = (kind) => async () => done(await auth.demo(kind));
 
+  // landing for new users: "Demo login" is as big as the keypad path; fleet demo and Skip stay quiet
   el.replaceChildren(
     h('div', { class: 'trips-head' },
-      h('div', { class: 'th-text' }, h('h2', { id: 'authTitle', text: step === 'create' || step === 'confirm' ? T('createTitle') : T('title') })),
-      h('div', { class: 'th-right' }, h('button', { id: 'authSkip', class: 'secondary', type: 'button', text: T('skip'), onclick: closeSheet }), closeBtn(closeSheet))),
+      h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: 'JAAGTE RAHO' }), h('h2', { id: 'authTitle', text: step === 'create' || step === 'confirm' ? T('createTitle') : T('title') })),
+      h('div', { class: 'th-right' }, h('button', { id: 'authSkip', class: 'link-btn', type: 'button', text: T('skip'), onclick: skip }))),
     h('div', { class: 'trips-wrap auth-wrap' },
-      h('section', { class: 'trips-card' },
-        h('div', { class: 'tc-head' }, h('p', { class: 'tr-label', text: T('demoTitle') }), tag('DEMO')),
-        demoBtn('driver', T('demoDriver')), demoBtn('fleet', T('demoFleet'))),
+      h('section', { class: 'trips-card auth-demo' },
+        h('button', { id: 'authDemoDriver', class: 'primary', type: 'button', text: T('demoDriver'), onclick: demo('driver') }),
+        creds('driver')),
       entry,
+      h('p', { class: 'auth-demo' },
+        h('button', { id: 'authDemoFleet', class: 'link-btn', type: 'button', text: T('demoFleet'), onclick: demo('fleet') }),
+        creds('fleet')),
       h('p', { class: 'trips-foot', text: T('onPhone') }),
       auth.storageWorks() ? null : h('p', { class: 'trips-foot', text: T('noStorage') })));
   if (fk) (el.querySelector(`[data-key="${fk}"]`) || $(fk) || el.querySelector('.auth-key'))?.focus(); // keep focus on the key just pressed
@@ -270,5 +291,6 @@ function wire() {
   const q = new URLSearchParams(location.search).get('auth'); // direct links for review screenshots
   if (q === '1' || new URLSearchParams(location.search).get('login') === '1') openSignIn();
   if (q === 'fleet') openFleet();
+  else if (!$('authSheet') || $('authSheet').hidden) landWhenReady();
 }
 if (typeof document !== 'undefined') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire(); }

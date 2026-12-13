@@ -40,6 +40,10 @@ async function run(mode, port) {
     await send('Page.addScriptToEvaluateOnNewDocument', { source: MODES[mode] });
     await send('Page.navigate', { url: URL0 });
     await waitFor(`typeof document.getElementById('demoDriverBtn')?.onclick === 'function'`, 'start screen wired');
+    // cold visit: the sign-in screen is the landing; "Demo login" is one tap, then the demo button
+    await waitFor(`(() => { const s = document.getElementById('authSheet'); return s && !s.hidden && !!document.getElementById('authDemoDriver'); })()`, 'sign-in landing', 10000);
+    await tap('#authDemoDriver');
+    await waitFor(`document.getElementById('authSheet').hidden`, 'demo login done');
     await tap('#demoDriverBtn');
     await waitFor(`document.body.classList.contains('typed-mode')`, 'typed mode');
     assert.equal(await ev(`document.getElementById('screenError').hidden`), true, `${mode}: error screen shown`);

@@ -174,8 +174,8 @@
 .auth-num { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin: 0; font-weight: 600; font-size: 22px; }
 .auth-error { margin: 0; color: var(--lvl-alarm-text); font-size: 16px; text-align: center; }
 .auth-error:empty { display: none; }
-.auth-demo { display: flex; flex-direction: column; gap: 2px; margin-top: var(--s3); }
-.auth-demo .secondary { min-height: 56px; font-size: 18px; }
+.auth-demo { display: flex; flex-direction: column; align-items: center; gap: var(--s1, 4px); margin: 0; }
+.auth-demo .primary { width: 100%; }
 .auth-creds { color: var(--text-2); font-size: 15px; font-variant-numeric: tabular-nums; }
 .auth-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2); }
 .auth-who[hidden] { display: none; }
