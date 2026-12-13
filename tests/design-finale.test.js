@@ -26,7 +26,7 @@ test('one tag style for sample, demo and preview labels, never under 13 px', () 
   for (const id of ['demoBadge', 'ccTag']) // the sample labels themselves were deleted (user request)
     assert.match(html, new RegExp(`id="${id}" class="[^"]*\\btag\\b`), id);
   const b = after('one tag for every');
-  assert.match(b, /font-size: 13px;/);
+  assert.match(b, /font-size: var\(--fs-sm\);/); // 13-15 px token, never under 13
   assert.match(b, /border-radius: var\(--r-xs\)/);
   assert.match(b, /\.tag\.tag-amber \{ border-color: var\(--lvl-warn\); color: var\(--lvl-warn\); \}/);
 });

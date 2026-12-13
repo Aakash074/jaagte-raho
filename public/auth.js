@@ -7,6 +7,7 @@ import { sampleWeek, aggregate, F_MISSED } from './lib/tripstats.js';
 import { fill, parsePhone } from './lib/intent.js';
 import { memory } from './memory-client.js';
 import { dbSync } from './db-client.js';
+import { showLanding, hideLanding } from './ui/landing.js';
 
 const $ = (id) => document.getElementById(id);
 let ls = null;
@@ -92,6 +93,7 @@ function root(id, label) {
 export async function openSignIn() {
   await load();
   checkOtp().then((on) => { fbConfig = on; showOtp(); }); // never blocks the sheet
+  hideLanding();
   st.opener = document.activeElement;
   st.step = 'number'; st.entry = ''; st.pin1 = ''; st.error = ''; st.otp = null; st.sending = false;
   const el = root('authSheet', 'authTitle');
@@ -113,8 +115,18 @@ async function landWhenReady(tries = 0) {
   if (!startShown && tries < 40) { setTimeout(() => landWhenReady(tries + 1), 100); return; }
   const params = new URLSearchParams(location.search);
   if (shouldAutoDemo({ session: auth.current(), params })) { const r = await demoLogin('driver'); if (r?.ok) return; }
-  if (shouldLand({ session: auth.current(), params, startShown })) openSignIn();
+  if (shouldLand({ session: auth.current(), params, startShown })) land();
 }
+// the cold default is the landing; the sheet opens only from its "Sign in" (or an own-trip start)
+function land() {
+  showLanding({
+    // "Try Tara now" never skips the login: it opens the sign-in screen and runs the visible demo-account login there
+    onTry: async () => { hideLanding(); await openSignIn(); if (!busy) { busy = true; try { await demoLogin('driver'); } finally { busy = false; } } },
+    onSignIn: () => { hideLanding(); openSignIn(); }, // onclick: the landing's Sign in
+    onFleet: () => demoLogin('fleet'),
+  });
+}
+onSignedIn(() => hideLanding());
 
 function closeSheet() {
   const el = $('authSheet');

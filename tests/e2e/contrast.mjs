@@ -83,6 +83,9 @@ async function main() {
       for (const w of [360, 390, 430]) {
         await setup(theme, false, w);
         await send('Page.navigate', { url: `http://127.0.0.1:${appPort}/` });
+        if (await waitFor(`(() => { const s = document.getElementById('landing'); return s && !s.hidden; })()`)) await check('landing', theme, w);
+        else fails.push(`${theme} landing @${w}: not shown on a cold visit`);
+        await ev(`document.getElementById('landingSignIn')?.click()`);
         if (await waitFor(`(() => { const s = document.getElementById('authSheet'); return s && !s.hidden; })()`)) await check('login', theme, w);
         await setup(theme, true, w);
         await send('Page.navigate', { url: `http://127.0.0.1:${appPort}/?demo=1` });

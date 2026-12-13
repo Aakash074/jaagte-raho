@@ -71,7 +71,7 @@ addEventListener('appinstalled', () => { deferred = null; render(); });
 function addStyles() {
   const style = document.createElement('style');
   style.textContent = '.bar.bar.bar{padding-top:calc(var(--s2) + env(safe-area-inset-top,0px))}' +
-    '.pwa-toast{opacity:1;pointer-events:auto;cursor:pointer;transform:translate(-50%,0);top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:44px;z-index:60;font:inherit;font-size:14px}';
+    '.pwa-toast{opacity:1;pointer-events:auto;cursor:pointer;transform:translate(-50%,0);top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));min-height:44px;z-index:60;font:inherit;font-size: var(--fs-sm)}';
   document.head.append(style);
 }
 

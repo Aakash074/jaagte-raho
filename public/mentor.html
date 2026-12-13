@@ -12,15 +12,15 @@
 <style>
   /* Mentor card: the app's day tokens (styles.css :root[data-theme="day"]), no new colours. */
   .mc-main { width: 100%; max-width: 720px; margin: 0 auto; padding: var(--s4) var(--s4) var(--s6); display: grid; gap: var(--s3); }
-  .mc-see { font-size: 15px; line-height: 1.4; }
+  .mc-see { font-size: var(--fs-body); line-height: 1.4; }
   .mc-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--hairline); background: var(--surface-1); }
   .mc-brand { display: inline-flex; align-items: center; gap: var(--s2); text-decoration: none; color: var(--text-1); font-family: var(--font-display); font-weight: 600; letter-spacing: .08em; }
   .mc-brand svg { width: 24px; height: 24px; }
-  .mc-kicker { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-label); letter-spacing: .12em; text-transform: uppercase; color: var(--lvl-warn); }
-  .mc-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 6vw, 36px); line-height: 1.1; }
+  .mc-kicker { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-sm); letter-spacing: .12em; text-transform: uppercase; color: var(--lvl-warn); }
+  .mc-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--fs-hero); line-height: 1.1; }
   .mc-sub { margin: 0; color: var(--text-2); }
   .mc-card { background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s4); }
-  .mc-card h2 { margin: 0 0 var(--s3); font-family: var(--font-ui); font-weight: 600; font-size: var(--t-h); }
+  .mc-card h2 { margin: 0 0 var(--s3); font-family: var(--font-ui); font-weight: 600; font-size: var(--fs-lg); }
   .mc-steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s2); }
   .mc-try { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
   .mc-try li { display: grid; gap: 2px; padding: var(--s2) 0; border-top: 1px solid var(--hairline); }
@@ -34,7 +34,7 @@
   .mc-links a { min-height: 48px; display: inline-flex; align-items: center; padding: 0 var(--s4); border-radius: var(--r-pill); border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text-1); text-decoration: none; font-weight: 600; }
   .mc-links a.mc-primary { background: #F2A900; border-color: #B37D00; color: #1A1300; box-shadow: 0 3px 0 #B37D00; } /* the mix primary: marigold with ink text (9.2:1), never a dark fill */
   .mc-honest { margin: 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--lvl-warn); background: var(--surface-2); border-radius: var(--r-sm); color: var(--text-1); }
-  .mc-fine { margin: 0; font-size: var(--t-label); color: var(--text-3); }
+  .mc-fine { margin: 0; font-size: var(--fs-sm); color: var(--text-3); }
   @media print { .mc-links a { border: 0; padding: 0; min-height: 0; } .mc-links a::after { content: " (" attr(href) ")"; font-weight: 400; } }
 </style>
 </head>
