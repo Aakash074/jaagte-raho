@@ -23,6 +23,7 @@ import { createAnswerBar } from './answerbar.js';
 import { createTryIt } from './tryit.js';
 import { inputMode, isNetworkFailure, countsAsAnswer, offlineMeasures, scoreOffline, offlineBreakdown, ALARM_RUN_MS } from './lib/offline.js';
 import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
+import { heldStopNow, stopForCheckin } from './lib/stops.js';
 import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
@@ -616,11 +617,14 @@ function tripKm(now = Date.now()) {
   return kmTravelled(Math.max(0, now - tr.startedAt - paused), T());
 }
 // The stop that was spoken stays on every surface (sign, alarm plate, "nearest dhaba") until it is passed
+// (lib/stops.js heldStopNow: same stop with its km counting down; moves on only once it is reached)
 function currentStop() {
-  const km = tripKm();
-  if (S.heldStop && S.heldStop.km > km + 0.5) return S.heldStop;
-  const s = nextStop(route(), km);
-  if (S.heldStop) { S.heldStop = s; if (S.trip?.alarm) fillAlarmSign(s); }
+  const s = heldStopNow(S.heldStop, route(), tripKm());
+  if (S.heldStop) {
+    const moved = !s || s.km !== S.heldStop.km;
+    S.heldStop = s;
+    if (S.trip?.alarm && (moved || $('alarmSignKm').textContent !== `${s?.distanceKm} km`)) fillAlarmSign(s);
+  }
   return s;
 }
 const persist = () => { if (S.trip) store.set('jr.trip', { trip: S.trip, profile: S.profile }); };
@@ -782,9 +786,12 @@ function askedHelp() { S.helpAsked = false; return handleCommand(S.data.commands
 function tapHelp() {
   if (!S.trip || S.trip.alarm || S.phase !== 'trip') return;
   S.helpAsked = true;
+  showHelpCalls(true); // 112 and the contact are one tap away at once, even mid-question
   if (S.inCheckin) toast(U().helpQueued); else stopHearing(); // between questions: right now
 }
 const contactName = () => S.profile?.contactName || U().yourContact;
+// What Tara says after the SMS step: sent / the public demo (a preview, nothing sent) / not sent
+const alertLine = (state) => (state === 'sent' ? L().alertSent : state === 'demo-off' ? fill(L().alertDemo, { contact: contactName() }) : L().alertNotSent);
 // "Call 112" and "Call <contact>" sit next to the help confirm (the demo preset number and 112 are never dialled from the demo)
 function showHelpCalls(on) {
   const panel = $('helpPanel');
@@ -827,7 +834,7 @@ async function handleCommand(text, allowed, opts = {}) {
       if (yn !== 'yes') { event('help-declined', { heard: text }); await say(L().helpDeclined); persist(); return true; }
       await say(fill(L().help, { name: name() }));
       const out = await escalate('help', `${tr.id}-h${++tr.alertSeq}`);
-      await say(out.state === 'sent' ? L().alertSent : L().alertNotSent);
+      await say(alertLine(out.state));
     } finally { showHelpCalls(false); }
   } else if (m.intent === 'ok') {
     tr.forceAt = Date.now(); // "main theek hoon" outside an alarm = an extra check-in now
@@ -873,7 +880,7 @@ async function runCheckinInner() {
   hideScore();
   const levelBefore = tr.level;
   const km = tripKm();
-  const stop = nextStop(route(), km);
+  const stop = stopForCheckin(route(), km, kmTravelled(t.escalateAt, t)); // one he cannot pass before this check-in's alarm could end
   S.heldStop = stop; // the sign holds this exact stop and km while the question is open
   const stopName = stop && (stop.name[S.lang] || stop.name.en);
   const steadyNow = calibrating || tr.level === 'steady';
@@ -1100,6 +1107,7 @@ async function raiseAlarm(reason) {
     escalateAt: Date.now() + (t.escalateAt - t.alarmAt), escalated: false, nagAt: Date.now() + 12000,
   };
   event('alarm', { reason });
+  S.helpAsked = false; showHelpCalls(false); // the alarm has its own help path: no stale "send the message?" after it
   S.esc = null;
   renderEsc();
   showAlarm(true);
@@ -1152,10 +1160,10 @@ async function alarmTick() {
       a.escalated = true;
       if (alarmLive()) await say(fill(L().help, { name: name() }), { loud: true });
       const out = await escalate('help', a.alertId);
-      if (alarmLive()) await say(out.state === 'sent' ? L().alertSent : L().alertNotSent, { loud: true });
+      if (alarmLive()) await say(alertLine(out.state), { loud: true });
     } else if (S.esc?.state === 'sent') {
       await say(fill(L().alreadySent, { time: spokenTime(S.esc.sentAt, S.lang) }), { loud: true });
-    } else await say(L().alertNotSent, { loud: true });
+    } else await say(alertLine(S.esc?.state), { loud: true });
     if (tr.alarm?.manual) return cancelAlarm('(tapped)');
     resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     return;
@@ -1651,7 +1659,8 @@ function endTrip() {
 }
 
 // End-of-trip screen (#tripEnd): shown before My trips, with a link to it.
-const drivenText = (ms) => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m >= 1 ? `${m} min` : mmss(ms); };
+// "2 मिनट", "1 घंटा 5 मिनट": units from lines.json (ui.tripEnd.mins / hours), never English inside a Hindi trip
+const drivenText = (ms) => { const c = U().tripEnd; const m = Math.round(ms / 60000); return m >= 60 ? fill(c.hours, { h: Math.floor(m / 60), m: m % 60 }) : m >= 1 ? fill(c.mins, { m }) : mmss(ms); };
 function showTripEnd(ended, who) {
   const c = U().tripEnd;
   $('tripEndTitle').textContent = fill(c.title, { name: who || '' }).replace(/^(\S+), \./, '$1.');

@@ -23,8 +23,8 @@ test('P1-2: "nearest dhaba" uses the held stop, refreshed only once it is passed
   const near = app.slice(app.indexOf('function showNearest'), app.indexOf('function tapOrb'));
   assert.match(near, /const stop = currentStop\(\);/);
   const cur = app.slice(app.indexOf('function currentStop'), app.indexOf('const persist'));
-  assert.match(cur, /if \(S\.heldStop && S\.heldStop\.km > km \+ 0\.5\) return S\.heldStop;/);
-  assert.match(cur, /if \(S\.trip\?\.alarm\) fillAlarmSign\(s\);/); // the alarm plate follows when the held stop is passed
+  assert.match(cur, /heldStopNow\(S\.heldStop, route\(\), tripKm\(\)\)/); // same stop until it is reached (lib/stops.js)
+  assert.match(cur, /if \(S\.trip\?\.alarm && \(moved \|\| .*\) fillAlarmSign\(s\);/); // the alarm plate follows its km and a passed stop
 });
 
 test('chai break: route km pause, scene idles, heard line cleared; baseline label; recovery line', () => {
