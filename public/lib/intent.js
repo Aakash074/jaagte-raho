@@ -241,9 +241,13 @@ const STATE_PHRASES = [
   'முழிச்சிருக்கேன்', 'நான் முழிச்சிருக்கேன்', 'முழிச்சுட்டு தான் இருக்கேன்', 'நான் முழிச்சுட்டு தான் இருக்கேன்', 'முழிச்சுட்டேன்',
   'நல்லா இருக்கேன்', 'நான் நல்லா இருக்கேன்', 'நல்லா தான் இருக்கேன்', 'சரியா இருக்கேன்', 'நான் தூங்கல', 'தூங்கல', 'நான் இருக்கேன்',
   'முழிச்சிட்டு இருக்கேன்', 'நான் முழிச்சிட்டு இருக்கேன்', 'நான் தூங்கலை', 'தூங்கலை', 'நான் ஓகே',
+  // "doing great", "sab badhiya": a plain "I'm good" answer (finale audit P0-1)
+  'doing great', 'doing good', 'doing fine', 'doing well', 'i am doing great', 'i am doing good', 'i am doing fine', 'i am doing well', 'great', 'all great',
+  'badhiya', 'sab badhiya', 'badiya', 'sab badiya', 'mast', 'ekdum mast', 'बढ़िया', 'सब बढ़िया', 'मस्त', 'ਵਧੀਆ', 'ਸਭ ਵਧੀਆ', 'சூப்பர்',
 ].map(tokens);
 const CANCEL_FILLER = new Set(['veere', 'veer', 'anna', 'bro', 'boss', 'haan', 'han', 'haa', 'ha', 'हाँ', 'हां', 'हा', 'ji', 'जी', 'bhai', 'भाई', 'yaar', 'यार', 'sir', 'umm', 'um', 'uh', 'hmm', 'arre', 'अरे', 'ok', 'okay', 'ओके',
-  'yes', 'yeah', 'ya', 'theek hai', 'ਹਾਂ', 'ਜੀ', 'ਵੀਰੇ', 'அண்ணா', 'சரி', 'ஆமா', 'ஓகே', 'achha', 'acha', 'accha', 'अच्छा', 'sorry', 'bilkul', 'बिल्कुल', 'ਬਿਲਕੁਲ', 'totally', 'perfectly', 'now', 'abhi', 'अभी'].map(normalize));
+  'yes', 'yeah', 'ya', 'theek hai', 'ਹਾਂ', 'ਜੀ', 'ਵੀਰੇ', 'அண்ணா', 'சரி', 'ஆமா', 'ஓகே', 'achha', 'acha', 'accha', 'अच्छा', 'sorry', 'bilkul', 'बिल्कुल', 'ਬਿਲਕੁਲ', 'totally', 'perfectly', 'now', 'abhi', 'अभी',
+  'at', 'all', 'mujhe', 'मुझे', 'ਮੈਨੂੰ', 'jee', 'ekdum', 'एकदम'].map(normalize)); // "not sleepy at all", "मुझे नींद नहीं आ रही"
 const AUX = new Set(['hoon', 'hun', 'hu', 'hoo', 'हूं', 'हू', 'hai', 'है', 'ho', 'हो', 'ਹਾਂ', 'ਆਂ', 'ਆ', 'ਹੈ', 'su', 'सूं', 'सू', 'haan', 'aan', 'bro'].map(normalize));
 // Only these acknowledgement words can cancel on their own ("ok", "haan haan"); bare "hmm", "bhai", "ji", "ya" never do.
 const AFFIRM = new Set(['ok', 'okay', 'yes', 'yeah', 'haan', 'han', 'ha', 'हाँ', 'हां', 'ਹਾਂ', 'சரி', 'ஆமா', 'ஓகே', 'ओके'].map(normalize));
@@ -275,6 +279,63 @@ function wholeReplyIsState(tt) {
       ok = false; break;
     }
     if (ok && i === p.length) return true;
+  }
+  return false;
+}
+
+// ---------------------------------------------------------------- alarm stop (finale audit P0-1)
+// "stop", "band karo", "बंद करो", "ruko", "நிறுத்து", "turn it off", "I can hear you": asking the alarm to stop
+// is itself a sign he is awake. The WHOLE reply must be stop / hear phrases plus filler or a state phrase
+// ("I am awake stop", "okay okay stop"). Any negation ("don't stop"), not-ok word, help word or anything
+// else ("stop for tea", "bus stop", "stop the truck") keeps the alarm.
+const STOP_PHRASES = [
+  // en
+  'stop', 'stop it', 'stop that', 'stop this', 'stop the alarm', 'stop alarm', 'stop the beep', 'stop beeping', 'stop the noise', 'alarm stop', 'alarm off', 'alarm band',
+  'turn it off', 'turn off', 'turn off the alarm', 'turn the alarm off', 'turn that off', 'switch off', 'switch it off', 'switch off the alarm', 'shut it off', 'shut up', 'be quiet', 'quiet', 'enough', 'that is enough', 'cancel', 'cancel the alarm',
+  // hi
+  'band karo', 'band kar', 'band kar do', 'band kardo', 'band karde', 'band kariye', 'band', 'alarm band karo', 'alarm band kar do', 'ruko', 'ruk jao', 'ruk', 'ruko ruko', 'bas', 'bas karo', 'bas kar', 'chup', 'chup karo', 'chup ho jao',
+  'बंद करो', 'बंद कर', 'बंद कर दो', 'बंद', 'अलार्म बंद करो', 'अलार्म बंद कर दो', 'अलार्म बंद', 'रुको', 'रुक जाओ', 'रुक', 'बस', 'बस करो', 'बस कर', 'चुप', 'चुप करो', 'चुप हो जाओ',
+  // pa
+  'ਬੰਦ ਕਰੋ', 'ਬੰਦ ਕਰ', 'ਬੰਦ ਕਰ ਦਿਓ', 'ਬੰਦ', 'ਅਲਾਰਮ ਬੰਦ ਕਰੋ', 'ਰੁਕੋ', 'ਰੁਕ ਜਾਓ', 'ਬੱਸ', 'ਬੱਸ ਕਰੋ', 'ਚੁੱਪ', 'ਚੁੱਪ ਕਰੋ', 'band karo ji',
+  // ta
+  'நிறுத்து', 'நிறுத்துங்க', 'நிறுத்துங்கள்', 'அலாரம் நிறுத்து', 'அலாரம் நிறுத்துங்க', 'போதும்', 'ஆஃப் பண்ணு', 'ஆஃப் பண்ணுங்க', 'off pannu', 'niruthu', 'nirutthu', 'niruthunga', 'podhum', 'pothum',
+].map(tokens).sort((a, b) => b.length - a.length);
+const HEAR_PHRASES = ['i can hear you', 'i can hear', 'can hear you', 'i hear you', 'yes i hear you', 'loud and clear', 'i got you', 'i am listening to you',
+  'sunai de raha', 'sunai de raha hai', 'awaaz aa rahi hai', 'सुनाई दे रहा', 'सुनाई दे रहा है', 'आवाज़ आ रही है', 'ਸੁਣਾਈ ਦੇ ਰਿਹਾ', 'ਸੁਣ ਰਿਹਾ ਹਾਂ', 'கேக்குது', 'கேட்குது', 'நல்லா கேக்குது'].map(tokens).sort((a, b) => b.length - a.length);
+const STOP_FILLER = new Set(['please', 'plz', 'pls', 'the', 'it', 'this', 'that', 'alarm', 'अलार्म', 'ਅਲਾਰਮ', 'அலாரம்', 'now', 'do', 'दो', 'yaar', 'यार', 'bhai', 'भाई', 'ji', 'जी', 'ਜੀ', 'ਵੀਰੇ', 'அண்ணா', 'sound', 'beep', 'beeping', 'noise'].map(normalize));
+// drop every run of a phrase (longest first); returns [rest, removedAny]
+function dropRuns(tt, phrases) {
+  let out = [...tt], hit = false;
+  for (const p of phrases) {
+    for (let i = 0; i + p.length <= out.length; i++) {
+      if (p.every((w, k) => out[i + k] === w || (w.length > 3 && similarity(out[i + k], w) >= 0.85))) { out.splice(i, p.length); i--; hit = true; }
+    }
+  }
+  return [out, hit];
+}
+// rest of a reply after the stop/hear phrases: nothing but filler, or a state phrase ("I am awake")
+const restIsAwake = (rest) => rest.every((t) => STOP_FILLER.has(t) || CANCEL_FILLER.has(t)) || wholeReplyIsState(rest.filter((t) => !STOP_FILLER.has(t)));
+export function isAlarmStop(transcript) {
+  const tt = Array.isArray(transcript) ? transcript : tokens(stripReassurance(transcript));
+  if (!tt.length || tt.length > 10 || tt.some((t) => NEGATION.has(t)) || isThirdPerson(tt)) return false;
+  const [a, stopHit] = dropRuns(tt, STOP_PHRASES);
+  const [rest, hearHit] = dropRuns(a, HEAR_PHRASES);
+  return (stopHit || hearHit) && restIsAwake(rest);
+}
+// "I am awake what happened", "I'm fine, why are you beeping": a state phrase first, then at most 4 words,
+// all from a small "what is going on" set. Tags and questions to him ("theek hai na?", "sun raha hai na tu"),
+// songs ("awake my soul") and plans ("main aata hoon") never pass.
+const TAIL_OK = new Set(['what', 'happened', 'happen', 'why', 'are', 'you', 'is', 'it', 'this', 'beeping', 'ringing', 'shouting', 'going', 'on', 'the', 'alarm',
+  'kya', 'hua', 'huaa', 'kyun', 'kyon', 'baj', 'bajj', 'raha', 'bajaa', 'chilla', 'क्या', 'हुआ', 'क्यों', 'बज', 'रहा', 'चिल्ला', 'अलार्म',
+  'ਕੀ', 'ਹੋਇਆ', 'ਕਿਉਂ', 'என்ன', 'ஆச்சு', 'ஏன்'].map(normalize));
+const ENDS_QUESTION = new Set(['kya', 'क्या', 'ਕੀ', 'என்ன', 'na', 'ना'].map(normalize)); // "sun raha hai kya?" asks him
+function stateThenTail(tt) {
+  if (ENDS_QUESTION.has(tt[tt.length - 1])) return false;
+  for (let k = 1; k <= 4 && k < tt.length; k++) {
+    const head = tt.slice(0, tt.length - k), tail = tt.slice(tt.length - k);
+    if (!tail.every((t) => TAIL_OK.has(t))) break; // the tail only grows: once a word is outside the set, stop
+    if (head.every((t) => CANCEL_FILLER.has(t))) continue; // "ok" + other words never cancels
+    if (wholeReplyIsState(head)) return true;
   }
   return false;
 }
@@ -333,6 +394,7 @@ export function alarmDecision(transcript, commands) {
   if (isMedical(tt)) return 'help';           // chest pain, cannot breathe
   if (isNotOk(tt)) return 'not-ok';           // sleepy, dozing, tired, unwell, other aches
   if (explicitHelp(tt, commands, { tail: true })) return 'help';
+  if (isAlarmStop(tt) || stateThenTail(tt)) return 'cancel'; // "stop", "band karo", "I am awake stop"
   return null;
 }
 
