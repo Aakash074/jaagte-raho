@@ -967,6 +967,34 @@
     "reask": "Asks again, louder",
     "alarm": "Alarm",
     "sms": "SMS to contact"
+   },
+   "typed": {
+    "bannerTitle": "Tap or type",
+    "banner": "No mic here. Tap or type. Voice works in Chrome.",
+    "netBanner": "Voice is not getting through. Tap or type.",
+    "say": "Voice is not working here. Tap or type your answers.",
+    "placeholder": "Type your answer",
+    "send": "Send",
+    "notOk": "Not OK, I'm sleepy",
+    "yes": "Yes",
+    "no": "No",
+    "brk": "Chai break",
+    "answers": [
+     "Road is clear",
+     "Lots of trucks tonight",
+     "Just had chai"
+    ],
+    "notTimed": "typed: not timed"
+   },
+   "heardChip": {
+    "heard": "Heard",
+    "typed": "Typed",
+    "alarmOffVoice": "Alarm off by voice",
+    "alarmOffTyped": "Alarm off by text",
+    "alarmOffTap": "Alarm off by button",
+    "noSms": "no SMS sent",
+    "answeredIn": "answered in {s} s",
+    "usual": "your usual {s} s"
    }
   },
   "hi": {
@@ -1157,6 +1185,34 @@
     "reask": "फिर से, ज़ोर से",
     "alarm": "अलार्म",
     "sms": "संपर्क को SMS"
+   },
+   "typed": {
+    "bannerTitle": "टैप या टाइप करो",
+    "banner": "यहाँ माइक नहीं है। टैप या टाइप करो। आवाज़ Chrome में चलती है।",
+    "netBanner": "आवाज़ नहीं पहुँच रही। टैप या टाइप करो।",
+    "say": "यहाँ आवाज़ नहीं चल रही। जवाब टैप या टाइप करो।",
+    "placeholder": "जवाब लिखो",
+    "send": "भेजो",
+    "notOk": "ठीक नहीं, नींद आ रही है",
+    "yes": "हाँ",
+    "no": "नहीं",
+    "brk": "चाय ब्रेक",
+    "answers": [
+     "सड़क खाली है",
+     "आज ट्रक बहुत हैं",
+     "अभी चाय पी"
+    ],
+    "notTimed": "टाइप किया: समय नहीं गिना"
+   },
+   "heardChip": {
+    "heard": "सुना",
+    "typed": "लिखा",
+    "alarmOffVoice": "आवाज़ से अलार्म बंद",
+    "alarmOffTyped": "लिखकर अलार्म बंद",
+    "alarmOffTap": "बटन से अलार्म बंद",
+    "noSms": "कोई SMS नहीं गया",
+    "answeredIn": "{s} सेकंड में जवाब",
+    "usual": "आम तौर पर {s} सेकंड"
    }
   },
   "pa": {
@@ -1347,6 +1403,34 @@
     "reask": "ਫਿਰ ਤੋਂ, ਉੱਚੀ",
     "alarm": "ਅਲਾਰਮ",
     "sms": "ਸੰਪਰਕ ਨੂੰ SMS"
+   },
+   "typed": {
+    "bannerTitle": "ਟੈਪ ਜਾਂ ਟਾਈਪ ਕਰੋ",
+    "banner": "ਇੱਥੇ ਮਾਈਕ ਨਹੀਂ। ਟੈਪ ਜਾਂ ਟਾਈਪ ਕਰੋ। ਆਵਾਜ਼ Chrome ਵਿੱਚ ਚੱਲਦੀ ਹੈ।",
+    "netBanner": "ਆਵਾਜ਼ ਨਹੀਂ ਪਹੁੰਚ ਰਹੀ। ਟੈਪ ਜਾਂ ਟਾਈਪ ਕਰੋ।",
+    "say": "ਇੱਥੇ ਆਵਾਜ਼ ਨਹੀਂ ਚੱਲ ਰਹੀ। ਜਵਾਬ ਟੈਪ ਜਾਂ ਟਾਈਪ ਕਰੋ।",
+    "placeholder": "ਜਵਾਬ ਲਿਖੋ",
+    "send": "ਭੇਜੋ",
+    "notOk": "ਠੀਕ ਨਹੀਂ, ਨੀਂਦ ਆ ਰਹੀ ਹੈ",
+    "yes": "ਹਾਂ",
+    "no": "ਨਹੀਂ",
+    "brk": "ਚਾਹ ਬ੍ਰੇਕ",
+    "answers": [
+     "ਸੜਕ ਖਾਲੀ ਹੈ",
+     "ਅੱਜ ਟਰੱਕ ਬਹੁਤ ਨੇ",
+     "ਹੁਣੇ ਚਾਹ ਪੀਤੀ"
+    ],
+    "notTimed": "ਟਾਈਪ ਕੀਤਾ: ਸਮਾਂ ਨਹੀਂ ਗਿਣਿਆ"
+   },
+   "heardChip": {
+    "heard": "ਸੁਣਿਆ",
+    "typed": "ਲਿਖਿਆ",
+    "alarmOffVoice": "ਆਵਾਜ਼ ਨਾਲ ਅਲਾਰਮ ਬੰਦ",
+    "alarmOffTyped": "ਲਿਖ ਕੇ ਅਲਾਰਮ ਬੰਦ",
+    "alarmOffTap": "ਬਟਨ ਨਾਲ ਅਲਾਰਮ ਬੰਦ",
+    "noSms": "ਕੋਈ SMS ਨਹੀਂ ਗਿਆ",
+    "answeredIn": "{s} ਸਕਿੰਟ ਵਿੱਚ ਜਵਾਬ",
+    "usual": "ਆਮ ਤੌਰ ਤੇ {s} ਸਕਿੰਟ"
    }
   },
   "ta": {
@@ -1537,6 +1621,34 @@
     "reask": "மறுபடி, சத்தமா",
     "alarm": "அலாரம்",
     "sms": "தொடர்புக்கு SMS"
+   },
+   "typed": {
+    "bannerTitle": "தட்டுங்க அல்லது டைப் பண்ணுங்க",
+    "banner": "இங்க மைக் இல்ல. தட்டுங்க அல்லது டைப் பண்ணுங்க. குரல் Chrome-ல வேலை செய்யும்.",
+    "netBanner": "குரல் போய்ச் சேரல. தட்டுங்க அல்லது டைப் பண்ணுங்க.",
+    "say": "இங்க குரல் வேலை செய்யல. பதிலை தட்டுங்க அல்லது டைப் பண்ணுங்க.",
+    "placeholder": "பதில் எழுதுங்க",
+    "send": "அனுப்பு",
+    "notOk": "சரியில்ல, தூக்கம் வருது",
+    "yes": "ஆமா",
+    "no": "இல்ல",
+    "brk": "டீ பிரேக்",
+    "answers": [
+     "ரோடு காலியா இருக்கு",
+     "இன்னைக்கு லாரி நிறைய",
+     "இப்போ தான் டீ குடிச்சேன்"
+    ],
+    "notTimed": "டைப் பண்ணது: நேரம் கணக்கில்ல"
+   },
+   "heardChip": {
+    "heard": "கேட்டது",
+    "typed": "எழுதியது",
+    "alarmOffVoice": "குரல்ல அலாரம் நின்னுச்சு",
+    "alarmOffTyped": "எழுதி அலாரம் நின்னுச்சு",
+    "alarmOffTap": "பட்டன்ல அலாரம் நின்னுச்சு",
+    "noSms": "SMS எதுவும் போகல",
+    "answeredIn": "{s} விநாடியில பதில்",
+    "usual": "வழக்கமா {s} விநாடி"
    }
   }
  },
