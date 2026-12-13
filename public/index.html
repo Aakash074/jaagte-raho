@@ -102,6 +102,7 @@
 
   <!-- Live: one hero (the dial), one place (the next stop), one state (the orb) -->
   <section id="screenLive" class="screen screen-live" hidden>
+    <div id="ladder" class="ladder" role="img" hidden></div>
     <aside class="col-left">
       <div id="nextSign" class="nh-sign" hidden>
         <p class="nh-top"><span id="signRoad" class="nh-road">NH 44</span><span aria-hidden="true">▸</span><span id="signLabel" class="nh-label">Next stop</span></p>
@@ -173,6 +174,7 @@
 <div id="alarm" class="alarm" hidden role="alertdialog" aria-labelledby="alarmTitle">
   <div class="alarm-core" aria-hidden="true"></div>
   <div class="alarm-ring" aria-hidden="true"></div>
+  <div id="alarmLadder" class="ladder ladder-alarm" role="img" hidden></div>
   <p id="alarmScore" class="alarm-score"></p>
   <h2 id="alarmTitle" class="alarm-title">Stop at the next dhaba</h2>
   <div id="alarmSign" class="nh-sign nh-alarm" hidden>

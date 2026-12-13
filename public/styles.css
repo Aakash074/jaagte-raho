@@ -778,3 +778,53 @@ body:not(.in-trip) #langSelect { display: none; } /* the start screen has its ow
   body.in-trip .bar { padding-left: 10px; padding-right: 10px; gap: 6px; }
   body.in-trip .trip-clock { font-size: 15px; }
 }
+
+/* ---------- escalation ladder: question -> louder re-ask -> alarm -> SMS (display only) ----------
+   Phone: a slim strip, icons only, no numbers (a driver never watches a countdown).
+   Desktop >= 1200px: second marks, labels and a seconds cursor. Moves with a linear transition, never blinks. */
+.ladder { width: 100%; max-width: 480px; padding: 6px 22px; margin: 0 auto var(--s2); --k: 0; }
+.lad-rail { position: relative; height: 44px; }
+.lad-track, .lad-fill { position: absolute; left: 0; right: 0; top: 50%; height: 4px; margin-top: -2px; border-radius: 2px; }
+.lad-track { background: var(--surface-3); }
+.lad-fill { background: linear-gradient(90deg, var(--lvl-ok) 0%, var(--lvl-warn) var(--p1, 27%), var(--lvl-alarm) var(--p2, 53%), var(--lvl-alarm) 100%);
+  clip-path: inset(0 calc((1 - var(--k)) * 100%) 0 0); transition: clip-path 250ms linear; }
+.lad-cur { position: absolute; top: 0; bottom: 0; left: calc(var(--k) * 100%); width: 0; pointer-events: none; transition: left 250ms linear; }
+.lad-chip { display: none; }
+.lad-node { position: absolute; top: 0; width: 0; display: flex; flex-direction: column; align-items: center; }
+.lad-t, .lad-lab { display: none; }
+.lad-ring { width: 40px; height: 40px; margin-left: -20px; margin-top: 2px; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-1); color: var(--text-3); box-shadow: inset 0 0 0 2px var(--hairline); transition: color var(--d-base), box-shadow var(--d-base); }
+.lad-ring svg { width: 20px; height: 20px; }
+.lad-node[data-state="done"] .lad-ring { color: var(--text-2); box-shadow: inset 0 0 0 2px var(--text-3); }
+.lad-node[data-state="skipped"] .lad-ring { box-shadow: none; outline: 2px dashed var(--hairline); outline-offset: -2px; }
+.lad-node[data-state="current"] .lad-ring { color: var(--text-1); box-shadow: inset 0 0 0 3px var(--ring, var(--lvl-ok)); }
+.lad-node[data-key="reask"] { --ring: var(--lvl-warn); }
+.lad-node[data-key="alarm"], .lad-node[data-key="sms"] { --ring: var(--lvl-alarm); }
+.ladder[data-stage=""] .lad-cur { visibility: hidden; }
+.ladder-alarm { position: relative; max-width: 560px; margin: 0; }
+.ladder-alarm .lad-ring { background: #1E0B08; }
+:root[data-theme="day"] .ladder:not(.ladder-alarm) .lad-ring { background: var(--surface-1); }
+
+@media (min-width: 1100px) {
+  .screen-live > .ladder { grid-column: 1 / -1; max-width: none; padding: 0 44px; margin: 0; }
+}
+@media (min-width: 1200px) {
+  .lad-rail { height: 128px; }
+  .lad-track, .lad-fill { top: 58px; }
+  .lad-node { top: 0; }
+  .lad-t { display: block; font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 1; height: 28px; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .lad-t small { font-size: 16px; margin-left: 1px; }
+  .lad-ring { width: 44px; height: 44px; margin: 2px 0 0; }
+  .lad-ring svg { width: 22px; height: 22px; }
+  .lad-lab { display: block; margin-top: 4px; font-size: 15px; color: var(--text-3); white-space: nowrap; }
+  .lad-node[data-key="ask"] { align-items: flex-start; } .lad-node[data-key="ask"] .lad-ring { margin-left: -22px; } .lad-node[data-key="ask"] .lad-t, .lad-node[data-key="ask"] .lad-lab { margin-left: -22px; }
+  .lad-node[data-key="sms"] { align-items: flex-end; } .lad-node[data-key="sms"] .lad-ring { margin-right: -22px; } .lad-node[data-key="sms"] .lad-t, .lad-node[data-key="sms"] .lad-lab { margin-right: -22px; }
+  .lad-node[data-state="done"] .lad-t, .lad-node[data-state="done"] .lad-lab { color: var(--text-2); }
+  .lad-node[data-state="next"] .lad-t { color: var(--text-1); }
+  .lad-node[data-state="current"] .lad-t, .lad-node[data-state="current"] .lad-lab { color: var(--text-1); }
+  .lad-node[data-state="current"][data-key="alarm"] .lad-t, .lad-node[data-state="current"][data-key="sms"] .lad-t { color: var(--lvl-alarm-text); }
+  .lad-chip { display: block; position: absolute; left: 0; top: 102px; transform: translateX(-50%); padding: 2px 8px; border-radius: var(--r-sm);
+    background: var(--surface-3); color: var(--text-1); font-family: var(--font-display); font-weight: 600; font-size: 17px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .ladder-alarm { max-width: 760px; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .lad-fill, .lad-cur { transition: none; } }

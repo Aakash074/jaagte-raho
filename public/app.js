@@ -14,6 +14,7 @@ import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, pea
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
 import { speechRate } from './lib/speech.js';
+import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -220,6 +221,7 @@ async function say(text, { loud = false, re = null } = {}) {
     if (voiced) V.chime(); // a voice existed but failed: chime now
   }
   setVoiceState('idle');
+  if (S.ladderArm) { S.ladderArm = false; S.ladderQ = { askedAt: Date.now(), reaskAt: null }; }
   if (S.stopped) throw STOP;
   return r;
 }
@@ -614,7 +616,7 @@ function pickQuestion(calibrating = false) {
 
 async function runCheckin() {
   S.inCheckin = true;
-  try { await runCheckinInner(); } finally { S.inCheckin = false; if (!S.trip?.alarm) S.heldStop = null; }
+  try { await runCheckinInner(); } finally { S.inCheckin = false; S.ladderQ = null; S.ladderArm = false; if (!S.trip?.alarm) S.heldStop = null; }
 }
 async function runCheckinInner() {
   const tr = S.trip;
@@ -643,6 +645,7 @@ async function runCheckinInner() {
   const qi = S.liveQ;
   const amberQ = !calibrating && tr.level === 'amber' && stop;
   const re = () => (amberQ ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : S.data.questions[S.lang][qi]);
+  S.ladderArm = true; // display only: the ladder starts its clock when this question ends
   const { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
 
@@ -658,6 +661,7 @@ async function runCheckinInner() {
   const reasked = !reply;
   if (!reply) {
     const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + pick(L().reask);
+    if (S.ladderQ) S.ladderQ.reaskAt = Date.now();
     await say(simple, { loud: true });
     r2 = await hearUntil(Math.max(t0 + t.alarmAt, performance.now() + 2500));
     if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
@@ -665,6 +669,7 @@ async function runCheckinInner() {
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
   if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
+  S.ladderQ = null; // an answer came: the ladder goes back to rest
 
   // Timing signals from the mic RMS frames.
   const firstHeard = r1.status === 'speech' && wordCount(r1.transcript) ? r1 : reply;
@@ -1343,6 +1348,7 @@ function renderTick() {
   refreshLevel();
   syncSceneMode();
   renderSign(tr);
+  renderLadder(now);
   let label = U().next, remaining = 0, span = 1;
   if (tr.pausedUntil) {
     label = U().backIn; remaining = tr.pausedUntil - now; span = T().chaiBreak;
@@ -1380,6 +1386,44 @@ function renderTick() {
     $('alarmEscalate').classList.toggle('done', a.escalated);
     $('alarmEscHi').textContent = fill(U().escIn, { n: left });
     $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to your contact in ${left} s unless you answer`;
+  }
+}
+
+// ---------------------------------------------------------------- the escalation ladder (display only)
+// question -> louder re-ask -> alarm -> SMS. Painted from renderTick (the existing 250 ms loop) with a
+// linear CSS transition, so it moves smoothly without a timer of its own. Reads lib/ladder.js only.
+const LADDER_ICON = {
+  ask: '<path d="M4 5h16v10H10l-5 4v-4H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/>',
+  reask: '<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+  alarm: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 20a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2"/>',
+  sms: '<rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 7l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="2"/>',
+};
+function buildLadder(el, t) {
+  const labels = U().ladder || {};
+  const nodes = ladderNodes(t);
+  el.dataset.built = `${S.lang}|${t.escalateAt}`;
+  el.style.setProperty('--p1', `${(nodes[1].at / t.escalateAt) * 100}%`);
+  el.style.setProperty('--p2', `${(nodes[2].at / t.escalateAt) * 100}%`);
+  el.innerHTML = `<div class="lad-rail"><div class="lad-track"></div><div class="lad-fill"></div>
+    <div class="lad-cur"><span class="lad-chip"></span></div>
+    ${nodes.map((n) => `<div class="lad-node" data-key="${n.key}" data-state="todo" style="left:${(n.at / t.escalateAt) * 100}%">
+      <span class="lad-t">${Math.round(n.at / 1000)}<small>s</small></span>
+      <span class="lad-ring"><svg viewBox="0 0 24 24" aria-hidden="true">${LADDER_ICON[n.key]}</svg></span>
+      <span class="lad-lab" lang="${S.lang}">${labels[n.key] || ''}</span></div>`).join('')}</div>`;
+  el.setAttribute('aria-label', nodes.map((n) => `${labels[n.key] || n.key} ${Math.round(n.at / 1000)} s`).join(', '));
+}
+function renderLadder(now = Date.now()) {
+  const t = T();
+  const r = ladderState({ now, askedAt: S.ladderQ?.askedAt ?? null, reaskAt: S.ladderQ?.reaskAt ?? null, alarm: S.trip?.alarm || null }, t);
+  for (const el of [$('ladder'), $('alarmLadder')]) {
+    if (!el) continue;
+    el.hidden = !S.trip;
+    if (!S.trip) continue;
+    if (el.dataset.built !== `${S.lang}|${t.escalateAt}`) buildLadder(el, t);
+    el.dataset.stage = r.stage || '';
+    el.style.setProperty('--k', r.frac.toFixed(4));
+    el.querySelectorAll('.lad-node').forEach((n, i) => { if (n.dataset.state !== r.nodes[i].state) n.dataset.state = r.nodes[i].state; });
+    el.querySelector('.lad-chip').textContent = cursorText(r.elapsedMs);
   }
 }
 
@@ -1530,6 +1574,7 @@ function setLang(lang) {
   setHeard('');
   if (S.captionRe) { const re = S.captionRe; try { setCaption(re()); S.captionRe = re; } catch { /* line no longer applies */ } }
   renderLogHeaders();
+  renderLadder();
   banner('voice');
   if (V.voicesReadyNow() && !V.hasVoice(code())) banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
 }

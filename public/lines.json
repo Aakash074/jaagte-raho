@@ -961,7 +961,13 @@
     "noAnswer": "(no answer)"
    },
    "openInChrome": "For the demo, open in Chrome (desktop or Android).",
-   "linkCopied": "Link copied"
+   "linkCopied": "Link copied",
+   "ladder": {
+    "ask": "Asks",
+    "reask": "Asks again, louder",
+    "alarm": "Alarm",
+    "sms": "SMS to contact"
+   }
   },
   "hi": {
    "start": "शुरू करो",
@@ -1145,7 +1151,13 @@
     "noAnswer": "(जवाब नहीं आया)"
    },
    "openInChrome": "डेमो के लिए Chrome में खोलें (कंप्यूटर या Android)।",
-   "linkCopied": "लिंक कॉपी हो गया"
+   "linkCopied": "लिंक कॉपी हो गया",
+   "ladder": {
+    "ask": "सवाल",
+    "reask": "फिर से, ज़ोर से",
+    "alarm": "अलार्म",
+    "sms": "संपर्क को SMS"
+   }
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1329,7 +1341,13 @@
     "noAnswer": "(ਜਵਾਬ ਨਹੀਂ ਆਇਆ)"
    },
    "openInChrome": "ਡੈਮੋ ਲਈ Chrome ਵਿੱਚ ਖੋਲ੍ਹੋ (ਕੰਪਿਊਟਰ ਜਾਂ Android)।",
-   "linkCopied": "ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ"
+   "linkCopied": "ਲਿੰਕ ਕਾਪੀ ਹੋ ਗਿਆ",
+   "ladder": {
+    "ask": "ਸਵਾਲ",
+    "reask": "ਫਿਰ ਤੋਂ, ਉੱਚੀ",
+    "alarm": "ਅਲਾਰਮ",
+    "sms": "ਸੰਪਰਕ ਨੂੰ SMS"
+   }
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1513,7 +1531,13 @@
     "noAnswer": "(பதில் வரல)"
    },
    "openInChrome": "டெமோக்கு Chrome-ல திறங்க (கம்ப்யூட்டர் அல்லது Android).",
-   "linkCopied": "லிங்க் காப்பி ஆச்சு"
+   "linkCopied": "லிங்க் காப்பி ஆச்சு",
+   "ladder": {
+    "ask": "கேள்வி",
+    "reask": "மறுபடி, சத்தமா",
+    "alarm": "அலாரம்",
+    "sms": "தொடர்புக்கு SMS"
+   }
   }
  },
  "questions": {
