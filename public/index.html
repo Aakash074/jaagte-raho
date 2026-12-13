@@ -86,8 +86,8 @@
       <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
       <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
     </div>
-    <button id="startBtn" class="primary" type="button">Start</button>
-    <button id="demoDriverBtn" class="link-btn demo-link" type="button">2-minute demo: Raju · Nagpur → Hyderabad</button>
+    <button id="demoDriverBtn" class="primary demo-cta" type="button"><span id="demoCtaMain">Watch the 2-minute demo</span><small id="demoCtaSub">Raju · Nagpur → Hyderabad · no setup</small></button>
+    <button id="startBtn" class="secondary start-own" type="button">Start my own trip</button>
     <p class="hero-en" lang="en">A voice check-in app for solo night drivers. It chats with you through the night, notices when your answers slow down, and gets you to stop at the next dhaba.</p>
     <button id="newTripBtn" class="link-btn" type="button" hidden>New trip</button>
     <p id="startNote" class="fine">Works best in Chrome (desktop or Android)</p>
@@ -135,6 +135,10 @@
 
       <p id="caption" class="caption" aria-live="assertive" aria-atomic="true"></p>
       <p id="heard" class="heard" aria-live="polite"></p>
+      <div id="heardChip" class="heard-chip" role="status" hidden>
+        <span class="hc-disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="hc-text"><span id="hcLine1" class="hc-line1"></span><span id="hcLine2" class="hc-line2"></span></span>
+      </div>
       <p id="confirmValue" class="confirm-value" hidden></p>
       <p id="consentEn" class="consent-en" lang="en" hidden></p>
 
@@ -144,6 +148,16 @@
         <span class="check-more" aria-hidden="true">▸</span>
       </button>
 
+      <div id="whyPhoneSlot" class="why-slot"></div>
+      <div id="typedSlot" class="typed-slot">
+        <div id="typedBox" class="typed-box" hidden>
+          <div id="typedChips" class="typed-chips" role="group" aria-label="Answers"></div>
+          <form id="typedForm" class="typed-form" autocomplete="off">
+            <input id="typedInput" class="typed-input" type="text" enterkeyhint="send" aria-label="Type your answer" placeholder="Type your answer">
+            <button id="typedSend" class="typed-send" type="submit">Send</button>
+          </form>
+        </div>
+      </div>
       <div class="orb-zone">
         <button id="orbBtn" class="orb-btn" type="button" aria-label="Talk now">
           <canvas id="orbCanvas" class="orb-canvas" aria-hidden="true"></canvas>
@@ -161,6 +175,11 @@
         <ul id="plainRows" class="plain-rows"></ul>
         <details class="details"><summary id="detailsLabel">Details</summary><p id="scoreText" class="score-text" lang="en"></p></details>
       </div>
+      <details id="why" class="why card" lang="en">
+        <summary><span class="why-eyebrow">Why</span><span id="whyVerdict" class="why-verdict"></span><svg class="why-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+        <p class="why-note">The last decisions, from this trip's own log: what it heard, how it read it, which rule fired, what it did.</p>
+        <ol id="whyRows" class="why-rows"></ol>
+      </details>
       <div id="liveCard" class="card live-card">
         <svg id="spark" class="spark" viewBox="0 0 320 120" aria-hidden="true"></svg>
         <ol id="liveList" class="live-list"><li class="empty">Your check-ins appear here as you answer.</li></ol>
@@ -182,12 +201,13 @@
     <p class="nh-top"><span id="alarmRoad" class="nh-road">NH 44</span><span aria-hidden="true">▸</span><span id="alarmSignLabel" class="nh-label">Next stop</span></p>
     <p class="nh-main"><span id="alarmSignName" class="nh-name"></span><span id="alarmSignKm" class="nh-km"></span></p>
   </div>
-  <p id="alarmSay" class="alarm-say">Say: I'm fine</p>
+  <p id="alarmSay" class="alarm-say">Say: I&#39;m awake</p>
   <div class="alarm-mic" aria-hidden="true"><b id="alarmMicRing"></b><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke-width="2" stroke-linecap="round"/></svg></div>
   <div class="alarm-actions">
-    <button id="alarmOkBtn" class="alarm-ok" type="button">I'm fine</button>
+    <button id="alarmOkBtn" class="alarm-ok" type="button">I&#39;m awake</button>
     <button id="alarmStopBtn" class="alarm-stop" type="button">Nearest dhaba</button>
   </div>
+  <div id="alarmTypedSlot" class="typed-slot alarm-typed"></div>
   <p id="alarmStopInfo" class="alarm-stop-info" hidden></p>
   <p id="alarmEscalate" class="alarm-escalate"><span id="alarmEscHi"></span><small id="alarmEscEn" lang="en"></small></p>
   <div id="alarmContact" class="alarm-contact" hidden>
