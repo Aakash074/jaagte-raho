@@ -14,6 +14,7 @@ import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, pea
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
 import { speechRate } from './lib/speech.js';
+import { recordTrip, openTrips } from './trips.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -1239,6 +1240,7 @@ function endTrip() {
   V.stopAlarm(); V.cancelSpeech(); V.stopListening();
   const demo = Boolean(S.profile?.demoPreset);
   if (demo) store.del('jr.lastTrip'); else store.set('jr.lastTrip', { trip: S.trip, profile: S.profile });
+  const ended = recordTrip(S.trip, S.profile); // My trips: compact summary on this phone
   store.del('jr.trip');
   if (demo) { S.profile = null; if (store.get('jr.profile')?.demoPreset) store.del('jr.profile'); }
   S.trip = null; S.esc = null;
@@ -1246,6 +1248,7 @@ function endTrip() {
   banner('sms');
   toggleLog(false);
   bootStartScreen();
+  if (ended) openTrips({ ended }); // the end-of-trip view
 }
 
 // ---------------------------------------------------------------- render loop

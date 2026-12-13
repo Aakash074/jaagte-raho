@@ -1,0 +1,103 @@
+/* My trips: the driver's trip history. Same night-cab identity: asphalt surfaces, sodium amber
+   for the one thing that matters, NH plates for places. Flat panels with hairlines, no gradient tiles.
+   Uses only tokens from styles.css, so the dim and day themes follow automatically. */
+
+.trips { position: fixed; inset: 0; z-index: 41; overflow: auto; background: var(--bg-1); color: var(--text-1); animation: row-in var(--d-base) var(--ease-out); }
+.trips-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; gap: var(--s3);
+  padding: var(--s3) var(--s4); background: var(--bg-1); border-bottom: 1px solid var(--hairline); }
+.trips-head h2 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 22px; letter-spacing: 0.08em; }
+.trips-head h2:lang(en) { text-transform: uppercase; }
+.trips-wrap { width: min(100%, 1180px); margin: 0 auto; padding: var(--s4) var(--s4) var(--s7); display: flex; flex-direction: column; gap: var(--s4); }
+.trips-grid { display: grid; gap: var(--s4); }
+.trips-col { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+@media (min-width: 960px) { .trips-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: start; } }
+
+/* sample data: a hard label at the top and on every card, never mistaken for real trips */
+.trips-flag { margin: 0; display: flex; flex-direction: column; gap: 2px; padding: var(--s3) var(--s4); border: 1.5px dashed var(--lvl-warn); border-radius: var(--r-sm); color: var(--text-2); font-size: 14px; }
+.trips-flag b { color: var(--lvl-warn); font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: 0.06em; }
+.trips-flag b:lang(en) { text-transform: uppercase; }
+.trips-card[data-sample]::before { content: attr(data-sample); display: block; margin: 0 0 var(--s3); font-family: var(--font-display); font-weight: 600; font-size: 12px; letter-spacing: 0.08em; color: var(--lvl-warn); }
+.trips-card[data-sample]:lang(en)::before { text-transform: uppercase; }
+.trips-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--hairline); border-radius: var(--r-sm); background: var(--surface-1); }
+.trips-toggle .switch { font-weight: 600; cursor: pointer; }
+.trips-toggle .fine { color: var(--text-2); }
+
+.trips-plate { width: 100%; }
+.trips-plate .nh-name, .trips-stretch .nh-name { font-size: 24px; }
+.trips-plate .nh-km { font-size: 34px; }
+.trips-stretch { margin-top: var(--s4); }
+.trips-stretch .nh-km { font-size: 30px; }
+
+.trips-card { background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s4); min-width: 0; }
+:root[data-theme="day"] .trips-card { box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.tr-label { margin: 0 0 var(--s1); font-family: var(--font-display); font-weight: 600; font-size: var(--t-label); letter-spacing: 0.1em; color: var(--text-2); }
+.tr-label:lang(en) { text-transform: uppercase; }
+.tr-sub { margin: 2px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.4; }
+
+/* readouts: an instrument panel, cells split by hairlines */
+.tr-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: calc(var(--s4) * -1); }
+.trips-card[data-sample] .tr-grid { margin-top: 0; }
+.tr-cell { padding: var(--s3) var(--s4); border-bottom: 1px solid var(--hairline); min-width: 0; }
+.tr-cell:nth-child(odd):not(.tr-wide) { border-right: 1px solid var(--hairline); }
+.tr-wide { grid-column: 1 / -1; }
+.tr-cell:last-child { border-bottom: 0; }
+.tr-value { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 40px; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--text-1); }
+.tr-cmp { position: relative; height: 8px; margin-top: var(--s2); border-radius: 4px; background: var(--surface-3); }
+.tr-cmp b { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: var(--lvl-warn); }
+.tr-cmp i { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text-1); }
+.tr-pair { margin: 2px 0 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); font-size: 15px; color: var(--text-2); }
+.tr-pair strong { font-family: var(--font-display); font-weight: 600; font-size: 32px; color: var(--text-1); font-variant-numeric: tabular-nums; }
+.tr-split { display: flex; height: 8px; margin-top: var(--s2); border-radius: 4px; overflow: hidden; gap: 2px; background: var(--surface-1); }
+.tr-split b { background: var(--lvl-ok); min-width: 4px; }
+.tr-split i { background: var(--text-3); min-width: 4px; }
+.tr-split i[style="flex:0"], .tr-split b[style="flex:0"] { display: none; }
+.tr-voice strong { color: var(--lvl-ok); }
+.tr-streak-line { margin: 0; display: flex; align-items: baseline; gap: var(--s3); font-size: 16px; color: var(--text-1); }
+.tr-streak-n { font-family: var(--font-display); font-weight: 700; font-size: 40px; line-height: 1; color: var(--lvl-warn); font-variant-numeric: tabular-nums; }
+
+/* findings */
+.tf-head { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: 1.1; color: var(--lvl-warn); }
+.tf-strip { display: block; width: 100%; height: auto; margin-top: var(--s3); }
+.tf-strip .bar { fill: var(--surface-3); }
+.tf-strip .hot { fill: var(--lvl-warn); }
+.tf-strip .ax { fill: var(--text-2); font: 500 12px var(--font-display); }
+.tf-strip .val { fill: var(--text-2); font: 600 12px var(--font-display); }
+.tf-strip .hot-t { fill: var(--lvl-warn); }
+.tf-strip .base { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 3 3; }
+
+/* each trip: a dated row with a score trace */
+.tt-sub { margin-bottom: var(--s3); }
+.tt-list { list-style: none; margin: 0; padding: 0; }
+.tt-row { display: grid; gap: var(--s2); padding: var(--s3) 0; border-top: 1px solid var(--hairline); }
+.tt-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px var(--s3); font-size: 14px; }
+.tt-day { font-family: var(--font-display); font-weight: 600; font-size: 16px; color: var(--text-1); min-width: 8ch; }
+.tt-route { color: var(--text-2); flex: 1 1 auto; min-width: 0; }
+.tt-tags { display: inline-flex; flex-wrap: wrap; gap: var(--s2); align-items: baseline; }
+.tt-dur { font-variant-numeric: tabular-nums; color: var(--text-1); }
+.tt-tag { font-size: 12px; padding: 0 6px; border: 1px solid var(--hairline); border-radius: 4px; color: var(--text-2); }
+.tt-alarm { font-size: 12px; font-weight: 600; padding: 0 6px; border: 1px solid var(--lvl-alarm); border-radius: 4px; color: var(--lvl-alarm-text); }
+.tt-spark { display: block; width: 100%; height: 44px; border-radius: 6px; background: var(--bg-0); }
+:root[data-theme="day"] .tt-spark { background: var(--surface-2); }
+.tt-spark polyline { fill: none; stroke: var(--lvl-ok); stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.tt-spark .th { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 2 3; vector-effect: non-scaling-stroke; }
+.tt-spark .al { fill: var(--lvl-alarm); }
+@media (min-width: 600px) { .tt-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; } }
+
+/* fleet view: plain text, framed like a business card, not a KPI tile */
+.trips-fleet { border-style: dashed; background: transparent; }
+.tfl-title { margin: 0 0 var(--s2); font-family: var(--font-display); font-weight: 600; font-size: 20px; letter-spacing: 0.02em; }
+.trips-fleet p { margin: 0 0 var(--s2); color: var(--text-2); font-size: 15px; }
+.tfl-list { margin: 0 0 var(--s3); padding-left: 1.2em; color: var(--text-1); font-size: 15px; }
+.tfl-list li { margin: 2px 0; }
+.trips-fleet .tfl-consent { color: var(--text-1); font-weight: 600; }
+.trips-fleet .tfl-price { margin: var(--s3) 0 0; padding-top: var(--s3); border-top: 1px solid var(--hairline); color: var(--lvl-warn); font-weight: 600; }
+.trips-empty p { margin: 0; color: var(--text-2); }
+
+.trips-link { color: var(--text-2); }
+@media (max-width: 420px) {
+  .trips-wrap { padding: var(--s3) var(--s4) var(--s6); gap: var(--s3); }
+  .tr-value { font-size: 34px; }
+  .tf-head { font-size: 26px; }
+  .trips-plate .nh-name, .trips-stretch .nh-name { font-size: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { .trips { animation: none; } }
