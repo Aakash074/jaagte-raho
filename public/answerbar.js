@@ -3,7 +3,7 @@
 // (mic loudness, lib/offline.js voiceSegments), against a marker at his baseline; it turns amber/red by
 // the same latency rule the scorer uses. After scoring it shows the measured time, pace and loudness.
 import { timeRow, answerRows } from './lib/answerbar.js';
-import { offlineThreshold, voiceSegments, VOICE_RUN_MS } from './lib/offline.js';
+import { heardVoice } from './lib/offline.js';
 
 export function createAnswerBar(anchor, { framesBetween, strings }) {
   const box = document.createElement('div');
@@ -41,9 +41,8 @@ export function createAnswerBar(anchor, { framesBetween, strings }) {
     if (!live) return;
     const now = performance.now();
     if (live.onset == null && now > live.t0) {
-      const ambient = framesBetween(live.t0 - 3000, live.t0);
-      const seg = voiceSegments(framesBetween(live.t0, now), offlineThreshold(ambient), { from: live.t0 }).find((s) => s.end - s.start >= VOICE_RUN_MS);
-      if (seg) live.onset = seg.start;
+      const v = heardVoice(framesBetween(live.t0 - 3000, now), { from: live.t0 }); // the one voice check (lib/offline.js)
+      if (v.first) live.onset = v.first.start;
     }
     const ms = Math.max(0, Math.min((live.onset ?? now) - live.t0, 8000));
     draw([timeRow(ms, live.base)]);

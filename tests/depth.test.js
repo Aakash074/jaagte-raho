@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { initialSim, armSim, takeNext, simulateSlow, simAllowed, SLOW_ADD_MS } from '../public/lib/simulate.js';
 import { scoreReply, DEFAULT_BASELINE } from '../public/lib/scoring.js';
 import { applyBand } from '../public/lib/levels.js';
-import { energyStep, voiceSegments, useVoiceOnly, offlineMeasures, scoreOffline, offlineBreakdown, offlineThreshold, ALARM_RUN_MS, OFFLINE_LABEL } from '../public/lib/offline.js';
+import { heardVoice, energyStep, voiceSegments, useVoiceOnly, offlineMeasures, scoreOffline, offlineBreakdown, offlineThreshold, ALARM_RUN_MS, OFFLINE_LABEL } from '../public/lib/offline.js';
 
 // ---- simulate
 test('simulations only for the preset demo driver in demo mode', () => {
@@ -64,10 +64,19 @@ test('voice above the floor counts as answered; ends after the silence window', 
   const f = frames([[2000, 3200]]);
   const thr = 0.03;
   assert.deepEqual(energyStep(f.filter((x) => x.t <= 1500), { from: 0, now: 1500, threshold: thr }), { done: false });
+  assert.equal(heardVoice(f, { from: 0, threshold: thr }).first.start, 2010);
   assert.deepEqual(energyStep(f.filter((x) => x.t <= 3500), { from: 0, now: 3500, threshold: thr }), { done: false }); // still inside 1.5 s of quiet
   const r = energyStep(f.filter((x) => x.t <= 5000), { from: 0, now: 5000, threshold: thr });
   assert.equal(r.done, true); assert.equal(r.status, 'speech');
   assert.equal(r.speechAt, 2010); assert.ok(r.lastAt >= 3180);
+});
+
+test('heardVoice computes the cabin floor from the 3 s before listening', () => {
+  const f = frames([[4000, 5000]], { from: -3000, to: 7000, quiet: 0.01 });
+  const v = heardVoice(f, { from: 0 });
+  assert.ok(v.threshold < 0.12);
+  assert.ok(v.first.start >= 3990 && v.first.start <= 4020);
+  assert.equal(heardVoice(frames([], { from: -3000, to: 7000 }), { from: 0 }).first, null);
 });
 
 test('silence: nothing above the floor by the deadline', () => {
@@ -115,4 +124,50 @@ test('offline answer scored on latency and loudness only, same bands', () => {
   // after a re-ask, answered is capped at 10 (as online)
   assert.equal(scoreOffline({ ...m, reasked: true }, base).parts.answered, 10);
   assert.match(offlineBreakdown(r, m), new RegExp(`^${OFFLINE_LABEL} · latency 0.9 s`));
+});
+
+// ---- network status (guardrail lane) and offline are the same dead zone
+import { isNetworkFailure, countsAsAnswer } from '../public/lib/offline.js';
+import { readFileSync } from 'node:fs';
+import { timings } from '../public/lib/schedule.js';
+
+test("speech 'network' failure in either shape, or offline, means dead zone", () => {
+  assert.equal(isNetworkFailure({ status: 'network' }), true);
+  assert.equal(isNetworkFailure({ status: 'error', error: 'network' }), true);
+  assert.equal(isNetworkFailure({ status: 'error', error: 'no-mic' }), false);
+  assert.equal(isNetworkFailure({ status: 'silence' }), false);
+  assert.equal(useVoiceOnly({ online: false, dz: null, now: 0 }), true);
+  assert.equal(useVoiceOnly({ online: true, dz: { why: 'speech', since: 0 }, now: 1 }), true);
+});
+
+test('dead zone: voice means answered, silence still reaches the alarm (no answer)', () => {
+  // voice heard by the voice-only listen
+  const f = frames([[2000, 3000]]);
+  const v = energyStep(f, { from: 0, now: 5000, threshold: 0.03 });
+  assert.equal(countsAsAnswer({ ...v, transcript: '', offline: v.status === 'speech' }), true);
+  // silence: never an answer, so the re-ask -> alarm ladder runs
+  const s = energyStep(frames([]), { from: 0, now: 9000, threshold: 0.03, maxWaitMs: 8000 });
+  assert.equal(s.status, 'silence');
+  assert.equal(countsAsAnswer({ ...s, transcript: '', offline: false }), false);
+  assert.equal(countsAsAnswer({ status: 'network', transcript: '' }), false);
+  // online path unchanged: words needed
+  assert.equal(countsAsAnswer({ status: 'speech', transcript: 'near nagpur', confidence: 0.9 }), true);
+  assert.equal(countsAsAnswer({ status: 'speech', transcript: '', confidence: null }), false);
+});
+
+test('app wiring: online path untouched, simulations demo-only, timings unchanged', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  // the recogniser path is used unless a trip is in a dead zone
+  assert.match(app, /const voiceOnly = Boolean\(S\.trip\) && useVoiceOnly\(\{ online: navigator\.onLine, dz: S\.dz, now: Date\.now\(\) \}\);/);
+  assert.match(app, /: await V\.listen\(\{ lang: code\(\), silenceMs: T\(\)\.silenceMs, \.\.\.opts, onInterim: quiet \? null : setHeard \}\);/);
+  // every simulation is gated by simAllowed (preset demo driver only)
+  assert.match(app, /if \(S\.sim\.slow && !calibrating && simAllowed\(S\)\)/);
+  assert.match(app, /function simKind\(\) \{\n\s*if \(!simAllowed\(S\)\) return null;/);
+  // a simulated drop never calls the SMS endpoint
+  assert.match(app, /if \(S\.dz\?\.why === 'simulated'\) throw new Error\('simulated network drop'\);/);
+  // alarm: a voice longer than a beep cancels offline
+  assert.match(app, /minRunMs: ALARM_RUN_MS \}\);/);
+  assert.match(app, /if \(r\.offline\) \{ await cancelAlarm\(U\(\)\.deadZoneHeard\); return; \}/);
+  const t = timings(false), d = timings(true);
+  assert.deepEqual([t.repeatAt, t.alarmAt, t.escalateAt, d.escalateAt], [8000, 16000, 46000, 30000]);
 });

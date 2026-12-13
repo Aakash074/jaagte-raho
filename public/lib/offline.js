@@ -4,7 +4,7 @@
 // on latency and loudness only. Pure functions over mic RMS frames ({ t: ms, rms: 0..1 }).
 
 import { noiseFloor, voiceThreshold, meanVoicedRms } from './signals.js';
-import { latencyPoints, loudnessPoints, loudnessRatio, band, MAX } from './scoring.js';
+import { latencyPoints, loudnessPoints, loudnessRatio, band, MAX, isUnclear } from './scoring.js';
 
 export const VOICE_RUN_MS = 250;   // a check-in answer: at least this much voice (a click or cough is shorter)
 export const ALARM_RUN_MS = 700;   // cancelling the alarm: longer than one alarm beep (~350 ms), so beeps never cancel it
@@ -30,19 +30,27 @@ export function voiceSegments(frames, threshold, { from = -Infinity, maxGapMs = 
   return segs;
 }
 
+// THE "voice above the noise floor" check: the one place that decides whether his voice was heard
+// (dead-zone answers, alarm cancel by voice, the live answer gauge). Swap point for lib/vad.js.
+// frames should include ~3 s before `from` (the cabin floor); pass `threshold` to skip that.
+export function heardVoice(frames, { from, threshold = null, minRunMs = VOICE_RUN_MS } = {}) {
+  const thr = threshold ?? offlineThreshold(frames.filter((f) => f.t < from && f.t >= from - 3000));
+  const segs = voiceSegments(frames, thr, { from });
+  const first = segs.find((s) => s.end - s.start >= minRunMs) || null;
+  return { threshold: thr, first, lastEnd: segs.length ? segs[segs.length - 1].end : null };
+}
+
 // One step of a voice-only listen. Returns { done: false } while waiting, or
-// { done: true, status: 'speech'|'silence', speechAt, lastAt }.
-export function energyStep(frames, { from, now, threshold, maxWaitMs = 8000, silenceMs = 1500, minRunMs = VOICE_RUN_MS, maxSpeechMs = 15000 }) {
-  const segs = voiceSegments(frames, threshold, { from });
-  const first = segs.find((s) => s.end - s.start >= minRunMs);
-  if (!first) {
+// { done: true, status: 'speech'|'silence', speechAt, lastAt, threshold }.
+export function energyStep(frames, { from, now, threshold = null, maxWaitMs = 8000, silenceMs = 1500, minRunMs = VOICE_RUN_MS, maxSpeechMs = 15000 }) {
+  const v = heardVoice(frames, { from, threshold, minRunMs });
+  if (!v.first) {
     // a stretch still growing at the deadline gets a moment to qualify
-    const growing = segs.length && now - segs[segs.length - 1].end <= MAX_GAP_MS;
-    if (now - from > maxWaitMs && !(growing && now - from < maxWaitMs + 1500)) return { done: true, status: 'silence', speechAt: null, lastAt: null };
+    const growing = v.lastEnd != null && now - v.lastEnd <= MAX_GAP_MS;
+    if (now - from > maxWaitMs && !(growing && now - from < maxWaitMs + 1500)) return { done: true, status: 'silence', speechAt: null, lastAt: null, threshold: v.threshold };
     return { done: false };
   }
-  const lastAt = segs[segs.length - 1].end;
-  if (now - lastAt > silenceMs || now - first.start > maxSpeechMs) return { done: true, status: 'speech', speechAt: first.start, lastAt };
+  if (now - v.lastEnd > silenceMs || now - v.first.start > maxSpeechMs) return { done: true, status: 'speech', speechAt: v.first.start, lastAt: v.lastEnd, threshold: v.threshold };
   return { done: false };
 }
 
@@ -89,4 +97,17 @@ export function offlineBreakdown(res, m) {
   if (res.loudnessRatio != null) parts.push(`loudness ${Math.round(res.loudnessRatio * 100)}% of start`);
   parts.push('pace and pauses not measured');
   return parts.join(' · ');
+}
+
+// A listen that failed because the speech service needs the network: today { status: 'error', error: 'network' },
+// with the guardrail lane { status: 'network' }. Both (and navigator.onLine === false) mean: dead zone.
+export const isNetworkFailure = (r) => Boolean(r && (r.status === 'network' || (r.status === 'error' && r.error === 'network')));
+
+// Does this reply count as an answer? Online: a clear reply with words (scoring.js isUnclear).
+// Dead zone: any voice heard (status 'speech' from the voice-only listen). Silence never does, so the
+// re-ask -> alarm -> SMS ladder runs exactly as online.
+export function countsAsAnswer(r) {
+  if (!r) return false;
+  if (r.offline) return r.status === 'speech';
+  return !isUnclear(r);
 }
