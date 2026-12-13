@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fnv1a, clipKey, normText, planClips, sentences } from '../public/lib/voiceclip.js';
-import { collect, loadData, LANGS, demoFills, VOICE, TARA } from '../scripts/prerender.mjs';
+import { collect, loadData, LANGS, demoFills, VOICE, TARA, SAMPLE_TEXT } from '../scripts/prerender.mjs';
 import { createCloudVoice, VOICES, DEFAULT_VOICE } from '../public/cloud-voice.js';
 import { TARA_SPEAKER, TARA_VOICES, ttsSpeaker, createSarvam } from '../lib/sarvam.js';
 import { fill } from '../public/lib/intent.js';
@@ -13,6 +13,8 @@ const PUB = new URL('../public/', import.meta.url).pathname;
 const M = JSON.parse(readFileSync(join(PUB, 'voice/manifest.json'), 'utf8'));
 const { lines: D, stops: S } = loadData();
 const has = (lang) => (k) => M.clips[lang]?.[k];
+// questions: a flat list or typed banks ({ route: [...], chai: [...] }); the first plain one
+const firstQ = (lang) => [D.questions[lang]].flat(Infinity).flatMap((q) => (typeof q === 'string' ? [q] : Object.values(q).flat(Infinity))).find((q) => !/\{\w+\}/.test(q));
 
 // an independent FNV-1a (Buffer UTF-8), to pin the shared one
 const ref = (s) => { let h = 0x811c9dc5; for (const b of Buffer.from(s, 'utf8')) h = Math.imul(h ^ b, 0x01000193) >>> 0; return h.toString(16).padStart(8, '0'); };
@@ -57,7 +59,7 @@ test('lookup: the demo driver\'s lines resolve to clips (check-in, dhaba line, a
     const L = D.lines[lang];
     const f = demoFills(D, S, lang);
     const hon = D.langs[lang].honorific;
-    const q = D.questions[lang][0];
+    const q = firstQ(lang);
     const stop = f.stops[0];
     const dhaba = fill(L.amberDhaba, { stop: stop.stop, km: stop.km });
     const alarm = `${f.name} ${hon}! ${D.ui[lang].sayOk}`;
@@ -115,7 +117,7 @@ function client({ sarvam = true, manifest = M, missing = () => false, storage = 
   return { cv: createCloudVoice({ fetchImpl, makeAudio: () => new FakeAudio(), startBudgetMs: 300, storage }), calls, bodies };
 }
 const tick = (ms = 10) => new Promise((r) => setTimeout(r, ms));
-const q0 = D.questions.en[0];
+const q0 = firstQ('en');
 
 test('client: a listed line plays the static clip, never calls /api/tts, badge says Sarvam', async () => {
   if (!M.clips.en[clipKey(q0)]) return;
@@ -207,7 +209,7 @@ test('voices: client VOICES = server TARA_VOICES, default = the pre-rendered spe
   assert.deepEqual(VOICES.map((v) => v.id), TARA_VOICES.map((v) => v.id));
   assert.equal(DEFAULT_VOICE, TARA_SPEAKER);
   assert.ok(VOICES.length >= 2 && VOICES.length <= 3);
-  for (const v of VOICES) for (const lang of LANGS) {
+  for (const v of VOICES) for (const lang of LANGS.filter((l) => SAMPLE_TEXT[l])) {
     const rel = M.samples?.[v.id]?.[lang];
     assert.ok(rel && existsSync(join(PUB, 'voice', rel)), `${v.id} ${lang}`);
   }

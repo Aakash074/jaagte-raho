@@ -30,7 +30,8 @@ const MANIFEST = join(OUT, 'manifest.json');
 // lib/sarvam.js TARA_SPEAKER, so lines said live by /api/tts match the pre-rendered ones.
 export const MODEL = TTS_MODEL;
 export const TARA = { speaker: TARA_SPEAKER, pace: TARA_PACE };
-export const VOICE = Object.fromEntries(['en', 'hi', 'pa', 'ta'].map((l) => [l, TARA]));
+export const LANGS = Object.keys(JSON.parse(readFileSync(join(PUB, 'lines.json'), 'utf8')).langs); // data-driven: a new language in lines.json is picked up
+export const VOICE = Object.fromEntries(LANGS.map((l) => [l, TARA]));
 // "Main Tara hoon": the play-sample line for each of Tara's voices (settings sheet), all 4 languages
 export const SAMPLE_TEXT = {
   en: "Hi, I'm Tara. I'll be with you all the way tonight.",
@@ -51,9 +52,9 @@ const strings = (o, out = []) => {
 const NOT_SPOKEN = new Set(['reasons', 'breakSuffix']); // shown on screen only
 
 // The demo driver's fills (app.js demoDriver: S.data.demoName, S.stops.routes[0]).
-// The demo runs 15 km/h with 1 "minute" = 1 s (lib/schedule.js), so its first ~2.4 minutes reach
+// The demo runs 15 km/h with 1 "minute" = 1 s (lib/schedule.js), so its first ~2 minutes (the whole demo story) reach
 // km 0..DEMO_KM: every "{stop} is {km} km ahead" the sign can show in that stretch is rendered.
-export const DEMO_KM = 36;
+export const DEMO_KM = 30;
 export function demoFills(lines, stops, lang) {
   const route = stops.routes[0];
   const stopKm = [];
@@ -104,7 +105,6 @@ export function collect(lines, stops, lang) {
   return [...new Set(out)];
 }
 
-export const LANGS = ['en', 'hi', 'pa', 'ta'];
 export const loadData = () => ({
   lines: JSON.parse(readFileSync(join(PUB, 'lines.json'), 'utf8')),
   stops: JSON.parse(readFileSync(join(PUB, 'stops.json'), 'utf8')),
@@ -218,7 +218,7 @@ export async function render({ dry = false } = {}) {
   manifest.samples = {};
   for (const v of TARA_VOICES) {
     manifest.samples[v.id] = {};
-    for (const lang of LANGS) {
+    for (const lang of LANGS.filter((l) => SAMPLE_TEXT[l])) { // a new language needs its sample line in SAMPLE_TEXT
       const rel = `samples/${v.id}/${lang}.${EXT}`;
       manifest.samples[v.id][lang] = rel;
       const sameVoice = old.voices?.[lang] === voiceId(lang) && old.samples?.[v.id]?.[lang] === rel;
@@ -299,7 +299,7 @@ const durationOf = (file) => { try { return Number(execFileSync('ffprobe', ['-v'
 
 export async function bakeoff(dir) {
   const { lines } = loadData();
-  const pickLines = (lang) => [lines.questions[lang][0], lines.lines[lang].amberIntro, lines.lines[lang].alarmCancelled].map(normText);
+  const pickLines = (lang) => [strings(lines.questions[lang])[0], lines.lines[lang].amberIntro, lines.lines[lang].alarmCancelled].map(normText);
   const jobs = [];
   for (const lang of LANGS) for (const speaker of AB) for (const pace of PACES) pickLines(lang).forEach((text, i) => jobs.push({ lang, code: lines.langs[lang].code, speaker, pace, text, i }));
   const rows = [];
