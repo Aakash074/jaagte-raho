@@ -35,3 +35,7 @@ test('dial number uses proportional figures: each odometer column takes its own 
   assert.match(app, /col\.style\.width = `\$\{ODO_W\[ch\]\}em`/);
   assert.match(after('proportional figures (design spec fix 6)'), /\.odo \{ font-variant-numeric: proportional-nums;/);
 });
+
+test('the Why panel and the contact card never shrink to nothing in a flex column', () => {
+  assert.match(css, /\.why, \.contact-card, \.heard-chip, \.typed-box \{ flex-shrink: 0; \}/);
+});

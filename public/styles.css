@@ -1022,3 +1022,4 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .odo { font-variant-numeric: proportional-nums; letter-spacing: 0; }
 .odo .col { transition: width var(--d-base) var(--ease-out); }
 .odo .strip span { text-align: center; }
+.why, .contact-card, .heard-chip, .typed-box { flex-shrink: 0; } /* never squashed by the column's flex layout (Why collapsed to 2 px at 1440) */
