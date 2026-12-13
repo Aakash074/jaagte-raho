@@ -41,32 +41,33 @@ test('voice ranking: the old fallback chain is unchanged', () => {
 });
 
 test('speaking rate: normal pace for check-ins, 1.0 for loud lines', () => {
-  assert.deepEqual(RATES, { en: 1.08, hi: 1.12, pa: 1.1, ta: 1.1 });
+  // finale: pa/ta voices are mostly older non-neural ones; 1.0 keeps long words clear
+  assert.deepEqual(RATES, { en: 1.05, hi: 1.08, pa: 1.0, ta: 1.0 });
   for (const [l, code] of Object.entries(D.langs)) {
     const r = speechRate(code.code);
-    assert.ok(r >= 1.08 && r <= 1.15, `${l} ${r}`);
+    assert.ok(r >= 1.0 && r <= 1.12, `${l} ${r}`);
     assert.equal(speechRate(code.code, { loud: true }), 1.0, l);
   }
   assert.equal(LOUD_RATE, 1.0);
-  assert.equal(speechRate('hi_IN'), 1.12);
-  assert.equal(speechRate('xx-YY'), 1.08); // unknown language: the English pace
-  assert.equal(speechRate(undefined), 1.08);
+  assert.equal(speechRate('hi_IN'), 1.08);
+  assert.equal(speechRate('xx-YY'), 1.05); // unknown language: the English pace
+  assert.equal(speechRate(undefined), 1.05);
 });
 
 test('say() passes the per-language rate; loud lines are slower', () => {
   assert.match(app, /V\.speak\(text, code\(\), \{ volume: loud \? 1 : 0\.9, rate: speechRate\(code\(\), \{ loud \}\) \}\)/);
   assert.match(app, /import \{ speechRate \} from '\.\/lib\/speech\.js';/);
   assert.match(voice, /rate = speechRate\(langCode\)/); // direct speak() calls get the same pace
-  assert.match(voice, /export const pickVoice = \(langCode\) => pickVoiceFrom\(voices, langCode\);/);
+  assert.match(voice, /export const pickVoice = \(langCode\) => pickVoiceFrom\(voices, langCode, \{ online: online\(\) \}\);/);
 });
 
 test('never hears itself: listening stops before speaking, onend guard and read time unchanged', () => {
   const speak = voice.slice(voice.indexOf('export async function speak'), voice.indexOf('export function cancelSpeech'));
   assert.match(speak, /^[^\n]*\n\s*await stopListening\(\);/); // the first thing speak() does
   assert.match(speak, /const readMs = Math\.min\(1500 \+ text\.length \* 55, 8000\);/);
-  assert.match(speak, /guard = setTimeout\(check, readMs \* 2 \+ 4000\);/);
-  // the backup timer never ends speak() while the voice is still speaking (consent line is 25-29 s), capped by line length, at most 60 s
-  assert.match(speak, /const cap = Math\.min\(60000, Math\.max\(readMs \* 2 \+ 4000, 8000 \+ \(text\.length \* 100\) \/ rate\)\);/);
+  // finale: the backup timer runs per chunk (lib/speech.js guardTimes keeps the old formula; tests/voice-finale.test.js)
+  assert.match(speak, /const \{ firstCheck, cap \} = guardTimes\(c\.text, r\);/);
+  assert.match(speak, /guard = setTimeout\(check, firstCheck\);/);
   assert.match(speak, /if \(synth\.speaking && performance\.now\(\) - started < cap\) \{ guard = setTimeout\(check, 500\); return; \}/);
   assert.match(speak, /synth\.cancel\(\);/);
   assert.match(voice, /export function cancelSpeech\(\) \{ if \(synth\) synth\.cancel\(\); pendingRead\?\.\(\); speaking = false; \}/); // barge-in
