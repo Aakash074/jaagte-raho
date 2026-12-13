@@ -13,8 +13,8 @@ const alarm = (t) => I.alarmDecision(t, D.commands);
 const idle = (t) => I.matchIntent(t, D.commands, ['break', 'help', 'ok']).intent;
 const answer = (t) => I.matchIntent(t, D.commands, ['help', 'break'], { inAnswer: true }).intent || (I.saysNotOk(t) ? 'notok' : 'answer');
 
-test('kn is a full language: langs, honorific ಅಣ್ಣ, Tara is ತಾರಾ, demo names', () => {
-  assert.deepEqual(D.langs.kn, { code: 'kn-IN', name: 'ಕನ್ನಡ', honorific: 'ಅಣ್ಣ' });
+test('kn is a full language: langs, honorific ಅವರೇ, Tara is ತಾರಾ, demo names', () => {
+  assert.deepEqual(D.langs.kn, { code: 'kn-IN', name: 'ಕನ್ನಡ', honorific: 'ಅವರೇ' });
   assert.match(D.ui.kn.listening, /^ತಾರಾ /);
   assert.ok(D.demoName.kn && D.demoContactName.kn);
   for (const b of ['lines', 'ui', 'questions', 'trips', 'memory']) assert.ok(D[b].kn, b);
@@ -95,7 +95,7 @@ test('language detection: Kannada script maps to kn; "Kannada" / "ಕನ್ನ�
 test('setup parsing: Kannada digits and words, names, fused routes', () => {
   assert.equal(I.parsePhone('೯೮೭೬೫ ೪೩೨೧೦').digits, '9876543210');
   assert.equal(I.parsePhone('ಒಂಬತ್ತು ಎಂಟು ಏಳು ಆರು ಐದು ನಾಲ್ಕು ಮೂರು ಎರಡು ಒಂದು ಸೊನ್ನೆ').digits, '9876543210');
-  assert.equal(I.parseName('ನನ್ನ ಹೆಸರು ರಾಜು').name, 'ರಾಜು');
+  assert.equal(I.parseName('ನನ್ನ ಹೆಸರು ರಮೇಶ್').name, 'ರಮೇಶ್');
   const r = I.parseRoute('ಚೆನ್ನೈನಿಂದ ಬೆಂಗಳೂರಿಗೆ');
   assert.deepEqual([r.from, r.to], ['ಚೆನ್ನೈ', 'ಬೆಂಗಳೂರು']);
   const stops = JSON.parse(read('../public/stops.json'));
@@ -111,12 +111,12 @@ test('voice: Sarvam speaks and transcribes kn-IN; browser fallback speaks Englis
   const wl = buildWhitelist(D);
   assert.ok(wl.has('kn-IN'));
   assert.equal(allowedText(D.lines.kn.consentSarvam, 'kn-IN', wl), true);
-  assert.equal(allowedText(D.lines.kn.redWarning.replace('{name}', 'ರಾಜು'), 'kn-IN', wl), true);
+  assert.equal(allowedText(D.lines.kn.redWarning.replace('{name}', 'ರಮೇಶ್'), 'kn-IN', wl), true);
   assert.equal(allowedText('ಯಾವುದೋ ಬೇರೆ ಮಾತು', 'kn-IN', wl), false);
   assert.deepEqual(FALLBACK.kn, ['en', 'hi']);
   assert.equal(RATES.kn, 1.0);
   const only = (...k) => (x) => (k.includes(x) ? { name: x } : null);
-  const p = planSpeech(D.lines.kn.redWarning.replace('{name}', 'ರಾಜು'), 'kn', only('en', 'hi'), D);
+  const p = planSpeech(D.lines.kn.redWarning.replace('{name}', 'ರಮೇಶ್'), 'kn', only('en', 'hi'), D);
   assert.equal(p.lang, 'en');
   assert.match(p.text, /Stop at the next dhaba/);
 });

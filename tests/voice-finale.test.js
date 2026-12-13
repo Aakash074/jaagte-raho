@@ -127,7 +127,7 @@ test('fallback: chain order, native first, caption when nothing fits', () => {
   const line = fillT(D.lines.pa.tripStart);
   assert.equal(planSpeech(line, 'pa', only('pa', 'hi'), D).mode, 'native');
   const hi = planSpeech(line, 'pa', only('hi'), D);
-  assert.equal(hi.text, 'चलो गुरप्रीत भाई। पहले दो छोटी बातें।'); // name transliterated to Devanagari
+  assert.equal(hi.text, 'चलो गुरप्रीत जी। पहले दो छोटी बातें।'); // name transliterated to Devanagari
   assert.equal(planSpeech(line, 'pa', only('en'), D).lang, 'en');
   assert.equal(planSpeech(fillT(D.lines.ta.help), 'ta', only('hi', 'en'), D).lang, 'en'); // Tamil -> English first
   assert.equal(planSpeech(fillT(D.lines.kn.help), 'kn', only('hi', 'en'), D).lang, 'en'); // Kannada -> English first
@@ -251,7 +251,7 @@ test('speak(): Punjabi line on a phone with only a Hindi voice is spoken in Hind
     let resolved = null;
     V.speak(fillT(D.lines.pa.tripStart), 'pa-IN', { volume: 0.9, rate: speechRate('pa-IN') }).then((r) => { resolved = r; });
     await settle();
-    assert.equal(spoken[0].text, 'चलो गुरप्रीत भाई। पहले दो छोटी बातें।');
+    assert.equal(spoken[0].text, 'चलो गुरप्रीत जी। पहले दो छोटी बातें।');
     assert.equal(spoken[0].lang, 'hi-IN');
     assert.equal(spoken[0].rate, speechRate('hi-IN'));
     endCurrent(); await settle();

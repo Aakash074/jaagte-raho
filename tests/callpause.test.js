@@ -115,7 +115,7 @@ test('a pause never touches a running alarm or its SMS countdown', () => {
 });
 
 test('banner copy in all 4 languages (no banned words)', () => {
-  assert.deepEqual(D.ui.hi.banners.callPause, ['कॉल चल रही है', 'रुका हुआ']);
+  assert.deepEqual(D.ui.hi.banners.callPause, ['फ़ोन पर बात चल रही है', 'रुका है']);
   for (const l of ['en', 'hi', 'pa', 'ta']) {
     const c = D.ui[l].banners.callPause;
     assert.equal(c.length, 2, l);

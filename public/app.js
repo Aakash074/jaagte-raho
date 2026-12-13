@@ -1810,7 +1810,7 @@ function renderTick() {
     if (!a.escalated && now >= a.escalateAt) { a.escalated = true; persist(); escalate(a.reason, a.alertId); }
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
     $('alarmEscalate').classList.toggle('done', a.escalated);
-    // the same countdown, now naming who gets it ("13 सेकंड में मुन्नी को SMS जाएगा")
+    // the same countdown, now naming who gets it ("13 सेकंड में सुनीता को SMS जाएगा")
     $('alarmSmsLine').textContent = fill(U().escInTo, { n: left, who: contactName() }); $('alarmSmsLine').lang = S.lang;
     $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to ${S.profile?.contactName || 'your contact'} in ${left} s unless you answer`;
   }
@@ -1992,6 +1992,7 @@ function applyTexts() {
   $('startBtn').className = S.resumable ? 'primary' : 'secondary start-own';
   $('demoDriverBtn').className = S.resumable ? 'secondary demo-cta' : 'primary demo-cta';
   $('newTripBtn').textContent = u.newTrip;
+  { const eb = $('endTripBtn'); if (u.endTrip && !S.endArmedAt) { eb.textContent = u.endTrip; eb.lang = S.lang; delete eb.dataset.label; } }
   $('demoCtaMain').textContent = u.demoCta; $('demoCtaMain').lang = S.lang;
   $('demoCtaSub').textContent = u.demoSub; $('demoCtaSub').lang = S.lang;
   $('retryBtn').textContent = u.retry;

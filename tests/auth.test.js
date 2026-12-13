@@ -119,7 +119,7 @@ test('a spoken-setup profile is linked to the account it signs in with (setup un
   assert.equal(s.getItem('jr.profile'), before, 'setup profile not changed');
   // the demo preset is never linked
   const s2 = new MemStore();
-  s2.setItem('jr.profile', JSON.stringify({ name: 'Raju', demoPreset: true }));
+  s2.setItem('jr.profile', JSON.stringify({ name: 'Ramesh', demoPreset: true }));
   assert.equal((await createAuth({ storage: s2 }).create('7000012345', '4821', '4821')).session.name, null);
 });
 

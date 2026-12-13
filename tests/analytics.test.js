@@ -30,7 +30,7 @@ function fakeTrip(startedAt = new Date(2026, 11, 12, 1, 0).getTime()) {
       { at: at(37.5), type: 'alarm-cancelled', afterMs: 9000, heard: 'main theek hoon' }, { at: at(37.6), type: 'sms', state: 'demo-off' }],
   };
 }
-const profile = { routeEn: 'Nagpur → Hyderabad (NH44)', routeId: 'nh44-ngp-hyd', contact: '9876543210', name: 'Raju' };
+const profile = { routeEn: 'Nagpur → Hyderabad (NH44)', routeId: 'nh44-ngp-hyd', contact: '9876543210', name: 'Ramesh' };
 
 test('median: odd, even, empty, ignores non-numbers', () => {
   assert.equal(median([3, 1, 2]), 2);
@@ -68,7 +68,7 @@ test('summary is compact: no transcript, no phone number, alarm and cancel count
   const s = summarizeTrip(fakeTrip(), profile, { endedAt: fakeTrip().startedAt + 60 * 60_000 });
   assert.ok(validSummary(s));
   const json = JSON.stringify(s);
-  assert.ok(!json.includes('secret words') && !json.includes('9876543210') && !json.includes('Raju'));
+  assert.ok(!json.includes('secret words') && !json.includes('9876543210') && !json.includes('Ramesh'));
   assert.equal(s.mins, 60);
   assert.equal(s.alarms, 1);
   assert.equal(s.cancelVoice, 1);

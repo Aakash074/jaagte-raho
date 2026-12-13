@@ -36,8 +36,8 @@ test('English yes / no', () => {
 });
 
 test('English setup answers', () => {
-  assert.equal(parseName('My name is Raju').name, 'Raju');
-  assert.equal(parseName("I'm Raju").name, 'Raju');
+  assert.equal(parseName('My name is Ramesh').name, 'Ramesh');
+  assert.equal(parseName("I'm Ramesh").name, 'Ramesh');
   assert.equal(parsePhone('nine eight seven six five four three two one zero').digits, '9876543210');
   assert.equal(parsePhone('nine eight double seven six five four three two one').digits, '9877654321');
   const r = parseRoute('I am going from Nagpur to Hyderabad');
@@ -59,8 +59,8 @@ test('"no tea break" never pauses', () => {
   for (const t of ['no tea break', 'nah no break', 'nope, no chai break']) assert.equal(idle(t), null, t);
 });
 test('name and route parsing: trailing yes and reversed routes', () => {
-  assert.equal(parseName('Raju, yes').name, 'Raju');
-  assert.equal(parseName('राजू हाँ').name, 'राजू');
+  assert.equal(parseName('Ramesh, yes').name, 'Ramesh');
+  assert.equal(parseName('रमेश हाँ').name, 'रमेश');
   const r = parseRoute('to Hyderabad from Nagpur');
   assert.equal(r.from, 'Nagpur'); assert.equal(r.to, 'Hyderabad');
   assert.equal(parseRoute('हैदराबाद तक, नागपुर से').from, 'नागपुर');

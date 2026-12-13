@@ -110,7 +110,7 @@ test('P0-4: laughter is not a yes to the name confirm, consent, the SMS or the b
 test('P0-4: laughter is not a name', async () => {
   const { parseName } = await import('../public/lib/intent.js');
   assert.equal(parseName('haha').ok, false);
-  assert.equal(parseName('hahaha Raju').name, 'Raju');
+  assert.equal(parseName('hahaha Ramesh').name, 'Ramesh');
 });
 test('P0-4 near-misses: a single "ha" / "haan haan" is still yes; a real answer after a laugh still counts', () => {
   assert.equal(alarm('haan haan'), 'cancel');

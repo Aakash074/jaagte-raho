@@ -27,7 +27,7 @@ Jaagte Raho is **a voice check-in app for solo night drivers**. It talks with a 
 ## Run it (3 steps)
 
 1. `docker compose up --build`
-2. Open **http://localhost:3000/?demo=1** in **Google Chrome**. Demo timers turn minutes into seconds, and the **2-minute demo** link on the start screen skips setup (Raju, Nagpur → Hyderabad). Every reply is processed live by the speech recogniser; nothing is scripted. Plain http://localhost:3000 uses real timers (the 2-minute demo button switches to demo timers for that visit).
+2. Open **http://localhost:3000/?demo=1** in **Google Chrome**. Demo timers turn minutes into seconds, and the **2-minute demo** link on the start screen skips setup (Ramesh, Nagpur → Hyderabad). Every reply is processed live by the speech recogniser; nothing is scripted. Plain http://localhost:3000 uses real timers (the 2-minute demo button switches to demo timers for that visit).
 3. Pick a language (**English** is preselected; हिन्दी / ਪੰਜਾਬੀ / தமிழ்), tap **Start** and allow the microphone. From then on, just talk.
 
 The language is one setting for the screen, the speech recogniser (en-IN / hi-IN / pa-IN / ta-IN) and the spoken voice. It is remembered across refreshes and can be changed mid-trip from the selector in the top bar; the next line is spoken and heard in the new language.
@@ -44,8 +44,8 @@ Examples in English, with the Hindi in brackets.
 | Step | He says | The app |
 |---|---|---|
 | Consent | "yes" ("हाँ") | Says and shows: *voice timing and loudness are measured on this device; your audio goes to the browser's speech service (Google, in Chrome) to be transcribed; if you don't answer an alarm, or you ask for help, an SMS with your name, route and approximate place on the route (estimated from time, not GPS) goes to your contact.* Only an explicit yes counts |
-| Name, contact, route | "I am Raju", "nine eight seven…", "Nagpur to Hyderabad" | Each answer is shown large and read back with "Is that right?" ("सही है?"). "No" repeats that step |
-| Start | "start" / "let's go" ("चलो", "शुरू करो") | Tara introduces herself once ("I'm Tara. I'll ride along the whole way. Say 'chai break' to stop, 'help' for help."), then "Let's go, Raju bhai." |
+| Name, contact, route | "I am Ramesh", "nine eight seven…", "Nagpur to Hyderabad" | Each answer is shown large and read back with "Is that right?" ("सही है?"). "No" repeats that step |
+| Start | "start" / "let's go" ("चलो", "शुरू करो") | Tara introduces herself once ("I'm Tara. I'll ride along the whole way. Say 'chai break' to stop, 'help' for help."), then "Let's go, Ramesh bhai." |
 | Calibration | answers 2 short questions ("Which town comes up next?", "Chai or coffee tonight?") | Sets **his own** baseline (latency, words/sec, pauses, loudness) |
 | Check-ins | 1–3 words on a new topic each time: the route, the next chai, home, the load, music, the road, or saying the next dhaba's name back | Scores each reply against his baseline and shows the reason and breakdown. Never the same topic twice in a row; no sleep questions while he is steady. Tara remembers a few likes (home town, chai, dhaba, music) on this phone only and brings them up later |
 | Amber | answers slowly | Asks sooner, and only now asks how he feels ("Feeling sleepy? Just say it."), taking turns with the next stop: "Apna Dhaba is 9 kilometres ahead. What will you have there with your chai?" |
@@ -143,7 +143,7 @@ Copy `.env.example` to `.env` to enable real SMS through Twilio. Compose reads `
 
 **SMS behaviour:**
 - **Relay limits:** `/api/alert` can text any valid Indian mobile with a short fixed message (3 per 10 min server-wide, 2 per address, 1 per trip per 5 min). Fine for a prototype; put it behind auth before any public deployment.
-- **Demo SMS guard:** the `?demo=1` driver's preset number is never texted. Demo alerts go only to `DEMO_CONTACT`; if it is not set, nothing is sent and the alarm shows a preview card of the exact SMS text ("Demo — this SMS would go to Raju's contact:"), with no call/SMS links.
+- **Demo SMS guard:** the `?demo=1` driver's preset number is never texted. Demo alerts go only to `DEMO_CONTACT`; if it is not set, nothing is sent and the alarm shows a preview card of the exact SMS text ("Demo — this SMS would go to Ramesh's contact:"), with no call/SMS links.
 - **States:** not set up → sending → sent (last 4 characters of the Twilio SID, and the time) / failed (a plain reason taken from the Twilio error code, e.g. 21608 "number not verified" on a trial account) / rate-limited. A call/SMS link to the contact is always offered.
 - **Limits:** at most one retry. One SMS per alert ID, and at most one per trip every 5 minutes.
 - **Message:** Hindi + English: name, what happened, time, route and approximate km. It never includes audio or transcripts.

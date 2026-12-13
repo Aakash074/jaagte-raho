@@ -155,7 +155,7 @@ test('Tara introduces herself once per trip: at trip start, never on resume', ()
 });
 
 test('consent discloses what Tara remembers and where (phone; account only if signed in), before the consent question', () => {
-  for (const [l, re] of [['en', /on this phone, and in your account if you sign in/], ['hi', /इसी फ़ोन.*साइन इन/], ['pa', /ਇਸੇ ਫ਼ੋਨ.*ਸਾਈਨ ਇਨ/], ['ta', /இந்த போன்ல.*சைன் இன்/]]) assert.match(D.lines[l].memoryConsent, re);
+  for (const [l, re] of [['en', /on this phone, and in your account if you sign in/], ['hi', /इसी फ़ोन.*खाता/], ['pa', /ਇਸੇ ਫ਼ੋਨ.*ਖਾਤਾ/], ['ta', /இந்த போன்ல.*கணக்கு/]]) assert.match(D.lines[l].memoryConsent, re);
   const consent = APP.slice(APP.indexOf('async function stepConsent'), APP.indexOf('async function runSetup'));
   assert.ok(consent.indexOf('memoryConsent') > 0 && consent.indexOf('memoryConsent') < consent.indexOf('await say(consent())'));
 });
@@ -224,7 +224,7 @@ test('memory callbacks only when the slot is filled; home town is asked once eve
   let callbacks = 0;
   const rand = seeded(9);
   for (let i = 0; i < 200; i++) {
-    const q = chooseQuestion(D.questions.hi, st, { memory: { hometown: 'नागपुर' }, name: 'राजू', stopName }, { rand });
+    const q = chooseQuestion(D.questions.hi, st, { memory: { hometown: 'नागपुर' }, name: 'रमेश', stopName }, { rand });
     if (q.topic === 'home') assert.notEqual(q.index, 4, 'home town already known');
     if (q.topic === 'memory') { callbacks++; assert.ok(q.text.includes('नागपुर') && !/\{\w+\}/.test(q.text), q.text); }
   }
