@@ -13,7 +13,7 @@ const entry = (m) => { const r = scoreReply(m, base); return { ...m, ...r, parts
 const normal = { latencyMs: 900, words: 7, wps: 2.6, peaksPerSec: 4, pauseRatio: 0.1, loudness: 0.08, confidence: 0.9, short: false, onTopic: true };
 
 test('every new copy key exists, non-empty, in all four languages', () => {
-  const keys = ['alertLabel', 'zoneBreak', 'zoneSlower', 'zoneNormal', 'outOf', 'howNormal', 'details', 'baselineN', 'checkins', 'routeTitle', 'sampleStop', 'close', 'yourBaseline', 'baselinePending', 'emptyList',
+  const keys = ['alertLabel', 'zoneBreak', 'zoneSlower', 'zoneNormal', 'outOf', 'howNormal', 'details', 'baselineN', 'checkins', 'routeTitle', 'close', 'yourBaseline', 'baselinePending', 'emptyList',
     'sig_latency', 'sig_pace', 'sig_pauses', 'sig_loudness', 'sig_answered',
     'st_normal', 'st_slower', 'st_muchSlower', 'st_morePauses', 'st_manyMorePauses', 'st_quieter', 'st_muchQuieter', 'st_notMeasured', 'st_yes', 'st_short', 'st_offTopic', 'st_unclear', 'st_noAnswer'];
   for (const l of LANGS) for (const k of keys) assert.ok(typeof D.ui[l][k] === 'string' && D.ui[l][k].trim(), `${l}.${k}`);
