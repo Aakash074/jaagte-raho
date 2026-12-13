@@ -83,6 +83,24 @@ export function lookAt(dx, dy, reach, out) {
   out[0] = dx * k; out[1] = dy * k;
   return out;
 }
+// gaze (unit circle) -> where the face sits, as fractions of the sphere radius, written into `out` (6 slots):
+// [eye pair dx, eye pair dy, gloss dx, gloss dy, left eye width scale, right eye width scale].
+// The eyes travel up to EYE_TRAVEL toward the cursor; a faux head turn of HEAD_TURN_DEG slides the gloss the
+// same way and foreshortens the far eye, so the sphere reads as rotating. The gaze is clamped to the unit
+// circle, which keeps the whole face inside FACE_LIMIT of the radius (never off the sphere).
+export const EYE_TRAVEL = Object.freeze([0.24, 0.16]);
+export const HEAD_TURN_DEG = 8;
+export const FACE_LIMIT = 0.85;
+const HEAD = Math.sin(HEAD_TURN_DEG * Math.PI / 180);
+export function faceLook(gx, gy, out) {
+  const m = Math.hypot(gx, gy), k = m > 1 ? 1 / m : 1;
+  const x = (gx * k) || 0, y = (gy * k) || 0;
+  out[0] = x * EYE_TRAVEL[0]; out[1] = y * EYE_TRAVEL[1];
+  out[2] = x * HEAD * 0.6; out[3] = y * HEAD * 0.45;
+  out[4] = 1 - Math.max(0, x) * HEAD * 1.2; // looking right: the left eye turns away and narrows
+  out[5] = 1 - Math.max(0, -x) * HEAD * 1.2;
+  return out;
+}
 export const TAP_LOOK_MS = 1500; // on touch the eyes glance at the last tap, then drift back to centre
 // tracking applies only when Tara is idle (start screen / between check-ins) and motion is allowed
 export function tracksPointer(state, reducedMotion) { return !reducedMotion && state === 'idle'; }
@@ -103,7 +121,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
   let eyeW = 0.15, eyeH = 0.32, happy = 0, glance = 0, look = 0, haloA = 0.18, gx = 0, gy = 0;
   let nextBlink = 2 + Math.random() * 2, blinkAt = -1;
   // pointer look-at target (unit circle), set by pointer events; eased in the frame loop
-  const look2 = new Float64Array(2);
+  const look2 = new Float64Array(2), face = new Float64Array(6);
   let lookX = 0, lookY = 0, tapAt = -1e9, lookFromTouch = false;
   // ripple pool (fixed, reused)
   const RN = 6, rB = new Float64Array(RN), rDur = new Float64Array(RN), rW = new Float64Array(RN);
@@ -218,7 +236,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     let ty = glance * 0.5 * noise2(t * 0.3, 19.1) * 2 + look * 0.6;
     // pointer look-at (idle only): mouse follows, a tap is a glance that drifts back after TAP_LOOK_MS
     if (tracksPointer(state, reducedMotion) && !(lookFromTouch && now - tapAt > TAP_LOOK_MS)) { tx = lookX; ty = lookY; }
-    const ease = Math.min(1, dt / 0.25);
+    const ease = Math.min(1, dt / 0.3);
     gx += (tx - gx) * ease; gy += (ty - gy) * ease;
     tracking = Math.abs(tx - gx) + Math.abs(ty - gy) > 0.01;
     // blink every 3-6 s (not while smiling)
@@ -295,13 +313,14 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     }
 
     // eyes: two soft capsules in deep ink, shifted with the glance (and a little parallax for depth)
-    const ex = cx + gx * R * 0.12, ey = cy - R * 0.04 + gy * R * 0.08;
-    const sep = R * 0.27, w = R * eyeW, hOpen = R * eyeH * (1 - happy);
+    faceLook(gx, gy, face);
+    const ex = cx + face[0] * R, ey = cy - R * 0.04 + face[1] * R;
+    const sep = R * 0.27, w = R * eyeW, hOpen = R * eyeH * (1 - happy), wl = w * face[4], wr = w * face[5];
     const h = Math.max(w * 0.22, hOpen * open);
     ctx.globalAlpha = 1; ctx.fillStyle = EYE_INK;
     if (happy < 0.98) {
       ctx.globalAlpha = 1 - happy;
-      eye(ex - sep, ey, w, h); eye(ex + sep, ey, w, h);
+      eye(ex - sep, ey, wl, h); eye(ex + sep, ey, wr, h);
       // a small catchlight keeps them alive
       if (open > 0.6 && h > w) {
         ctx.globalAlpha = 0.55 * (1 - happy) * (open - 0.6) / 0.4; ctx.fillStyle = '#FFF6DE';
@@ -320,7 +339,7 @@ export function createOrb(canvas, { level = () => 0, reducedMotion = false, onEd
     // specular gloss on top
     const pd = spr.spec.width * sc;
     ctx.globalAlpha = dark ? 0.75 : 0.95;
-    ctx.drawImage(spr.spec, cx - R * 0.42 - pd / 2, cy - R * 0.46 - pd / 2, pd, pd);
+    ctx.drawImage(spr.spec, cx + (face[2] - 0.42) * R - pd / 2, cy + (face[3] - 0.46) * R - pd / 2, pd, pd);
     ctx.globalAlpha = 1;
   }
   function eye(x, y, w, h) {
