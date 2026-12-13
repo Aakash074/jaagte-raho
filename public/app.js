@@ -14,6 +14,10 @@ import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, pea
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
 import { speechRate } from './lib/speech.js';
+// finale depth: demo Try-it simulations, dead-zone mode, live answer gauge (logic in lib/, tests in tests/depth.test.js)
+import { initialSim, armSim, takeNext, simulateSlow, simAllowed, SIM_LOG } from './lib/simulate.js';
+import { createAnswerBar } from './answerbar.js';
+import { createTryIt } from './tryit.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -35,6 +39,7 @@ const S = {
   profile: null, trip: null,
   phase: 'boot', running: false, stopped: false,
   sms: 'key not set', esc: null, wakeLock: null, banners: new Map(),
+  sim: initialSim(), // demo Try-it controls (lib/simulate.js)
 };
 const T = () => timings(S.demo);
 const L = () => S.data.lines[S.lang];
@@ -621,6 +626,7 @@ async function runCheckinInner() {
   const t = T();
   const calibrating = tr.calibDone < 2;
   tr.forceAt = 0;
+  const sim = simKind(); // demo Try-it: 'silence' | 'network' for this check-in, else null
   hideScore();
   const levelBefore = tr.level;
   const km = tripKm();
@@ -645,9 +651,13 @@ async function runCheckinInner() {
   const re = () => (amberQ ? fill(L().amberDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : S.data.questions[S.lang][qi]);
   const { endAt: t0 } = await say(question, { loud, re });
   const askedAt = Date.now();
+  answerBar?.start(t0, calibrating ? null : tr.baseline);
+  if (S.profile.demoPreset && tr.log.length === 0) toast(U().tryTip);
+  // demo "Silence": his reply is not used, so the real re-ask -> alarm -> SMS ladder runs
+  const hearAnswer = sim === 'silence' ? simSilence : hearUntil;
 
   // No-answer ladder: 8 s repeat louder in simpler words -> 16 s alarm -> 46 s SMS.
-  const r1 = await hearUntil(t0 + t.repeatAt);
+  const r1 = await hearAnswer(t0 + t.repeatAt);
   if (r1.status === 'speech' && matchIntent(r1.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
     await handleCommand(r1.transcript, ['help', 'break'], { inAnswer: true });
     tr.lastEnd = Date.now(); persist();
@@ -659,12 +669,13 @@ async function runCheckinInner() {
   if (!reply) {
     const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + pick(L().reask);
     await say(simple, { loud: true });
-    r2 = await hearUntil(Math.max(t0 + t.alarmAt, performance.now() + 2500));
+    r2 = await hearAnswer(Math.max(t0 + t.alarmAt, performance.now() + 2500));
     if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
-  if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
+  answerBar?.stop();
+  if (!reply) { answerBar?.hide(); return onMiss({ question, askedAt, calibrating, levelBefore }); }
 
   // Timing signals from the mic RMS frames.
   const firstHeard = r1.status === 'speech' && wordCount(r1.transcript) ? r1 : reply;
@@ -688,6 +699,7 @@ async function runCheckinInner() {
     confidence: reply.confidence, short: shape.short, onTopic: shape.onTopic, reasked,
     noiseFloor: Math.round(floor * 10000) / 10000,
   };
+  if (S.sim.slow && !calibrating && simAllowed(S)) { Object.assign(m, simulateSlow(m)); event('simulated', { kind: SIM_LOG.slow }); }
   // sleepy during the start-of-trip questions: never part of his baseline; offer the break, then start the baseline over
   if (calibrating && saysNotOk(reply.transcript)) {
     event('calibration-sleepy', { heard: reply.transcript });
@@ -714,12 +726,13 @@ async function runCheckinInner() {
     n: tr.log.length + 1, kind: calibrating ? 'calibration' : 'check-in', at: new Date(askedAt).toISOString(),
     question, reasked, transcript: reply.transcript, ...m, baseline: tr.baseline,
     score: res.score, parts: res.parts, band: res.band, latencyRatio: res.latencyRatio, paceRatio: res.paceRatio,
-    loudnessRatio: res.loudnessRatio, reason: reasonText, breakdown: breakdownText(res, m),
+    loudnessRatio: res.loudnessRatio, reason: reasonText, breakdown: breakdownText(res, m) + (m.simulated ? ` · ${SIM_LOG.slow}` : ''),
     levelBefore, levelAfter: tr.level, missed: false,
   };
   tr.log.push(entry);
   refreshLevel();
   showScore(entry);
+  answerBar?.result(entry, tr.baseline);
   persist(); renderLog();
 
   // he said he is sleepy/tired/unwell: never 'no change noticed' — at least amber, then offer a confirmed break
@@ -1173,6 +1186,7 @@ function eventText(ev) {
     case 'alarm': return `alarm — ${r.reason === 'no-answer' ? 'no answer within 16 s' : 'answers much slower than at the start'}`;
     case 'command': return `command “${r.intent}” — heard “${r.heard}”`;
     case 'break-reminder': return `2-hour break reminder${r.stop ? ` — ${r.stop}` : ''}`;
+    case 'simulated': return `${r.kind} (demo control)`;
     case 'trip-start': return `trip started${r.route ? ` — ${r.route}` : ''}${r.demo ? ' (demo timers)' : ''}`;
     default: return type.replace(/-/g, ' ') + (Object.keys(r).length ? ' · ' + Object.entries(r).filter(([, v]) => v != null && v !== '' && v !== false).map(([k, v]) => `${k}: ${v}`).join(', ') : '');
   }
@@ -1712,6 +1726,39 @@ async function boot() {
   setLevel('setup');
   setInterval(renderTick, 250);
   renderLog();
+  mountDepth();
+}
+
+// ---------------------------------------------------------------- finale depth: Try-it panel, live answer gauge
+let answerBar = null, tryIt = null;
+function simKind() {
+  if (!simAllowed(S)) return null;
+  const { kind, state } = takeNext(S.sim);
+  S.sim = state;
+  if (kind) event('simulated', { kind: SIM_LOG[kind] });
+  return kind;
+}
+// "Silence": the mic keeps running but nothing he says is used until the deadline
+async function simSilence(deadline) {
+  setVoiceState('listening');
+  while (performance.now() < deadline - 50) { if (S.stopped) throw STOP; await sleep(Math.min(200, deadline - performance.now())); }
+  setVoiceState('thinking');
+  return { status: 'silence', transcript: '' };
+}
+function tapSim(kind) {
+  S.sim = armSim(S.sim, kind);
+  const tr = S.trip;
+  // ask the next check-in now, so the viewer sees the effect straight away
+  if (tr && !tr.alarm && !tr.pausedUntil && !S.inCheckin && tr.calibDone >= 2 && (kind === 'slow' ? S.sim.slow : S.sim.next)) { tr.forceAt = Date.now(); V.stopListening(); }
+  renderDepth();
+}
+function renderDepth() {
+  tryIt?.render(S.sim, Boolean(S.trip && S.phase === 'trip' && simAllowed(S)));
+}
+function mountDepth() {
+  answerBar = createAnswerBar($('heard'), { framesBetween: V.framesBetween, strings: U });
+  tryIt = createTryIt(document.querySelector('.col-main'), { strings: U, onTap: tapSim });
+  setInterval(renderDepth, 500);
 }
 
 boot();
