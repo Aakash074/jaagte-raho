@@ -1398,7 +1398,10 @@
    "settingsLang": "Language",
    "settingsDark": "Dark screen",
    "settingsLog": "Trip log and details",
-   "endTrip": "End trip"
+   "endTrip": "End trip",
+   "navHome": "Start trip",
+   "navTests": "Tests",
+   "navAbout": "About"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1712,7 +1715,10 @@
    "settingsLang": "भाषा",
    "settingsDark": "काली स्क्रीन",
    "settingsLog": "सफ़र की पूरी जानकारी",
-   "endTrip": "सफ़र खत्म"
+   "endTrip": "सफ़र खत्म",
+   "navHome": "सफ़र शुरू करो",
+   "navTests": "टेस्ट",
+   "navAbout": "जानकारी"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -2026,7 +2032,10 @@
    "settingsLang": "ਭਾਸ਼ਾ",
    "settingsDark": "ਕਾਲੀ ਸਕਰੀਨ",
    "settingsLog": "ਸਫ਼ਰ ਦੀ ਪੂਰੀ ਜਾਣਕਾਰੀ",
-   "endTrip": "ਸਫ਼ਰ ਖ਼ਤਮ"
+   "endTrip": "ਸਫ਼ਰ ਖ਼ਤਮ",
+   "navHome": "ਸਫ਼ਰ ਸ਼ੁਰੂ ਕਰੋ",
+   "navTests": "ਟੈਸਟ",
+   "navAbout": "ਜਾਣਕਾਰੀ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -2340,7 +2349,10 @@
    "settingsLang": "மொழி",
    "settingsDark": "இருண்ட திரை",
    "settingsLog": "பயண விவரம்",
-   "endTrip": "பயணம் முடி"
+   "endTrip": "பயணம் முடி",
+   "navHome": "பயணம் தொடங்கு",
+   "navTests": "சோதனைகள்",
+   "navAbout": "பற்றி"
   },
   "kn": {
    "start": "ಶುರು ಮಾಡಿ",
@@ -2654,7 +2666,10 @@
    "settingsTitle": "ಆಯ್ಕೆಗಳು",
    "settingsLang": "ಭಾಷೆ",
    "settingsDark": "ಕಪ್ಪು ಪರದೆ",
-   "settingsLog": "ಪ್ರಯಾಣದ ಪೂರ್ತಿ ವಿವರ"
+   "settingsLog": "ಪ್ರಯಾಣದ ಪೂರ್ತಿ ವಿವರ",
+   "navHome": "ಪ್ರಯಾಣ ಶುರು ಮಾಡಿ",
+   "navTests": "ಪರೀಕ್ಷೆಗಳು",
+   "navAbout": "ಮಾಹಿತಿ"
   }
  },
  "questions": {

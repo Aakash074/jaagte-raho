@@ -1,0 +1,46 @@
+/* Navigation: full top bar at >= 1024 px, the grouped ☰ menu below that. Light, flat (no shadows). */
+.top-nav, .tn-right { display: none; }
+
+/* ---------- grouped ☰ menu (all widths; the button itself only shows < 1024 px) */
+:root[data-theme] .settings-sheet .ss-card { gap: 0; max-height: 100dvh; overflow-y: auto; box-shadow: none; border: 1px solid var(--line); }
+:root[data-theme] .settings-sheet .ss-head { padding-bottom: 8px; }
+:root[data-theme] .settings-sheet .ss-head h2 { font-size: var(--fs-body, 16px); font-weight: 700; }
+:root[data-theme] .ss-group { display: flex; flex-direction: column; padding: 12px 0 4px; border-top: 1px solid var(--line); }
+:root[data-theme] .ss-group-label { margin: 0 0 4px; font-family: var(--font-ui, inherit); font-size: var(--fs-sm, 14px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+:root[data-theme] .settings-sheet .ss-item,
+:root[data-theme] .settings-sheet .ss-group .ss-label,
+:root[data-theme] .settings-sheet .ss-group .ss-switch {
+  display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; min-height: 48px; height: auto; margin: 0; padding: 0 4px;
+  border: 0; border-top: 0; background: none; color: var(--ink); font-family: var(--font-ui, inherit); font-size: var(--fs-body, 16px); font-weight: 600; line-height: 1.25;
+  text-align: left; text-decoration: none; cursor: pointer; border-radius: 8px;
+}
+:root[data-theme] .settings-sheet .ss-item:hover { background: var(--surface-2); }
+:root[data-theme] .settings-sheet .ss-item:focus-visible { outline: 3px solid var(--nh-green); outline-offset: -3px; }
+:root[data-theme] .settings-sheet .ss-item::after { content: "›"; color: var(--ink-3); font-size: var(--fs-body, 16px); }
+:root[data-theme] .settings-sheet .ss-item[hidden] { display: none; }
+:root[data-theme] .settings-sheet .ss-danger { color: var(--lvl-alarm-text); }
+:root[data-theme] .settings-sheet .ss-group .ss-label { cursor: default; color: var(--ink-2); }
+:root[data-theme] .settings-sheet .ss-group .lang-pick { gap: 8px; margin: 0 0 8px; }
+:root[data-theme] .settings-sheet .ss-group .lang-pick button { min-height: 48px; font-size: var(--fs-body, 16px); border-radius: 10px; box-shadow: none; }
+:root[data-theme] .settings-sheet .ss-group .ss-switch input::after { box-shadow: none; }
+
+/* ---------- full top nav bar */
+@media (min-width: 1024px) {
+  :root[data-theme] header.bar #settingsBtn { display: none !important; }
+  :root[data-theme] header.bar .top-nav { display: flex; align-items: center; gap: 4px; margin-left: 24px; min-width: 0; }
+  :root[data-theme] header.bar .tn-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  :root[data-theme] header.bar .bar-meta { margin-left: 12px; }
+  :root[data-theme] .tn-link, :root[data-theme] .tn-pill, :root[data-theme] .tn-account {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid transparent; background: none; box-shadow: none;
+    color: var(--ink-2); font-family: var(--font-ui, inherit); font-size: var(--fs-sm, 15px); font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer;
+  }
+  :root[data-theme] .tn-link[hidden] { display: none; }
+  :root[data-theme] .tn-link:hover, :root[data-theme] .tn-account:hover { background: var(--surface-2); color: var(--ink); }
+  :root[data-theme] :is(.tn-link, .tn-pill, .tn-account):focus-visible { outline: 3px solid var(--nh-green); outline-offset: 1px; }
+  :root[data-theme] .tn-pill { border-color: var(--line-strong); border-radius: var(--r-pill, 999px); color: var(--ink); }
+  :root[data-theme] .tn-account { color: var(--ink); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+  /* the driver's live check-in and alarm screens: logo only */
+  :root[data-theme] body.nav-driving header.bar :is(.top-nav, .tn-right),
+  :root[data-theme] body:has(#screenLive:not([hidden])) header.bar :is(.top-nav, .tn-right),
+  :root[data-theme] body:has(#alarm:not([hidden])) header.bar :is(.top-nav, .tn-right) { display: none; }
+}

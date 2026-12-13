@@ -32,6 +32,7 @@
 <link rel="stylesheet" href="trips.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="ambient.css">
+<link rel="stylesheet" href="nav.css">
 </head>
 <body>
 <canvas class="amb-routes" id="ambRoutes" aria-hidden="true"></canvas>
@@ -45,6 +46,18 @@
     <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="16" cy="16" r="4.5" class="brand-dot"/></svg>
     <span class="brand-name">JAAGTE RAHO</span>
     <span id="brandTag" class="brand-tag"></span>
+  </div>
+  <nav id="topNav" class="top-nav" aria-label="Main">
+    <button id="navHome" class="tn-link" type="button">Start trip</button>
+    <button id="navTrips" class="tn-link" type="button">My trips</button>
+    <button id="navFleet" class="tn-link" type="button" hidden>Fleet view</button>
+    <a id="navEars" class="tn-link" href="?ears=1">Tara's ears</a>
+    <a id="navTests" class="tn-link" href="eval.html">Tests</a>
+    <button id="navSettings" class="tn-link" type="button" aria-controls="settingsSheet">Settings</button>
+  </nav>
+  <div id="topNavRight" class="tn-right">
+    <button id="navLang" class="tn-pill" type="button">English</button>
+    <button id="navAccount" class="tn-account" type="button">Sign in</button>
   </div>
   <div class="bar-meta">
     <span id="tripClock" class="trip-clock" hidden aria-label="Trip time">0:00</span>
@@ -301,17 +314,35 @@
 <div id="settingsSheet" class="settings-sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
   <div class="ss-card">
     <div class="ss-head"><h2 id="settingsTitle">Settings</h2><button id="settingsClose" class="ctl text-ctl" type="button">Close</button></div>
-    <p id="ssLangLabel" class="ss-label">Language</p>
-    <div id="langPick" class="lang-pick ss-lang" role="radiogroup" aria-labelledby="ssLangLabel">
-      <button type="button" role="radio" data-lang="en" lang="en">English</button>
-      <button type="button" role="radio" data-lang="hi" lang="hi">हिंदी</button>
-      <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
-      <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
-      <button type="button" role="radio" data-lang="kn" lang="kn">ಕನ್ನಡ</button>
-    </div>
-    <label class="ss-switch"><span id="ssDarkLabel">Dark screen</span><input id="themeToggle" type="checkbox" role="switch"></label>
-    <button id="ssLog" class="ss-link" type="button">Trip log and details</button>
-    <button id="ssAuth" class="ss-link" type="button" hidden>Sign in</button>
+    <section class="ss-group" aria-labelledby="ssgTrip">
+      <h3 id="ssgTrip" class="ss-group-label">Trip</h3>
+      <button id="ssTrips" class="ss-link ss-item" type="button">My trips</button>
+      <button id="ssLog" class="ss-link ss-item" type="button">Trip log and details</button>
+      <button id="ssEndTrip" class="ss-link ss-item ss-danger" type="button" hidden>End trip</button>
+    </section>
+    <section class="ss-group" aria-labelledby="ssgData">
+      <h3 id="ssgData" class="ss-group-label">My data</h3>
+      <button id="ssAuth" class="ss-link ss-item" type="button" hidden>Sign in</button>
+      <button id="ssMyData" class="ss-link ss-item" type="button">My data</button>
+      <button id="ssFleet" class="ss-link ss-item" type="button" hidden>Fleet view</button>
+    </section>
+    <section class="ss-group" aria-labelledby="ssgSettings">
+      <h3 id="ssgSettings" class="ss-group-label">Settings</h3>
+      <p id="ssLangLabel" class="ss-label">Language</p>
+      <div id="langPick" class="lang-pick ss-lang" role="radiogroup" aria-labelledby="ssLangLabel">
+        <button type="button" role="radio" data-lang="en" lang="en">English</button>
+        <button type="button" role="radio" data-lang="hi" lang="hi">हिंदी</button>
+        <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
+        <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
+        <button type="button" role="radio" data-lang="kn" lang="kn">ಕನ್ನಡ</button>
+      </div>
+      <label class="ss-switch"><span id="ssDarkLabel">Dark screen</span><input id="themeToggle" type="checkbox" role="switch"></label>
+    </section>
+    <section class="ss-group" aria-labelledby="ssgAbout">
+      <h3 id="ssgAbout" class="ss-group-label">About</h3>
+      <a id="ssEars" class="ss-link ss-item" href="?ears=1">Tara's ears</a>
+      <a id="ssTests" class="ss-link ss-item" href="eval.html">Tests</a>
+    </section>
   </div>
 </div>
 
@@ -320,5 +351,6 @@
 <script type="module" src="tara.js"></script>
 <script type="module" src="app.js"></script>
 <script type="module" src="auth.js"></script>
+<script type="module" src="nav.js"></script>
 </body>
 </html>
