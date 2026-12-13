@@ -62,3 +62,5 @@
   :root[data-theme] #screenLive .col-main > .typed-slot { order: 3; }
   :root[data-theme] #screenLive .typed-chip.ok { order: -1; grid-column: 1 / -1; min-height: 88px; background: var(--nh-green); color: #FFFFFF; border-color: var(--nh-green); font-size: var(--fs-hero); }
 }
+/* no typing while driving: the reply buttons only (the form stays in the DOM, setup and login still type) */
+:root[data-theme] :is(#screenLive, #alarm) .typed-form { display: none !important; }
