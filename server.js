@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createAlertService, twilioConfigured, toE164, smsEnv } from './alerts.js';
 import { createSarvam, voiceConfigBody, readRaw, writeAnswer } from './lib/sarvam.js';
+import { createMemory, opOf, tokenOf } from './lib/memory.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const TYPES = {
@@ -54,6 +55,7 @@ function send(res, status, body, type = 'application/json; charset=utf-8') {
 export function createServer({ env = process.env, fetchImpl, now } = {}) {
   const alerts = createAlertService({ env, fetchImpl, now });
   const sarvam = createSarvam({ env, fetchImpl, now });
+  const memory = createMemory({ env, fetchImpl, now });
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://local');
     try {
@@ -71,6 +73,17 @@ export function createServer({ env = process.env, fetchImpl, now } = {}) {
         const { body, status } = await readRaw(req);
         if (status) return send(res, status === 413 ? 413 : 400, { error: status === 413 ? 'clip too long' : 'bad body' });
         return writeAnswer(res, await sarvam.stt(body, { lang: url.searchParams.get('lang') || '', type: req.headers['content-type'] }, ip));
+      }
+      if (url.pathname === '/api/memory' || url.pathname === '/api/memory/session') {
+        const op = opOf(req.method, url.pathname === '/api/memory/session');
+        let input;
+        if (op === 'session' || op === 'put') {
+          const { body, status } = await readJson(req);
+          if (status) return send(res, status === 413 ? 413 : 400, { error: status === 413 ? 'body too large' : 'invalid json' });
+          input = body;
+        }
+        const out = await memory.handle({ op, token: tokenOf(req), body: input, ip: req.socket.remoteAddress || 'unknown' });
+        return send(res, out.status, out.body);
       }
       if (url.pathname === '/api/alert') {
         if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });

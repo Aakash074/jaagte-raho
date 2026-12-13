@@ -179,3 +179,4 @@
 .auth-creds { color: var(--text-2); font-size: 15px; font-variant-numeric: tabular-nums; }
 .auth-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--s2); }
 .auth-who[hidden] { display: none; }
+.auth-mem { flex-basis: 100%; text-align: center; }

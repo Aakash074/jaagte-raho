@@ -108,9 +108,15 @@ The browser takes RMS frames from the microphone through a Web Audio `AnalyserNo
 - Desktop Chrome often has no Punjabi or Tamil voice. The line is then shown large on screen with a chime. English and Hindi work end to end first.
 - The browser tab must stay open and in front: the app uses Wake Lock and warns when the tab is hidden. The production target is an Android app with a foreground service.
 
+<<<<<<< HEAD
 ## What is stored
 
 - **Sign-in (optional):** the mobile number and a hashed PIN (PBKDF2-SHA256, 100k rounds, random salt) are stored on this phone only, in the browser's local storage. Nothing is sent to any server, and there is no SMS OTP yet. The demo and "Start my own trip" work without signing in.
+=======
+### What is stored
+
+Signed in, Tara keeps at most 6 short facts (name, home town, chai, dhaba, one family name, music; 40 characters each) in Mem0 under an ID made from a hash of the number and PIN, never the number itself; not signed in, they stay on the phone only. "Forget" deletes them.
+>>>>>>> master
 
 ## Environment variables (all optional)
 
@@ -122,6 +128,8 @@ Copy `.env.example` to `.env` to enable real SMS through Twilio. Compose reads `
 | `TWILIO_AUTH_TOKEN` | Twilio auth token (never logged or returned by the server) |
 | `TWILIO_FROM` | Your Twilio sender number, in E.164 format |
 | `DEMO_CONTACT` | Optional. Your own verified mobile for the `?demo=1` driver. Without it, demo alerts never send an SMS; the alarm shows a preview card of the exact SMS that would go |
+| `MEM0_API_KEY` | Optional. Mem0 key for Tara's per-driver memory (`/api/memory`). Without it the API answers 503 and memory stays on the phone |
+| `MEMORY_ID_SECRET` | Optional, 16+ characters. HMAC secret for the memory user ID and its sign-in token |
 | `PORT` | Server port (default 3000) |
 
 **SMS behaviour:**

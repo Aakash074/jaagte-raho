@@ -5,6 +5,7 @@
 import { createAuth, normalizeMobile, formatMobile, DEMO } from './lib/auth.js';
 import { sampleWeek, aggregate, F_MISSED } from './lib/analytics.js';
 import { fill, parsePhone } from './lib/intent.js';
+import { memory } from './memory-client.js';
 
 const $ = (id) => document.getElementById(id);
 let ls = null;
@@ -15,12 +16,24 @@ const auth = createAuth({ storage: ls });
 // included), onSignedOut(() => ...). Each returns an unsubscribe. Also on window.jrAuth for plain scripts.
 export const onSignedIn = (fn) => auth.onSignedIn(fn);
 export const onSignedOut = (fn) => auth.onSignedOut(fn);
+// Mem0 memory lane: background only, never awaited, never blocks sign-in or sign-out
+onSignedIn(({ phone, pin }) => { try { memory.signIn(phone, pin).catch(() => {}); } catch { /* this phone only */ } });
+onSignedOut(() => { try { memory.signOut(); } catch { /* ignore */ } });
+const CONSENT_KEY = 'jr.memConsentSeen';
+let memNote = ''; // one line under "Signed in": consent once on the first sign-in, or "forgotten"
+onSignedIn(() => { try { if (!localStorage.getItem(CONSENT_KEY)) { localStorage.setItem(CONSENT_KEY, '1'); memNote = 'consent'; } } catch { memNote = 'consent'; } });
+function forgetMemory() {
+  memNote = '';
+  try { memory.forget().catch(() => false).then(() => { memNote = 'forgotten'; refresh(); }); } catch { memNote = 'forgotten'; }
+  refresh();
+}
+const M = (k) => st.mem?.[lang()]?.[k] ?? st.mem?.en?.[k] ?? '';
 if (typeof window !== 'undefined') window.jrAuth = { onSignedIn, onSignedOut, open: () => openSignIn(), current: () => auth.current() };
 const st = { lines: null, demoName: null, langs: null, step: 'number', number: '', entry: '', pin1: '', error: '', listening: false, opener: null, loading: null };
 
 function load() {
   st.loading ||= fetch('lines.json').then((r) => r.json())
-    .then((l) => { st.lines = l.auth || {}; st.demoName = l.demoName || {}; st.langs = l.langs || {}; })
+    .then((l) => { st.lines = l.auth || {}; st.demoName = l.demoName || {}; st.langs = l.langs || {}; st.mem = l.memory || {}; })
     .catch(() => { st.lines = {}; st.demoName = {}; });
   return st.loading;
 }
@@ -257,12 +270,15 @@ function refresh() {
     else if (s?.demo) text = `${st.demoName?.[lang()] || 'Raju'} · ${T('driverRole')}`;
     else if (s) text = [s.name, `+91 ${formatMobile(s.number)}`].filter(Boolean).join(' · ');
     who.replaceChildren(text ? h('span', { text: fill(T('signedAs'), { name: text }) }) : '',
-      s?.role === 'fleet' ? h('button', { id: 'openFleetBtn', class: 'link-btn', type: 'button', text: T('fleetTitle'), onclick: () => openFleet() }) : '');
+      s?.role === 'fleet' ? h('button', { id: 'openFleetBtn', class: 'link-btn', type: 'button', text: T('fleetTitle'), onclick: () => openFleet() }) : '',
+      s && M('forget') ? h('button', { id: 'memForgetBtn', class: 'link-btn', type: 'button', text: M('forget'), onclick: forgetMemory }) : '',
+      s && memNote && M(memNote) ? h('span', { id: 'memNote', class: 'auth-mem', text: M(memNote) }) : '');
     who.hidden = !s;
   }
 }
 
 function signOut() {
+  memNote = '';
   auth.signOut();
   if ($('fleetView')) $('fleetView').hidden = true;
   refresh();

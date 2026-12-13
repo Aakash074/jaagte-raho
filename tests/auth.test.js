@@ -279,3 +279,14 @@ test('landing: login screen on a cold visit only; session or Skip go straight to
   assert.equal(A.demoDriver, 'Demo login');
   assert.equal(A.demoFleet, 'Fleet owner demo');
 });
+
+test('Mem0 wiring: memory.signIn / signOut / forget run in the background, never awaited', () => {
+  const ui = read('auth.js');
+  assert.ok(ui.includes("import { memory } from './memory-client.js'"));
+  assert.match(ui, /onSignedIn\(\(\{ phone, pin \}\) => \{ try \{ memory\.signIn\(phone, pin\)\.catch/);
+  assert.match(ui, /onSignedOut\(\(\) => \{ try \{ memory\.signOut\(\)/);
+  assert.ok(!/await memory\./.test(ui), 'no awaited memory call');
+  assert.ok(ui.includes("M('forget')") && ui.includes('memory.forget()') && ui.includes("memNote = 'forgotten'"));
+  assert.ok(ui.includes('CONSENT_KEY') && ui.includes("memNote = 'consent'"), 'consent once on the first sign-in');
+  assert.ok(read('sw.js').includes("'/memory-client.js'"));
+});
