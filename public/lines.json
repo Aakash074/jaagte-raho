@@ -1007,7 +1007,9 @@
     ],
     "notTimed": "typed: not timed",
     "dictationBanner": "Voice typing is off on this iPhone: Settings → General → Keyboard → Enable Dictation. Tap or type for now.",
-    "iosBanner": "On iPhone, voice works in Safari. Tap or type for now."
+    "iosBanner": "On iPhone, voice works in Safari. Tap or type for now.",
+    "retry": "Try voice again",
+    "stillBlocked": "Mic is still blocked. Allow it in the browser's site settings."
    },
    "heardChip": {
     "heard": "Heard",
@@ -1261,7 +1263,9 @@
     ],
     "notTimed": "टाइप किया: समय नहीं गिना",
     "dictationBanner": "इस iPhone पर डिक्टेशन बंद है: Settings → General → Keyboard → Enable Dictation। अभी टैप या टाइप करो।",
-    "iosBanner": "iPhone पर आवाज़ Safari में चलती है। अभी टैप या टाइप करो।"
+    "iosBanner": "iPhone पर आवाज़ Safari में चलती है। अभी टैप या टाइप करो।",
+    "retry": "आवाज़ फिर आज़माओ",
+    "stillBlocked": "माइक अभी भी बंद है। ब्राउज़र की साइट सेटिंग में इजाज़त दो।"
    },
    "heardChip": {
     "heard": "सुना",
@@ -1515,7 +1519,9 @@
     ],
     "notTimed": "ਟਾਈਪ ਕੀਤਾ: ਸਮਾਂ ਨਹੀਂ ਗਿਣਿਆ",
     "dictationBanner": "ਇਸ iPhone ਤੇ ਡਿਕਟੇਸ਼ਨ ਬੰਦ ਹੈ: Settings → General → Keyboard → Enable Dictation। ਹੁਣ ਲਈ ਟੈਪ ਜਾਂ ਟਾਈਪ ਕਰੋ।",
-    "iosBanner": "iPhone ਤੇ ਆਵਾਜ਼ Safari ਵਿੱਚ ਚੱਲਦੀ ਹੈ। ਹੁਣ ਲਈ ਟੈਪ ਜਾਂ ਟਾਈਪ ਕਰੋ।"
+    "iosBanner": "iPhone ਤੇ ਆਵਾਜ਼ Safari ਵਿੱਚ ਚੱਲਦੀ ਹੈ। ਹੁਣ ਲਈ ਟੈਪ ਜਾਂ ਟਾਈਪ ਕਰੋ।",
+    "retry": "ਆਵਾਜ਼ ਫਿਰ ਅਜ਼ਮਾਓ",
+    "stillBlocked": "ਮਾਈਕ ਅਜੇ ਵੀ ਬੰਦ ਹੈ। ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਸਾਈਟ ਸੈਟਿੰਗ ਵਿੱਚ ਇਜਾਜ਼ਤ ਦਿਓ।"
    },
    "heardChip": {
     "heard": "ਸੁਣਿਆ",
@@ -1769,7 +1775,9 @@
     ],
     "notTimed": "டைப் பண்ணது: நேரம் கணக்கில்ல",
     "dictationBanner": "இந்த iPhone-ல டிக்டேஷன் ஆஃப்: Settings → General → Keyboard → Enable Dictation. இப்போதைக்கு தட்டுங்க அல்லது டைப் பண்ணுங்க.",
-    "iosBanner": "iPhone-ல குரல் Safari-ல வேலை செய்யும். இப்போதைக்கு தட்டுங்க அல்லது டைப் பண்ணுங்க."
+    "iosBanner": "iPhone-ல குரல் Safari-ல வேலை செய்யும். இப்போதைக்கு தட்டுங்க அல்லது டைப் பண்ணுங்க.",
+    "retry": "குரலை மறுபடி முயற்சி பண்ணுங்க",
+    "stillBlocked": "மைக் இன்னும் தடுக்கப்பட்டிருக்கு. பிரவுசர் சைட் செட்டிங்ல அனுமதி கொடுங்க."
    },
    "heardChip": {
     "heard": "கேட்டது",

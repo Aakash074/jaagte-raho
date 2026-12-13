@@ -30,3 +30,13 @@ test('P2: the "tap to resume sound" banner never sits over the other-tab screen 
   assert.match(fn('showFatal'), /banner\('sound'\);/);
   assert.match(fn('cancelAlarm'), /banner\('sound'\);/);
 });
+
+test('P2: denied then granted mic: "Try voice again" in the tap / type banner, no reload needed', () => {
+  assert.match(fn('enterTyped'), /V\.support\(\)\.recognition \? \{ label: t\.retry, run: tryVoiceAgain \} : null/);
+  const t = fn('tryVoiceAgain');
+  assert.match(t, /await V\.openMic\(\)/);
+  assert.match(t, /S\.typed = false;/);
+  assert.doesNotMatch(t, /TI\.cancel/); // a pending answer is never turned into "no answer"
+  const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
+  for (const l of ['en', 'hi', 'pa', 'ta']) assert.ok(D.ui[l].typed.retry && D.ui[l].typed.stillBlocked, l);
+});

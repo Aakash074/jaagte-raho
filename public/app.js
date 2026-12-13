@@ -199,8 +199,8 @@ function setDial(score, readout, opts) {
 
 function showConfirm(text) { $('confirmValue').textContent = text; $('confirmValue').hidden = !text; }
 
-function banner(key, tone, label, text) {
-  if (!label) S.banners.delete(key); else S.banners.set(key, { tone, label, text });
+function banner(key, tone, label, text, action = null) {
+  if (!label) S.banners.delete(key); else S.banners.set(key, { tone, label, text, action });
   const box = $('banners');
   box.replaceChildren(...[...S.banners.values()].map((b) => {
     const el = document.createElement('div');
@@ -208,6 +208,12 @@ function banner(key, tone, label, text) {
     const l = document.createElement('b'); l.textContent = b.label;
     const t = document.createElement('span'); t.textContent = b.text; t.lang = S.lang;
     el.append(l, t);
+    if (b.action) { // at most one action, e.g. "Try voice again"
+      const a = document.createElement('button');
+      a.type = 'button'; a.className = 'secondary banner-action'; a.textContent = b.action.label; a.lang = S.lang;
+      a.onclick = b.action.run;
+      el.append(a);
+    }
     return el;
   }));
 }
@@ -337,9 +343,20 @@ function enterTyped(why) {
   document.body.classList.add('typed-mode');
   V.stopListening();
   const t = U().typed;
-  banner('typed', 'warn', t.bannerTitle, t[bannerKey(why, navigator.userAgent)]);
+  // with recognition present (mic was denied, Dictation off, service failing) voice can come back without a reload
+  const retry = V.support().recognition ? { label: t.retry, run: tryVoiceAgain } : null;
+  banner('typed', 'warn', t.bannerTitle, t[bannerKey(why, navigator.userAgent)], retry);
   banner('mic');
   if (S.trip) event('typed-mode', { why });
+}
+// "Try voice again": the mic must open now; the next listen is by voice. A tap / type answer already being
+// waited for is left to finish (cancelling it would count as no answer and speed up the alarm).
+async function tryVoiceAgain() {
+  try { await V.openMic(); } catch { toast(U().typed.stillBlocked); return; }
+  S.typed = false; S.errRun = 0;
+  document.body.classList.remove('typed-mode');
+  banner('typed');
+  if (S.trip) event('voice-back');
 }
 function renderTypedBox(ctx) {
   const box = $('typedBox');
