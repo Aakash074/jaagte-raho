@@ -106,6 +106,8 @@ export function createMemoryClient({ storage = null, fetchImpl = null, timeoutMs
       } catch { return false; }
     },
     signOut() { db.del(TOKEN_KEY); db.del(DIRTY_KEY); },
+    // a different account signed in on this phone: nothing of the previous one (e.g. the demo's names) carries over
+    clearLocal() { db.del(FACTS_KEY); db.del(DIRTY_KEY); db.del(TOKEN_KEY); db.del(BASELINE_KEY); },
     // pull the account's facts: account wins, except slots changed here and not yet sent (sent now)
     async refresh() {
       try {

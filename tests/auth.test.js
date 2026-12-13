@@ -297,7 +297,7 @@ test('landing: login screen on a cold visit; a session goes straight to start; ?
   assert.ok(ui.indexOf("id: 'authDemoDriver'") < ui.indexOf('      entry,'), 'Demo login comes before the keypad');
   assert.ok(ui.includes("id: 'authDemoFleet', class: 'link-btn'"));
   const A = JSON.parse(read('lines.json')).auth.en;
-  assert.equal(A.demoDriver, 'Demo login');
+  assert.equal(A.demoDriver, 'Log in with demo account');
   assert.equal(A.demoFleet, 'Fleet owner demo');
 });
 
@@ -356,6 +356,7 @@ test('SMS code (Firebase): lazy, pinned, mocked here; a verified code fires the 
 test('driver-path copy: no login/OTP jargon in any language', () => {
   const A = JSON.parse(read('lines.json')).auth;
   for (const [l, v] of Object.entries(A)) for (const [k, x] of Object.entries(v)) {
+    if (/^demo(Driver|SigningIn)$/.test(k)) { assert.ok(!/OTP/.test(String(x)), `${l}.${k}`); continue; } // the user asked for an explicit "demo account login"
     assert.ok(!/OTP|लॉगिन|ਲੌਗਇਨ/.test(String(x)), `${l}.${k}`);
   }
   for (const l of Object.keys(A)) for (const k of ['badStart', 'getCode', 'enterCode', 'codeSent', 'codeFail', 'codeWrong']) assert.ok(A[l][k], `${l}.${k}`);
@@ -391,4 +392,14 @@ test('GET /api/firebase-config: from env FIREBASE_WEB_CONFIG, else configured:fa
   assert.equal(await checkOtp({ fetchImpl: async () => { throw new Error('offline'); } }), false);
   assert.equal(await checkOtp({ fetchImpl: (u, o) => new Promise((_, rej) => o.signal.addEventListener('abort', () => rej(new Error('abort')))), timeoutMs: 50 }), false);
   assert.ok(read('auth.js').includes("checkOtp().then((on) => { fbConfig = on; showOtp(); })"), 'never blocks the sheet');
+});
+
+test('switching accounts on one phone: the previous account (e.g. the demo) leaves no name behind', () => {
+  const src = read('auth.js');
+  assert.match(src, /function switchAccount\(phone\)/);
+  assert.match(src, /memory\.clearLocal\?\.\(\)/);
+  assert.match(src, /localStorage\.removeItem\('jr\.profile'\)/);
+  // the isolation hook is registered before the memory sign-in hook, so the new account's pull starts clean
+  assert.ok(src.indexOf('switchAccount(String(phone') < src.indexOf('memory.signIn(phone, pin)'));
+  assert.match(read('memory-client.js'), /clearLocal\(\) \{ db\.del\(FACTS_KEY\)/);
 });

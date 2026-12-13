@@ -18,6 +18,17 @@ const auth = createAuth({ storage: ls });
 export const onSignedIn = (fn) => auth.onSignedIn(fn);
 export const onSignedOut = (fn) => auth.onSignedOut(fn);
 // Mem0 memory lane: background only, never awaited, never blocks sign-in or sign-out
+// Per-account isolation: when a different number signs in on this phone, drop the previous account's
+// local profile and Tara's local memory first, so a real driver never inherits the demo's "Ramesh".
+const LAST_KEY = 'jr.lastAccount';
+function switchAccount(phone) {
+  let last = null;
+  try { last = localStorage.getItem(LAST_KEY); } catch { /* storage off */ }
+  if (last === phone) return;
+  try { memory.clearLocal?.(); } catch { /* ignore */ }
+  try { localStorage.removeItem('jr.profile'); localStorage.setItem(LAST_KEY, phone); } catch { /* storage off */ }
+}
+onSignedIn(({ phone }) => { try { switchAccount(String(phone || '')); } catch { /* this phone only */ } });
 onSignedIn(({ phone, pin }) => { try { memory.signIn(phone, pin).catch(() => {}); } catch { /* this phone only */ } });
 onSignedOut(() => { try { memory.signOut(); } catch { /* ignore */ } });
 const CONSENT_KEY = 'jr.memConsentSeen';
