@@ -72,6 +72,10 @@ async function run(mode, port) {
     assert.ok(sources.filter((s) => s === 'typed').length >= 3, `${mode}: typed answers not marked: ${sources}`);
     assert.ok(trip.events.some((e) => e.type === 'alarm-tap'), `${mode}: no alarm tap event`);
     assert.ok(!trip.events.some((e) => e.type === 'sms' && e.state === 'sent'), `${mode}: an SMS was sent`);
+    // W2: the demo driver shows a SAMPLE learned baseline, and nothing is ever stored as his real baseline
+    assert.equal(trip.learned?.sample, true, `${mode}: no sample learned baseline`);
+    assert.equal(trip.learned?.trips, 3); assert.equal(trip.learned?.replies, 41);
+    assert.equal(await ev(`localStorage.getItem('jr.baseline')`), null, `${mode}: demo wrote a stored baseline`);
     assert.deepEqual(errors, [], `${mode}: page errors`);
     console.log(`ok - ${mode}: demo ran end to end by tap and text (${trip.log.length} check-ins, alarm cancelled by tap)`);
   } finally {
