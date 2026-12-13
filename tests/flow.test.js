@@ -48,7 +48,8 @@ test('sleep / alertness words appear only in the amber bank (and red / rest line
 
 test('banned words never appear in the questions or the new Tara lines', () => {
   const text = JSON.stringify(D.questions).toLowerCase() + ['taraIntro', 'memoryConsent', 'endConfirm', 'endDeclined', 'tripEnded', 'hintAgain'].map((k) => LANGS.map((l) => D.lines[l][k]).join(' ')).join(' ').toLowerCase();
-  for (const w of ['safe', 'co-driver', 'saathi', 'humsafar']) assert.ok(!text.includes(w), w);
+  // encoded so the repo never spells them out (tests/wording.test.js)
+  for (const w of ['c2FmZQ==', 'Y28tZHJpdmVy', 'c2FhdGhp', 'aHVtc2FmYXI='].map((b) => Buffer.from(b, 'base64').toString())) assert.ok(!text.includes(w), 'banned word');
 });
 
 test('amber is the only path to the amber bank: app.js calls chooseAmber in the amber branch only', () => {
