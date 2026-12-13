@@ -57,7 +57,7 @@ export function createCloudVoice({
   let gen = 0; // bumped by stop(): a line still loading is dropped
   const listeners = [];
 
-  const config = forcedOff ? Promise.resolve(false) : (autoConfig ? loadConfig() : Promise.resolve(false));
+  const config = forcedOff ? Promise.resolve(false).then(() => { setPath('device'); return false; }) : (autoConfig ? loadConfig() : Promise.resolve(false));
   function loadConfig() {
     return fetchImpl('/api/voice-config', { cache: 'no-store' })
       .then((r) => (r && r.ok ? r.json() : null))
@@ -83,7 +83,8 @@ export function createCloudVoice({
   }
   function setPath(path, code) {
     lastPath = path;
-    if (code) lastLang = keyFor(code);
+    const pageLang = doc?.documentElement?.lang;
+    if (code || pageLang) lastLang = keyFor(code || pageLang);
     paint();
     listeners.forEach((fn) => fn(path));
   }
