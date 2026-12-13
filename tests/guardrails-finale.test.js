@@ -213,3 +213,29 @@ test('P1-8: joking sleep/sick wording is a normal answer and offers no break bet
   each(JOKES, idle, 'none');
 });
 test('P1-8 near-misses: real sleepy / sick replies still take the not-ok path', () => each(STILL_SLEEPY, answer, ['notok', 'break']));
+
+// ---------------------------------------------------------------- the evidence set: tests/utterances-finale.json (same format as r8)
+const SET = JSON.parse(readFileSync(new URL('./utterances-finale.json', import.meta.url)));
+const { isRepeatRequest } = await import('../public/lib/intent.js');
+const runSet = (u) => {
+  const t = u.text;
+  switch (u.ctx) {
+    case 'alarm': return alarm(t);
+    case 'answer': return answer(t);
+    case 'idle': return idle(t);
+    case 'repeat': return isRepeatRequest(t) ? 'repeat' : 'answer';
+    case 'sms': case 'consent': case 'brk': return confirm(t, u.ctx === 'brk' ? 'break' : u.ctx);
+    case 'yn': return yn(t);
+    case 'start': return start(t);
+    default: throw new Error(u.ctx);
+  }
+};
+test('finale set: every utterance gets its expected result (100%)', () => {
+  assert.ok(SET.length >= 400, String(SET.length));
+  const bad = SET.filter((u) => !u.expect.includes(runSet(u))).map((u) => `#${u.id} ${u.ctx} ${u.text} want ${u.expect} got ${runSet(u)}`);
+  assert.deepEqual(bad, []);
+});
+test('finale set: zero false alarm cancels, zero false SMS, zero yes from laughter', () => {
+  assert.deepEqual(SET.filter((u) => u.ctx === 'alarm' && runSet(u) === 'cancel' && !u.expect.includes('cancel')).map((u) => u.text), []);
+  assert.deepEqual(SET.filter((u) => ((u.ctx === 'alarm' && runSet(u) === 'help') || (u.ctx === 'sms' && runSet(u) === 'yes')) && !u.expect.includes(runSet(u))).map((u) => u.text), []);
+});
