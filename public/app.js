@@ -267,14 +267,15 @@ function showFatal(kind) {
 class Fatal extends Error { constructor(kind) { super(kind); this.kind = kind; } }
 
 // ---------------------------------------------------------------- voice wrappers
-async function say(text, { loud = false, re = null } = {}) {
+async function say(text, { loud = false, re = null, urgent = false } = {}) {
   if (S.stopped) throw STOP;
   setCaption(text);
   S.captionRe = re; // rebuilds this line in the current language on a switch
   setVoiceState('speaking');
   const voiced = V.hasVoice(code());
   if (!voiced && V.voicesReadyNow()) V.chime(); // no voice (pa/ta on desktop): a chime at the start of the line, not after it
-  const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: speechRate(code(), { loud }) });
+  // urgent (the alarm only): fades out whatever Tara is saying; every other line waits its turn (voice.js queue)
+  const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: speechRate(code(), { loud }), urgent });
   if (!r.spoken && V.voicesReadyNow()) {
     banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));
     if (voiced) V.chime(); // a voice existed but failed: chime now
@@ -1110,7 +1111,7 @@ async function raiseAlarm(reason) {
   if (!navigator.onLine || S.offline) { S.esc = { state: 'offline' }; renderEsc(); }
   resumeBeeps({ rampSec: 10 }); // the first beep comes with the overlay, before the spoken warning (and without a voice)
   const warn = () => fill(L().redWarning, { name: name() }) + (stop ? ' ' + fill(L().redDhaba, { km: stop.distanceKm, stop: stop.name[S.lang] || stop.name.en }) : '');
-  await say(warn(), { loud: true, re: warn });
+  await say(warn(), { loud: true, re: warn, urgent: true });
   if (!V.alarmOn()) resumeBeeps({ rampSec: 10 });
   persist();
 }
@@ -1126,7 +1127,7 @@ async function alarmTick() {
   }
   if (Date.now() >= a.nagAt) {
     duck();
-    await say(`${name()} ${hon()}! ${U().sayOk}`, { loud: true, re: () => `${name()} ${hon()}! ${U().sayOk}` }).catch((e) => { if (e !== STOP) throw e; });
+    await say(`${name()} ${hon()}! ${U().sayOk}`, { loud: true, urgent: true, re: () => `${name()} ${hon()}! ${U().sayOk}` }).catch((e) => { if (e !== STOP) throw e; });
     if (tr.alarm?.manual) return cancelAlarm('(tapped)');
     resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
     a.nagAt = Date.now() + 12000;

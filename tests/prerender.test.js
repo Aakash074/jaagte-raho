@@ -100,7 +100,9 @@ const res = ({ ok = true, status = 200, type = 'application/json', json, blob } 
 const mp3 = () => res({ type: 'audio/mpeg', blob: new Blob([Buffer.alloc(400)], { type: 'audio/mpeg' }) });
 const wav = () => res({ type: 'audio/wav', blob: new Blob([Buffer.alloc(400)], { type: 'audio/wav' }) });
 
-function client({ sarvam = true, manifest = M, missing = () => false, storage = null } = {}) {
+// the fake clip files are 400 bytes: a manifest without byte sizes (the size check has its own test)
+const MS = { ...M, sizes: undefined };
+function client({ sarvam = true, manifest = MS, missing = () => false, storage = null, clip = mp3 } = {}) {
   const calls = [];
   const bodies = [];
   const fetchImpl = async (url, opts) => {
@@ -109,7 +111,7 @@ function client({ sarvam = true, manifest = M, missing = () => false, storage = 
     if (url === '/api/voice-config') return res({ json: { sarvam } });
     if (url === '/lines.json') return res({ json: D });
     if (url === '/voice/manifest.json') return manifest ? res({ json: manifest }) : res({ ok: false, status: 404 });
-    if (url.startsWith('/voice/')) return missing(url) ? res({ ok: false, status: 404 }) : mp3();
+    if (url.startsWith('/voice/')) return missing(url) ? res({ ok: false, status: 404 }) : clip(url, opts);
     if (url === '/api/tts') return sarvam ? wav() : res({ ok: false, status: 503 });
     return res({ ok: false, status: 404 });
   };
@@ -201,7 +203,7 @@ test('sw.js: manifest precached, clips cache-first on use (not precached)', () =
   const shell = JSON.parse(sw.match(/const SHELL = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'));
   assert.ok(shell.includes('/voice/manifest.json'));
   assert.ok(!shell.some((u) => /^\/voice\/.+\.(mp3|wav)$/.test(u)));
-  assert.match(sw, /url\.pathname\.startsWith\('\/voice\/'\)[^\n]*cacheFirst\(req, CACHE\)/);
+  assert.match(sw, /url\.pathname\.startsWith\('\/voice\/'\)[^\n]*voiceClip\(req\)/);
 });
 
 // ---------------------------------------------------------------- Tara's voices
@@ -269,12 +271,12 @@ test('breaker: 2 TTS timeouts -> Sarvam skipped for 60 s (no 2.5 s wait), clips 
     url = String(url);
     if (url === '/api/voice-config') return res({ json: { sarvam: true } });
     if (url === '/lines.json') return res({ json: D });
-    if (url === '/voice/manifest.json') return res({ json: M });
+    if (url === '/voice/manifest.json') return res({ json: MS });
     if (url.startsWith('/voice/')) return mp3();
     if (url === '/api/tts') { ttsCalls++; return hang ? new Promise(() => {}) : wav(); }
     return res({ ok: false, status: 404 });
   };
-  const cv = createCloudVoice({ fetchImpl, makeAudio: () => new FakeAudio(), startBudgetMs: 60, now: () => t });
+  const cv = createCloudVoice({ fetchImpl, makeAudio: () => new FakeAudio(), startBudgetMs: 600, now: () => t });
   await cv.config; await cv.manifest();
   const live = (n) => fill(D.lines.en.tripStart, { name: `Zorawar${n}` }); // no clip: live only
   // the fake clock only moves when we move it, so make the budget timer real: advance t past it
@@ -285,7 +287,7 @@ test('breaker: 2 TTS timeouts -> Sarvam skipped for 60 s (no 2.5 s wait), clips 
   const before = ttsCalls;
   const t0 = Date.now();
   assert.equal(await cv.speak(live(3), 'en-IN'), null);
-  assert.ok(Date.now() - t0 < 50, 'no wait while open');
+  assert.ok(Date.now() - t0 < 300, 'no budget wait (600 ms) while open');
   assert.equal(ttsCalls, before, 'open: /api/tts not called');
   if (M.clips.en[clipKey(q0)]) { // a pre-rendered clip plays regardless
     const p = cv.speak(q0, 'en-IN');

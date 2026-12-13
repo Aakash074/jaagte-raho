@@ -156,6 +156,31 @@ function encode(wavs, outFile) {
     } finally { rmSync(tmp, { force: true }); }
   } else writeFileSync(outFile, wavOf(trimPcm(pcm)));
 }
+// Tail pad, lossless (no re-encode): the clip's MPEG frames without the gapless header (its own
+// encoder delay, ~50 ms, becomes a lead-in so a Bluetooth / car speaker waking up does not eat the
+// first syllable), then ~80 ms of encoded silence frames, then a fresh Xing header (-c copy).
+// So 'ended' fires well after the last syllable. Tracked per file in manifest.sizes[rel][2].
+export const PAD_ID = 1;
+let tailRaw = null;
+function rawFrames(file) {
+  const out = join(tmpdir(), `jr-raw-${process.pid}-${Math.random().toString(36).slice(2)}.mp3`);
+  execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', file, '-c', 'copy', '-write_xing', '0', '-id3v2_version', '0', '-f', 'mp3', out]);
+  try { return readFileSync(out); } finally { rmSync(out, { force: true }); }
+}
+export function padClip(file) {
+  if (!FFMPEG || !file.endsWith('.mp3')) return false;
+  if (!tailRaw) {
+    const t = join(tmpdir(), `jr-tail-${process.pid}.mp3`);
+    execFileSync(FFMPEG, ['-v', 'error', '-y', '-f', 'lavfi', '-i', `anullsrc=r=${SAMPLE_RATE}:cl=mono`, '-t', '0.08', '-ac', '1', '-ar', String(SAMPLE_RATE), '-b:a', `${MP3_KBPS}k`, t]);
+    tailRaw = rawFrames(t); rmSync(t, { force: true });
+  }
+  const cat = join(tmpdir(), `jr-cat-${process.pid}-${Math.random().toString(36).slice(2)}.mp3`);
+  writeFileSync(cat, Buffer.concat([rawFrames(file), tailRaw]));
+  try { execFileSync(FFMPEG, ['-v', 'error', '-y', '-i', cat, '-c', 'copy', '-id3v2_version', '0', file]); } finally { rmSync(cat, { force: true }); }
+  return true;
+}
+const durationMs = (file) => { try { return Math.round(1000 * Number(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file], { encoding: 'utf8' }))); } catch { return 0; } };
+
 function pcmOf(wav) {
   let o = 12;
   while (o + 8 <= wav.length) {
@@ -231,10 +256,13 @@ export async function render({ dry = false } = {}) {
   for (const lang of LANGS) mkdirSync(join(OUT, lang), { recursive: true });
   for (const v of TARA_VOICES) mkdirSync(join(OUT, 'samples', v.id), { recursive: true });
   let done = 0, failed = 0;
+  const fresh = new Set();
   await pool(todo, 3, async (t) => {
     try {
       const wavs = await tts(t.text, t.code, t.voice || VOICE[t.lang]);
       encode(wavs, join(OUT, t.rel));
+      padClip(join(OUT, t.rel));
+      fresh.add(t.rel);
       done++;
     } catch (e) {
       failed++;
@@ -254,6 +282,21 @@ export async function render({ dry = false } = {}) {
   for (const d of readdirSync(join(OUT, 'samples'))) {
     for (const f of readdirSync(join(OUT, 'samples', d))) if (!keepSamples.has(`samples/${d}/${f}`)) { rmSync(join(OUT, 'samples', d, f)); removed++; }
   }
+  // pad every clip once (older clips were rendered before the pad), then record [bytes, ms, padded]:
+  // cloud-voice.js checks the byte length, voice-sim checks the played duration
+  manifest.sizes = {};
+  let padded = 0;
+  const allRel = [...Object.values(manifest.clips).flatMap((o) => Object.values(o)), ...Object.values(manifest.samples || {}).flatMap((o) => Object.values(o))];
+  for (const rel of allRel) {
+    const f = join(OUT, rel);
+    if (!existsSync(f)) continue;
+    let prev = old.sizes?.[rel];
+    if (!fresh.has(rel) && prev?.[2] !== PAD_ID && padClip(f)) { padded++; prev = null; }
+    const bytes = statSync(f).size;
+    const ms = prev && prev[0] === bytes && !fresh.has(rel) ? prev[1] : durationMs(f);
+    manifest.sizes[rel] = [bytes, ms, EXT === 'mp3' ? PAD_ID : 0];
+  }
+  if (padded) console.log(`padded ${padded} older clips (lead-in + ~80 ms tail, no re-encode)`);
   writeFileSync(MANIFEST, JSON.stringify(manifest) + '\n');
   let total = 0;
   const per = LANGS.map((lang) => {

@@ -7,6 +7,7 @@ import { pickVoiceFrom, speechRate, speechPitch, LOUD_RATE, chunkText, guardTime
 import { createChain, micConstraints, startTruckNoise, stopTruckNoise, truckNoiseOn } from './audio-chain.js';
 import { meterState } from './lib/vad.js';
 import { energyStep } from './lib/offline.js';
+import { createSpeechQueue } from './lib/voicequeue.js';
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const synth = 'speechSynthesis' in window ? window.speechSynthesis : null;
@@ -72,14 +73,35 @@ function bigCaption(on) {
 // after the time it takes to read it on screen). Returns { spoken, endAt, mode }.
 // A long line is spoken as several utterances (lib/speech.js chunkText) with short pauses; the
 // promise resolves only after the LAST one has ended, so the mic never opens while it speaks.
-export async function speak(text, langCode, { volume = 1, rate = speechRate(langCode) } = {}) {
+//
+// Every line goes through ONE queue (lib/voicequeue.js): a line asked for while Tara is talking
+// waits for her to finish instead of cutting her off. { urgent: true } (the alarm) is the only
+// pre-empt: the current line fades out over ~150 ms first.
+const queue = createSpeechQueue({
+  play: (a) => speakNow(...a),
+  fade: () => fadeOut(150),
+  stopNow: () => { if (synth) synth.cancel(); pendingRead?.(); },
+  now: () => performance.now(),
+});
+export const speechStats = () => ({ ...queue.stats });
+export function speak(text, langCode, opts = {}) {
+  return queue.say([text, langCode, opts], { urgent: Boolean(opts.urgent) });
+}
+async function fadeOut(ms) {
+  if (cloud?.isPlaying()) { await cloud.fadeOut(ms); return; }
+  if (synth) synth.cancel(); // the browser voice cannot fade
+  pendingRead?.();
+}
+async function speakNow(text, langCode, { volume = 1, rate = speechRate(langCode) } = {}) {
   await stopListening();
-  pendingRead?.(); // end any line still in progress (incl. one paused between chunks)
+  pendingRead?.(); // nothing should be playing here (the queue waited); a safety net only
   if (cloud) { // Sarvam voice; null -> the browser voice below. cancelSpeech() stops it via pendingRead.
     const stopCloud = (pendingRead = () => cloud.stop());
+    speaking = true; // the echo guard covers Tara's clips too (outputMuted, VAD frames)
     const viaCloud = await cloud.speak(text, langCode, { volume, rate });
+    speaking = false;
     if (pendingRead === stopCloud) pendingRead = null;
-    if (viaCloud) return viaCloud;
+    if (viaCloud) { markOutput(0, true); return viaCloud; } // listen() waits ECHO_TAIL_MS after this end
   }
   const loud = volume >= 1 && rate === LOUD_RATE;
   const key = langKey(langCode);
@@ -152,7 +174,7 @@ export async function speak(text, langCode, { volume = 1, rate = speechRate(lang
   });
 }
 
-export function cancelSpeech() { if (synth) synth.cancel(); pendingRead?.(); speaking = false; }
+export function cancelSpeech() { queue.cancel(); speaking = false; }
 // (pendingRead -> finish() marks the end of output for the self-echo guard below)
 
 // ---------- Self-echo guard ----------
@@ -300,6 +322,15 @@ export async function probeMic() {
     else await openMic();
   } catch { return false; }
   return micAvailable();
+}
+
+// Android / iOS suspend the AudioContext (audio focus, screen off): resume it on the next tap / key
+// and when the page is visible again. Only resumes a context the app already made.
+if (typeof document !== 'undefined' && document.addEventListener) {
+  const wake = () => { if (audioCtx && audioCtx.state !== 'running' && audioCtx.state !== 'closed') audioCtx.resume?.().catch?.(() => {}); };
+  document.addEventListener('pointerdown', wake, true);
+  document.addEventListener('keydown', wake, true);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
 }
 
 export function audioContext() {
