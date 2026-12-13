@@ -47,3 +47,16 @@ test('trend card: no coloured bands or dashes, rules at 40 and 75 only, one end 
   assert.match(live, /\[40, 75\]\.map\(rule\)/);
   assert.match(after('trend card, flattened'), /\.spark \{ background: none;/);
 });
+
+test('brand mark uses the tokens; icons and the OG card are regenerated from it', () => {
+  const svg = readFileSync(new URL('../public/icon.svg', import.meta.url), 'utf8');
+  for (const hex of ['#0B0F14', '#A9A396', '#F0A53C']) assert.ok(svg.includes(hex), hex);
+  for (const old of ['#0e1012', '#b8b4aa', '#ffb02e']) assert.ok(!svg.includes(old), old);
+  const size = (p) => { const b = readFileSync(new URL(p, import.meta.url)); return [b.readUInt32BE(16), b.readUInt32BE(20)]; };
+  assert.deepEqual(size('../public/og.png'), [1200, 630]);
+  assert.deepEqual(size('../public/icons/icon-512.png'), [512, 512]);
+  assert.deepEqual(size('../public/icons/icon-maskable-512.png'), [512, 512]);
+  assert.deepEqual(size('../public/apple-touch-icon.png'), [180, 180]);
+  const ico = readFileSync(new URL('../public/favicon.ico', import.meta.url));
+  assert.equal(ico.readUInt16LE(4), 2); assert.deepEqual([ico[6], ico[22]], [32, 48]);
+});
