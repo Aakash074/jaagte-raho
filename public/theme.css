@@ -688,3 +688,32 @@
 :root[data-theme] .auth-pad .auth-key-del svg { width: 32px; height: 32px; }
 :root[data-theme] .auth-demo .primary { font-size: clamp(20px, 1.5vw + 15px, 24px) !important; }
 :root[data-theme] #screenStart #startBtn.start-own { font-size: clamp(26px, 3vw + 16px, 32px) !important; }
+
+/* ---------------------------------------------------------------- finale: size pass (desktop fits above the fold) */
+:root[data-theme] .auth-creds[hidden] { display: none !important; }
+/* mouse + keyboard: no on-screen keypad (typing into the field works); touch keeps it */
+@media (hover: hover) and (pointer: fine) {
+  :root[data-theme] .auth-pad { display: none !important; }
+  :root[data-theme] .auth .trips-head h2, :root[data-theme] #authTitle { font-size: 26px !important; line-height: 1.25; }
+  :root[data-theme] .auth .trips-head { padding-top: 12px; padding-bottom: 12px; }
+  :root[data-theme] .auth .trips-wrap { gap: 12px; padding-top: 16px; padding-bottom: 16px; }
+  :root[data-theme] .auth .trips-card { padding-top: 16px; padding-bottom: 16px; }
+  :root[data-theme] .auth-entry { gap: 10px; }
+  :root[data-theme] .auth-input, :root[data-theme] .auth-cc { font-size: 22px !important; }
+  :root[data-theme] .auth-input { padding: 6px 10px; }
+  :root[data-theme] .auth-demo .primary, :root[data-theme] .auth-entry > .auth-say, :root[data-theme] .auth-next, :root[data-theme] .auth-say {
+    min-height: 48px !important; font-size: 18px !important; }
+  :root[data-theme] .auth-entry > .auth-say::before { width: 20px; height: 20px; }
+  :root[data-theme] .auth-creds, :root[data-theme] .auth .trips-foot { font-size: 15px; }
+  :root[data-theme] .auth .link-btn { font-size: 17px !important; }
+  /* start screen */
+  :root[data-theme] .screen-start { row-gap: 14px; padding-top: 24px; padding-bottom: 24px; min-height: 0; }
+  :root[data-theme] .screen-start .hero-title, :root[data-theme] .screen-start .hero-title:not(:lang(en)) { font-size: 28px !important; line-height: 1.2; }
+  :root[data-theme] .screen-start .start-own, :root[data-theme] #screenStart #startBtn.start-own { min-height: 64px; font-size: 22px !important; line-height: 1.2; gap: 14px; }
+  :root[data-theme] .screen-start .start-own::before { border-left-width: 18px; border-top-width: 11px; border-bottom-width: 11px; }
+  :root[data-theme] .lang-pill { min-height: 44px; font-size: 18px !important; }
+  :root[data-theme] .screen-start :is(.demo-cta, .trips-link, .secondary) { min-height: 40px; font-size: 18px !important; }
+  :root[data-theme] .tara-ask { font-size: 22px !important; }
+  :root[data-theme] .hero-en { font-size: 17px; }
+  :root[data-theme] .tara-hero { width: min(340px, 34vw, 46vh); }
+}
