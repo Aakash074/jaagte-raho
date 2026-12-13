@@ -921,3 +921,9 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .why { width: 100%; overflow: hidden; }
 .why > summary { min-width: 0; }
 .why-verdict { white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+
+/* ---------- alarm at 360×740 (mobile audit P1): it scrolls instead of squashing ---------- */
+.alarm { overflow-y: auto; justify-content: safe center; padding-top: max(var(--s4), env(safe-area-inset-top)); padding-bottom: max(var(--s4), env(safe-area-inset-bottom)); }
+.alarm > * { flex-shrink: 0; }
+.alarm-mic { aspect-ratio: 1; }
+@media (max-height: 760px) { .alarm { justify-content: flex-start; } }

@@ -51,3 +51,10 @@ test('phone header fits one line: 48 px controls, mark below 400 px, DEMO badge 
   assert.match(tail, /@media \(max-width: 399px\)[\s\S]*\.bar \.brand-name \{ display: none; \}/);
   assert.match(css, /\.why-verdict \{ white-space: normal;/);
 });
+
+test('alarm overlay scrolls on short phones instead of squashing its children', () => {
+  const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+  const tail = css.slice(css.indexOf('alarm at 360×740'));
+  assert.match(tail, /\.alarm > \* \{ flex-shrink: 0; \}/);
+  assert.match(tail, /overflow-y: auto/);
+});
