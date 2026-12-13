@@ -1308,15 +1308,17 @@ function renderLive(tr) {
   }
   // trend of the last 12 scored check-ins over the three bands
   const pts = tr ? tr.log.filter((e) => e.kind !== 'calibration' || e.missed).slice(-12) : [];
-  const X0 = 34, X1 = 312, Y0 = 8, Y1 = 104;
+  const X0 = 8, X1 = 292, Y0 = 8, Y1 = 104;
   const y = (v) => Y1 - (v / 100) * (Y1 - Y0);
   const xs = (i) => (pts.length < 2 ? (X0 + X1) / 2 : X0 + 6 + (i * (X1 - X0 - 12)) / (pts.length - 1));
   const col = { steady: 'var(--lvl-ok)', amber: 'var(--lvl-warn)', red: 'var(--lvl-alarm)' };
-  const zone = (from, to, c) => `<rect x="${X0}" y="${y(to)}" width="${X1 - X0}" height="${y(from) - y(to)}" fill="${c}" opacity="0.13"/>`;
-  const rule = (v) => `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--hairline)" stroke-dasharray="3 4"/><text x="${X0 - 6}" y="${y(v) + 4}" text-anchor="end" class="ax">${v}</text>`;
-  let svgInner = zone(75, 100, 'var(--lvl-ok)') + zone(40, 75, 'var(--lvl-warn)') + zone(0, 40, 'var(--lvl-alarm)') + [0, 40, 75, 100].map(rule).join('');
+  // finale spec fix 7: no coloured bands, no dashes; hairline rules at 40 and 75 labelled at the right edge,
+  // a 2 px line and one 8 px end dot in the level colour
+  const rule = (v) => `<line x1="${X0}" x2="${X1}" y1="${y(v)}" y2="${y(v)}" stroke="var(--hairline)" stroke-width="1"/><text x="${X1 + 4}" y="${y(v) + 4}" text-anchor="start" class="ax">${v}</text>`;
+  let svgInner = [40, 75].map(rule).join('');
   if (pts.length > 1) svgInner += `<polyline points="${pts.map((e, i) => `${xs(i).toFixed(1)},${y(e.score).toFixed(1)}`).join(' ')}"/>`;
-  svgInner += pts.map((e, i) => `<circle cx="${xs(i).toFixed(1)}" cy="${y(e.score).toFixed(1)}" r="5" fill="${col[e.levelAfter] || col.steady}"/>`).join('');
+  const last = pts[pts.length - 1];
+  if (last) svgInner += `<circle cx="${xs(pts.length - 1).toFixed(1)}" cy="${y(last.score).toFixed(1)}" r="4" fill="${col[last.levelAfter] || col.steady}"/>`;
   $('spark').innerHTML = svgInner;
   $('spark').hidden = pts.length < 2;
   $('spark').setAttribute('aria-label', `Last ${pts.length} scores`);

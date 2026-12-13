@@ -1023,3 +1023,10 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .odo .col { transition: width var(--d-base) var(--ease-out); }
 .odo .strip span { text-align: center; }
 .why, .contact-card, .heard-chip, .typed-box { flex-shrink: 0; } /* never squashed by the column's flex layout (Why collapsed to 2 px at 1440) */
+
+/* ---------- trend card, flattened (design spec fix 7): no inner box, no bands, 2 px line ---------- */
+.spark { background: none; border-radius: 0; }
+.spark polyline { stroke: var(--text-2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.spark circle { stroke: none; }
+.spark .ax { fill: var(--text-2); font: 500 13px var(--font-display); }
+.trend-card:has(.spark[hidden]) .spark { display: none; }

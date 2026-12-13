@@ -39,3 +39,11 @@ test('dial number uses proportional figures: each odometer column takes its own 
 test('the Why panel and the contact card never shrink to nothing in a flex column', () => {
   assert.match(css, /\.why, \.contact-card, \.heard-chip, \.typed-box \{ flex-shrink: 0; \}/);
 });
+
+test('trend card: no coloured bands or dashes, rules at 40 and 75 only, one end dot', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const live = app.slice(app.indexOf('function renderLive'), app.indexOf('function baseIndex'));
+  assert.doesNotMatch(live, /stroke-dasharray|<rect /);
+  assert.match(live, /\[40, 75\]\.map\(rule\)/);
+  assert.match(after('trend card, flattened'), /\.spark \{ background: none;/);
+});
