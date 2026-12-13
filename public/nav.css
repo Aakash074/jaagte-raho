@@ -4,24 +4,24 @@
 /* ---------- grouped ☰ menu (all widths; the button itself only shows < 1024 px) */
 :root[data-theme] .settings-sheet .ss-card { gap: 0; max-height: 100dvh; overflow-y: auto; box-shadow: none; border: 1px solid var(--line); }
 :root[data-theme] .settings-sheet .ss-head { padding-bottom: 8px; }
-:root[data-theme] .settings-sheet .ss-head h2 { font-size: var(--fs-body, 16px); font-weight: 700; }
+:root[data-theme] .settings-sheet .ss-head h2 { font-size: var(--fs-body); font-weight: 700; }
 :root[data-theme] .ss-group { display: flex; flex-direction: column; padding: 12px 0 4px; border-top: 1px solid var(--line); }
-:root[data-theme] .ss-group-label { margin: 0 0 4px; font-family: var(--font-ui, inherit); font-size: var(--fs-sm, 14px); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+:root[data-theme] .ss-group-label { margin: 0 0 4px; font-family: var(--font-ui, inherit); font-size: var(--fs-sm); font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
 :root[data-theme] .settings-sheet .ss-item,
 :root[data-theme] .settings-sheet .ss-group .ss-label,
 :root[data-theme] .settings-sheet .ss-group .ss-switch {
   display: flex; align-items: center; justify-content: space-between; box-sizing: border-box; min-height: 48px; height: auto; margin: 0; padding: 0 4px;
-  border: 0; border-top: 0; background: none; color: var(--ink); font-family: var(--font-ui, inherit); font-size: var(--fs-body, 16px); font-weight: 600; line-height: 1.25;
+  border: 0; border-top: 0; background: none; color: var(--ink); font-family: var(--font-ui, inherit); font-size: var(--fs-body); font-weight: 600; line-height: 1.25;
   text-align: left; text-decoration: none; cursor: pointer; border-radius: 8px;
 }
 :root[data-theme] .settings-sheet .ss-item:hover { background: var(--surface-2); }
 :root[data-theme] .settings-sheet .ss-item:focus-visible { outline: 3px solid var(--nh-green); outline-offset: -3px; }
-:root[data-theme] .settings-sheet .ss-item::after { content: "›"; color: var(--ink-3); font-size: var(--fs-body, 16px); }
+:root[data-theme] .settings-sheet .ss-item::after { content: "›"; color: var(--ink-3); font-size: var(--fs-body); }
 :root[data-theme] .settings-sheet .ss-item[hidden] { display: none; }
 :root[data-theme] .settings-sheet .ss-danger { color: var(--lvl-alarm-text); }
 :root[data-theme] .settings-sheet .ss-group .ss-label { cursor: default; color: var(--ink-2); }
 :root[data-theme] .settings-sheet .ss-group .lang-pick { gap: 8px; margin: 0 0 8px; }
-:root[data-theme] .settings-sheet .ss-group .lang-pick button { min-height: 48px; font-size: var(--fs-body, 16px); border-radius: 10px; box-shadow: none; }
+:root[data-theme] .settings-sheet .ss-group .lang-pick button { min-height: 48px; font-size: var(--fs-body); border-radius: 10px; box-shadow: none; }
 :root[data-theme] .settings-sheet .ss-group .ss-switch input::after { box-shadow: none; }
 
 /* ---------- full top nav bar */
@@ -32,7 +32,7 @@
   :root[data-theme] header.bar .bar-meta { margin-left: 12px; }
   :root[data-theme] .tn-link, :root[data-theme] .tn-pill, :root[data-theme] .tn-account {
     display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; border: 1px solid transparent; background: none; box-shadow: none;
-    color: var(--ink-2); font-family: var(--font-ui, inherit); font-size: var(--fs-sm, 15px); font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer;
+    color: var(--ink-2); font-family: var(--font-ui, inherit); font-size: var(--fs-sm); font-weight: 600; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer;
   }
   :root[data-theme] .tn-link[hidden] { display: none; }
   :root[data-theme] .tn-link:hover, :root[data-theme] .tn-account:hover { background: var(--surface-2); color: var(--ink); }
@@ -46,9 +46,9 @@
 }
 
 /* One type scale inside the ☰ sheet: items = body, helper text = small, group titles = small caps, title = large. */
-:root[data-theme] .settings-sheet .ss-card :is(button, a, label, span, p, li, select, summary, .ss-item, .ss-label, .ss-switch) { font-size: var(--fs-body, 16px); line-height: 1.35; font-weight: 500; }
-:root[data-theme] .settings-sheet .ss-card :is(small, .ss-hint, .fine, .trips-foot) { font-size: var(--fs-sm, 14px); font-weight: 400; }
-:root[data-theme] .settings-sheet .ss-card .ss-group-label { font-size: var(--fs-sm, 14px); font-weight: 700; }
-:root[data-theme] .settings-sheet .ss-head h2 { font-size: var(--fs-lg, 20px); font-weight: 700; }
+:root[data-theme] .settings-sheet .ss-card :is(button, a, label, span, p, li, select, summary, .ss-item, .ss-label, .ss-switch) { font-size: var(--fs-body); line-height: 1.35; font-weight: 500; }
+:root[data-theme] .settings-sheet .ss-card :is(small, .ss-hint, .fine, .trips-foot) { font-size: var(--fs-sm); font-weight: 400; }
+:root[data-theme] .settings-sheet .ss-card .ss-group-label { font-size: var(--fs-sm); font-weight: 700; }
+:root[data-theme] .settings-sheet .ss-head h2 { font-size: var(--fs-lg); font-weight: 700; }
 :root[data-theme] .settings-sheet .ss-card :is(.ss-item, .ss-switch, .lang-pick button) { min-height: 48px; }
 :lang(hi) .settings-sheet .ss-card, :lang(pa) .settings-sheet .ss-card, :lang(ta) .settings-sheet .ss-card, :lang(kn) .settings-sheet .ss-card { line-height: 1.4; }
