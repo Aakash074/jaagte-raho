@@ -361,7 +361,7 @@ test('demo sign-in replaces a stale demo name left in the account (e.g. an older
   const mem = createMemory({ env: ENV, fetchImpl: m.fetchImpl });
   const first = await mem.handle({ op: 'session', body: { phone: '9876543210', pin: '1234' } });
   const tok = first.body.token;
-  await mem.handle({ op: 'put', token: tok, body: { slot: 'name', value: 'Raju' } });
+  await mem.handle({ op: 'put', token: tok, body: { slot: 'name', value: 'Mohan' } });
   await mem.handle({ op: 'put', token: tok, body: { slot: 'chai', value: 'masala chai' } });
   const again = await mem.handle({ op: 'session', body: { phone: '9876543210', pin: '1234' } });
   const f = (await mem.handle({ op: 'get', token: again.body.token })).body.facts;
