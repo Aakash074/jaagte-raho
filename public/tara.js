@@ -94,3 +94,20 @@ if (smsLine && smsBar) new MutationObserver(() => {
 $('alarm') && new MutationObserver(() => { if ($('alarm').hidden) smsMax = 0; }).observe($('alarm'), { attributes: true, attributeFilter: ['hidden'] });
 
 setTimeout(sync, 0);
+
+// AUTO dark on the driving screens only (live check-in and alarm): 19:00-06:00 local or a dark OS setting.
+// Landing, setup and start stay light; a theme the driver chose himself (jr.theme saved) always wins.
+const darkMQ = matchMedia('(prefers-color-scheme: dark)');
+const chosenTheme = () => { try { return localStorage.getItem('jr.theme'); } catch { return null; } };
+export const nightNow = (d = new Date()) => d.getHours() >= 19 || d.getHours() < 6;
+function autoDark() {
+  const driving = ($('screenLive') && !$('screenLive').hidden) || ($('alarm') && !$('alarm').hidden);
+  if (chosenTheme()) { delete root.dataset.autoDark; return; }
+  const want = driving && (nightNow() || darkMQ.matches);
+  if (want && root.dataset.theme !== 'night') { root.dataset.theme = 'night'; root.dataset.autoDark = '1'; }
+  else if (!want && root.dataset.autoDark) { delete root.dataset.autoDark; root.dataset.theme = 'day'; }
+}
+for (const id of ['screenLive', 'alarm']) if ($(id)) new MutationObserver(autoDark).observe($(id), { attributes: true, attributeFilter: ['hidden'] });
+darkMQ.addEventListener?.('change', autoDark);
+setInterval(autoDark, 60_000);
+autoDark();
