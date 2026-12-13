@@ -138,11 +138,44 @@ test('P0-5: a network error while online is speech-down and never advances the m
   assert.equal(L.countsAsMiss('silence'), true); // real silence still reaches the alarm and the SMS
   assert.equal(L.countsAsMiss('error'), true);   // a dead mic is still no answer
 });
-test('P0-5: app.js wires it: hearUntil ends a window as speech-down, and the check-in holds instead of onMiss', () => {
+// mic frames: 20 ms apart, cabin hum at 0.01; voice at 0.12
+const frames = (from, to, voiced = []) => {
+  const out = [];
+  for (let t = from; t <= to; t += 20) out.push({ t, rms: voiced.some(([a, b]) => t >= a && t <= b) ? 0.12 : 0.01 });
+  return out;
+};
+// the check-in decision as app.js makes it: speech-down -> dead-zone mic decision; 'miss' goes to onMiss (alarm at 16 s)
+const ladder = async (results, fr) => {
+  const L = await import('../public/lib/listen.js');
+  let last = null;
+  for (const r of results) last = L.classifyListen(r, { online: true });
+  const end = L.windowEnd(last);
+  if (end.status === 'speech') return 'answered';
+  if (L.countsAsMiss(end.status)) return 'alarm';
+  return L.deadZoneDecision(fr, { from: 0, to: 8000, ambient: frames(-3500, -20) }) === 'answered' ? 'no-alarm' : 'alarm';
+};
+const NET = { status: 'error', error: 'network' };
+test('P0-5: repeated network errors + silence => still reaches the alarm', async () => {
+  assert.equal(await ladder([NET, NET, NET, NET], frames(0, 8000)), 'alarm');
+});
+test('P0-5: repeated network errors + voice above the cabin floor => no alarm (answered, not scored)', async () => {
+  assert.equal(await ladder([NET, NET, NET, NET], frames(0, 8000, [[1200, 2600]])), 'no-alarm');
+});
+test('P0-5: dead-zone decision is conservative: a click, no meter or no frames is a miss', async () => {
+  const L = await import('../public/lib/listen.js');
+  assert.equal(L.deadZoneDecision(frames(0, 8000, [[3000, 3100]]), { from: 0, to: 8000, ambient: frames(-3500, -20) }), 'miss'); // 100 ms click
+  assert.equal(L.deadZoneDecision(frames(0, 8000, [[1200, 2600]]), { from: 0, to: 8000, meterRunning: false }), 'miss');
+  assert.equal(L.deadZoneDecision([], { from: 0, to: 8000 }), 'miss');
+  // plain silence (no network error) is a miss as before, without even asking the mic
+  assert.equal(await ladder([{ status: 'silence' }], frames(0, 8000, [[1200, 2600]])), 'alarm');
+});
+test('P0-5: app.js wires it: hearUntil ends a window as speech-down, the mic decides, a no-voice window still calls onMiss', () => {
   const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
   assert.match(src, /last = classifyListen\(r, \{ online: navigator\.onLine \}\)/);
   assert.match(src, /return windowEnd\(last\)/);
   const hold = src.indexOf('!countsAsMiss((r2 || r1).status)');
+  const dz = src.indexOf("if (dz === 'answered') {");
   const miss = src.indexOf('if (!reply) return onMiss(');
-  assert.ok(hold > 0 && hold < miss, 'speech-down check comes before onMiss');
+  assert.ok(hold > 0 && hold < dz && dz < miss, 'speech-down -> dead-zone decision -> otherwise onMiss');
+  assert.doesNotMatch(src, /SPEECH_DOWN_RETRY_MS/); // no pause-forever retry loop
 });

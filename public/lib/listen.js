@@ -1,4 +1,6 @@
 // What one listen (or a whole listen window) means for the no-answer ladder.
+import { noiseFloor, voiceThreshold, voiceOnset } from './signals.js';
+
 // Finale audit P0-5: Chrome returns error 'network' when its speech service is unreachable even though the
 // browser is online (captive or flaky venue wifi, Brave). Nobody heard him, so it must not count as
 // "no answer" toward the alarm or the SMS. Offline (navigator.onLine false) keeps its own path (goOffline).
@@ -20,5 +22,18 @@ export function windowEnd(last) {
 /** Does a window that ended without a usable reply advance the miss ladder (re-ask -> alarm -> SMS)? */
 export const countsAsMiss = (status) => status !== SPEECH_DOWN && status !== 'speech';
 
-/** How long to wait before asking again after a speech-down check-in (the schedule itself is unchanged). */
-export const SPEECH_DOWN_RETRY_MS = 30_000;
+/**
+ * Dead-zone decision for a speech-down window: the recogniser could not hear him, so the on-device mic level
+ * decides. Sustained voice above the cabin floor inside [from, to] = 'answered' (not scored, no words);
+ * no voice = 'miss' (the ladder goes on: re-ask -> alarm -> SMS, so a silent driver still escalates).
+ * No mic meter or too few frames = 'miss' too, the old behaviour: never pause on missing evidence.
+ * frames: mic RMS frames { t, rms } (V.framesBetween); ambient: frames before the question.
+ */
+export function deadZoneDecision(frames, { from, to, ambient = [], meterRunning = true, minVoiceMs = 400 } = {}) {
+  if (!meterRunning || !Array.isArray(frames)) return 'miss';
+  const win = frames.filter((f) => f.t >= from && f.t <= to);
+  if (win.length < 10) return 'miss';
+  const floor = noiseFloor(ambient.length >= 10 ? ambient : win);
+  const thr = voiceThreshold(floor, ambient.length >= 10 ? ambient : null);
+  return voiceOnset(win, thr, { from, minRunMs: minVoiceMs }) != null ? 'answered' : 'miss';
+}

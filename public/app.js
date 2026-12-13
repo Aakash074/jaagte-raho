@@ -14,7 +14,7 @@ import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, pea
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
 import { speechRate } from './lib/speech.js';
-import { classifyListen, windowEnd, countsAsMiss, SPEECH_DOWN_RETRY_MS } from './lib/listen.js';
+import { classifyListen, windowEnd, countsAsMiss, deadZoneDecision } from './lib/listen.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -667,8 +667,14 @@ async function runCheckinInner() {
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
-  // finale audit P0-5: speech service unreachable while online: nobody heard him, so no miss, no alarm, no SMS; ask again soon
-  if (!reply && !countsAsMiss((r2 || r1).status)) { event('speech-down', { question }); tr.lastEnd = Date.now(); tr.forceAt = Date.now() + SPEECH_DOWN_RETRY_MS; persist(); return; }
+  // finale audit P0-5: speech service unreachable while online: the mic level decides (lib/listen.js deadZoneDecision).
+  // Voice in the first listen window = answered (not scored, no miss); no voice or no meter = a miss, so the ladder goes on.
+  if (!reply && !countsAsMiss((r2 || r1).status)) {
+    const fr = V.framesBetween(qStart - 3500, t0 + t.repeatAt);
+    const dz = deadZoneDecision(fr, { from: t0, to: t0 + t.repeatAt, ambient: fr.filter((f) => f.t < qStart), meterRunning: V.meterRunning() });
+    event('speech-down', { question, decision: dz });
+    if (dz === 'answered') { await say(L().speechDownHeard); tr.lastEnd = Date.now(); persist(); return; }
+  }
   if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
   // finale audit P0-3: help / break said after the re-ask gets the same path as a first reply
   if (reply !== r1 && matchIntent(reply.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
