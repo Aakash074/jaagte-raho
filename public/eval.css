@@ -35,3 +35,4 @@
 .ev-fail p { margin: 0; }
 .ev-fail .ev-sev { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
 .ev-fail-line { font-size: 16px; color: var(--text-1); }
+.ev-run-btn[disabled] { opacity: 1; background: var(--text-2); color: var(--surface-1); }

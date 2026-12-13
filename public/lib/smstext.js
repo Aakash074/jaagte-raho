@@ -7,6 +7,7 @@ const REASON_TEXT = {
   'red-level': 'ke jawab trip ki shuruaat se kaafi dheere hain / answers much slower than at trip start',
   help: 'ne madad maangi / asked for help',
 };
+// eslint-disable-next-line no-misleading-character-class -- ZWNJ/ZWJ are kept on purpose as separate allowed characters (Indic conjuncts)
 const clean = (s, n) => [...String(s || '').replace(/[^\p{L}\p{M}\p{N}‌‍ ()→\-.,]/gu, '')].slice(0, n).join('');
 const cutRoute = (r) => { const cp = [...r]; if (cp.length <= 60) return r; const cut = cp.slice(0, 59).join(''); return (cut.replace(/\s+\S*$/, '') || cut) + '…'; };
 

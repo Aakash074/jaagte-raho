@@ -16,7 +16,8 @@ const CSS = `
 `;
 
 // -90..0 dBFS -> 0..100 %
-const pos = (db) => Math.max(0, Math.min(100, ((db + 90) / 90) * 100));
+const METER_RANGE_DB = 90;
+const pos = (db) => Math.max(0, Math.min(100, ((db + METER_RANGE_DB) / METER_RANGE_DB) * 100));
 
 export function mountNoiseMeter(host, { state, truckNoise = null, demo = false } = {}) {
   if (!host || !state) return null;

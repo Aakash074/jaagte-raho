@@ -213,9 +213,9 @@ export function redTeamSchemaErrors(items) {
 
 // ---------------------------------------------------------------- the "Run it yourself" runner (browser and node)
 // raw: [[set, items[]], ...]; scores in chunks so a page can show progress; returns { result, redteam } summaries.
-export async function runAll({ D, raw, sets, redteamItems = null, onProgress = () => {}, chunk = 200, pause = () => new Promise((r) => setTimeout(r, 0)) }) {
+export async function runAll({ D, raw, sets, redteamItems = null, redteam2Items = null, onProgress = () => {}, chunk = 200, pause = () => new Promise((r) => setTimeout(r, 0)) }) {
   const corpus = normaliseCorpus(raw);
-  const total = corpus.length + (redteamItems ? redteamItems.length : 0);
+  const total = corpus.length + (redteamItems ? redteamItems.length : 0) + (redteam2Items ? redteam2Items.length : 0);
   const rows = [];
   for (let i = 0; i < corpus.length; i += chunk) {
     for (const u of corpus.slice(i, i + chunk)) rows.push(scoreRow(u, D));
@@ -224,8 +224,10 @@ export async function runAll({ D, raw, sets, redteamItems = null, onProgress = (
   }
   const result = summarize(rows, sets);
   const redteam = redteamItems ? evaluateRedTeam(D, redteamItems) : null;
+  const redteam2 = redteam2Items ? evaluateRedTeam(D, redteam2Items) : null;
   onProgress(total, total);
-  return { result, redteam };
+  return { result, redteam, redteam2 };
 }
 // The red-team fields that must match public/redteam.json
-export const sameRedTeam = (a, b) => JSON.stringify(canon({ ...a, generatedAt: 0, date: 0, dateLabel: 0, sha: 0, source: 0 })) === JSON.stringify(canon({ ...b, generatedAt: 0, date: 0, dateLabel: 0, sha: 0, source: 0 }));
+const RT_KEYS = ['total', 'pass', 'smsChances', 'falseSms', 'alarmLines', 'falseAlarmCancels', 'helpLines', 'missedHelp', 'byLang', 'failures', 'confusion'];
+export const sameRedTeam = (a, b) => JSON.stringify(canon(Object.fromEntries(RT_KEYS.map((k) => [k, a[k]])))) === JSON.stringify(canon(Object.fromEntries(RT_KEYS.map((k) => [k, b[k]]))));

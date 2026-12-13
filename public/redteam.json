@@ -1,9 +1,20 @@
 {
- "generatedAt": "2026-12-13T06:17:54.257Z",
+ "generatedAt": "2026-12-13T06:37:09.519Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "ab471ff",
+ "sha": "a7b27e3",
  "source": "tests/redteam-blind.json through public/lib/intent.js (public/eval-harness.js), unchanged",
+ "firstRun": {
+  "sha": "ab471ff",
+  "total": 332,
+  "pass": 190,
+  "falseSms": 5,
+  "smsChances": 179,
+  "missedHelp": 43,
+  "helpLines": 70,
+  "falseAlarmCancels": 0,
+  "alarmLines": 88
+ },
  "total": 332,
  "pass": 190,
  "smsChances": 179,

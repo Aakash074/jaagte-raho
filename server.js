@@ -1,4 +1,4 @@
-// Jaagte Raho - small static server + one escalation endpoint.
+// Jaagte Raho - small static server plus the /api routes (alert, config, tts, stt, memory).
 // Runs with no .env and no keys: /api/alert then answers "SMS not set up"
 // and the browser shows tel:/sms: links instead. No dependencies.
 // Credentials are read from the environment only and never logged or returned.
@@ -9,6 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createAlertService, twilioConfigured, toE164, smsEnv } from './alerts.js';
 import { createSarvam, voiceConfigBody, readRaw, writeAnswer } from './lib/sarvam.js';
 import { createMemory, opOf, tokenOf } from './lib/memory.js';
+import { createDbApi, opOf as dbOpOf, segOf, cookieOf, NEEDS_BODY, adminTokenOf } from './lib/dbapi.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const TYPES = {
@@ -57,6 +58,7 @@ export function createServer({ env = process.env, fetchImpl, now } = {}) {
   const alerts = createAlertService({ env, fetchImpl, now });
   const sarvam = createSarvam({ env, fetchImpl, now });
   const memory = createMemory({ env, fetchImpl, now });
+  const dbApi = createDbApi({ env, fetchImpl, now });
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://local');
     try {
@@ -84,6 +86,18 @@ export function createServer({ env = process.env, fetchImpl, now } = {}) {
           input = body;
         }
         const out = await memory.handle({ op, token: tokenOf(req), body: input, ip: req.socket.remoteAddress || 'unknown' });
+        return send(res, out.status, out.body);
+      }
+      if (url.pathname === '/api/db' || url.pathname.startsWith('/api/db/')) {
+        const op = dbOpOf(segOf(url), req.method);
+        let input;
+        if (NEEDS_BODY.has(op)) {
+          const { body, status } = await readJson(req);
+          if (status) return send(res, status === 413 ? 413 : 400, { error: status === 413 ? 'body too large' : 'invalid json' });
+          input = body;
+        }
+        const out = await dbApi.handle({ op, cookie: cookieOf(req), body: input, ip: req.socket.remoteAddress || 'unknown', adminToken: adminTokenOf(req) });
+        if (out.cookie) res.setHeader('Set-Cookie', out.cookie);
         return send(res, out.status, out.body);
       }
       if (url.pathname === '/api/alert') {

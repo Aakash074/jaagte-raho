@@ -218,7 +218,7 @@ test('fleet view: 3 sample drivers from the My trips sample week, labelled sampl
   assert.ok(rows.every((r) => r.sample));
   for (let i = 1; i < rows.length; i++) assert.ok(rows[i - 1].alarms >= rows[i].alarms, 'most alarms first');
   const ui = read('auth.js');
-  assert.ok(ui.includes("tag(flag)") && ui.includes("from './lib/analytics.js'"));
+  assert.ok(ui.includes("tag(flag)") && ui.includes("from './lib/tripstats.js'"));
 });
 
 test('big keypad, no small inputs; the number can be said (setup parsePhone)', async () => {
