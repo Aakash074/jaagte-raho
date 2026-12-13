@@ -87,9 +87,12 @@ export function answeredPoints(m) {
   return m.reasked ? Math.min(p, 10) : p;
 }
 
+// Score band cut-offs (see the header): 75+ steady, 40-74 amber ('mid'), under 40 red ('bad').
+export const BAND_CUTOFF = Object.freeze({ steady: 75, amber: 40 });
+
 export function band(score) {
-  if (score >= 75) return 'steady';
-  if (score >= 40) return 'mid';
+  if (score >= BAND_CUTOFF.steady) return 'steady';
+  if (score >= BAND_CUTOFF.amber) return 'mid';
   return 'bad';
 }
 

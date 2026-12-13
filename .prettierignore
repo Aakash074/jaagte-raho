@@ -1,0 +1,7 @@
+node_modules
+public/voice
+public/*.json
+tests/*.json
+scripts/*.json
+docs
+*.md

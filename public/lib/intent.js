@@ -15,7 +15,7 @@ export function normalize(s) {
     .replace(/ँ/g, 'ं')            // chandrabindu -> anusvara
     .replace(/ੰ/g, 'ਂ')            // Gurmukhi tippi -> bindi
     .replace(/[̀-ͯ]/g, '')         // Latin accents
-    .replace(/[.,!?।॥'"`’‘“”;:()\[\]{}\-–—_/\\|*+=~@#$%^&]+/g, ' ')
+    .replace(/[.,!?।॥'"`’‘“”;:()[\]{}\-–—_/\\|*+=~@#$%^&]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -155,7 +155,6 @@ export const isMedical = (tt) => {
   if (tt.some((t) => CHEST_PAIN.has(t))) return true;
   return tt.some((t) => CHEST.includes(t)) && tt.some((t) => ACHE.some((a) => t.startsWith(a)));
 };
-const PAIN = ACHE;
 // ---------------------------------------------------------------- injury / emergency (finale bug-bash 2 P0-1)
 // "I'm hurt", "chot lagi hai", "I crashed", "I am bleeding", "call 112", "SOS", "police", "I need a doctor",
 // "aag lag gayi", "behosh ho raha hoon": the help path everywhere (a spoken yes before an SMS outside the alarm).
@@ -408,7 +407,6 @@ const AUX = new Set(['hoon', 'hun', 'hu', 'hoo', 'हूं', 'हू', 'hai', '
 // Only these acknowledgement words can cancel on their own ("ok", "haan haan"); bare "hmm", "bhai", "ji", "ya" never do.
 const AFFIRM = new Set(['ok', 'okay', 'yes', 'yeah', 'haan', 'han', 'ha', 'हाँ', 'हां', 'ਹਾਂ', 'சரி', 'ஆமா', 'ஓகே', 'ओके', 'ಹೌದು', 'houdu', 'haudu', 'ಓಕೆ', 'ಸರಿ', 'ಹೂಂ'].map(normalize));
 const REPEAT_LEAD = new Set(['no', 'nahi', 'na', 'नहीं', 'ना', 'ਨਹੀਂ', 'இல்ல', 'ಇಲ್ಲ', 'illa'].map(normalize));
-const AMBULANCE = ['ambulance', 'एम्बुलेंस', 'ਐਂਬੂਲੈਂਸ', 'ஆம்புலன்ஸ்', 'ಆಂಬುಲೆನ್ಸ್'].map(normalize);
 
 function wholeReplyIsState(tt) {
   if (!tt.length || tt.length > 12) return false; // 6 after collapsing a 2-3x repeat (checked below)
@@ -753,7 +751,7 @@ export function parsePhone(transcript) {
   const raw = String(transcript || '').replace(/[०-९੦-੯௦-௯೦-೯]/g, (c) => SCRIPT_DIGITS[c]);
   let out = '';
   let repeat = 1;
-  for (const t of raw.toLowerCase().split(/[\s,.\-]+/).filter(Boolean)) {
+  for (const t of raw.toLowerCase().split(/[\s,.-]+/).filter(Boolean)) {
     const n = normalize(t);
     if (REPEAT[t] || REPEAT[n]) { repeat = REPEAT[t] || REPEAT[n]; continue; }
     let piece = null;

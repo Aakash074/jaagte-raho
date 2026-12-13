@@ -243,7 +243,7 @@ test('no key or key name anywhere in public/', () => {
     assert.ok(!/SARVAM/.test(s), `${f} mentions SARVAM`);
     assert.ok(!/api-subscription-key/i.test(s), `${f} mentions the key header`);
     assert.ok(!/\bsk_[A-Za-z0-9_-]{12,}/.test(s), `${f} has a key-like sk_ string`);
-    assert.ok(!/(api[_-]?key|subscription[_-]?key|secret|token)["'\s]*[:=]\s*["'][A-Za-z0-9_\-]{16,}["']/i.test(s), `${f} has a key-like assignment`);
+    assert.ok(!/(api[_-]?key|subscription[_-]?key|secret|token)["'\s]*[:=]\s*["'][A-Za-z0-9_-]{16,}["']/i.test(s), `${f} has a key-like assignment`);
   }
   const lib = readFileSync(new URL('../lib/sarvam.js', import.meta.url), 'utf8');
   assert.ok(!/console\.(log|error|warn)/.test(lib), 'lib/sarvam.js logs');
