@@ -172,10 +172,23 @@ export function createCloudVoice({
   // ---------- pre-rendered clips ----------
   // clips are the default voice's: another voice speaks every line live
   const clipFiles = (text, code) => (manifest && isDefault() ? planClips(text, (k) => manifest.clips?.[keyFor(code)]?.[k]) : null);
+  // a clip is used only if its byte length matches the manifest (a partial / 206 / truncated copy
+  // would cut Tara off mid-word): on a mismatch it is fetched once more past the cache, else skipped
+  async function getClip(rel) {
+    const want = Number(manifest?.sizes?.[rel]?.[0]) || 0;
+    for (const opts of [undefined, { cache: 'reload' }]) {
+      const r = await fetchImpl(`/voice/${rel}`, opts);
+      if (!r || !r.ok || r.status === 206 || !/^audio\//.test(r.headers?.get?.('content-type') || '')) continue;
+      const blob = await r.blob();
+      if (!blob || blob.size < 44 || (want && blob.size !== want)) continue;
+      return URL.createObjectURL(blob);
+    }
+    return null;
+  }
   function fetchClip(rel) {
     const key = `clip|${rel}`;
     if (cache.has(key)) return cache.get(key);
-    const p = Promise.resolve().then(() => fetchImpl(`/voice/${rel}`)).then(toUrl).catch(() => null)
+    const p = Promise.resolve().then(() => getClip(rel)).catch(() => null)
       .then((url) => { if (!url) cache.delete(key); return url; });
     cache.set(key, p);
     return p;
@@ -302,11 +315,26 @@ export function createCloudVoice({
       const finish = () => {
         if (done) return;
         done = true; clearTimeout(guard);
-        el.onended = null; el.onerror = null;
+        el.onended = null; el.onerror = null; el.onpause = null; el.onplaying = null;
         if (playing?.finish === finish) playing = null;
         resolve({ spoken: true, endAt: now(), mode: 'sarvam', source });
       };
       playing = { finish, el };
+      // paused by the system (Android audio focus, a call, a notification sound): not the end of
+      // the line. Resume it (every 500 ms, while the page is visible) for up to 15 s, then give up.
+      let sysPausedAt = null;
+      el.onpause = () => {
+        if (done || el.ended || playing?.finish !== finish) return;
+        sysPausedAt = now();
+        const retry = () => {
+          if (done || !el.paused || el.ended) return;
+          if (now() - sysPausedAt > 15000) return finish();
+          if (!doc || doc.visibilityState !== 'hidden') Promise.resolve(el.play()).catch(() => {});
+          setTimeout(retry, 500);
+        };
+        setTimeout(retry, 300);
+      };
+      el.onplaying = () => { sysPausedAt = null; };
       // the next clip starts the moment one ends: no inter-sentence pause (that is only for the browser voice)
       const next = () => {
         if (done) return;
@@ -321,11 +349,27 @@ export function createCloudVoice({
       const check = () => {
         const cap = (Number.isFinite(el.duration) && el.duration > 0 ? el.duration * 1000 : 20000) + 3000;
         if (!el.paused && !el.ended && now() - clipAt < cap + startBudgetMs) { guard = setTimeout(check, 500); return; }
+        if (sysPausedAt != null && !el.ended && now() - sysPausedAt <= 15000) { clipAt = now(); guard = setTimeout(check, 500); return; }
         if (queue.length && !done) { next(); guard = setTimeout(check, 1000); return; }
         finish();
       };
       guard = setTimeout(check, 1000);
     });
+  }
+
+  // the alarm pre-empts a line: fade it out (~150 ms) instead of chopping it
+  async function fadeOut(ms = 150) {
+    const p = playing;
+    if (!p) return;
+    const el = p.el;
+    const v0 = Number.isFinite(el.volume) ? el.volume : 1;
+    const steps = Math.max(1, Math.round(ms / 25));
+    for (let i = 1; i <= steps && playing === p; i++) {
+      try { el.volume = Math.max(0, v0 * (1 - i / steps)); } catch { /* read-only volume (iOS) */ }
+      await new Promise((r) => setTimeout(r, ms / steps));
+    }
+    if (playing === p) stop();
+    try { el.volume = v0; } catch { /* iOS */ }
   }
 
   function stop() {
@@ -390,7 +434,7 @@ export function createCloudVoice({
   }
 
   return {
-    speak, stop, listen, config, warmClips,
+    speak, stop, fadeOut, listen, config, warmClips,
     breakerOpen: (k = 'tts') => isOpen(k),
     VOICES, setVoice, playSample, voice: () => voice,
     manifest: () => manifestP,

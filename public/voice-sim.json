@@ -1,0 +1,159 @@
+{
+ "label": "after (finale-voiceq)",
+ "date": "2026-12-13T05:47:27.636Z",
+ "seqsPerLang": 30,
+ "total": {
+  "clips": 284,
+  "full": 276,
+  "cut": 0,
+  "preempted": 8,
+  "overlaps": 0,
+  "listenEarly": 0,
+  "listens": 139,
+  "cutRate": 0
+ },
+ "firstAudioMs": {
+  "p50max": 112,
+  "p95max": 1901,
+  "max": 2810
+ },
+ "parts": [
+  {
+   "kind": "demo",
+   "clips": 24,
+   "full": 24,
+   "cut": 0,
+   "preempted": 0,
+   "overlaps": 0,
+   "listenEarly": 0,
+   "listens": 19,
+   "firstAudioMs": {
+    "n": 0,
+    "p50": null,
+    "p95": null,
+    "max": null
+   },
+   "cuts": []
+  },
+  {
+   "kind": "after-en",
+   "clips": 65,
+   "full": 63,
+   "cut": 0,
+   "preempted": 2,
+   "overlaps": 0,
+   "listenEarly": 0,
+   "listens": 30,
+   "firstAudioMs": {
+    "n": 65,
+    "p50": 65,
+    "p95": 1397,
+    "max": 1991
+   },
+   "events": {
+    "timer": 3,
+    "fastAnswer": 3,
+    "netDrop": 3,
+    "slow3g": 3,
+    "hide": 3,
+    "langSwitch": 3,
+    "call": 3,
+    "sarvam402": 3,
+    "sarvamTimeout": 2,
+    "alarm": 2,
+    "none": 2
+   },
+   "cuts": []
+  },
+  {
+   "kind": "after-hi",
+   "clips": 64,
+   "full": 62,
+   "cut": 0,
+   "preempted": 2,
+   "overlaps": 0,
+   "listenEarly": 0,
+   "listens": 30,
+   "firstAudioMs": {
+    "n": 64,
+    "p50": 112,
+    "p95": 1859,
+    "max": 2372
+   },
+   "events": {
+    "timer": 3,
+    "fastAnswer": 3,
+    "netDrop": 3,
+    "slow3g": 3,
+    "hide": 3,
+    "langSwitch": 3,
+    "call": 3,
+    "sarvam402": 3,
+    "sarvamTimeout": 2,
+    "alarm": 2,
+    "none": 2
+   },
+   "cuts": []
+  },
+  {
+   "kind": "after-pa",
+   "clips": 66,
+   "full": 64,
+   "cut": 0,
+   "preempted": 2,
+   "overlaps": 0,
+   "listenEarly": 0,
+   "listens": 30,
+   "firstAudioMs": {
+    "n": 66,
+    "p50": 39,
+    "p95": 1888,
+    "max": 2810
+   },
+   "events": {
+    "timer": 3,
+    "fastAnswer": 3,
+    "netDrop": 3,
+    "slow3g": 3,
+    "hide": 3,
+    "langSwitch": 3,
+    "call": 3,
+    "sarvam402": 3,
+    "sarvamTimeout": 2,
+    "alarm": 2,
+    "none": 2
+   },
+   "cuts": []
+  },
+  {
+   "kind": "after-ta",
+   "clips": 65,
+   "full": 63,
+   "cut": 0,
+   "preempted": 2,
+   "overlaps": 0,
+   "listenEarly": 0,
+   "listens": 30,
+   "firstAudioMs": {
+    "n": 65,
+    "p50": 32,
+    "p95": 1901,
+    "max": 2719
+   },
+   "events": {
+    "timer": 3,
+    "fastAnswer": 3,
+    "netDrop": 3,
+    "slow3g": 3,
+    "hide": 3,
+    "langSwitch": 3,
+    "call": 3,
+    "sarvam402": 3,
+    "sarvamTimeout": 2,
+    "alarm": 2,
+    "none": 2
+   },
+   "cuts": []
+  }
+ ]
+}

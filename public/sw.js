@@ -4,7 +4,7 @@
 // of the release commit, or a date stamp). Vercel runs no build step here, so this string is the
 // cache key: a new value makes browsers install the new worker, precache the new shell and drop
 // the old cache. The page then shows "New version, tap to reload" (it never reloads by itself).
-const VERSION = '2026-12-13r';
+const VERSION = '2026-12-13s';
 const CACHE = `jr-${VERSION}`;
 const FONT_CACHE = 'jr-fonts-1'; // Google Fonts files are immutable; kept across releases
 
@@ -58,9 +58,11 @@ const SHELL = [
   '/eval.html',
   '/eval.js',
   '/tested.json',
+  '/voice-sim.json',
   '/lines.json',
   '/voice/manifest.json',
   '/lib/voiceclip.js',
+  '/lib/voicequeue.js',
   '/stops.json',
   '/manifest.webmanifest',
   '/icon.svg',
@@ -102,7 +104,7 @@ self.addEventListener('fetch', (e) => {
     // Tara's pre-rendered clips (/voice/<lang>/<hash>.mp3): cache first, stored on first use, not
     // precached (install stays light). They live in the release cache, so a re-render ships with a
     // VERSION bump and old clips go with the old cache. manifest.json itself is in SHELL.
-    if (url.pathname.startsWith('/voice/') && url.pathname !== '/voice/manifest.json') { e.respondWith(cacheFirst(req, CACHE)); return; }
+    if (url.pathname.startsWith('/voice/') && url.pathname !== '/voice/manifest.json') { e.respondWith(voiceClip(req)); return; }
     e.respondWith(networkFirst(req));
     return;
   }
@@ -126,6 +128,28 @@ async function networkFirst(req) {
     if (hit) return hit;
     throw r;
   }
+}
+
+// A clip is stored only whole: status 200, no Range request, no Content-Range, and the body as long
+// as Content-Length says. A partial copy (206, a dropped connection) would cut Tara off mid-word on
+// every later play. A Range request (the media element seeking) is passed to the network untouched.
+// cache: 'reload' (cloud-voice.js re-fetch after a size mismatch) skips the stored copy and replaces it.
+function storableClip(req, res, bodyLength) {
+  if (!res || res.status !== 200 || res.type !== 'basic') return false;
+  if (req.headers.get('range') || res.headers.get('content-range')) return false;
+  const len = Number(res.headers.get('content-length'));
+  return !(Number.isFinite(len) && len > 0 && bodyLength !== len) && bodyLength > 0;
+}
+async function voiceClip(req) {
+  if (req.headers.get('range')) return fetch(req);
+  const c = await caches.open(CACHE);
+  if (req.cache !== 'reload') { const hit = await c.match(req); if (hit) return hit; }
+  const res = await fetch(req);
+  if (res.status === 200) {
+    const copy = res.clone();
+    copy.arrayBuffer().then((b) => { if (storableClip(req, res, b.byteLength)) return c.put(req, new Response(b, { status: 200, headers: res.headers })); return c.delete(req); }).catch(() => {});
+  }
+  return res;
 }
 
 async function cacheFirst(req, name = FONT_CACHE) {
