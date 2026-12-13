@@ -85,7 +85,7 @@ test('r7 P1-2: the sign holds the exact stop that was spoken (check-in and alarm
 test('r7 P1-3: alarm listening runs to the next nag or SMS, never 2.5 s slices', () => {
   const tick = app.slice(app.indexOf('async function alarmTick'), app.indexOf('async function cancelAlarm'));
   assert.doesNotMatch(tick, /maxWaitMs: 2500, silenceMs/);
-  assert.match(tick, /Math\.min\(a\.nagAt, a\.escalated \? Infinity : a\.escalateAt\)/);
+  assert.match(tick, /Math\.min\(a\.nagAt, a\.escalated \? Infinity : a\.escalateAt, a\.cabSaid \|\| a\.cabAt == null \? Infinity : a\.cabAt\)/);
   const voice = read('../public/voice.js');
   assert.match(voice, /loudAt && now - loudAt < 500 && now - startedAt < maxWaitMs \+ 1500/); // a reply starting at the edge is kept
 });

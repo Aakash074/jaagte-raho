@@ -24,7 +24,7 @@ import { mountEars } from './ears.js';
 import { earsParam } from './lib/ears.js';
 import { createTryIt } from './tryit.js';
 import { inputMode, isNetworkFailure, countsAsAnswer, offlineMeasures, scoreOffline, offlineBreakdown, ALARM_RUN_MS } from './lib/offline.js';
-import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
+import { ladderNodes, ladderState, cursorText, smsDue, cabDue, CAB_LEAD_MS } from './lib/ladder.js';
 import { heldStopNow, stopForCheckin } from './lib/stops.js';
 import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
@@ -969,6 +969,7 @@ async function runCheckinInner() {
     const ri = Math.floor(Math.random() * L().reask.length);
     const simple = () => (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + (yesNo ? L().reaskYesNo : L().reask[ri] ?? L().reask[0]);
     if (S.ladderQ) S.ladderQ.reaskAt = Date.now();
+    try { navigator.vibrate?.([300, 150, 300, 150, 300]); } catch { /* no vibration motor: the louder re-ask still runs */ }
     await say(simple(), { loud: true, re: simple });
     r2 = await hearAnswer(Math.max(t0 + t.alarmAt, performance.now() + 2500));
     if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
@@ -1130,6 +1131,8 @@ async function raiseAlarm(reason) {
     since: Date.now(), reason, alertId: `${tr.id}-a${++tr.alertSeq}`,
     escalateAt: Date.now() + (t.escalateAt - t.alarmAt), escalated: false, nagAt: Date.now() + 12000,
   };
+  tr.alarm.cabAt = tr.alarm.escalateAt - CAB_LEAD_MS; // the loud call-out to anyone else in the cab, before the SMS
+  if (tr.alarm.nagAt >= tr.alarm.cabAt - 2000) tr.alarm.nagAt = tr.alarm.cabAt + 8000; // no nag on top of the call-out
   event('alarm', { reason });
   S.helpAsked = false; showHelpCalls(false); // the alarm has its own help path: no stale "send the message?" after it
   S.esc = null;
@@ -1151,7 +1154,16 @@ async function alarmTick() {
   const tr = S.trip;
   const a = tr.alarm;
   if (a.manual) return cancelAlarm('(tapped)');
-  if (!a.escalated && Date.now() >= a.escalateAt) {
+  if (cabDue(a, Date.now())) {
+    duck();
+    event('cab-callout');
+    await say(L().cabCallout, { loud: true, urgent: true, re: () => L().cabCallout }).catch((e) => { if (e !== STOP) throw e; });
+    a.cabSaid = Date.now();
+    persist();
+    if (tr.alarm?.manual) return cancelAlarm('(tapped)');
+    resumeBeeps({ rampSec: 2, hz: a.fast ? 1.5 : 1 });
+  }
+  if (smsDue(a, Date.now())) {
     a.escalated = true;
     persist();
     escalate(a.reason, a.alertId); // UI only; the alarm keeps going
@@ -1164,7 +1176,7 @@ async function alarmTick() {
     a.nagAt = Date.now() + 12000;
   }
   // listen continuously until the next scheduled action (nag or SMS): no gaps for a reply to fall into
-  const until = Math.min(a.nagAt, a.escalated ? Infinity : a.escalateAt) - Date.now();
+  const until = Math.min(a.nagAt, a.escalated ? Infinity : a.escalateAt, a.cabSaid || a.cabAt == null ? Infinity : a.cabAt) - Date.now();
   const r = await hear({ maxWaitMs: Math.max(2500, Math.min(12000, until)), silenceMs: 1200, ctx: 'alarm', minRunMs: ALARM_RUN_MS });
   if (tr.alarm?.manual) return cancelAlarm('(tapped)');
   if (!tr.alarm || r.status !== 'speech') return;
@@ -1839,7 +1851,7 @@ function renderTick() {
     if (now - (S.lastBuzz || 0) > 1000) { S.lastBuzz = now; navigator.vibrate?.([400, 600]); }
     if (S.esc?.pending && now - (S.esc.at || 0) > 15000) retryPendingSms();
     // the SMS timer runs on the wall clock, independent of listening or confirms
-    if (!a.escalated && now >= a.escalateAt) { a.escalated = true; persist(); escalate(a.reason, a.alertId); }
+    if (smsDue(a, now)) { a.escalated = true; persist(); escalate(a.reason, a.alertId); }
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
     $('alarmEscalate').classList.toggle('done', a.escalated);
     // the same countdown, now naming who gets it ("13 सेकंड में सुनीता को SMS जाएगा")

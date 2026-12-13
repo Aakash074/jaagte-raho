@@ -733,7 +733,8 @@
    "memoryConsent": "Tara remembers your name, home town and a few likes on this phone, and in your account if you sign in.",
    "tripEnded": "Trip ended. Rest well, {name} ji.",
    "hintAgain": "Remember, say 'chai break' any time you want to stop.",
-   "alertDemo": "This is the demo. On a real trip this message goes to {contact}."
+   "alertDemo": "This is the demo. On a real trip this message goes to {contact}.",
+   "cabCallout": "Brother, please wake the driver!"
   },
   "hi": {
    "askName": "आपका नाम क्या है?",
@@ -821,7 +822,8 @@
    "memoryConsent": "तारा तुम्हारा नाम, शहर और कुछ पसंद इसी फ़ोन पे याद रखेगी, नंबर डालकर खाता खोलो तो तुम्हारे खाते में भी।",
    "tripEnded": "सफ़र खत्म। अच्छे से आराम करना, {name} जी।",
    "hintAgain": "याद रखना, रुकना हो तो कभी भी 'चाय ब्रेक' बोल देना।",
-   "alertDemo": "डेमो है, असली सफ़र में ये मैसेज {contact} को जाता।"
+   "alertDemo": "डेमो है, असली सफ़र में ये मैसेज {contact} को जाता।",
+   "cabCallout": "भैया, ड्राइवर को जगाओ!"
   },
   "pa": {
    "askName": "ਨਾਂ ਕੀ ਆ ਤੁਹਾਡਾ?",
@@ -908,7 +910,8 @@
    "memoryConsent": "ਤਾਰਾ ਤੁਹਾਡਾ ਨਾਂ, ਸ਼ਹਿਰ ਤੇ ਕੁਝ ਪਸੰਦ ਇਸੇ ਫ਼ੋਨ ਤੇ ਯਾਦ ਰੱਖੂ, ਨੰਬਰ ਪਾ ਕੇ ਖਾਤਾ ਖੋਲ੍ਹੋ ਤਾਂ ਤੁਹਾਡੇ ਖਾਤੇ ਵਿੱਚ ਵੀ।",
    "tripEnded": "ਸਫ਼ਰ ਖ਼ਤਮ। ਚੰਗਾ ਆਰਾਮ ਕਰਿਓ, {name} ਜੀ।",
    "hintAgain": "ਯਾਦ ਰੱਖਿਓ, ਰੁਕਣਾ ਹੋਵੇ ਤਾਂ ਕਦੇ ਵੀ 'ਚਾਹ ਬ੍ਰੇਕ' ਕਹਿ ਦਿਓ।",
-   "alertDemo": "ਡੈਮੋ ਹੈ, ਅਸਲੀ ਸਫ਼ਰ ਵਿੱਚ ਇਹ ਮੈਸੇਜ {contact} ਨੂੰ ਜਾਂਦਾ।"
+   "alertDemo": "ਡੈਮੋ ਹੈ, ਅਸਲੀ ਸਫ਼ਰ ਵਿੱਚ ਇਹ ਮੈਸੇਜ {contact} ਨੂੰ ਜਾਂਦਾ।",
+   "cabCallout": "ਭਾਜੀ, ਡਰਾਈਵਰ ਨੂੰ ਜਗਾਓ!"
   },
   "ta": {
    "askName": "உங்க பேர் என்ன?",
@@ -995,7 +998,8 @@
    "memoryConsent": "தாரா உங்க பேரு, ஊரு, சில விருப்பங்கள இந்த போன்ல ஞாபகம் வச்சுக்குவா, நம்பர் போட்டு உள்ள வந்தா உங்க கணக்குலயும்.",
    "tripEnded": "பயணம் முடிஞ்சது. நல்லா ரெஸ்ட் எடுங்க, {name} சார்.",
    "hintAgain": "ஞாபகம் வச்சுக்கோங்க, நிறுத்தணும்னா எப்போ வேணும்னாலும் 'டீ பிரேக்'னு சொல்லுங்க.",
-   "alertDemo": "இது டெமோ, உண்மையான பயணத்துல இந்த மெசேஜ் {contact}-க்கு போயிருக்கும்."
+   "alertDemo": "இது டெமோ, உண்மையான பயணத்துல இந்த மெசேஜ் {contact}-க்கு போயிருக்கும்.",
+   "cabCallout": "அண்ணா, டிரைவரை எழுப்புங்க!"
   },
   "kn": {
    "parkedFirst": "ನಮಸ್ಕಾರ! ಲಾರಿ ನಿಲ್ಲಿಸಿದಾಗ ಮಾತ್ರ ಈ ಸೆಟಪ್ ಮಾಡಿ.",
@@ -1082,7 +1086,8 @@
    "memoryConsent": "ತಾರಾ ನಿಮ್ ಹೆಸರು, ಊರು, ಕೆಲವು ಇಷ್ಟಗಳನ್ನ ಈ ಫೋನಲ್ಲಿ ನೆನಪಿಟ್ಕೊಳ್ತಾಳೆ, ನಂಬರ್ ಹಾಕಿ ಒಳಗೆ ಬಂದ್ರೆ ನಿಮ್ ಹೆಸರಲ್ಲೂ ಉಳಿಯುತ್ತೆ.",
    "tripEnded": "ಟ್ರಿಪ್ ಮುಗೀತು. ಚೆನ್ನಾಗಿ ರೆಸ್ಟ್ ಮಾಡಿ, {name} ಅವರೇ.",
    "hintAgain": "ನೆನಪಿರಲಿ, ನಿಲ್ಲಿಸಬೇಕು ಅಂದ್ರೆ ಯಾವಾಗ ಬೇಕಾದ್ರೂ 'ಟೀ ಬ್ರೇಕ್' ಅನ್ನಿ.",
-   "alertDemo": "ಇದು ಡೆಮೋ, ನಿಜವಾದ ಪ್ರಯಾಣದಲ್ಲಿ ಈ ಮೆಸೇಜ್ {contact} ಅವರಿಗೆ ಹೋಗ್ತಿತ್ತು."
+   "alertDemo": "ಇದು ಡೆಮೋ, ನಿಜವಾದ ಪ್ರಯಾಣದಲ್ಲಿ ಈ ಮೆಸೇಜ್ {contact} ಅವರಿಗೆ ಹೋಗ್ತಿತ್ತು.",
+   "cabCallout": "ಅಣ್ಣಾ, ಡ್ರೈವರನ್ನ ಎಬ್ಬಿಸಿ!"
   }
  },
  "ui": {
