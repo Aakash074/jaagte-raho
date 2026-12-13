@@ -199,7 +199,8 @@ export const isNotOk = (transcript) => {
 // "नींद भगाने के लिए गाने", "பாட்டு போட்டா தூக்கம் போயிடும்").
 const NOT_NOW_SLEEP = ['jab', 'जब', 'ਜਦੋਂ', 'aati', 'आती', 'ghar', 'घर', 'ਘਰ', 'வீட்டுக்கு', 'chutti', 'छुट्टी', 'ਛੁੱਟੀ', 'jaake', 'जाके', 'jaakar', 'जाकर',
   'kambal', 'कंबल', 'razai', 'रजाई', 'odh', 'ओढ़', 'ओढ', 'roz', 'रोज़', 'रोज', 'usually', 'whenever', 'weekend', 'tomorrow', 'kal', 'कल', 'pehle', 'पहले',
-  'bhagane', 'भगाने', 'bhagata', 'भगाता', 'ਭਜਾਉਣ', 'ਭਜਾਉਂਦਾ', 'போயிடும்', 'போகும்', 'ஓடிடும்', 'away', 'keeps', 'lagata', 'लगाता', 'ਲਾਉਂਦਾ', 'before', 'had', 'last', 'yesterday'].map(normalize);
+  'bhagane', 'भगाने', 'bhagata', 'भगाता', 'ਭਜਾਉਣ', 'ਭਜਾਉਂਦਾ', 'போயிடும்', 'போகும்', 'ஓடிடும்', 'away', 'keeps', 'lagata', 'लगाता', 'ਲਾਉਂਦਾ', 'before', 'had', 'last', 'yesterday',
+  'home', 'week', 'later'].map(normalize); // finale P1-8: "I will sleep at home", "I could sleep for a week haha"
 // Clauses split on commas and "but / bas / lekin / par": a negation only covers its own clause
 // ("kuch khaaya nahi, neend aa rahi hai" is sleepy; "neend nahi aa rahi" is not).
 const CLAUSE_SPLIT = /[,;.!?।]|\b(?:but|bas|lekin|par|magar|though|just)\b|लेकिन|मगर|\sबस\s|\sपर\s|ਪਰ|ਬੱਸ|ஆனா/i;
@@ -208,7 +209,11 @@ const AWAY_STEMS = ['भाग', 'bhaag', 'bhag', 'ਭੱਜ', 'ਭਜ', 'उड
 function sleepyClause(tt) {
   if (!tt.length || !isNotOk(tt) || isThirdPerson(tt)) return false;
   if (plainNotOk(tt)) return true; // "main theek nahi hoon", "I feel bad", "sar dard": the negation is the point
-  if (tt.some((t, i) => t.startsWith('tired') && tt[i + 1] === 'of') && !tt.some((t) => /sleep|neend|नींद/.test(t))) return false; // "tired of this traffic"
+  if (tt.some((t, i) => (t.startsWith('tired') || t === 'sick') && tt[i + 1] === 'of') && !tt.some((t) => /sleep|neend|नींद/.test(t))) return false; // "tired of this traffic", "sick of this"
+  // finale P1-8: joking or slang, not a state: "this is sick", "sick song", "sleep well", "slept well last night"
+  const sickOnly = !tt.some((t) => t !== 'sick' && (NOT_OK_STEMS.some((st) => t.startsWith(st)) || NOT_OK_INFIX.some((x) => t.includes(x))));
+  if (sickOnly && tt.includes('sick') && tt.some((t) => ['this', 'that', 'it', 'its', 'song', 'songs', 'gaana', 'beat', 'music', 'movie', 'track'].includes(t))) return false;
+  if (tt.some((t, i) => /^(sleep|slept)/.test(t) && ['well', 'tight', 'good'].includes(tt[i + 1]))) return false;
   if (tt.some((t) => NOT_NOW_SLEEP.includes(t) || AWAY_STEMS.some((a) => t.startsWith(a)))) return false;
   const negPhrase = NOT_OK_PHRASES.some((p) => tokens(p).some((w) => NEGATION.has(w)) && phraseScore(tt, p) >= 0.9);
   return negPhrase || !tt.some((t) => NEGATION.has(t));
@@ -265,7 +270,8 @@ export function matchIntent(transcript, commands, allowed = null, { inAnswer = f
       if (p.some((w) => HELP_ROOT.test(w)) && !tt.some((t) => HELP_ROOT.test(t))) return none;
     }
   }
-  if (best.intent === 'start' && tt.some((t) => ['ruko', 'रुको', 'ਰੁਕੋ', 'minute', 'मिनट', 'wait', 'இரு', 'நில்லு'].includes(t))) return none; // "chalo ek minute ruko"
+  if (best.intent === 'start' && tt.some((t) => ['ruko', 'रुको', 'ਰੁਕੋ', 'minute', 'मिनट', 'wait', 'இரு', 'நில்லு',
+    'later', 'baad', 'बाद', 'ਬਾਅਦ', 'அப்புறம்', 'tomorrow', 'kal', 'कल', 'after', 'soon'].includes(t))) return none; // "chalo ek minute ruko", "start later" (finale P1-7)
   if (inAnswer && best.intent === 'break') {
     const explicit = tokens(best.phrase).some((t) => ['break', 'ब्रेक', 'ਬ੍ਰੇਕ', 'பிரேக்', 'ப்ரேக்'].map(normalize).includes(t));
     if (!explicit || tt.length > 5) return none;

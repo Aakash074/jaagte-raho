@@ -196,3 +196,20 @@ test('P1-6: app.js says the same question again and listens again before scoring
   assert.match(src.slice(i, i + 400), /say\(re\(\), \{ loud, re \}\)/);
   for (const l of ['hi', 'en', 'pa', 'ta']) assert.ok(D.lines[l].repeatLead, l);
 });
+
+// ---------------------------------------------------------------- P1-7: "start later" does not start the trip
+const start = (t) => matchIntent(t, C, ['start']).intent ?? 'none';
+test('P1-7: "start later" / "baad mein chalo" / "kal start karenge" do not start; "start" / "chalo" still do', () => {
+  each(['start later', 'baad mein chalo', 'chalo baad mein', 'बाद में चलो', 'kal start karenge', 'start after some time', 'do not start', 'not ready', 'wait I am not ready', 'later'], start, 'none');
+  each(['start', 'chalo', 'lets go', 'chalo start karo', 'चलो', 'ਚੱਲੋ', 'போலாம்'], start, 'start');
+});
+
+// ---------------------------------------------------------------- P1-8: jokes do not offer a break or raise the level
+const JOKES = ['I am sick of this', 'sick of this traffic', 'this is sick', 'sick song', 'that beat is sick', 'I will sleep at home', 'sleep well', 'I slept well last night',
+  'I could sleep for a week haha', 'tired of this traffic', 'I am tired of you', 'I will sleep later'];
+const STILL_SLEEPY = ['I am sleepy', 'I am sick', 'I feel sick', 'I am so sleepy tonight', 'I will fall asleep', 'I am tired', 'neend aa rahi hai', 'I am sick and sleepy'];
+test('P1-8: joking sleep/sick wording is a normal answer and offers no break between check-ins', () => {
+  each(JOKES, answer, 'answer');
+  each(JOKES, idle, 'none');
+});
+test('P1-8 near-misses: real sleepy / sick replies still take the not-ok path', () => each(STILL_SLEEPY, answer, ['notok', 'break']));
