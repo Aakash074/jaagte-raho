@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const PUB = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const read = (f) => readFileSync(join(PUB, f), 'utf8');
-const FILES = [...readdirSync(PUB).filter((f) => f.endsWith('.css')), 'ears.js', 'pwa.js', 'voice.js', 'noise-meter.js', 'mentor.html', 'eval.html', 'index.html'];
+const FILES = [...readdirSync(PUB).filter((f) => f.endsWith('.css')), 'ears.js', 'pwa.js', 'install.js', 'voice.js', 'noise-meter.js', 'mentor.html', 'eval.html', 'index.html'];
 const TOKENS = ['xs', 'sm', 'body', 'lg', 'xl', 'hero'];
 const BLOCK = /TYPE TOKENS[\s\S]*?end type tokens/;
 

@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/*.test.js",
-    "e2e": "node tests/e2e/typed-demo.mjs && node tests/e2e/login.mjs",
+    "e2e": "node tests/e2e/typed-demo.mjs && node tests/e2e/login.mjs && node tests/e2e/install.mjs",
     "contrast": "node tests/e2e/contrast.mjs",
     "lint": "npx --yes -p eslint@9 -p globals@15 eslint .",
     "format": "npx --yes prettier@3 --write \"**/*.{js,mjs,css,html}\"",

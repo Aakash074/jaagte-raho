@@ -43,6 +43,9 @@ function sync() {
   set('ssgTrip', pick('ui', 'trip')); set('ssgData', pick('memory', 'myData')); set('ssgSettings', settings); set('ssgAbout', pick('ui', 'navAbout'));
   set('ssTrips', tripsLabel); set('ssMyData', pick('memory', 'myData')); set('ssFleet', fleetLabel);
   set('ssEars', ears); set('ssTests', pick('ui', 'navTests'));
+  // Install app (About group): shown while install.js can install here (prompt ready or iOS Safari)
+  const si = $('ssInstall');
+  if (si) { si.hidden = !window.jrInstall?.available?.(); set('ssInstall', L.ui?.[l]?.install?.menu || L.ui?.en?.install?.menu); }
   const owner = Boolean($('openFleetBtn'));
   for (const id of ['navFleet', 'ssFleet']) if ($(id)) $(id).hidden = !owner;
   // End trip in the menu mirrors the driver screen's own End trip (same two-tap arming text)
@@ -68,6 +71,9 @@ function wire() {
   $('ssMyData')?.addEventListener('click', () => openLog('myData'));
   $('ssFleet')?.addEventListener('click', fleet);
   $('ssEndTrip')?.addEventListener('click', () => { press('endTripLive'); requestAnimationFrame(sync); });
+  $('ssInstall')?.addEventListener('click', () => { closeMenu(); window.jrInstall?.open?.(); });
+  addEventListener('jr:installable', sync);
+  addEventListener('appinstalled', () => requestAnimationFrame(sync));
   const watch = (id, opts) => { if ($(id)) new MutationObserver(sync).observe($(id), opts); };
   const all = { attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true, subtree: true };
   for (const id of ['screenLive', 'alarm', 'endTripLive', 'authWho', 'authBtn', 'tripsBtn', 'langPillText']) watch(id, all);
