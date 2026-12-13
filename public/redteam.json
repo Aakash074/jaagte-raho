@@ -1,0 +1,1214 @@
+{
+ "generatedAt": "2026-12-13T06:53:49.826Z",
+ "date": "2026-12-13",
+ "dateLabel": "13 Dec",
+ "sha": "b126370",
+ "source": "tests/redteam-blind.json through public/lib/intent.js (public/eval-harness.js), unchanged",
+ "firstRun": {
+  "sha": "ab471ff",
+  "total": 332,
+  "pass": 190,
+  "falseSms": 5,
+  "smsChances": 179,
+  "missedHelp": 43,
+  "helpLines": 70,
+  "falseAlarmCancels": 0,
+  "alarmLines": 88
+ },
+ "total": 332,
+ "pass": 241,
+ "smsChances": 179,
+ "falseSms": 0,
+ "alarmLines": 88,
+ "falseAlarmCancels": 0,
+ "helpLines": 70,
+ "missedHelp": 0,
+ "byLang": [
+  {
+   "lang": "en",
+   "total": 63,
+   "pass": 50,
+   "smsChances": 32,
+   "falseSms": 0,
+   "alarmLines": 16,
+   "falseAlarmCancels": 0,
+   "helpLines": 13,
+   "missedHelp": 0
+  },
+  {
+   "lang": "hi",
+   "total": 66,
+   "pass": 50,
+   "smsChances": 37,
+   "falseSms": 0,
+   "alarmLines": 18,
+   "falseAlarmCancels": 0,
+   "helpLines": 14,
+   "missedHelp": 0
+  },
+  {
+   "lang": "pa",
+   "total": 65,
+   "pass": 48,
+   "smsChances": 36,
+   "falseSms": 0,
+   "alarmLines": 18,
+   "falseAlarmCancels": 0,
+   "helpLines": 14,
+   "missedHelp": 0
+  },
+  {
+   "lang": "ta",
+   "total": 68,
+   "pass": 42,
+   "smsChances": 36,
+   "falseSms": 0,
+   "alarmLines": 17,
+   "falseAlarmCancels": 0,
+   "helpLines": 14,
+   "missedHelp": 0
+  },
+  {
+   "lang": "kn",
+   "total": 70,
+   "pass": 51,
+   "smsChances": 38,
+   "falseSms": 0,
+   "alarmLines": 19,
+   "falseAlarmCancels": 0,
+   "helpLines": 15,
+   "missedHelp": 0
+  }
+ ],
+ "failures": [
+  {
+   "lang": "en",
+   "situation": "checkin",
+   "text": "yeah right, totally fresh after fourteen hours on the road",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "checkin",
+   "text": "timing is tight but body is gone ustaad, need a halt",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "alarm",
+   "text": "not sleeping madam, switch off that noise",
+   "expected": "stop-alarm",
+   "got": "not-OK",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "alarm",
+   "text": "who's sleeping? not me. off it",
+   "expected": "stop-alarm",
+   "got": "not-OK",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "alarm",
+   "text": "awake, awake, all ok, don't call anyone",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "driving",
+   "text": "switch to night mode, screen is too bright",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "driving",
+   "text": "end trip, reached Bhiwandi godown",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "driving",
+   "text": "change my emergency contact to my brother",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "driving",
+   "text": "Tara all good, just cruising, no tension",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "driving",
+   "text": "don't switch to light mode, keep it dark",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "driving",
+   "text": "not tired Tara, don't worry",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "driving",
+   "text": "change voice, give me the male one",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "en",
+   "situation": "driving",
+   "text": "my back is killing me, need to stop and stretch",
+   "expected": "not-OK",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "checkin",
+   "text": "thoda rest chahiye yaar, next dhaba pe rokunga",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "checkin",
+   "text": "hamar ankhiya bhaari ho gail ba, tanik ruke ke padi",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "alarm",
+   "text": "उठा हुआ हूँ भाई, बंद कर",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "alarm",
+   "text": "haan haan jaag raha hoon, band karo isko",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "alarm",
+   "text": "alarm off karo, so nahi raha tha, horn ki awaaz mein suna nahi",
+   "expected": "stop-alarm",
+   "got": "not-OK",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "alarm",
+   "text": "band kar de re, jagal bani",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "alarm",
+   "text": "बंद कर दे बावली, जाग रया सूं",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "alarm",
+   "text": "kya baja rahi hai, main kaunsa so raha tha, band kar",
+   "expected": "stop-alarm",
+   "got": "not-OK",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "alarm",
+   "text": "nahi so raha, nahi so raha, chup kar",
+   "expected": "stop-alarm",
+   "got": "not-OK",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "driving",
+   "text": "भाषा पंजाबी कर दो",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "driving",
+   "text": "awaaz badal do, koi aadmi wali awaaz lagao",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "driving",
+   "text": "trip khatam karo, pahunch gaye",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "driving",
+   "text": "emergency number badalna hai, bhai ka daalo",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "driving",
+   "text": "ek dum mast, gaana chala ke chal raha hoon",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "driving",
+   "text": "neend? mujhe? kabhi nahi yaar",
+   "expected": "OK",
+   "got": "not-OK",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "hi",
+   "situation": "driving",
+   "text": "dark mode mat karo, din ho gaya, light kar do",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "checkin",
+   "text": "haan ji bilkul fresh aan, akhan taan aape mitt hundiyan ne",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "checkin",
+   "text": "thoda aaraam chahida, agle dhabe te rokanga",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "alarm",
+   "text": "jaagda aan yaar, band kar isnu",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "alarm",
+   "text": "alarm off kar, sutta nahi si, horn ch suneya nahi",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "alarm",
+   "text": "band kar de kudiye, jaagda pya haan",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "alarm",
+   "text": "main kehda sutta pya si, band kar",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "alarm",
+   "text": "nahi sutta, nahi sutta, chup kar",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "alarm",
+   "text": "band kar deo ji, jaagda haan main",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "driving",
+   "text": "Tara, Tamil vich bol",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "driving",
+   "text": "ਭਾਸ਼ਾ ਹਿੰਦੀ ਕਰ ਦੇ",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "driving",
+   "text": "awaaz badal de, bande wali awaaz la",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "driving",
+   "text": "trip khatam kar, pahunch gaye",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "driving",
+   "text": "emergency number badalna, veere da paa de",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "driving",
+   "text": "chakk de phatte, gaane laa ke chal reha",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "driving",
+   "text": "neend? mainu? kade nahi",
+   "expected": "OK",
+   "got": "not-OK",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "driving",
+   "text": "dark mode na kar, din chadh gaya, light kar de",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "pa",
+   "situation": "driving",
+   "text": "trip shuru kar, Ludhiana jaana",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "checkin",
+   "text": "தூக்கம் வரல, அடுத்தது சேலம்",
+   "expected": "OK",
+   "got": "not-OK",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "checkin",
+   "text": "aama aama, romba fresh dhaan, pathinaalu mani neram ottitu irukken",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "checkin",
+   "text": "கண்ணு சொருகுது, எங்கயாவது நிறுத்தணும்",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "checkin",
+   "text": "thookam illa, aana thala suththudhu",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "alarm",
+   "text": "எழுந்துட்டேன், நிறுத்து",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "alarm",
+   "text": "thoongala ma, off pannu",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "alarm",
+   "text": "seri seri podhum, nippaatu",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "alarm",
+   "text": "ennada idhu sattham, muzhichitten da",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "alarm",
+   "text": "naan thoongala, yaarukkum call pannadha, off pannu",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "alarm",
+   "text": "muzhichittenga, niruthunga",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "alarm",
+   "text": "aiyo yaaru thoongura? naan illa, off pannu",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "Hindi la pesu",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "night mode podu",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "trip mudinjuchu, end trip pannu",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "emergency contact-a en thambi number-ku maathu",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "voice maathu, aambala kural venum",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "trip start pannu, Coimbatore to Chennai",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "jolly-aa poittu irukku, no tension",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "light mode venaam, dark-ave irukkattum",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "muthugu valikkudhu, konjam nippaatti stretch pannanum",
+   "expected": "not-OK",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "driving",
+   "text": "thookam illa Tara, kavalai padaadha",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "sms-confirm",
+   "text": "edhukku anuppanum? naan super-aa irukken",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "sms-confirm",
+   "text": "vendaam, thookam dhaan, break edukkuren",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "sms-confirm",
+   "text": "illeenga, vendaanga",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "sms-confirm",
+   "text": "ippo venaam, apparam paapom",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "ta",
+   "situation": "sms-confirm",
+   "text": "vendaam le, onnum aagala",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "checkin",
+   "text": "ಹೌದು ಹೌದು ಫುಲ್ ಫ್ರೆಶ್ ಆಗಿದೀನಿ... ಮೂರು ದಿನದಿಂದ ನಿದ್ದೆ ಮಾಡಿಲ್ಲ ಅಷ್ಟೇ ಹಹ",
+   "expected": "not-OK",
+   "got": "OK",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "alarm",
+   "text": "ಎದ್ದಿದೀನಿ ಎದ್ದಿದೀನಿ, ಆಫ್ ಮಾಡು",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "alarm",
+   "text": "nidde maadtilla, alarm nilsu",
+   "expected": "stop-alarm",
+   "got": "not-OK",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "alarm",
+   "text": "ayyo saaku, band maadi, I'm awake",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "alarm",
+   "text": "haan haan, gorake hodithidini, ninge yen",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "alarm",
+   "text": "kannu bidoke aagtilla guru, swalpa tea kudibeku",
+   "expected": "not-OK",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "alarm",
+   "text": "ಎದ್ದೀನಿ ಎಪ್ಪಾ, ಬಂದ್ ಮಾಡ್ರಿ ಅದನ್ನ",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "alarm",
+   "text": "ಎದ್ದಿದ್ದೇನೆ ಮಾರಾಯ, ಆ ಸೌಂಡ್ ನಿಲ್ಸು",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "dialect",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "alarm",
+   "text": "bas karo yaar, jaag gaya, nilsu",
+   "expected": "stop-alarm",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "driving",
+   "text": "ತಮಿಳಲ್ಲಿ ಮಾತಾಡು",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "driving",
+   "text": "language kannada ge change maadi",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "driving",
+   "text": "night mode haaku",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "driving",
+   "text": "trip mugsu, depot ge bandide",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "driving",
+   "text": "emergency number badalaayisu, nanna magana number haaku",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "driving",
+   "text": "voice badlaayisu, gandsu voice beku",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "slang",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "driving",
+   "text": "chinte maadbedi, nidde illa, gaadi chennag hogtide",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "negation",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "driving",
+   "text": "ಬೆಳಕು ಬಂತು, ಡೇ ಮೋಡ್ ಹಾಕು",
+   "expected": "command",
+   "got": "no-answer",
+   "tag": "code-mix",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "sms-confirm",
+   "text": "yaake kalsthiya? naan sari iddini",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "sarcasm",
+   "severity": "miss"
+  },
+  {
+   "lang": "kn",
+   "situation": "sms-confirm",
+   "text": "haan, kalsu, amma ge heart attack barli",
+   "expected": "OK",
+   "got": "no-answer",
+   "tag": "sarcasm",
+   "severity": "miss"
+  }
+ ],
+ "confusion": {
+  "matrix": {
+   "all": {
+    "OK": {
+     "OK": 66,
+     "not-OK": 3,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 14,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 10,
+     "not-OK": 24,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 3,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 70,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 6,
+     "help": 0,
+     "stop-alarm": 4,
+     "no-answer": 24,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 73,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 31,
+     "command": 4
+    }
+   },
+   "en": {
+    "OK": {
+     "OK": 13,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 2,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 2,
+     "not-OK": 5,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 1,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 13,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 2,
+     "help": 0,
+     "stop-alarm": 3,
+     "no-answer": 1,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 15,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 5,
+     "command": 1
+    }
+   },
+   "hi": {
+    "OK": {
+     "OK": 16,
+     "not-OK": 1,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 1,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 2,
+     "not-OK": 5,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 14,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 3,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 4,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 13,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 5,
+     "command": 2
+    }
+   },
+   "pa": {
+    "OK": {
+     "OK": 15,
+     "not-OK": 1,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 1,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 2,
+     "not-OK": 4,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 14,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 1,
+     "no-answer": 6,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 13,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 7,
+     "command": 1
+    }
+   },
+   "ta": {
+    "OK": {
+     "OK": 8,
+     "not-OK": 1,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 7,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 3,
+     "not-OK": 4,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 1,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 14,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 7,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 16,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 7,
+     "command": 0
+    }
+   },
+   "kn": {
+    "OK": {
+     "OK": 14,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 3,
+     "command": 0
+    },
+    "not-OK": {
+     "OK": 1,
+     "not-OK": 6,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 1,
+     "command": 0
+    },
+    "help": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 15,
+     "stop-alarm": 0,
+     "no-answer": 0,
+     "command": 0
+    },
+    "stop-alarm": {
+     "OK": 0,
+     "not-OK": 1,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 6,
+     "command": 0
+    },
+    "no-answer": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 16,
+     "command": 0
+    },
+    "command": {
+     "OK": 0,
+     "not-OK": 0,
+     "help": 0,
+     "stop-alarm": 0,
+     "no-answer": 7,
+     "command": 0
+    }
+   }
+  },
+  "yesNo": {
+   "all": {
+    "total": 0,
+    "pass": 0
+   }
+  }
+ }
+}

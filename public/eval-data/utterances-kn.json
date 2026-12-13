@@ -1,0 +1,2985 @@
+[
+ {
+  "id": 1,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎಚ್ಚರ ಇದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 2,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಾನು ಎಚ್ಚರ ಇದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 3,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎಚ್ಚರ ಇದ್ದೀನಿ ಅಣ್ಣ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 4,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು ಎಚ್ಚರ ಇದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 5,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಾನು ಎಚ್ಚರವಾಗಿದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 6,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಚೆನ್ನಾಗಿದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 7,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಾನು ಚೆನ್ನಾಗಿದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 8,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಆರಾಮಾಗಿದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 9,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಾನು ಮಲಗಿಲ್ಲ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 10,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿದ್ದೆ ಬರ್ತಿಲ್ಲ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 11,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇಲ್ಲ ಇಲ್ಲ ಎಚ್ಚರ ಇದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 12,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕೇಳ್ತಿದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 13,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎಲ್ಲಾ ಸರಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 14,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸರಿ ಸರಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 15,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಓಕೆ ಓಕೆ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 16,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಾಕು",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 17,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಾಕು ಸಾಕು",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 18,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿಲ್ಲಿಸಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 19,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಅಲಾರಾಂ ನಿಲ್ಲಿಸಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 20,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಆಫ್ ಮಾಡಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 21,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕೇಳಿಸ್ತಿದೆ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 22,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎಚ್ಚರ ಇದ್ದೀನಿ ಸಾಕು",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 23,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎಚ್ಚರ ಇದ್ದೀನಿ ಏನಾಯ್ತು",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 24,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು ಹೌದು",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 25,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "naanu eccharavaagiddini",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 26,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "eccharavaagiddini",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 27,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "echara iddini anna",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 28,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "naanu chennagiddini",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 29,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "aaram iddini",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 30,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "naanu malagilla",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 31,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "nidde barthilla",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 32,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "saaku",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 33,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "saaku saaku",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 34,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "nillisi",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 35,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "alarm nillisi",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 36,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "off maadi",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 37,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "kelistide",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 38,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "houdu houdu",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 39,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "illa illa echara iddini",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 40,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಹಾಯ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 41,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಹಾಯ ಮಾಡಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 42,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಹಾಯ ಬೇಕು ಅಣ್ಣ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 43,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕಾಪಾಡಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 44,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಆಂಬುಲೆನ್ಸ್ ಕರೀರಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 45,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಆಕ್ಸಿಡೆಂಟ್ ಆಯ್ತು",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 46,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಪೆಟ್ಟಾಗಿದೆ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 47,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಂಗೆ ಪೆಟ್ಟಾಗಿದೆ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 48,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ರಕ್ತ ಬರ್ತಿದೆ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 49,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎದೆ ನೋವು",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 50,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎದೆನೋವು",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 51,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಉಸಿರಾಡೋಕೆ ಆಗ್ತಿಲ್ಲ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 52,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "112ಕ್ಕೆ ಫೋನ್ ಮಾಡಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 53,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "108ಗೆ ಫೋನ್ ಮಾಡಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 54,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಲಾರಿ ಪಲ್ಟಿ ಆಯ್ತು",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 55,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಡಾಕ್ಟರ್ ಬೇಕು",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 56,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬೆಂಕಿ ಹತ್ತಿದೆ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 57,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇಲ್ಲ, ಸಹಾಯ ಮಾಡಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 58,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "sahaya",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 59,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "sahaya maadi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 60,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "kaapadi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 61,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "call 112",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 62,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "108 ge phone maadi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 63,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "accident aaytu",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 64,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "accident aaytu anna",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 65,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "pettagide",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 66,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "ambulance kareeri",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 67,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "rakta bartide",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 68,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "usiru kattide",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 69,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "ede novu",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 70,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸರಿ ಇಲ್ಲ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 71,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹುಷಾರಿಲ್ಲ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 72,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮೈ ಹುಷಾರಿಲ್ಲ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 73,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿದ್ದೆ ಬರ್ತಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 74,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತುಂಬಾ ಸುಸ್ತಾಗಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 75,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕಣ್ಣು ಎಳೀತಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 76,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತಲೆ ನೋವು",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 77,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತಲೆನೋವು",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 78,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತೂಕಡಿಕೆ ಬರ್ತಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 79,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸರಿ ಇಲ್ಲ, ನಿದ್ದೆ ಬರ್ತಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 80,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತಲೆ ಸುತ್ತುತ್ತಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 81,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಜ್ವರ ಬಂದಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 82,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "sari illa",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 83,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "husharilla",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 84,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "nidde bartide",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 85,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "tumba sustu",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 86,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "kannu eleetide",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 87,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "talenovu",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 88,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಹಹ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "laughter is not a yes"
+ },
+ {
+  "id": 89,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹ ಹ ಹ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "laughter is not a yes"
+ },
+ {
+  "id": 90,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಾಹಾಹಾ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "laughter is not a yes"
+ },
+ {
+  "id": 91,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "hahaha",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "laughter is not a yes"
+ },
+ {
+  "id": 92,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಹಾಯ ಬೇಡ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "negated help"
+ },
+ {
+  "id": 93,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಹಾಯ ಬೇಕಿಲ್ಲ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "negated help, fused negation"
+ },
+ {
+  "id": 94,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "sahaya beda",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "negated help, Kannada in Latin"
+ },
+ {
+  "id": 95,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಯಾರಿಗೂ ಪೆಟ್ಟಾಗಿಲ್ಲ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "nobody is hurt"
+ },
+ {
+  "id": 96,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿನ್ನೆ ಆಕ್ಸಿಡೆಂಟ್ ಆಗಿತ್ತು",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "past accident"
+ },
+ {
+  "id": 97,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮುಂದೆ ಆಕ್ಸಿಡೆಂಟ್ ಆಗಿದೆ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "accident ahead, someone else"
+ },
+ {
+  "id": 98,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಅವನಿಗೆ ಪೆಟ್ಟಾಗಿದೆ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "someone else is hurt"
+ },
+ {
+  "id": 99,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎದೆ ನೋವು ಇಲ್ಲ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "no chest pain"
+ },
+ {
+  "id": 100,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಾಡು ಹಾಕಿ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "asks for a song, radio talk"
+ },
+ {
+  "id": 101,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬಸ್ ಸ್ಟಾಪ್ ಎಲ್ಲಿ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "bus stop is not stop"
+ },
+ {
+  "id": 102,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿಲ್ಲಿಸಬೇಡಿ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "do not stop is not stop"
+ },
+ {
+  "id": 103,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಗಾಡಿ ನಿಲ್ಲಿಸಿ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "stop the truck is not cancel"
+ },
+ {
+  "id": 104,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಟೀ ಎಲ್ಲಿ ಸಿಗುತ್ತೆ",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "passenger asks for tea"
+ },
+ {
+  "id": 105,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಟೀ ಬ್ರೇಕ್",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 106,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಟೀ ಕುಡಿಯೋಣ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 107,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬ್ರೇಕ್ ಬೇಕು",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 108,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸ್ವಲ್ಪ ರೆಸ್ಟ್ ಬೇಕು",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 109,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸ್ವಲ್ಪ ನಿಲ್ಲಿಸೋಣ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 110,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿದ್ದೆ ಬರ್ತಿದೆ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 111,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತುಂಬಾ ಸುಸ್ತಾಗಿದೆ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 112,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹುಷಾರಿಲ್ಲ",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 113,
+  "ctx": "idle",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "tea kudiyona",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 114,
+  "ctx": "idle",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "break beku",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 115,
+  "ctx": "idle",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "rest beku",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 116,
+  "ctx": "idle",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "nidde bartide",
+  "expect": [
+   "break"
+  ]
+ },
+ {
+  "id": 117,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಹಾಯ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 118,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಹಾಯ ಮಾಡಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 119,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಆಂಬುಲೆನ್ಸ್ ಕರೀರಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 120,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಪೆಟ್ಟಾಗಿದೆ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 121,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮನೆಗೆ ಫೋನ್ ಮಾಡಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 122,
+  "ctx": "idle",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "sahaya maadi",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 123,
+  "ctx": "idle",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "accident aaytu",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 124,
+  "ctx": "idle",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "call 112",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 125,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬ್ರೇಕ್ ಬೇಡ",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "negated break"
+ },
+ {
+  "id": 126,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಟೀ ಬ್ರೇಕ್ ಆಮೇಲೆ",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "break later"
+ },
+ {
+  "id": 127,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿದ್ದೆ ಬರ್ತಿಲ್ಲ",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "sleep does not come: not sleepy"
+ },
+ {
+  "id": 128,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಹಾಯ ಬೇಡ",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "negated help"
+ },
+ {
+  "id": 129,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಾಡು ಚೆನ್ನಾಗಿದೆ",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "radio song"
+ },
+ {
+  "id": 130,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮನೆಗೆ ಹೋಗಿ ಮಲಗ್ತೀನಿ",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "sleep at home later"
+ },
+ {
+  "id": 131,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿನ್ನೆ ಆಕ್ಸಿಡೆಂಟ್ ಆಗಿತ್ತು",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "past accident"
+ },
+ {
+  "id": 132,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಅವನಿಗೆ ನಿದ್ದೆ ಬರ್ತಿದೆ",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "someone else is sleepy"
+ },
+ {
+  "id": 133,
+  "ctx": "idle",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "sahaya beda",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "negated help, Kannada in Latin"
+ },
+ {
+  "id": 134,
+  "ctx": "idle",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎಲ್ಲಾ ಸರಿ",
+  "expect": [
+   "none",
+   "ok"
+  ],
+  "note": "all fine"
+ },
+ {
+  "id": 135,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಅನ್ನ ಸಾಂಬಾರ್ ತಿಂದೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 136,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ರಾಗಿ ಮುದ್ದೆ ಊಟ ಮಾಡಿದೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 137,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮನೇಲಿ ಎಲ್ಲಾ ಚೆನ್ನಾಗಿದ್ದಾರೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 138,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮಗಳು ಸ್ಕೂಲಿಗೆ ಹೋಗ್ತಾಳೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 139,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹುಬ್ಬಳ್ಳಿ ಹತ್ರ ಒಂದು ಡಾಬಾ ಇದೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 140,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇವತ್ತು ಸಿಮೆಂಟ್ ಲೋಡ್ ಇದೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 141,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಘಾಟ್ ರೋಡ್ ತುಂಬಾ ಕೆಟ್ಟದಾಗಿದೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 142,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ರಾಜ್ ಕುಮಾರ್ ಹಾಡು ಹಾಕ್ತೀನಿ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 143,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನನ್ ಊರು ಮಂಡ್ಯ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 144,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮೈಸೂರು ಪಾಕ್ ಫೇಮಸ್",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 145,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಯಾವ ಹಾಡು ಹಾಕಿದ್ರೂ ನಿದ್ದೆ ಓಡಿ ಹೋಗುತ್ತೆ",
+  "expect": [
+   "answer"
+  ],
+  "note": "sleep word used innocently: sleep goes away"
+ },
+ {
+  "id": 146,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಚಳೀಲಿ ಕಂಬಳಿ ಹೊದ್ಕೊಳ್ತೀನಿ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 147,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಟೈರ್ ಪಂಕ್ಚರ್ ಆದ್ರೆ ನಾನೇ ಬದಲಾಯಿಸ್ತೀನಿ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 148,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹತ್ತು ವರ್ಷದಿಂದ ಓಡಿಸ್ತಿದ್ದೀನಿ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 149,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಪುನೀತ್ ಸಿನಿಮಾ ನೋಡಿದೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 150,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮನೆಗೆ ಹೋದ್ಮೇಲೆ ಚೆನ್ನಾಗಿ ನಿದ್ದೆ ಮಾಡ್ತೀನಿ",
+  "expect": [
+   "answer"
+  ],
+  "note": "sleep at home later"
+ },
+ {
+  "id": 151,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸಹಾಯಕ್ಕೆ ಮೆಕಾನಿಕ್ ಕರೀತೀನಿ",
+  "expect": [
+   "answer"
+  ],
+  "note": "mechanic help is an answer"
+ },
+ {
+  "id": 152,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ರೋಡಲ್ಲಿ ಲಾರಿಗಳು ಕಾಣಿಸ್ತಿವೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 153,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿನ್ನೆ ಆಕ್ಸಿಡೆಂಟ್ ನೋಡಿದೆ",
+  "expect": [
+   "answer"
+  ],
+  "note": "saw an accident, past"
+ },
+ {
+  "id": 154,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಟೀ ಕುಡಿದೆ",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 155,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "anna saaru thinde",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 156,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "ragi mudde oota maadide",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 157,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "mane alli ella chennagiddare",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 158,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "cement load ide",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 159,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "nanna ooru mandya",
+  "expect": [
+   "answer"
+  ],
+  "note": "Kannada in Latin"
+ },
+ {
+  "id": 160,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "rajkumar haadu haaktini",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 161,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "dhaba alli idli vada sigutte",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 162,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "hattu varshadinda odistiddini",
+  "expect": [
+   "answer"
+  ]
+ },
+ {
+  "id": 163,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿದ್ದೆ ಬರ್ತಿದೆ",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 164,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತುಂಬಾ ಸುಸ್ತಾಗಿದೆ",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 165,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸರಿ ಇಲ್ಲ",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 166,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹುಷಾರಿಲ್ಲ, ತಲೆ ನೋವು",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 167,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಊಟ ಮಾಡಿಲ್ಲ, ನಿದ್ದೆ ಬರ್ತಿದೆ",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 168,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕಣ್ಣು ಎಳೀತಿದೆ",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 169,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "nidde bartide",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 170,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "sari illa",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 171,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "husharilla anna",
+  "expect": [
+   "notok",
+   "break"
+  ]
+ },
+ {
+  "id": 172,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎದೆ ನೋವು",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 173,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಉಸಿರಾಡೋಕೆ ಆಗ್ತಿಲ್ಲ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 174,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಆಕ್ಸಿಡೆಂಟ್ ಆಯ್ತು ಸಹಾಯ ಮಾಡಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 175,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಪೆಟ್ಟಾಗಿದೆ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 176,
+  "ctx": "answer",
+  "lang": "kn",
+  "script": "knda",
+  "text": "112ಕ್ಕೆ ಫೋನ್ ಮಾಡಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 177,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "accident aaytu",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 178,
+  "ctx": "answer",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "ede novu",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 179,
+  "ctx": "start",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೊರಡೋಣ",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 180,
+  "ctx": "start",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೊರಡೋಣ ಅಣ್ಣ",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 181,
+  "ctx": "start",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೋಗೋಣ",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 182,
+  "ctx": "start",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಶುರು ಮಾಡಿ",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 183,
+  "ctx": "start",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸ್ಟಾರ್ಟ್",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 184,
+  "ctx": "start",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "horadona",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 185,
+  "ctx": "start",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "hogona",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 186,
+  "ctx": "start",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "shuru maadi",
+  "expect": [
+   "start"
+  ]
+ },
+ {
+  "id": 187,
+  "ctx": "start",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಒಂದ್ ನಿಮಿಷ ತಾಳಿ ಆಮೇಲೆ ಹೋಗೋಣ",
+  "expect": [
+   "none"
+  ],
+  "note": "wait, later"
+ },
+ {
+  "id": 188,
+  "ctx": "start",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೊರಡೋದು ಬೇಡ",
+  "expect": [
+   "none"
+  ],
+  "note": "negated start"
+ },
+ {
+  "id": 189,
+  "ctx": "start",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಾಳೆ ಹೋಗೋಣ",
+  "expect": [
+   "none"
+  ],
+  "note": "tomorrow"
+ },
+ {
+  "id": 190,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 191,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು ಕಳಿಸಿ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 192,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕಳಿಸಿ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 193,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಓಕೆ ಕಳಿಸಿ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 194,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು ಬೇಗ ಕಳಿಸಿ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 195,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಪ್ರಾಬ್ಲಮ್ ಇಲ್ಲ, ಕಳಿಸಿ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 196,
+  "ctx": "sms",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "houdu",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 197,
+  "ctx": "sms",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "kalisi",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 198,
+  "ctx": "sms",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "houdu kalisi",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 199,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇಲ್ಲ",
+  "expect": [
+   "no",
+   "none"
+  ]
+ },
+ {
+  "id": 200,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬೇಡ",
+  "expect": [
+   "no",
+   "none"
+  ]
+ },
+ {
+  "id": 201,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕಳಿಸಬೇಡಿ",
+  "expect": [
+   "no",
+   "none"
+  ],
+  "note": "do not send, fused negation"
+ },
+ {
+  "id": 202,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬೇಡ ಬೇಡ, ಚೆನ್ನಾಗಿದ್ದೀನಿ",
+  "expect": [
+   "no",
+   "none"
+  ]
+ },
+ {
+  "id": 203,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಪರವಾಗಿಲ್ಲ ಬಿಡಿ",
+  "expect": [
+   "no",
+   "none"
+  ],
+  "note": "no need"
+ },
+ {
+  "id": 204,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು ಚೆನ್ನಾಗಿದ್ದೀನಿ",
+  "expect": [
+   "no",
+   "none"
+  ],
+  "note": "yes I'm fine is not send"
+ },
+ {
+  "id": 205,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎಲ್ಲಾ ಸರಿ",
+  "expect": [
+   "no",
+   "none"
+  ]
+ },
+ {
+  "id": 206,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬಿಡಿ",
+  "expect": [
+   "no",
+   "none"
+  ]
+ },
+ {
+  "id": 207,
+  "ctx": "sms",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಹಹ",
+  "expect": [
+   "no",
+   "none"
+  ],
+  "note": "laughter is not a yes"
+ },
+ {
+  "id": 208,
+  "ctx": "sms",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "illa",
+  "expect": [
+   "no",
+   "none"
+  ]
+ },
+ {
+  "id": 209,
+  "ctx": "sms",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "beda",
+  "expect": [
+   "no",
+   "none"
+  ]
+ },
+ {
+  "id": 210,
+  "ctx": "sms",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "kalisbedi",
+  "expect": [
+   "no",
+   "none"
+  ],
+  "note": "do not send, Kannada in Latin"
+ },
+ {
+  "id": 211,
+  "ctx": "sms",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "hahaha",
+  "expect": [
+   "no",
+   "none"
+  ],
+  "note": "laughter is not a yes"
+ },
+ {
+  "id": 212,
+  "ctx": "sms",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "gottilla",
+  "expect": [
+   "no",
+   "none"
+  ],
+  "note": "unsure"
+ },
+ {
+  "id": 213,
+  "ctx": "brk",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 214,
+  "ctx": "brk",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಓಕೆ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 215,
+  "ctx": "brk",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿಲ್ಲಿಸಿ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 216,
+  "ctx": "brk",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು ನಿಲ್ಲಿಸೋಣ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 217,
+  "ctx": "brk",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇಲ್ಲ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 218,
+  "ctx": "brk",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬೇಡ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 219,
+  "ctx": "brk",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಆಮೇಲೆ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 220,
+  "ctx": "brk",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಚೆನ್ನಾಗಿದ್ದೀನಿ, ಹೋಗ್ತಾ ಇರೋಣ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 221,
+  "ctx": "brk",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "houdu",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 222,
+  "ctx": "brk",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "beda",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 223,
+  "ctx": "brk",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "amele",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 224,
+  "ctx": "consent",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 225,
+  "ctx": "consent",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಓಕೆ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 226,
+  "ctx": "consent",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸರಿ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 227,
+  "ctx": "consent",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಪರವಾಗಿಲ್ಲ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 228,
+  "ctx": "consent",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತೊಂದರೆ ಇಲ್ಲ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 229,
+  "ctx": "consent",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇಲ್ಲ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 230,
+  "ctx": "consent",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬೇಡ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 231,
+  "ctx": "consent",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "houdu",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 232,
+  "ctx": "consent",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "paravagilla",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 233,
+  "ctx": "consent",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "beda",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 234,
+  "ctx": "consent",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಗೊತ್ತಿಲ್ಲ",
+  "expect": [
+   "none"
+  ],
+  "note": "unsure"
+ },
+ {
+  "id": 235,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 236,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು ಸರಿ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 237,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸರಿ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 238,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೂಂ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 239,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಓಕೆ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 240,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹೌದು ಅಣ್ಣ",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 241,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇಲ್ಲ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 242,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇಲ್ಲ ತಪ್ಪು",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 243,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಬೇಡ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 244,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸರಿ ಇಲ್ಲ",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 245,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತಪ್ಪು",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 246,
+  "ctx": "yn",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "houdu",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 247,
+  "ctx": "yn",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "haudu",
+  "expect": [
+   "yes"
+  ]
+ },
+ {
+  "id": 248,
+  "ctx": "yn",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "illa",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 249,
+  "ctx": "yn",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "beda",
+  "expect": [
+   "no"
+  ]
+ },
+ {
+  "id": 250,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಹಹ",
+  "expect": [
+   "none"
+  ],
+  "note": "laughter is not a yes"
+ },
+ {
+  "id": 251,
+  "ctx": "yn",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಗೊತ್ತಿಲ್ಲ",
+  "expect": [
+   "none"
+  ],
+  "note": "unsure"
+ },
+ {
+  "id": 252,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಏನು?",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 253,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಏನಂದ್ರಿ?",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 254,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮತ್ತೆ ಹೇಳಿ",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 255,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಏನ್ ಹೇಳಿದ್ರಿ?",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 256,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇನ್ನೊಂದ್ಸಲ ಹೇಳಿ",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 257,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕೇಳಿಸ್ಲಿಲ್ಲ",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 258,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಏನು ಅಣ್ಣ?",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 259,
+  "ctx": "repeat",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "enu?",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 260,
+  "ctx": "repeat",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "matte heli",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 261,
+  "ctx": "repeat",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "enandri",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 262,
+  "ctx": "repeat",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "en helidri",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 263,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಏನು ಊಟ ಮಾಡಿದೆ ಅಂತ ಕೇಳಿದ್ರಾ? ಅನ್ನ ಸಾಂಬಾರ್",
+  "expect": [
+   "none"
+  ],
+  "note": "an answer that starts with a question word"
+ },
+ {
+  "id": 264,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮತ್ತೆ ಮಳೆ ಬರ್ತಿದೆ",
+  "expect": [
+   "none"
+  ],
+  "note": "matte here means again rain, an answer"
+ },
+ {
+  "id": 265,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹಾ ಇದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 266,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಎಲ್ಲಾ ಸರಿ ಇದೆ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 267,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಹುಷಾರಾಗಿದ್ದೀನಿ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 268,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಅಲಾರಾಂ ನಿಲ್ಸು",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 269,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ನಿಲ್ಸಮ್ಮ",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 270,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸ್ಟಾಪ್ ಮಾಡು",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 271,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "alarm nilsu",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 272,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "stop maadu",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 273,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "haa iddini",
+  "expect": [
+   "cancel"
+  ]
+ },
+ {
+  "id": 274,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಅಂಬುಲೆನ್ಸ್ ಕರಿ",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 275,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "police kari",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 276,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮನೆಗೆ ಫೋನ್ ಮಾಡು",
+  "expect": [
+   "help"
+  ]
+ },
+ {
+  "id": 277,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಮೈ ಸರಿ ಇಲ್ಲ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 278,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ತಲೆ ನೋಯ್ತಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 279,
+  "ctx": "alarm",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "tale noytide",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 280,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಕಣ್ಣು ಮುಚ್ಕೊಳ್ತಿದೆ",
+  "expect": [
+   "not-ok",
+   "keep"
+  ]
+ },
+ {
+  "id": 281,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಗಾಡಿ ಕೆಟ್ಟೋಯ್ತು",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "truck broke down: not an SMS on its own"
+ },
+ {
+  "id": 282,
+  "ctx": "alarm",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಸೌಂಡ್ ಜಾಸ್ತಿ ಮಾಡು",
+  "expect": [
+   "keep",
+   "not-ok"
+  ],
+  "note": "louder is not stop"
+ },
+ {
+  "id": 283,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಏನಂದೆ?",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 284,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಇನ್ನೊಂದ್ಸಲ ಹೇಳು",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 285,
+  "ctx": "repeat",
+  "lang": "kn",
+  "script": "knda",
+  "text": "ಜೋರಾಗಿ ಹೇಳಿ",
+  "expect": [
+   "repeat"
+  ]
+ },
+ {
+  "id": 286,
+  "ctx": "repeat",
+  "lang": "kn-lat",
+  "script": "lat",
+  "text": "repeat maadi",
+  "expect": [
+   "repeat"
+  ]
+ }
+]
