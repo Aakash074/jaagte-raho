@@ -344,3 +344,16 @@ test('voice commands: app.js wiring (idle, check-in unscored, alarm end-only wit
   assert.match(src, /new CustomEvent\('jr:demo-login'\)/);
   assert.match(src, /new CustomEvent\('jr:voice'/);
 });
+test('Hindi by default; language lists come from lines.json (a 5th language such as Kannada plugs in by data)', () => {
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /store\.get\('jr\.lang'\) : 'hi', \/\/ Hindi by default/);
+  assert.match(src, /if \(!S\.data\.lines\[S\.lang\] \|\| !S\.data\.langs\?\.\[S\.lang\]\) S\.lang = 'hi'/);
+  assert.match(src, /const ls = Object\.keys\(S\.data\.langs\)/);
+  const names = { ...D.languageNames, kn: ['kannada', 'ಕನ್ನಡ'] };
+  const langs = [...Object.keys(D.langs), 'kn'];
+  assert.equal(VC.parseLanguageReply('Kannada', { names, langs }), 'kn');
+  assert.equal(VC.parseLanguageReply('ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ', { names, langs }), 'kn');
+  assert.equal(VC.parseLanguageReply('ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ', { names, langs: Object.keys(D.langs) }), null); // not offered by this build
+  assert.equal(VC.parseVoiceCommand('Kannada mein bolo', { names, langs })?.lang, 'kn');
+  assert.equal(VC.parseLanguageReply('Tamil', { names: D.languageNames, langs: Object.keys(D.langs) }), 'ta');
+});

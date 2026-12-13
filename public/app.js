@@ -45,7 +45,7 @@ const S = {
   data: null, stops: null,
   demo: params.get('demo') === '1' || (params.get('demo') !== '0' && store.get('jr.demo') === true), // the URL never persists
   // one setting for the screen language and the voice (STT + TTS); English by default
-  lang: ['en', 'hi', 'pa', 'ta'].includes(store.get('jr.lang')) ? store.get('jr.lang') : 'en',
+  lang: typeof store.get('jr.lang') === 'string' && store.get('jr.lang') ? store.get('jr.lang') : 'hi', // Hindi by default until he picks; checked against lines.json langs at boot
   profile: null, trip: null,
   phase: 'boot', running: false, stopped: false,
   sms: 'key not set', esc: null, wakeLock: null, banners: new Map(),
@@ -719,7 +719,7 @@ async function askLanguage() {
   for (let i = 0; i < 2; i++) {
     await say(L().langAsk);
     const r = await hear({ maxWaitMs: 8000 });
-    const lang = r.status === 'speech' ? parseLanguageReply(r.transcript) : null; // a named language, else the script he answered in
+    const lang = r.status === 'speech' ? parseLanguageReply(r.transcript, { names: S.data.languageNames, langs: Object.keys(S.data.langs) }) : null; // a named language, else the script he answered in
     if (lang) { setLang(lang); store.set('jr.langChosen', true); await say(L().langSet); return lang; }
   }
   store.set('jr.langChosen', true); // keep the current language; "bhasha badlo" or the language pill change it later
@@ -738,7 +738,7 @@ async function changeContact() {
   return true;
 }
 async function voiceCommand(text) {
-  const c = parseVoiceCommand(text);
+  const c = parseVoiceCommand(text, { names: S.data.languageNames, langs: Object.keys(S.data.langs) });
   const gate = commandGate(c, { alarm: Boolean(S.trip?.alarm), inTrip: Boolean(S.trip) });
   if (gate === 'block') return false;
   event('voice-command', { cmd: c.cmd, heard: text });
@@ -2028,6 +2028,7 @@ async function boot() {
   document.documentElement.dataset.theme = theme;
   try {
     [S.data, S.stops] = await Promise.all([fetch('lines.json').then((r) => r.json()), fetch('stops.json').then((r) => r.json())]);
+    if (!S.data.lines[S.lang] || !S.data.langs?.[S.lang]) S.lang = 'hi'; // a saved language this build does not have
   } catch {
     $('errTitle').textContent = 'Could not load';
     $('errBody').textContent = 'Could not load the app files. Check that the server is running, then retry.';
@@ -2060,7 +2061,7 @@ async function boot() {
   for (const b of document.querySelectorAll('#langPick [data-lang]')) b.onclick = () => setLang(b.dataset.lang);
   $('langSelect').onchange = (e) => setLang(e.target.value);
   // #langPill (design lane markup): the tap fallback for "bhasha badlo", same setter
-  document.getElementById('langPill')?.addEventListener('click', () => { const ls = ['hi', 'en', 'pa', 'ta']; setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); });
+  document.getElementById('langPill')?.addEventListener('click', () => { const ls = Object.keys(S.data.langs); setLang(ls[(ls.indexOf(S.lang) + 1) % ls.length]); store.set('jr.langChosen', true); });
   window.jrVoice = { setVoice, setLang, setTheme: chooseTheme }; // hooks for the login / pre-render lanes
   // the demo link turns demo timers on for this session only
   $('demoDriverBtn').onclick = () => {

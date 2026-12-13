@@ -47,20 +47,30 @@ const SPEAK = new Set(['bolo', 'boliye', 'baat', 'karo', 'बोलो', 'बो
   'to', 'mein', 'में', 'ਵਿੱਚ', 'ਚ', 'please', 'tara', 'bhai', 'ji', 'जी', 'ਜੀ', 'chalo', 'चलो', 'mode'].map(normalize));
 const SPEAK_VERB = new Set(['bolo', 'boliye', 'baat', 'बोलो', 'बोलिए', 'बात', 'ਬੋਲੋ', 'ਗੱਲ', 'பேசு', 'பேசுங்க', 'speak', 'talk', 'switch', 'change', 'language', 'bhasha', 'भाषा', 'ਭਾਸ਼ਾ', 'மொழி'].map(normalize));
 
+// Data-driven: lines.json languageNames (a new language such as Kannada adds its names there) extend the built-ins,
+// and langs (Object.keys(lines.json langs)) limits the answer to languages this build speaks.
+function nameMap(names) {
+  if (!names) return NAME_TO_LANG;
+  const m = new Map(NAME_TO_LANG);
+  for (const [l, ns] of Object.entries(names)) for (const n of ns) m.set(normalize(n), l);
+  return m;
+}
 /** A language named in a reply ("Hindi", "ਪੰਜਾਬੀ", "தமிழ்", "angrezi"), or null. */
-export function langFromName(transcript) {
-  const found = new Set(tokens(transcript).map((t) => NAME_TO_LANG.get(t)).filter(Boolean));
+export function langFromName(transcript, { names = null, langs = null } = {}) {
+  const map = nameMap(names);
+  const found = new Set(tokens(transcript).map((t) => map.get(t)).filter((l) => l && (!langs || langs.includes(l))));
   return found.size === 1 ? [...found][0] : null;
 }
-/** The script of a reply: Devanagari -> hi, Gurmukhi -> pa, Tamil -> ta; Latin or mixed -> null. */
-export function langFromScript(transcript) {
+/** The script of a reply: Devanagari -> hi, Gurmukhi -> pa, Tamil -> ta, Kannada -> kn; Latin or mixed -> null. */
+const SCRIPTS = { hi: /[ऀ-ॿ]/g, pa: /[਀-੿]/g, ta: /[஀-௿]/g, kn: /[ಀ-೿]/g };
+export function langFromScript(transcript, { langs = null } = {}) {
   const s = String(transcript || '');
-  const n = { hi: (s.match(/[ऀ-ॿ]/g) || []).length, pa: (s.match(/[਀-੿]/g) || []).length, ta: (s.match(/[஀-௿]/g) || []).length };
-  const best = Object.entries(n).sort((a, b) => b[1] - a[1])[0];
-  return best[1] >= 2 ? best[0] : null;
+  const n = Object.entries(SCRIPTS).filter(([l]) => !langs || langs.includes(l)).map(([l, re]) => [l, (s.match(re) || []).length]);
+  const best = n.sort((a, b) => b[1] - a[1])[0];
+  return best && best[1] >= 2 ? best[0] : null;
 }
 /** Answer to "which language?": a named language wins, else the script he answered in. */
-export const parseLanguageReply = (transcript) => langFromName(transcript) || langFromScript(transcript);
+export const parseLanguageReply = (transcript, opts = {}) => langFromName(transcript, opts) || langFromScript(transcript, opts);
 
 function matchWhole(tt, phrases) {
   for (const p of phrases) {
@@ -78,12 +88,13 @@ function matchWhole(tt, phrases) {
  * -> { cmd: 'lang', lang } | { cmd: 'voice' } | { cmd: 'theme', theme: 'night' | 'day' } | { cmd: 'end' } | { cmd: 'start' }
  *    | { cmd: 'demoLogin' } | { cmd: 'contact' }
  */
-export function parseVoiceCommand(transcript) {
+export function parseVoiceCommand(transcript, opts = {}) {
   const tt = tokens(transcript);
   if (!tt.length || tt.length > 8 || hasNegation(transcript)) return null;
   // "Punjabi mein bolo", "speak in Tamil", "தமிழ்ல பேசு": a language name plus speak / change words only
-  const named = langFromName(transcript);
-  if (named && tt.length >= 2 && tt.some((t) => SPEAK_VERB.has(t) || t === normalize('தமிழ்ல')) && tt.every((t) => NAME_TO_LANG.has(t) || SPEAK.has(t))) return { cmd: 'lang', lang: named };
+  const named = langFromName(transcript, opts);
+  const map = nameMap(opts.names);
+  if (named && tt.length >= 2 && tt.some((t) => SPEAK_VERB.has(t) || t === normalize('தமிழ்ல')) && tt.every((t) => map.has(t) || SPEAK.has(t))) return { cmd: 'lang', lang: named };
   for (const [cmd, phrases] of CMDS) {
     if (!matchWhole(tt, phrases)) continue;
     if (cmd === 'lang') return { cmd, lang: named };
