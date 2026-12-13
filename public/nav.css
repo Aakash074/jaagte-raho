@@ -52,3 +52,13 @@
 :root[data-theme] .settings-sheet .ss-head h2 { font-size: var(--fs-lg); font-weight: 700; }
 :root[data-theme] .settings-sheet .ss-card :is(.ss-item, .ss-switch, .lang-pick button) { min-height: 48px; }
 :lang(hi) .settings-sheet .ss-card, :lang(pa) .settings-sheet .ss-card, :lang(ta) .settings-sheet .ss-card, :lang(kn) .settings-sheet .ss-card { line-height: 1.4; }
+
+/* DRIVING screen (phone, < 1100 px): state word, Tara's question, the reply buttons, End trip. Nothing else.
+   The judge view (>= 1100 px) and Tara's Ears (?ears=1) keep the route, numbers and the Why trace. */
+@media (max-width: 1099px) {
+  :root[data-theme] #screenLive .col-left, :root[data-theme] #screenLive .heard-chip, :root[data-theme] #screenLive #nextSign { display: none !important; }
+  :root[data-theme] #screenLive .col-main > .level-line { order: 1; }
+  :root[data-theme] #screenLive .col-main > .caption { order: 2; }
+  :root[data-theme] #screenLive .col-main > .typed-slot { order: 3; }
+  :root[data-theme] #screenLive .typed-chip.ok { order: -1; grid-column: 1 / -1; min-height: 88px; background: var(--nh-green); color: #FFFFFF; border-color: var(--nh-green); font-size: var(--fs-hero); }
+}
