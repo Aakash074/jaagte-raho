@@ -37,7 +37,7 @@ test('P1-3: a sleepy answer during calibration is not used for the baseline; bre
 test('P1-4: offline pauses check-ins truthfully; an alarm already running says SMS cannot go', () => {
   assert.match(data.ui.en.offlineBanner, /Questions go on, SMS sends when net is back/); // finale depth: dead-zone mode replaced the offline pause
   assert.doesNotMatch(app, /check-ins will wait/);
-  for (const l of ['en', 'hi', 'pa', 'ta']) { assert.ok(data.ui[l].offlineBanner && data.lines[l].offlinePause && data.ui[l].sms.offline, l); }
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) { assert.ok(data.ui[l].offlineBanner && data.lines[l].offlinePause && data.ui[l].sms.offline, l); }
   const loop = body('async function driveLoop');
   assert.ok(loop.indexOf('offlineHold(now)') > loop.indexOf('breakDueAt()'), 'break reminders run before the offline hold');
   assert.ok(loop.indexOf('offlineHold(now)') < loop.indexOf('runCheckin()'), 'check-ins wait while offline');

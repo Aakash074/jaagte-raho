@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
 const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
-const LANGS = ['en', 'hi', 'pa', 'ta'];
+const LANGS = ['en', 'hi', 'pa', 'ta', 'kn'];
 const fn = (name) => { const i = app.indexOf(`function ${name}(`); return app.slice(i, app.indexOf('\n}\n', i)); };
 
 test('1: the Help button takes the same path as saying "madad", with the spoken confirm and 112 / contact calls', () => {

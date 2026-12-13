@@ -152,7 +152,7 @@ test('sample week: deterministic, flagged sample, 7 night trips with a no-alarm 
 
 test('My trips copy exists in en/hi/pa/ta with the same keys and no banned words', () => {
   const T = lines.trips;
-  for (const l of ['hi', 'pa', 'ta']) assert.deepEqual(Object.keys(T[l]).sort(), Object.keys(T.en).sort(), l);
+  for (const l of ['hi', 'pa', 'ta', 'kn']) assert.deepEqual(Object.keys(T[l]).sort(), Object.keys(T.en).sort(), l);
   const all = JSON.stringify(T).toLowerCase();
   const banned = ['c2FmZQ==', 'ZHJvd3M=', 'ZmF0aWd1ZQ==', 'YWxjb2hvbA==', 'ZGl6eg==', 'c2FhdGhp', 'aHVtc2FmYXI=', 'Y28tZHJpdmVy'].map((x) => Buffer.from(x, 'base64').toString());
   for (const w of banned) assert.ok(!all.includes(w), w);

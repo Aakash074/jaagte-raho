@@ -1,4 +1,4 @@
-// Runs the spoken-utterance corpora (tests/utterances-r5..r8.json) through lib/intent.js exactly as
+// Runs the spoken-utterance corpora (tests/utterances-r5..r8, finale, kn .json) through lib/intent.js exactly as
 // app.js does in each context, and counts the results. Used by scripts/build-tested.mjs (writes
 // public/tested.json) and by tests/tested.test.js (checks the committed numbers are current).
 import { readFileSync, existsSync } from 'node:fs';
@@ -9,7 +9,8 @@ const { matchIntent, alarmDecision, parseYesNo, parseConfirm, saysNotOk } = I;
 const root = new URL('../', import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root)));
 // utterances-finale.json (finale lane) is counted automatically once it is in tests/
-export const SETS = ['r5', 'r6', 'r7', 'r8', 'finale'].filter((s) => existsSync(new URL(`tests/utterances-${s}.json`, root)));
+// utterances-kn.json: the Kannada lane (script and romanised), every guardrail plus near-misses
+export const SETS = ['r5', 'r6', 'r7', 'r8', 'finale', 'kn'].filter((s) => existsSync(new URL(`tests/utterances-${s}.json`, root)));
 const HMM = new Set(['hmm', 'hm', 'hmmm', 'हम्म', 'ஹான்']);
 
 // Each corpus spelled contexts and expectations a little differently; normalise to one shape.
@@ -53,7 +54,7 @@ export function readUtterance(u, D) {
   }
 }
 
-// en / hi / pa / ta; dialects and romanised spellings count as their language; code-mixed lines as "mixed".
+// en / hi / pa / ta / kn; dialects and romanised spellings count as their language; code-mixed lines as "mixed".
 export const baseLang = (l) => (l === 'mix' ? 'mixed' : String(l).split('-')[0]);
 
 const WHAT = {
@@ -79,12 +80,12 @@ export function evaluate(D, corpus = loadCorpus()) {
     };
   };
   const langs = [...new Set(rows.map((r) => baseLang(r.lang)))];
-  const realLangs = langs.filter((l) => ['en', 'hi', 'pa', 'ta'].includes(l));
-  const byLang = ['en', 'hi', 'pa', 'ta', 'mixed'].filter((l) => langs.includes(l)).map((l) => ({ lang: l, ...tally(rows.filter((r) => baseLang(r.lang) === l)) }));
+  const realLangs = langs.filter((l) => ['en', 'hi', 'pa', 'ta', 'kn'].includes(l));
+  const byLang = ['en', 'hi', 'pa', 'ta', 'kn', 'mixed'].filter((l) => langs.includes(l)).map((l) => ({ lang: l, ...tally(rows.filter((r) => baseLang(r.lang) === l)) }));
   const byContext = [...new Set(rows.map((r) => r.ctx))].map((c) => ({ ctx: c, ...tally(rows.filter((r) => r.ctx === c)) }));
   // Tricky lines: reviewer-noted traps that the app reads correctly.
-  // one per kind of trap the reviewers wrote down: a radio song, a passenger, a dialect, romanised Tamil, a sleep word used innocently
-  const TRAPS = [/radio song/i, /passenger asks/i, /Haryanvi/i, /Tamil in Latin/i, /sleep does not/i];
+  // one per kind of trap the reviewers wrote down: a radio song, a passenger, a dialect, romanised Tamil, romanised Kannada, a sleep word used innocently
+  const TRAPS = [/radio song/i, /passenger asks/i, /Haryanvi/i, /Tamil in Latin/i, /Kannada in Latin/i, /sleep does not/i];
   const tricky = TRAPS.map((re) => rows.find((x) => x.note && x.pass && re.test(x.note))).filter(Boolean)
     .map((r) => ({ text: r.text, lang: baseLang(r.lang), ctx: r.ctx, why: r.note, read: described(r.ctx, r.got) }));
   const misses = rows.filter((r) => !r.pass).map((r) => ({ set: r.set, id: r.id, ctx: r.ctx, lang: baseLang(r.lang), text: r.text, expected: r.expect, got: r.got }));

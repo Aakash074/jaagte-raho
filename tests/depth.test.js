@@ -196,5 +196,5 @@ test('the old "check-ins paused" offline hold is gone from the trip', () => {
   const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
   assert.match(app, /if \(offlineHold\(now\) && !deadZoneOn\(\)\)/); // in a trip, offline always means dead zone
   assert.doesNotMatch(app, /L\(\)\.offlinePause\b/);
-  for (const l of ['en', 'hi', 'pa', 'ta']) assert.doesNotMatch(D.ui[l].offlineBanner, /paused|बंद|ਬੰਦ|இல்ல/, l);
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) assert.doesNotMatch(D.ui[l].offlineBanner, /paused|बंद|ਬੰਦ|இல்ல/, l);
 });

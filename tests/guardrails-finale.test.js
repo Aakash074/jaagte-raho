@@ -194,7 +194,7 @@ test('P1-6: app.js says the same question again and listens again before scoring
   const i = src.indexOf("r1.status === 'speech' && isRepeatRequest(r1.transcript)");
   assert.ok(i > 0 && i < src.indexOf('let reply = isUnclear(r1)'));
   assert.match(src.slice(i, i + 400), /say\(re\(\), \{ loud, re \}\)/);
-  for (const l of ['hi', 'en', 'pa', 'ta']) assert.ok(D.lines[l].repeatLead, l);
+  for (const l of ['hi', 'en', 'pa', 'ta', 'kn']) assert.ok(D.lines[l].repeatLead, l);
 });
 
 // ---------------------------------------------------------------- P1-7: "start later" does not start the trip

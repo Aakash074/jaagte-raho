@@ -16,7 +16,7 @@ test('the preview card shows exactly the SMS the server would send', () => {
 });
 
 test('card copy in four languages names the SMS step and says nothing is sent in the demo', () => {
-  for (const l of ['en', 'hi', 'pa', 'ta']) {
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) {
     const c = D.ui[l].contactCard;
     for (const k of ['title', 'preview', 'step', 'demoNote', 'realNote']) assert.ok(c[k], `${l}.${k}`);
     assert.match(c.step, /\{s\}/); assert.match(c.step, /\{ok\}/); assert.match(c.realNote, /\{who\}/);

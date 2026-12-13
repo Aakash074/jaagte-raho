@@ -9,7 +9,7 @@ import { scoreReply, computeBaseline, isUnclear } from '../public/lib/scoring.js
 const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
 const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-const LANGS = ['en', 'hi', 'pa', 'ta'];
+const LANGS = ['en', 'hi', 'pa', 'ta', 'kn'];
 
 function fakeClock() {
   let t = 0; const timers = new Map(); let id = 0;
