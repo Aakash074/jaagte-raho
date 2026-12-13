@@ -89,27 +89,26 @@ export async function openSignIn() {
   // focus the field on a desktop; on a phone, the big keypad is on screen and the OS keyboard stays shut
   if (matchMedia?.('(pointer: fine)').matches) $('authNumber')?.focus();
 }
-// Skip (for mentors): remembered on this phone, like a session
-const SKIP_KEY = 'jr.authSkip';
-function skip() { try { localStorage.setItem(SKIP_KEY, '1'); } catch { /* this visit only */ } closeSheet(); }
-const skipped = () => { try { return localStorage.getItem(SKIP_KEY) === '1'; } catch { return false; } };
-
-// First cold visit: the sign-in screen is the landing, once the start screen is up (never over a
-// live or resumed trip). A remembered session or an earlier Skip goes straight to the start screen.
-export function shouldLand({ session, skipped: sk, params, startShown }) {
-  if (session || sk || !startShown) return false;
-  return !['trips', 'auth'].some((k) => params.get(k));
+// No anonymous path: without a session the sign-in screen is the landing (never over a live or
+// resumed trip) and it cannot be closed. ?demo=1 with no session signs in as the demo driver.
+export function shouldLand({ session, params, startShown }) {
+  if (session || !startShown) return false;
+  return !(params && params.get('demo') === '1');
 }
-function landWhenReady(tries = 0) {
+export const shouldAutoDemo = ({ session, params }) => !session && Boolean(params) && params.get('demo') === '1';
+async function landWhenReady(tries = 0) {
   const start = $('screenStart');
   const startShown = Boolean(start && !start.hidden);
   if (!startShown && tries < 40) { setTimeout(() => landWhenReady(tries + 1), 100); return; }
-  if (shouldLand({ session: auth.current(), skipped: skipped(), params: new URLSearchParams(location.search), startShown })) openSignIn();
+  const params = new URLSearchParams(location.search);
+  if (shouldAutoDemo({ session: auth.current(), params })) { await load(); const r = await signInVia('pin', DEMO.driver.number, DEMO.driver.pin); if (r?.ok) { refresh(); return; } }
+  if (shouldLand({ session: auth.current(), params, startShown })) openSignIn();
 }
 
 function closeSheet() {
   const el = $('authSheet');
   if (!el || el.hidden) return;
+  if (!auth.current()) return; // no anonymous path: the sheet stays until a sign-in
   el.hidden = true;
   (st.opener && document.contains(st.opener) ? st.opener : $('demoDriverBtn'))?.focus?.();
 }
@@ -327,7 +326,7 @@ function renderSheet() {
   el.replaceChildren(
     h('div', { class: 'trips-head' },
       h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: 'JAAGTE RAHO' }), h('h2', { id: 'authTitle', text: step === 'create' || step === 'confirm' ? T('createTitle') : T('title') })),
-      h('div', { class: 'th-right' }, h('button', { id: 'authSkip', class: 'link-btn', type: 'button', text: T('skip'), onclick: skip }))),
+      h('div', { class: 'th-right' })),
     h('div', { class: 'trips-wrap auth-wrap' },
       h('section', { class: 'trips-card auth-demo' },
         h('button', { id: 'authDemoDriver', class: 'primary', type: 'button', text: T('demoDriver'), onclick: demo('driver') }),

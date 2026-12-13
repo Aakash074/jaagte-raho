@@ -180,7 +180,8 @@ test('never a wall: Skip exists, demo and own trip work without sign-in', () => 
   // the start screen still has the demo and own-trip buttons before any sign-in control
   const start = html.slice(html.indexOf('id="screenStart"'), html.indexOf('id="screenError"'));
   assert.ok(start.includes('id="demoDriverBtn"') && start.includes('id="startBtn"'));
-  assert.ok(ui.includes("id: 'authSkip'") && ui.includes('onclick: skip') && /function skip\(\) \{[^\n]*closeSheet\(\)/.test(ui), 'Skip closes the sheet');
+  assert.ok(!ui.includes("id: 'authSkip'") && !/function skip\(/.test(ui), 'no Skip: no anonymous path');
+  assert.ok(/if \(!auth\.current\(\)\) return;/.test(ui), 'the sheet cannot close without a session');
   const opens = ui.split('\n').filter((l) => l.includes('openSignIn(') && !l.includes('export async function'));
   assert.ok(opens.length >= 2 && opens.every((l) => /onclick|jr:signin|open: \(\)|q === '1'|shouldLand\(/.test(l)), 'sheet opens on a tap, the login link, or the cold-visit landing');
   assert.ok(!/fetch\((?!'lines\.json')/.test(ui) && !/fetch\(/.test(read('lib/auth.js')), 'nothing is sent anywhere');
@@ -277,20 +278,24 @@ test('hooks: onSignedIn({ phone, pin, role }) after a verified PIN (demo too), o
   assert.ok(!/fetch\(['"`]\/api/.test(ui), 'login itself calls no API');
 });
 
-test('landing: login screen on a cold visit only; session or Skip go straight to start', async () => {
-  const { shouldLand } = await import('../public/auth.js');
+test('landing: login screen on a cold visit; a session goes straight to start; ?demo=1 signs in as demo', async () => {
+  const { shouldLand, shouldAutoDemo } = await import('../public/auth.js');
   const P = (q = '') => new URLSearchParams(q);
   assert.equal(shouldLand({ session: null, skipped: false, params: P(), startShown: true }), true, 'cold visit');
-  assert.equal(shouldLand({ session: null, skipped: false, params: P('?demo=1'), startShown: true }), true, '?demo=1 lands on login too');
+  assert.equal(shouldLand({ session: null, params: P('?demo=1'), startShown: true }), false, '?demo=1 signs in instead');
+  assert.equal(shouldAutoDemo({ session: null, params: P('?demo=1') }), true);
+  assert.equal(shouldAutoDemo({ session: { number: '9876543210' }, params: P('?demo=1') }), false);
+  assert.equal(shouldAutoDemo({ session: null, params: P() }), false);
   assert.equal(shouldLand({ session: { number: '9876543210' }, skipped: false, params: P(), startShown: true }), false, 'returning user');
-  assert.equal(shouldLand({ session: null, skipped: true, params: P(), startShown: true }), false, 'skipped before');
+  assert.equal(shouldLand({ session: null, skipped: true, params: P(), startShown: true }), true, 'an old Skip no longer bypasses sign-in');
+  assert.equal(shouldLand({ session: null, params: P('?auth=0'), startShown: true }), true, 'no URL bypass');
   assert.equal(shouldLand({ session: null, skipped: false, params: P(), startShown: false }), false, 'never over a live trip');
-  assert.equal(shouldLand({ session: null, skipped: false, params: P('?trips=1'), startShown: true }), false);
+  assert.equal(shouldLand({ session: null, skipped: false, params: P('?trips=1'), startShown: true }), true, 'trips need a session too');
   const ui = read('auth.js');
   // demo in <= 2 taps: "Demo login" (primary, first on the landing) then the start screen's demo button
   assert.ok(ui.indexOf("id: 'authDemoDriver', class: 'primary'") > 0);
   assert.ok(ui.indexOf("id: 'authDemoDriver'") < ui.indexOf('      entry,'), 'Demo login comes before the keypad');
-  assert.ok(ui.includes("id: 'authDemoFleet', class: 'link-btn'") && ui.includes("id: 'authSkip', class: 'link-btn'"));
+  assert.ok(ui.includes("id: 'authDemoFleet', class: 'link-btn'"));
   const A = JSON.parse(read('lines.json')).auth.en;
   assert.equal(A.demoDriver, 'Demo login');
   assert.equal(A.demoFleet, 'Fleet owner demo');

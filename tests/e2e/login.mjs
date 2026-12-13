@@ -111,10 +111,30 @@ try {
   await waitFor(sheetOpen, 'sheet again');
   await tap('#authDemoDriver');
   await waitFor(`!${sheetOpen} && JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true`, 'demo login in one tap');
+  // no anonymous path: cold -> login (Escape does not close it, no Skip) -> demo tap -> the demo runs
+  await ev(`localStorage.clear()`);
+  await send('Page.navigate', { url: BASE + '/' });
+  await waitFor(`${sheetOpen} && !!document.getElementById('authDemoDriver')`, 'cold visit lands on login');
+  assert.equal(await ev(`!!document.getElementById('authSkip')`), false, 'no Skip');
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await sleep(200);
+  assert.equal(await ev(sheetOpen), true, 'Escape does not bypass sign-in');
+  await tap('#authDemoDriver');
+  await waitFor(`!${sheetOpen} && JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true`, 'demo tap signs in');
+  await waitFor(`typeof document.getElementById('demoDriverBtn')?.onclick === 'function'`, 'start screen wired');
+  await tap('#demoDriverBtn');
+  await waitFor(`!document.getElementById('screenLive').hidden`, 'demo runs after the demo login', 30000);
+  // deep link: /?demo=1 cold signs in as the demo driver, no sheet
+  await ev(`localStorage.clear()`);
+  await send('Page.navigate', { url: BASE + '/?demo=1' });
+  await waitFor(`JSON.parse(localStorage.getItem('jr.session') || 'null')?.demo === true && !document.getElementById('screenStart').hidden && !${sheetOpen}`, '?demo=1 cold: demo session, start screen');
+  await tap('#demoDriverBtn');
+  await waitFor(`!document.getElementById('screenLive').hidden`, '?demo=1 demo runs', 30000);
   assert.deepEqual(firebaseHits, [], 'no request to Firebase');
   assert.deepEqual(errors, [], 'no page errors');
   ok = true;
-  console.log('ok - login: paste, autofill, keyboard + Enter, keypad, voice, PIN paste/typing, SMS code (mocked), demo 1 tap');
+  console.log('ok - login: paste, autofill, keyboard + Enter, keypad, voice, PIN paste/typing, SMS code (mocked), demo 1 tap, no anonymous path, ?demo=1 auto demo login');
 } catch (e) {
   console.log(`not ok - login: ${e.message}`);
 } finally {

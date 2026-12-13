@@ -65,7 +65,7 @@ async function main() {
     const setup = async (theme, skip, w) => {
       await send('Emulation.setDeviceMetricsOverride', { width: w, height: 844, deviceScaleFactor: 1, mobile: w < 1000 });
       if (script) await send('Page.removeScriptToEvaluateOnNewDocument', { identifier: script });
-      script = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.clear();localStorage.setItem('jr.lang','"hi"');localStorage.setItem('jr.langChosen','true');localStorage.setItem('jr.theme', ${JSON.stringify(JSON.stringify(theme))});${skip ? "localStorage.setItem('jr.authSkip','1');" : ''}}catch(e){}` })).result.identifier;
+      script = (await send('Page.addScriptToEvaluateOnNewDocument', { source: `try{localStorage.clear();localStorage.setItem('jr.lang','"hi"');localStorage.setItem('jr.langChosen','true');localStorage.setItem('jr.theme', ${JSON.stringify(JSON.stringify(theme))});${skip ? "localStorage.setItem('jr.session','{\"number\":\"9876543210\",\"role\":\"driver\"}');" : ''}}catch(e){}` })).result.identifier;
     };
     const check = async (name, theme, w) => {
       await sleep(700);

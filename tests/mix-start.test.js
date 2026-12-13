@@ -33,7 +33,7 @@ test('driver-path strings: no English loanwords (trip, demo, login, settings) an
     for (const s of strings) if (typeof s === 'string') assert.doesNotMatch(s, LOAN, `${l}: ${s}`);
   }
   assert.equal(D.trips.hi.open, 'मेरे सफ़र');
-  assert.equal(D.ui.hi.heroSub, 'एक बार दबाओ, फिर सब बोलकर।');
+  assert.equal(D.ui.hi.heroSub, 'चलो, सफ़र शुरू करें?');
   assert.equal(D.ui.hi.langAskShort, 'बोलो, कौन सी भाषा?');
 });
 
