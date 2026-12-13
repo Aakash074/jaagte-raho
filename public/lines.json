@@ -1401,7 +1401,18 @@
    "endTrip": "End trip",
    "navHome": "Start trip",
    "navTests": "Tests",
-   "navAbout": "About"
+   "navAbout": "About",
+   "install": {
+    "title": "Install the Jaagte Raho app",
+    "benefit": "Opens straight from your home screen · works without network",
+    "install": "Install",
+    "later": "Later",
+    "iosStep1": "Tap Share ⬆ in the browser bar",
+    "iosStep2": "Then pick “Add to Home Screen”",
+    "ok": "OK",
+    "label": "Install Jaagte Raho",
+    "menu": "Install app"
+   }
   },
   "hi": {
    "start": "शुरू करो",
@@ -1718,7 +1729,18 @@
    "endTrip": "सफ़र खत्म",
    "navHome": "सफ़र शुरू करो",
    "navTests": "टेस्ट",
-   "navAbout": "जानकारी"
+   "navAbout": "जानकारी",
+   "install": {
+    "title": "Jaagte Raho ऐप इंस्टॉल करें",
+    "benefit": "होम स्क्रीन से सीधा खुलेगा · बिना नेटवर्क भी चलेगा",
+    "install": "इंस्टॉल करें",
+    "later": "बाद में",
+    "iosStep1": "नीचे Share ⬆ दबाएँ",
+    "iosStep2": "फिर “Add to Home Screen” चुनें",
+    "ok": "ठीक है",
+    "label": "Jaagte Raho ऐप इंस्टॉल करें",
+    "menu": "ऐप इंस्टॉल करें"
+   }
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -2035,7 +2057,18 @@
    "endTrip": "ਸਫ਼ਰ ਖ਼ਤਮ",
    "navHome": "ਸਫ਼ਰ ਸ਼ੁਰੂ ਕਰੋ",
    "navTests": "ਟੈਸਟ",
-   "navAbout": "ਜਾਣਕਾਰੀ"
+   "navAbout": "ਜਾਣਕਾਰੀ",
+   "install": {
+    "title": "Jaagte Raho ਐਪ ਇੰਸਟਾਲ ਕਰੋ",
+    "benefit": "ਹੋਮ ਸਕ੍ਰੀਨ ਤੋਂ ਸਿੱਧਾ ਖੁੱਲ੍ਹੇਗਾ · ਨੈੱਟਵਰਕ ਤੋਂ ਬਿਨਾਂ ਵੀ ਚੱਲੇਗਾ",
+    "install": "ਇੰਸਟਾਲ ਕਰੋ",
+    "later": "ਬਾਅਦ ਵਿੱਚ",
+    "iosStep1": "ਹੇਠਾਂ Share ⬆ ਦੱਬੋ",
+    "iosStep2": "ਫਿਰ “Add to Home Screen” ਚੁਣੋ",
+    "ok": "ਠੀਕ ਹੈ",
+    "label": "Jaagte Raho ਐਪ ਇੰਸਟਾਲ ਕਰੋ",
+    "menu": "ਐਪ ਇੰਸਟਾਲ ਕਰੋ"
+   }
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -2352,7 +2385,18 @@
    "endTrip": "பயணம் முடி",
    "navHome": "பயணம் தொடங்கு",
    "navTests": "சோதனைகள்",
-   "navAbout": "பற்றி"
+   "navAbout": "பற்றி",
+   "install": {
+    "title": "Jaagte Raho ஆப்பை இன்ஸ்டால் பண்ணுங்க",
+    "benefit": "ஹோம் ஸ்கிரீன்லேர்ந்து நேரா திறக்கும் · நெட்வொர்க் இல்லாமலும் ஓடும்",
+    "install": "இன்ஸ்டால் பண்ணுங்க",
+    "later": "அப்புறம்",
+    "iosStep1": "கீழே Share ⬆ தொடுங்க",
+    "iosStep2": "அப்புறம் “Add to Home Screen” தேர்ந்தெடுங்க",
+    "ok": "சரி",
+    "label": "Jaagte Raho ஆப்பை இன்ஸ்டால் பண்ணுங்க",
+    "menu": "ஆப் இன்ஸ்டால்"
+   }
   },
   "kn": {
    "start": "ಶುರು ಮಾಡಿ",
@@ -2669,7 +2713,18 @@
    "settingsLog": "ಪ್ರಯಾಣದ ಪೂರ್ತಿ ವಿವರ",
    "navHome": "ಪ್ರಯಾಣ ಶುರು ಮಾಡಿ",
    "navTests": "ಪರೀಕ್ಷೆಗಳು",
-   "navAbout": "ಮಾಹಿತಿ"
+   "navAbout": "ಮಾಹಿತಿ",
+   "install": {
+    "title": "Jaagte Raho ಆಪ್ ಇನ್ಸ್ಟಾಲ್ ಮಾಡಿ",
+    "benefit": "ಹೋಮ್ ಸ್ಕ್ರೀನ್‌ನಿಂದ ನೇರವಾಗಿ ತೆರೆಯುತ್ತೆ · ನೆಟ್‌ವರ್ಕ್ ಇಲ್ಲದಿದ್ರೂ ಓಡುತ್ತೆ",
+    "install": "ಇನ್ಸ್ಟಾಲ್ ಮಾಡಿ",
+    "later": "ಆಮೇಲೆ",
+    "iosStep1": "ಕೆಳಗೆ Share ⬆ ಒತ್ತಿ",
+    "iosStep2": "ನಂತರ “Add to Home Screen” ಆರಿಸಿ",
+    "ok": "ಸರಿ",
+    "label": "Jaagte Raho ಆಪ್ ಇನ್ಸ್ಟಾಲ್ ಮಾಡಿ",
+    "menu": "ಆಪ್ ಇನ್ಸ್ಟಾಲ್ ಮಾಡಿ"
+   }
   }
  },
  "questions": {

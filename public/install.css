@@ -1,0 +1,34 @@
+/* Install bottom sheet (install.js): a banner pinned above the bottom safe area. Not a modal: no
+   backdrop, the page under it keeps working and nothing in the layout moves. Light, flat, AA text. */
+.install-sheet {
+  position: fixed; z-index: 70;
+  left: max(8px, env(safe-area-inset-left, 0px)); right: max(8px, env(safe-area-inset-right, 0px));
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  max-width: 560px; margin: 0 auto; box-sizing: border-box;
+  display: grid; grid-template-columns: 40px 1fr; gap: 10px 12px; align-items: start;
+  padding: 14px 14px 12px;
+  background: var(--surface, #FFFFFF); color: var(--ink, #16140F);
+  border: 1.5px solid var(--line-strong, #8A8274); border-radius: var(--r-card, 16px);
+  box-shadow: none;
+  font-family: var(--font-ui, inherit);
+}
+.install-sheet[hidden] { display: none; }
+.install-sheet:focus-visible { outline: 3px solid var(--nh-green, #0A6B3B); outline-offset: 2px; }
+.install-icon { width: 40px; height: 40px; border-radius: 10px; display: block; }
+.install-body { min-width: 0; }
+.install-title { margin: 0; font-size: var(--fs-body); font-weight: 700; line-height: var(--lh-indic, 1.4); color: var(--ink, #16140F); }
+.install-benefit { margin: 2px 0 0; font-size: var(--fs-sm); line-height: var(--lh-indic, 1.4); color: var(--ink-2, #3B3830); }
+.install-steps { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; counter-reset: step; }
+.install-steps li { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); line-height: var(--lh-indic, 1.4); color: var(--ink-2, #3B3830); counter-increment: step; }
+.install-steps li::before { content: counter(step); flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--surface-2, #EFEAE0); color: var(--ink, #16140F); font-size: var(--fs-xs); font-weight: 700; }
+.install-glyph { flex: none; display: inline-flex; color: var(--nh-green, #0A6B3B); }
+.install-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 8px; }
+.install-sheet .install-later, .install-sheet .install-primary {
+  min-height: 44px; padding: 0 18px; border-radius: var(--r-pill, 999px); cursor: pointer;
+  font-family: inherit; font-size: var(--fs-body); font-weight: 700; box-shadow: none; text-transform: none;
+}
+.install-sheet .install-later { background: var(--surface, #FFFFFF); color: var(--ink, #16140F); border: 1.5px solid var(--line-strong, #8A8274); }
+.install-sheet .install-primary { background: var(--marigold, #F2A900); color: var(--marigold-ink, #1A1300); border: 0; }
+.install-sheet .install-later:focus-visible, .install-sheet .install-primary:focus-visible { outline: 3px solid var(--nh-green, #0A6B3B); outline-offset: 2px; }
+.install-sheet [hidden] { display: none; }

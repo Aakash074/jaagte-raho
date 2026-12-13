@@ -58,13 +58,25 @@ function showUpdateToast() {
   render();
 }
 
+// install.js (the bottom sheet, the menu item, the landing link) reads the stashed prompt
+// through window.jrPwa and hears 'jr:installable' whenever it appears or is used up.
+const notify = () => dispatchEvent(new CustomEvent('jr:installable', { detail: { available: Boolean(deferred) } }));
+async function promptInstall() {
+  if (!deferred) return null;
+  const d = deferred;
+  deferred = null;
+  render(); notify();
+  try { await d.prompt(); return (await d.userChoice)?.outcome || null; } catch { return null; /* dismissed */ }
+}
+window.jrPwa = { available: () => Boolean(deferred), prompt: promptInstall };
+
 addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferred = e;
-  render();
+  render(); notify();
 });
 
-addEventListener('appinstalled', () => { deferred = null; render(); });
+addEventListener('appinstalled', () => { deferred = null; render(); notify(); });
 
 // Own small styles so styles.css stays untouched. The header clears the iOS status bar
 // (black-translucent draws the page under it); the inset is 0 in a normal browser tab.
@@ -78,13 +90,7 @@ function addStyles() {
 function wire() {
   addStyles();
   const btn = installBtn();
-  if (btn) btn.addEventListener('click', async () => {
-    if (!deferred) return;
-    const d = deferred;
-    deferred = null;
-    try { await d.prompt(); await d.userChoice; } catch { /* dismissed */ }
-    render();
-  });
+  if (btn) btn.addEventListener('click', () => { promptInstall(); });
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   fetch('lines.json').then((r) => r.json()).then((d) => { ui = d.ui; render(); }).catch(() => {});
   render();

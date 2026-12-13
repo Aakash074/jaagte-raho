@@ -38,7 +38,9 @@ export function showLanding({ onTry, onSignIn, onFleet }) {
         el('button', { id: 'landingSignIn', class: 'secondary landing-signin', type: 'button', text: 'Sign in', onclick: () => onSignIn() })),
       el('p', { class: 'landing-links' },
         el('button', { id: 'landingFleet', class: 'link-btn', type: 'button', text: 'For fleet owners', onclick: () => onFleet() }),
-        el('a', { id: 'landingEval', class: 'link-btn', href: '/eval.html', text: 'Run the tests' })));
+        el('a', { id: 'landingEval', class: 'link-btn', href: '/eval.html', text: 'Run the tests' }),
+        // desktop only, and only while Chrome's install prompt is ready (install.js decides and labels it)
+        el('button', { id: 'landingInstall', class: 'link-btn', type: 'button', hidden: '', text: 'Install app', onclick: () => window.jrInstall?.open?.() })));
     document.body.append(l);
     try {
       const rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,6 +49,7 @@ export function showLanding({ onTry, onSignIn, onFleet }) {
     } catch { orb = null; /* the page works without the orb */ }
   }
   l.hidden = false;
+  window.jrInstall?.syncLanding?.();
   document.body.classList.add('has-landing');
   orb?.setPaused?.(false);
   return l;
