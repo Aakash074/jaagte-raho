@@ -44,7 +44,7 @@ const S = {
   data: null, stops: null,
   demo: params.get('demo') === '1' || (params.get('demo') !== '0' && store.get('jr.demo') === true), // the URL never persists
   // one setting for the screen language and the voice (STT + TTS); English by default
-  lang: ['en', 'hi', 'pa', 'ta'].includes(store.get('jr.lang')) ? store.get('jr.lang') : 'en',
+  lang: ['en', 'hi', 'pa', 'ta', 'kn'].includes(store.get('jr.lang')) ? store.get('jr.lang') : 'en',
   profile: null, trip: null,
   phase: 'boot', running: false, stopped: false,
   sms: 'key not set', esc: null, wakeLock: null, banners: new Map(),
@@ -116,7 +116,7 @@ function displayLevel() {
 }
 const levelColor = (lvl) => getComputedStyle(document.documentElement).getPropertyValue(lvl === 'red' ? '--lvl-alarm' : lvl === 'amber' ? '--lvl-warn' : '--lvl-ok').trim();
 // "रात 2:14", "2:14 at night": 12-hour time with the part of day, for speech
-const DAYPART = { en: ['in the night', 'in the morning', 'in the afternoon', 'in the evening'], hi: ['रात', 'सुबह', 'दोपहर', 'शाम'], pa: ['ਰਾਤ', 'ਸਵੇਰੇ', 'ਦੁਪਹਿਰੇ', 'ਸ਼ਾਮ'], ta: ['ராத்திரி', 'காலை', 'மதியம்', 'சாயங்காலம்'] };
+const DAYPART = { en: ['in the night', 'in the morning', 'in the afternoon', 'in the evening'], hi: ['रात', 'सुबह', 'दोपहर', 'शाम'], pa: ['ਰਾਤ', 'ਸਵੇਰੇ', 'ਦੁਪਹਿਰੇ', 'ਸ਼ਾਮ'], ta: ['ராத்திரி', 'காலை', 'மதியம்', 'சாயங்காலம்'], kn: ['ರಾತ್ರಿ', 'ಬೆಳಿಗ್ಗೆ', 'ಮಧ್ಯಾಹ್ನ', 'ಸಂಜೆ'] };
 function spokenTime(ms, lang) {
   const d = new Date(ms); const h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0');
   const part = (DAYPART[lang] || DAYPART.en)[h < 4 || h >= 20 ? 0 : h < 12 ? 1 : h < 17 ? 2 : 3]; // 4:30 is morning
@@ -259,7 +259,7 @@ async function say(text, { loud = false, re = null } = {}) {
   S.captionRe = re; // rebuilds this line in the current language on a switch
   setVoiceState('speaking');
   const voiced = V.hasVoice(code());
-  if (!voiced && V.voicesReadyNow()) V.chime(); // no voice (pa/ta on desktop): a chime at the start of the line, not after it
+  if (!voiced && V.voicesReadyNow()) V.chime(); // no voice (pa/ta/kn on desktop): a chime at the start of the line, not after it
   const r = await V.speak(text, code(), { volume: loud ? 1 : 0.9, rate: speechRate(code(), { loud }) });
   if (!r.spoken && V.voicesReadyNow()) {
     banner('voice', 'warn', UB().noVoice[0], fill(UB().noVoice[1], { lang: S.data.langs[S.lang].name }));

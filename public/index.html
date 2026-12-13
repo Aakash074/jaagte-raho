@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0B0F14">
-<meta name="description" content="Jaagte Raho: voice check-ins for solo night truck drivers, in English, Hindi, Punjabi and Tamil.">
+<meta name="description" content="Jaagte Raho: voice check-ins for solo night truck drivers, in English, Hindi, Punjabi, Tamil and Kannada.">
 <title>Jaagte Raho — With you to every stop</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.ico" sizes="32x32">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Jaagte Raho">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jaagte Raho — With you to every stop">
-<meta property="og:description" content="Voice check-ins for solo night truck drivers in English, Hindi, Punjabi and Tamil. Slow answers mean a stop at the next dhaba.">
+<meta property="og:description" content="Voice check-ins for solo night truck drivers in English, Hindi, Punjabi, Tamil and Kannada. Slow answers mean a stop at the next dhaba.">
 <meta property="og:url" content="https://jaagte-raho-mu.vercel.app">
 <meta property="og:image" content="https://jaagte-raho-mu.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://jaagte-raho-mu.vercel.app/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap">
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="depth.css">
 <link rel="stylesheet" href="trips.css">
@@ -50,7 +50,7 @@
   </div>
   <div class="bar-actions">
     <select id="langSelect" class="ctl lang-select" aria-label="Language">
-      <option value="en">EN</option><option value="hi">हि</option><option value="pa">ਪੰ</option><option value="ta">த</option>
+      <option value="en">EN</option><option value="hi">हि</option><option value="pa">ਪੰ</option><option value="ta">த</option><option value="kn">ಕ</option>
     </select>
     <button id="sceneryBtn" class="ctl icon-btn scenery-btn" type="button" aria-label="Scenery: on">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".6"/><path d="M3 20 10 7M21 20 14 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 11v2M12 16v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i class="scenery-dot" aria-hidden="true"></i>
@@ -92,6 +92,7 @@
       <button type="button" role="radio" data-lang="hi" lang="hi">हिन्दी</button>
       <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
       <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
+      <button type="button" role="radio" data-lang="kn" lang="kn">ಕನ್ನಡ</button>
     </div>
     <button id="demoDriverBtn" class="primary demo-cta" type="button"><span id="demoCtaMain">Watch the 2-minute demo</span><small id="demoCtaSub">Raju · Nagpur → Hyderabad · no setup</small></button>
     <button id="startBtn" class="secondary start-own" type="button">Start my own trip</button>

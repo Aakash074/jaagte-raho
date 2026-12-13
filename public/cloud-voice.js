@@ -9,8 +9,8 @@ const START_BUDGET_MS = 2500; // TTS: playback must start within this, or the br
 const STT_WAIT_MS = 2500; // STT: transcript must arrive within this after the reply ended
 const MAX_CLIP_MS = 8500;
 const MAX_CLIP_BYTES = 300 * 1024;
-const TTS_LANGS = new Set(['en-IN', 'hi-IN', 'pa-IN', 'ta-IN']);
-const STT_LANGS = new Set(['hi-IN', 'pa-IN', 'ta-IN']); // English replies stay with the browser recogniser
+const TTS_LANGS = new Set(['en-IN', 'hi-IN', 'pa-IN', 'ta-IN', 'kn-IN']);
+const STT_LANGS = new Set(['hi-IN', 'pa-IN', 'ta-IN', 'kn-IN']); // English replies stay with the browser recogniser
 const PREFETCH = ['ack', 'sayAgain', 'notUnderstood', 'yesNoAgain', 'alertSent', 'alertNotSent'];
 
 const normCode = (c) => {
@@ -70,7 +70,7 @@ export function createCloudVoice({
   // ---------- badge ----------
   const keyFor = (code) => {
     const k = String(code || '').slice(0, 2).toLowerCase();
-    return ['en', 'hi', 'pa', 'ta'].includes(k) ? k : 'en';
+    return ['en', 'hi', 'pa', 'ta', 'kn'].includes(k) ? k : 'en';
   };
   function paint() {
     const el = doc?.getElementById?.('voicePath');
@@ -229,7 +229,7 @@ export function createCloudVoice({
   }
 
   // Wraps voice.js listen(): the browser recogniser still runs (timing, interim text, every
-  // existing signal); the same window is recorded and, for hi/pa/ta, Saaras's transcript replaces
+  // existing signal); the same window is recorded and, for hi/pa/ta/kn, Saaras's transcript replaces
   // the text if it is back within 2.5 s. speechAt / lastAt / startedAt are never touched.
   async function listen(listenDevice, opts = {}, { stream } = {}) {
     const code = normCode(opts.lang);

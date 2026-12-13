@@ -3,7 +3,7 @@
 // toast when a new version takes over. It never reloads by itself, so a trip is never cut.
 // Kept apart from app.js on purpose; it only reads the UI language from <html lang>.
 
-const LANGS = ['en', 'hi', 'pa', 'ta'];
+const LANGS = ['en', 'hi', 'pa', 'ta', 'kn'];
 const FALLBACK = { installApp: 'Install app', installIos: 'Install: Share → Add to Home Screen', newVersion: 'New version, tap to reload' };
 let ui = null;
 let deferred = null;

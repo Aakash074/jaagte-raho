@@ -3,15 +3,15 @@
 // driver's language. Pure, so tests can check it without a browser.
 
 // Normal check-ins at a normal human pace. Hindi and English voices sound natural a touch
-// faster than 1.0. Punjabi and Tamil stay at 1.0: those voices are usually the older,
+// faster than 1.0. Punjabi, Tamil and Kannada stay at 1.0: those voices are usually the older,
 // non-neural ones, and long Tamil words blur when sped up. Loud lines (re-ask, alarm, red
 // warning, help) stay at 1.0 so every word is clear.
-export const RATES = { en: 1.05, hi: 1.08, pa: 1.0, ta: 1.0 };
+export const RATES = { en: 1.05, hi: 1.08, pa: 1.0, ta: 1.0, kn: 1.0 };
 export const LOUD_RATE = 1.0;
 export const DEFAULT_RATE = 1.05;
 // Pitch: 1.0 everywhere for the neural voices (a pitch shift makes them sound processed).
 // Loud lines go slightly higher so they cut through engine noise.
-export const PITCHES = { en: 1.0, hi: 1.0, pa: 1.0, ta: 1.0 };
+export const PITCHES = { en: 1.0, hi: 1.0, pa: 1.0, ta: 1.0, kn: 1.0 };
 export const LOUD_PITCH = 1.05;
 
 const base = (langCode) => String(langCode || '').replace('_', '-').toLowerCase().split('-')[0];
@@ -124,11 +124,13 @@ export function guardTimes(text, rate = 1) {
 // A Hindi voice reading Gurmukhi (or an English voice reading Tamil) sounds wrong or says
 // nothing. So the Punjabi text is spoken only by a Punjabi voice. Without one, the screen keeps
 // the Punjabi line and the same line is spoken in the next language the driver likely follows.
-export const FALLBACK = { pa: ['hi', 'en'], ta: ['en', 'hi'], hi: ['en'], en: ['hi'] };
+// Kannada: most phones have no kn-IN voice; the line stays on screen in Kannada and is spoken in
+// English (Bengaluru drivers follow English road talk), else Hindi.
+export const FALLBACK = { pa: ['hi', 'en'], ta: ['en', 'hi'], kn: ['en', 'hi'], hi: ['en'], en: ['hi'] };
 
-// Gurmukhi, Tamil and Devanagari sit at parallel Unicode offsets, so a name typed in one reads
+// Gurmukhi, Tamil, Kannada and Devanagari sit at parallel Unicode offsets, so a name typed in one reads
 // close enough in another. Used only for the variables ({name}, {stop}) of a fallback line.
-const BLOCK = { pa: 0x0a00, ta: 0x0b80, hi: 0x0900 };
+const BLOCK = { pa: 0x0a00, ta: 0x0b80, kn: 0x0c80, hi: 0x0900 };
 export function transliterate(s, from, to) {
   const a = BLOCK[from], b = BLOCK[to];
   if (a == null || b == null || a === b) return s;

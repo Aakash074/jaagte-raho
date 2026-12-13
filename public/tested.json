@@ -1,29 +1,31 @@
 {
- "generatedAt": "2026-12-13T04:16:01.052Z",
+ "generatedAt": "2026-12-13T04:55:07.642Z",
  "date": "2026-12-13",
  "dateLabel": "13 Dec",
- "sha": "5d7ee48",
- "source": "tests/utterances-{r5,r6,r7,r8,finale}.json through public/lib/intent.js (scripts/eval-corpus.mjs)",
- "total": 2207,
- "pass": 2190,
+ "sha": "c323372",
+ "source": "tests/utterances-{r5,r6,r7,r8,finale,kn}.json through public/lib/intent.js (scripts/eval-corpus.mjs)",
+ "total": 2471,
+ "pass": 2454,
  "falseSms": 0,
- "smsChances": 1023,
+ "smsChances": 1150,
  "falseAlarmCancels": 0,
- "alarmLines": 825,
+ "alarmLines": 929,
  "misses": 17,
- "languages": 4,
+ "languages": 5,
  "languageList": [
   "en",
   "hi",
   "pa",
-  "ta"
+  "ta",
+  "kn"
  ],
  "sets": [
   "r5",
   "r6",
   "r7",
   "r8",
-  "finale"
+  "finale",
+  "kn"
  ],
  "byLang": [
   {
@@ -67,6 +69,16 @@
    "misses": 0
   },
   {
+   "lang": "kn",
+   "total": 264,
+   "pass": 264,
+   "falseSms": 0,
+   "smsChances": 127,
+   "falseAlarmCancels": 0,
+   "alarmLines": 104,
+   "misses": 0
+  },
+  {
    "lang": "mixed",
    "total": 112,
    "pass": 112,
@@ -80,18 +92,18 @@
  "byContext": [
   {
    "ctx": "alarm",
-   "total": 825,
-   "pass": 818,
+   "total": 929,
+   "pass": 922,
    "falseSms": 0,
-   "smsChances": 825,
+   "smsChances": 929,
    "falseAlarmCancels": 0,
-   "alarmLines": 825,
+   "alarmLines": 929,
    "misses": 7
   },
   {
    "ctx": "idle",
-   "total": 412,
-   "pass": 412,
+   "total": 442,
+   "pass": 442,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -100,8 +112,8 @@
   },
   {
    "ctx": "answer",
-   "total": 364,
-   "pass": 363,
+   "total": 408,
+   "pass": 407,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -110,8 +122,8 @@
   },
   {
    "ctx": "start",
-   "total": 94,
-   "pass": 94,
+   "total": 105,
+   "pass": 105,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -120,8 +132,8 @@
   },
   {
    "ctx": "yn",
-   "total": 141,
-   "pass": 141,
+   "total": 158,
+   "pass": 158,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -130,18 +142,18 @@
   },
   {
    "ctx": "sms",
-   "total": 198,
-   "pass": 197,
+   "total": 221,
+   "pass": 220,
    "falseSms": 0,
-   "smsChances": 198,
+   "smsChances": 221,
    "falseAlarmCancels": 0,
    "alarmLines": 0,
    "misses": 1
   },
   {
    "ctx": "brk",
-   "total": 100,
-   "pass": 100,
+   "total": 111,
+   "pass": 111,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -150,8 +162,8 @@
   },
   {
    "ctx": "consent",
-   "total": 41,
-   "pass": 41,
+   "total": 52,
+   "pass": 52,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -160,8 +172,8 @@
   },
   {
    "ctx": "repeat",
-   "total": 32,
-   "pass": 24,
+   "total": 45,
+   "pass": 37,
    "falseSms": 0,
    "smsChances": 0,
    "falseAlarmCancels": 0,
@@ -197,6 +209,13 @@
    "ctx": "idle",
    "why": "Tamil in Latin",
    "read": "offers a chai break"
+  },
+  {
+   "text": "sahaya beda",
+   "lang": "kn",
+   "ctx": "alarm",
+   "why": "negated help, Kannada in Latin",
+   "read": "ignored, alarm keeps going"
   },
   {
    "text": "தூக்கம் வராம இருக்க டீ குடிப்பேன்",

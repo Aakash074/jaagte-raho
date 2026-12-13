@@ -32,7 +32,7 @@ const online = () => typeof navigator === 'undefined' || navigator.onLine !== fa
 export const pickVoice = (langCode) => pickVoiceFrom(voices, langCode, { online: online() });
 const voiceForKey = (k) => (synth ? pickVoice(lineData?.langs?.[k]?.code || `${k}-IN`) : null);
 
-// lines.json, so a Punjabi or Tamil line can be found and spoken in Hindi / English when the
+// lines.json, so a Punjabi, Tamil or Kannada line can be found and spoken in Hindi / English when the
 // phone has no voice for it (lib/speech.js planSpeech). Loaded once; the browser caches it.
 let lineData = null;
 export const setLineData = (d) => { if (d) lineData = d; };
