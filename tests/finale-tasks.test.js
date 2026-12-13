@@ -23,3 +23,14 @@ test('1: the Help button takes the same path as saying "madad", with the spoken 
   for (const l of LANGS) for (const k of ['helpBtn', 'helpQueued', 'call112', 'callContact', 'yourContact']) assert.ok(D.ui[l][k], `${l}.${k}`);
   assert.equal(D.ui.hi.helpBtn, 'मदद');
 });
+
+test('2: the alarm SMS line names the contact and reuses the same countdown (#alarmSmsLine)', () => {
+  assert.match(html, /<span id="alarmSmsLine"><\/span>/);
+  assert.match(app, /\$\('alarmSmsLine'\)\.textContent = fill\(U\(\)\.escInTo, \{ n: left, who: contactName\(\) \}\)/);
+  // the countdown value is the one already computed from a.escalateAt: no timing change
+  const tick = app.slice(app.indexOf('function renderTick()'), app.indexOf("$('alarmSmsLine')"));
+  assert.match(tick, /const left = Math\.ceil\(Math\.max\(0, a\.escalateAt - now\) \/ 1000\);/);
+  for (const l of LANGS) { assert.match(D.ui[l].escInTo, /\{n\}/); assert.match(D.ui[l].escInTo, /\{who\}/); }
+  assert.equal(D.ui.hi.escInTo.replace('{n}', '13').replace('{who}', D.demoContactName.hi), '13 सेकंड में मुन्नी को SMS जाएगा');
+  assert.match(app, /contactName: S\.data\.demoContactName\?\.\[S\.lang\]/);
+});

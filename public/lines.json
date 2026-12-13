@@ -1059,7 +1059,8 @@
    "helpQueued": "Help: right after this question",
    "call112": "Call 112",
    "callContact": "Call {who}",
-   "yourContact": "your contact"
+   "yourContact": "your contact",
+   "escInTo": "SMS to {who} in {n} s"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1321,7 +1322,8 @@
    "helpQueued": "मदद: इस सवाल के ठीक बाद",
    "call112": "112 पर फ़ोन",
    "callContact": "{who} को फ़ोन",
-   "yourContact": "आपके संपर्क"
+   "yourContact": "आपके संपर्क",
+   "escInTo": "{n} सेकंड में {who} को SMS जाएगा"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1583,7 +1585,8 @@
    "helpQueued": "ਮਦਦ: ਇਸ ਸਵਾਲ ਤੋਂ ਠੀਕ ਬਾਅਦ",
    "call112": "112 ਤੇ ਫ਼ੋਨ",
    "callContact": "{who} ਨੂੰ ਫ਼ੋਨ",
-   "yourContact": "ਤੁਹਾਡੇ ਸੰਪਰਕ"
+   "yourContact": "ਤੁਹਾਡੇ ਸੰਪਰਕ",
+   "escInTo": "{n} ਸਕਿੰਟ ਵਿੱਚ {who} ਨੂੰ SMS ਜਾਊ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1845,7 +1848,8 @@
    "helpQueued": "உதவி: இந்த கேள்விக்கு அப்புறம் உடனே",
    "call112": "112-க்கு போன்",
    "callContact": "{who}-க்கு போன்",
-   "yourContact": "உங்க தொடர்பு"
+   "yourContact": "உங்க தொடர்பு",
+   "escInTo": "{n} விநாடியில {who}-க்கு SMS போகும்"
   }
  },
  "questions": {

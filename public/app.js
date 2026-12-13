@@ -1430,7 +1430,7 @@ function renderContactCard() {
   $('ccTag').textContent = c.preview; $('ccTag').lang = S.lang;
   $('ccSms').textContent = alertText({ name: p.name, reason: 'no-answer', route: p.routeEn || p.routeLabel || '', km: Math.round(tripKm()), time: Date.now() });
   $('ccStep').textContent = fill(c.step, { s: Math.round(T().escalateAt / 1000), ok: U().okBtn }); $('ccStep').lang = S.lang;
-  $('ccNote').textContent = p.demoPreset ? c.demoNote : fill(c.realNote, { who: maskPhone(p.contact) }); $('ccNote').lang = S.lang;
+  $('ccNote').textContent = p.demoPreset ? `${contactName()} · ${c.demoNote}` : fill(c.realNote, { who: p.contactName ? `${p.contactName} (${maskPhone(p.contact)})` : maskPhone(p.contact) }); $('ccNote').lang = S.lang;
 }
 function renderWhy() {
   renderContactCard();
@@ -1661,8 +1661,9 @@ function renderTick() {
     if (!a.escalated && now >= a.escalateAt) { a.escalated = true; persist(); escalate(a.reason, a.alertId); }
     const left = Math.ceil(Math.max(0, a.escalateAt - now) / 1000);
     $('alarmEscalate').classList.toggle('done', a.escalated);
-    $('alarmEscHi').textContent = fill(U().escIn, { n: left });
-    $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to your contact in ${left} s unless you answer`;
+    // the same countdown, now naming who gets it ("13 सेकंड में मुन्नी को SMS जाएगा")
+    $('alarmSmsLine').textContent = fill(U().escInTo, { n: left, who: contactName() }); $('alarmSmsLine').lang = S.lang;
+    $('alarmEscEn').textContent = S.lang === 'en' ? '' : `SMS to ${S.profile?.contactName || 'your contact'} in ${left} s unless you answer`;
   }
 }
 
