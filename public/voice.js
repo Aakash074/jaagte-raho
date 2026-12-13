@@ -151,7 +151,7 @@ export function stopListening() {
 
 const ERRORS = {
   'not-allowed': 'mic-denied',
-  'service-not-allowed': 'mic-denied',
+  'service-not-allowed': 'dictation-off', // iOS: Siri & Dictation turned off, not a mic permission
   'audio-capture': 'no-mic',
   network: 'network',
   'language-not-supported': 'language',

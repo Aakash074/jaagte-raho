@@ -984,7 +984,9 @@
      "Lots of trucks tonight",
      "Just had chai"
     ],
-    "notTimed": "typed: not timed"
+    "notTimed": "typed: not timed",
+    "dictationBanner": "Voice typing is off on this iPhone: Settings → General → Keyboard → Enable Dictation. Tap or type for now.",
+    "iosBanner": "On iPhone, voice works in Safari. Tap or type for now."
    },
    "heardChip": {
     "heard": "Heard",
@@ -1208,7 +1210,9 @@
      "आज ट्रक बहुत हैं",
      "अभी चाय पी"
     ],
-    "notTimed": "टाइप किया: समय नहीं गिना"
+    "notTimed": "टाइप किया: समय नहीं गिना",
+    "dictationBanner": "इस iPhone पर डिक्टेशन बंद है: Settings → General → Keyboard → Enable Dictation। अभी टैप या टाइप करो।",
+    "iosBanner": "iPhone पर आवाज़ Safari में चलती है। अभी टैप या टाइप करो।"
    },
    "heardChip": {
     "heard": "सुना",
@@ -1432,7 +1436,9 @@
      "ਅੱਜ ਟਰੱਕ ਬਹੁਤ ਨੇ",
      "ਹੁਣੇ ਚਾਹ ਪੀਤੀ"
     ],
-    "notTimed": "ਟਾਈਪ ਕੀਤਾ: ਸਮਾਂ ਨਹੀਂ ਗਿਣਿਆ"
+    "notTimed": "ਟਾਈਪ ਕੀਤਾ: ਸਮਾਂ ਨਹੀਂ ਗਿਣਿਆ",
+    "dictationBanner": "ਇਸ iPhone ਤੇ ਡਿਕਟੇਸ਼ਨ ਬੰਦ ਹੈ: Settings → General → Keyboard → Enable Dictation। ਹੁਣ ਲਈ ਟੈਪ ਜਾਂ ਟਾਈਪ ਕਰੋ।",
+    "iosBanner": "iPhone ਤੇ ਆਵਾਜ਼ Safari ਵਿੱਚ ਚੱਲਦੀ ਹੈ। ਹੁਣ ਲਈ ਟੈਪ ਜਾਂ ਟਾਈਪ ਕਰੋ।"
    },
    "heardChip": {
     "heard": "ਸੁਣਿਆ",
@@ -1656,7 +1662,9 @@
      "இன்னைக்கு லாரி நிறைய",
      "இப்போ தான் டீ குடிச்சேன்"
     ],
-    "notTimed": "டைப் பண்ணது: நேரம் கணக்கில்ல"
+    "notTimed": "டைப் பண்ணது: நேரம் கணக்கில்ல",
+    "dictationBanner": "இந்த iPhone-ல டிக்டேஷன் ஆஃப்: Settings → General → Keyboard → Enable Dictation. இப்போதைக்கு தட்டுங்க அல்லது டைப் பண்ணுங்க.",
+    "iosBanner": "iPhone-ல குரல் Safari-ல வேலை செய்யும். இப்போதைக்கு தட்டுங்க அல்லது டைப் பண்ணுங்க."
    },
    "heardChip": {
     "heard": "கேட்டது",
