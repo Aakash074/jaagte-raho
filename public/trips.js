@@ -1,8 +1,8 @@
 // "My trips": the driver's own trip history, on this phone only. Self-contained so app.js
 // needs just two calls: recordTrip() when a trip ends, openTrips() to show the screen.
-// The numbers come from lib/analytics.js; the copy from lines.json "trips" (en fallback).
+// The numbers come from lib/tripstats.js; the copy from lines.json "trips" (en fallback).
 
-import { summarizeTrip, saveTrip, loadTrips, aggregate, sampleWeek, F_MISSED } from './lib/analytics.js';
+import { summarizeTrip, saveTrip, loadTrips, aggregate, sampleWeek, F_MISSED } from './lib/tripstats.js';
 import { orientRoute, fill } from './lib/intent.js';
 
 const $ = (id) => document.getElementById(id);
@@ -16,11 +16,11 @@ const st = { lines: null, routes: {}, session: [], sample: false, ended: null, o
 
 function load() {
   st.loading ||= Promise.all([fetch('lines.json').then((r) => r.json()), fetch('stops.json').then((r) => r.json())])
-    .then(([l, s]) => { st.lines = l.trips || {}; st.routes = Object.fromEntries(s.routes.map((r) => [r.id, r])); })
+    .then(([l, s]) => { st.lines = l.trips || {}; st.fleet = l.fleetDrivers || []; st.routes = Object.fromEntries(s.routes.map((r) => [r.id, r])); })
     .catch(() => { st.lines = {}; });
   return st.loading;
 }
-const lang = () => (['en', 'hi', 'pa', 'ta'].includes(document.documentElement.lang) ? document.documentElement.lang : 'en');
+const lang = () => (['en', 'hi', 'pa', 'ta', 'kn'].includes(document.documentElement.lang) ? document.documentElement.lang : 'en');
 const T = (k) => st.lines?.[lang()]?.[k] ?? st.lines?.en?.[k] ?? k;
 
 // ---------------------------------------------------------------- public hooks
@@ -313,7 +313,7 @@ function fleet(card, area) {
     h('table', { class: 'tfl-table' },
       h('thead', {}, h('tr', {}, ...(Array.isArray(cols) ? cols : []).map((c) => h('th', { scope: 'col', text: c })), h('th', { class: 'tfl-strip-h' }, h('span', { class: 'sr-only', text: T('nightBand') })))),
       h('tbody', {}, pick.map(({ t, n, red }) => h('tr', {},
-        h('td', { text: fill(T('truck'), { n }) }),
+        h('td', { text: st.fleet?.[n] || fill(T('truck'), { n }) }),
         h('td', { text: new Date(t.start).toLocaleDateString(lang() === 'en' ? 'en-IN' : `${lang()}-IN`, { weekday: 'short' }) }),
         h('td', { class: 'num', text: String(red) }),
         h('td', { class: 'num', text: num(t.mins / 60) }),

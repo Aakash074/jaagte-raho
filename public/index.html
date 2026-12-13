@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F7F4EE">
-<meta name="description" content="Jaagte Raho: voice check-ins for solo night truck drivers, in English, Hindi, Punjabi and Tamil.">
+<meta name="theme-color" content="#0B0F14">
+<meta name="description" content="Jaagte Raho: voice check-ins for solo night truck drivers, in English, Hindi, Punjabi, Tamil and Kannada.">
 <title>Jaagte Raho — With you to every stop</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.ico" sizes="32x32">
@@ -16,7 +16,7 @@
 <meta name="apple-mobile-web-app-title" content="Jaagte Raho">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jaagte Raho — With you to every stop">
-<meta property="og:description" content="Voice check-ins for solo night truck drivers in English, Hindi, Punjabi and Tamil. Slow answers mean a stop at the next dhaba.">
+<meta property="og:description" content="Voice check-ins for solo night truck drivers in English, Hindi, Punjabi, Tamil and Kannada. Slow answers mean a stop at the next dhaba.">
 <meta property="og:url" content="https://jaagte-raho-mu.vercel.app">
 <meta property="og:image" content="https://jaagte-raho-mu.vercel.app/og.png">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://jaagte-raho-mu.vercel.app/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&display=swap">
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gurmukhi:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Sans+Kannada:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="depth.css">
 <link rel="stylesheet" href="trips.css">
@@ -52,7 +52,7 @@
   <div class="bar-actions">
     <button id="authBtn" class="ctl text-ctl auth-btn" type="button">Sign in</button>
     <select id="langSelect" class="ctl lang-select" aria-label="Language">
-      <option value="en">EN</option><option value="hi">हि</option><option value="pa">ਪੰ</option><option value="ta">த</option>
+      <option value="en">EN</option><option value="hi">हि</option><option value="pa">ਪੰ</option><option value="ta">த</option><option value="kn">ಕ</option>
     </select>
     <button id="sceneryBtn" class="ctl icon-btn scenery-btn" type="button" aria-label="Scenery: on">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 7h20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity=".6"/><path d="M3 20 10 7M21 20 14 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M12 11v2M12 16v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><i class="scenery-dot" aria-hidden="true"></i>
@@ -78,30 +78,10 @@
     <div class="tara-hero" aria-hidden="true"><canvas id="startOrb" class="tara-orb"></canvas></div>
     <p id="taraAsk" class="tara-ask"><span class="tara-name">Tara</span><span id="taraAskText">Namaste, main Tara hoon. Hindi, English, Punjabi ya Tamil, aap kaunsi bhasha bolenge?</span></p>
     <p id="taraHint" class="tara-hint"></p>
-    <div class="start-hero" aria-hidden="true">
-      <div class="dial dial-mini" data-level="steady"><canvas id="startDial" class="dial-canvas"></canvas>
-        <div id="startReadout" class="odo-wrap start-readout" hidden>
-          <span class="odo-row"><span class="odo start-num">86</span><span class="odo-unit">/100</span></span>
-          <span id="startWord" class="dial-word">Alertness</span>
-          <small id="startSample" class="start-sample tag">sample</small>
-        </div>
-      </div>
-      <div class="nh-sign nh-mini">
-        <p class="nh-top"><span class="nh-road">NH 44</span><span>▸</span><span id="previewLabel" class="nh-label">Next stop</span></p>
-        <p class="nh-main"><span id="previewName" class="nh-name">Apna Dhaba</span><span class="nh-km">12 km</span></p>
-        <small id="previewNote" class="nh-note tag">sample stop</small>
-      </div>
-    </div>
     <p id="browserNote" class="browser-note" hidden><span id="browserNoteText">For the demo, open in Chrome</span> <button id="copyLinkBtn" class="secondary copy-link" type="button">Copy link</button></p>
     <h1 id="heroTitle" class="hero-title">With you to every stop.</h1>
     <p id="heroSub" class="hero-sub">Everything by voice.</p>
-    <div id="langPick" class="lang-pick" role="radiogroup" aria-label="Language">
-      <button type="button" role="radio" data-lang="en" lang="en">English</button>
-      <button type="button" role="radio" data-lang="hi" lang="hi">हिन्दी</button>
-      <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
-      <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
-    </div>
-    <button id="demoDriverBtn" class="primary demo-cta" type="button"><span id="demoCtaMain">Watch the 2-minute demo</span><small id="demoCtaSub">Raju · Nagpur → Hyderabad · no setup</small></button>
+    <button id="demoDriverBtn" class="primary demo-cta" type="button"><span id="demoCtaMain">Watch the 2-minute demo</span><small id="demoCtaSub">Ramesh · Nagpur → Hyderabad · no setup</small></button>
     <button id="startBtn" class="secondary start-own" type="button">Start my own trip</button>
     <button id="langPill" class="lang-pill" type="button" aria-label="Language"><svg class="lp-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span id="langPillText">English</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="tripsBtn" class="link-btn trips-link" type="button">My trips</button>
@@ -195,12 +175,12 @@
         </button>
         <p id="stateWord" class="orb-label" aria-live="polite"></p>
       </div>
-      <div id="whyPhoneSlot" class="why-slot"></div>
       <button id="helpBtn" class="secondary" type="button" hidden>Help</button>
       <div id="helpPanel" class="card" hidden>
         <a id="call112" class="secondary">Call 112</a>
         <a id="callContact" class="secondary">Call your contact</a>
       </div>
+      <div id="whyPhoneSlot" class="why-slot"></div>
       <button id="endTripLive" class="end-live" type="button" hidden><span id="endTripLiveText">End trip</span></button>
     </div>
 
@@ -233,6 +213,24 @@
     <div id="scrim" class="scrim" hidden></div>
   </section>
 </main>
+
+<!-- Judge-only furniture app.js still draws (sample dial + plate). Never on the driver path. -->
+<div id="judgeShelf" class="judge-shelf" hidden aria-hidden="true">
+    <div class="start-hero">
+      <div class="dial dial-mini" data-level="steady"><canvas id="startDial" class="dial-canvas"></canvas>
+        <div id="startReadout" class="odo-wrap start-readout" hidden>
+          <span class="odo-row"><span class="odo start-num">86</span><span class="odo-unit">/100</span></span>
+          <span id="startWord" class="dial-word">Alertness</span>
+          <small id="startSample" class="start-sample tag">sample</small>
+        </div>
+      </div>
+      <div class="nh-sign nh-mini">
+        <p class="nh-top"><span class="nh-road">NH 44</span><span>▸</span><span id="previewLabel" class="nh-label">Next stop</span></p>
+        <p class="nh-main"><span id="previewName" class="nh-name">Apna Dhaba</span><span class="nh-km">12 km</span></p>
+        <small id="previewNote" class="nh-note tag">sample stop</small>
+      </div>
+    </div>
+</div>
 
 <!-- Alarm: breathing 1 Hz pulse (never a strobe); sound and haptics carry the urgency -->
 <div id="alarm" class="alarm" hidden role="alertdialog" aria-labelledby="alarmTitle">
@@ -293,11 +291,12 @@
   <div class="ss-card">
     <div class="ss-head"><h2 id="settingsTitle">Settings</h2><button id="settingsClose" class="ctl text-ctl" type="button">Close</button></div>
     <p id="ssLangLabel" class="ss-label">Language</p>
-    <div id="ssLang" class="ss-lang" role="radiogroup" aria-labelledby="ssLangLabel">
-      <button type="button" role="radio" data-lang="hi" lang="hi">हिन्दी</button>
+    <div id="langPick" class="lang-pick ss-lang" role="radiogroup" aria-labelledby="ssLangLabel">
       <button type="button" role="radio" data-lang="en" lang="en">English</button>
+      <button type="button" role="radio" data-lang="hi" lang="hi">हिंदी</button>
       <button type="button" role="radio" data-lang="pa" lang="pa">ਪੰਜਾਬੀ</button>
       <button type="button" role="radio" data-lang="ta" lang="ta">தமிழ்</button>
+      <button type="button" role="radio" data-lang="kn" lang="kn">ಕನ್ನಡ</button>
     </div>
     <label class="ss-switch"><span id="ssDarkLabel">Dark screen</span><input id="themeToggle" type="checkbox" role="switch"></label>
     <button id="ssLog" class="ss-link" type="button">Trip log and details</button>

@@ -110,7 +110,7 @@ test('P0-4: laughter is not a yes to the name confirm, consent, the SMS or the b
 test('P0-4: laughter is not a name', async () => {
   const { parseName } = await import('../public/lib/intent.js');
   assert.equal(parseName('haha').ok, false);
-  assert.equal(parseName('hahaha Raju').name, 'Raju');
+  assert.equal(parseName('hahaha Ramesh').name, 'Ramesh');
 });
 test('P0-4 near-misses: a single "ha" / "haan haan" is still yes; a real answer after a laugh still counts', () => {
   assert.equal(alarm('haan haan'), 'cancel');
@@ -195,7 +195,7 @@ test('P1-6: app.js says the same question again and listens again before scoring
   const i = src.indexOf("r1.status === 'speech' && isRepeatRequest(r1.transcript)");
   assert.ok(i > 0 && i < src.indexOf('let reply = isUnclear(r1)'));
   assert.match(src.slice(i, i + 400), /say\(re\(\), \{ loud, re \}\)/);
-  for (const l of ['hi', 'en', 'pa', 'ta']) assert.ok(D.lines[l].repeatLead, l);
+  for (const l of ['hi', 'en', 'pa', 'ta', 'kn']) assert.ok(D.lines[l].repeatLead, l);
 });
 
 // ---------------------------------------------------------------- P1-7: "start later" does not start the trip
@@ -353,7 +353,8 @@ test('Hindi by default; language lists come from lines.json (a 5th language such
   const langs = [...Object.keys(D.langs), 'kn'];
   assert.equal(VC.parseLanguageReply('Kannada', { names, langs }), 'kn');
   assert.equal(VC.parseLanguageReply('ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ', { names, langs }), 'kn');
-  assert.equal(VC.parseLanguageReply('ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ', { names, langs: Object.keys(D.langs) }), null); // not offered by this build
+  assert.equal(VC.parseLanguageReply('ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ', { names, langs: Object.keys(D.langs).filter((l) => l !== 'kn') }), null); // not offered by a build without kn
+  assert.equal(VC.parseLanguageReply('ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ', { names: D.languageNames, langs: Object.keys(D.langs) }), 'kn'); // this build offers kn
   assert.equal(VC.parseVoiceCommand('Kannada mein bolo', { names, langs })?.lang, 'kn');
   assert.equal(VC.parseLanguageReply('Tamil', { names: D.languageNames, langs: Object.keys(D.langs) }), 'ta');
 });

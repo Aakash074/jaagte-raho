@@ -17,7 +17,7 @@ test('P1-4: Back mid-trip is held with an "End trip first" toast; closing a runn
   assert.match(app, /addEventListener\('popstate', \(\) => \{ if \(tripLive\(\)\) \{ history\.pushState\(\{ jr: 'trip' \}, ''\); toast\(U\(\)\.endTripFirst\); \} \}\);/);
   assert.match(app, /addEventListener\('beforeunload'/);
   const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
-  for (const l of ['en', 'hi', 'pa', 'ta']) assert.ok(D.ui[l].endTripFirst, l);
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) assert.ok(D.ui[l].endTripFirst, l);
 });
 
 test('P2: the louder re-ask is re-captioned in the new language after a switch', () => {
@@ -38,7 +38,7 @@ test('P2: denied then granted mic: "Try voice again" in the tap / type banner, n
   assert.match(t, /S\.typed = false;/);
   assert.doesNotMatch(t, /TI\.cancel/); // a pending answer is never turned into "no answer"
   const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
-  for (const l of ['en', 'hi', 'pa', 'ta']) assert.ok(D.ui[l].typed.retry && D.ui[l].typed.stillBlocked, l);
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) assert.ok(D.ui[l].typed.retry && D.ui[l].typed.stillBlocked, l);
 });
 
 test('P2: Try-it buttons are disabled with a hint until the 2 start-of-trip answers exist', () => {
@@ -48,7 +48,7 @@ test('P2: Try-it buttons are disabled with a hint until the 2 start-of-trip answ
   assert.match(fn('tapSim'), /if \(!\(S\.trip\?\.calibDone >= 2\)\) return;/);
   assert.match(app, /simAllowed\(S\)\), \(S\.trip\?\.calibDone \?\? 0\) >= 2\);/);
   const D = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url)));
-  for (const l of ['en', 'hi', 'pa', 'ta']) assert.ok(D.ui[l].tryWait, l);
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) assert.ok(D.ui[l].tryWait, l);
 });
 
 test('P2: /api/tts with a non-JSON body answers a JSON 400 on Vercel (the body getter throws)', async () => {

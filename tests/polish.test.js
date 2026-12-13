@@ -18,7 +18,7 @@ test('share metadata and icons', () => {
 });
 
 test('trip-log wording is judge-readable and localised', () => {
-  for (const l of ['en', 'hi', 'pa', 'ta']) {
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) {
     const t = D.ui[l].logText;
     for (const k of ['smsPreview', 'alarmTapped', 'alarmCancelled', 'noAnswer']) assert.ok(t[k], `${l}.${k}`);
     for (const k of ['none', 'twilio', 'public']) assert.ok(t.sms[k], `${l}.sms.${k}`);

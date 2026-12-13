@@ -19,8 +19,8 @@
   --glow-level: var(--glow-ok);
   --glow-mul: 1;
 
-  --font-display: "Barlow Condensed", "Noto Sans Devanagari", "Noto Sans Gurmukhi", "Noto Sans Tamil", "Arial Narrow", system-ui, sans-serif;
-  --font-ui: "Barlow", "Noto Sans Devanagari", "Noto Sans Gurmukhi", "Noto Sans Tamil", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Barlow Condensed", "Noto Sans Devanagari", "Noto Sans Gurmukhi", "Noto Sans Tamil", "Noto Sans Kannada", "Arial Narrow", system-ui, sans-serif;
+  --font-ui: "Barlow", "Noto Sans Devanagari", "Noto Sans Gurmukhi", "Noto Sans Tamil", "Noto Sans Kannada", system-ui, -apple-system, "Segoe UI", sans-serif;
 
   --t-score: 64px; --t-sign: 28px; --t-sign-km: 40px; --t-h: 18px; --t-voice: 20px; --t-body: 16px; --t-label: 13px; --t-alarm: 44px;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px;

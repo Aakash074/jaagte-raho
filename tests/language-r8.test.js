@@ -27,7 +27,7 @@ test('consent line says the SMS carries the time and that what he says is kept i
   assert.match(D.lines.hi.consent, /और समय/); assert.match(D.lines.hi.consent, /लॉग में सेव/);
   assert.match(D.lines.pa.consent, /ਟਾਈਮ/); assert.match(D.lines.pa.consent, /ਲੌਗ/);
   assert.match(D.lines.ta.consent, /நேரமும்/); assert.match(D.lines.ta.consent, /லாக்/);
-  for (const l of ['hi', 'pa', 'ta']) assert.doesNotMatch(D.lines[l].consent, /\(/, `${l}: no spoken parentheses`);
+  for (const l of ['hi', 'pa', 'ta', 'kn']) assert.doesNotMatch(D.lines[l].consent, /\(/, `${l}: no spoken parentheses`);
 });
 
 test('new phrases: Latin-script help loanwords, sleepy idioms, "chalo ek minute ruko" is not start', () => {
@@ -50,7 +50,7 @@ test('copy: demo preview, Tamil baseline, offline and speech lines, paused and s
 });
 
 test('every banner label and error text comes from lines.json in all four languages', () => {
-  for (const l of ['en', 'hi', 'pa', 'ta']) {
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) {
     for (const k of ['noVoice', 'mic', 'micUnavailable', 'micLost', 'micAllow', 'hidden', 'offline', 'speech', 'sound', 'sms']) assert.ok(D.ui[l].banners[k], `${l}.banners.${k}`);
     for (const k of ['unsupported', 'insecure', 'mic-denied', 'no-mic', 'other-tab', 'consent', 'error']) assert.equal(D.ui[l].errors[k].length, 2, `${l}.errors.${k}`);
   }

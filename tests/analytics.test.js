@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   median, hourBand, nightMinutes, streak, summarizeTrip, parseTrips, loadTrips, saveTrip, aggregate, riskiest,
   sampleWeek, validSummary, STORE_KEY, MAX_TRIPS, F_CAL,
-} from '../public/lib/analytics.js';
+} from '../public/lib/tripstats.js';
 import { orientRoute } from '../public/lib/intent.js';
 
 const stops = JSON.parse(readFileSync(new URL('../public/stops.json', import.meta.url)));
@@ -30,7 +30,7 @@ function fakeTrip(startedAt = new Date(2026, 11, 12, 1, 0).getTime()) {
       { at: at(37.5), type: 'alarm-cancelled', afterMs: 9000, heard: 'main theek hoon' }, { at: at(37.6), type: 'sms', state: 'demo-off' }],
   };
 }
-const profile = { routeEn: 'Nagpur → Hyderabad (NH44)', routeId: 'nh44-ngp-hyd', contact: '9876543210', name: 'Raju' };
+const profile = { routeEn: 'Nagpur → Hyderabad (NH44)', routeId: 'nh44-ngp-hyd', contact: '9876543210', name: 'Ramesh' };
 
 test('median: odd, even, empty, ignores non-numbers', () => {
   assert.equal(median([3, 1, 2]), 2);
@@ -68,7 +68,7 @@ test('summary is compact: no transcript, no phone number, alarm and cancel count
   const s = summarizeTrip(fakeTrip(), profile, { endedAt: fakeTrip().startedAt + 60 * 60_000 });
   assert.ok(validSummary(s));
   const json = JSON.stringify(s);
-  assert.ok(!json.includes('secret words') && !json.includes('9876543210') && !json.includes('Raju'));
+  assert.ok(!json.includes('secret words') && !json.includes('9876543210') && !json.includes('Ramesh'));
   assert.equal(s.mins, 60);
   assert.equal(s.alarms, 1);
   assert.equal(s.cancelVoice, 1);
@@ -152,7 +152,7 @@ test('sample week: deterministic, flagged sample, 7 night trips with a no-alarm 
 
 test('My trips copy exists in en/hi/pa/ta with the same keys and no banned words', () => {
   const T = lines.trips;
-  for (const l of ['hi', 'pa', 'ta']) assert.deepEqual(Object.keys(T[l]).sort(), Object.keys(T.en).sort(), l);
+  for (const l of ['hi', 'pa', 'ta', 'kn']) assert.deepEqual(Object.keys(T[l]).sort(), Object.keys(T.en).sort(), l);
   const all = JSON.stringify(T).toLowerCase();
   const banned = ['c2FmZQ==', 'ZHJvd3M=', 'ZmF0aWd1ZQ==', 'YWxjb2hvbA==', 'ZGl6eg==', 'c2FhdGhp', 'aHVtc2FmYXI=', 'Y28tZHJpdmVy'].map((x) => Buffer.from(x, 'base64').toString());
   for (const w of banned) assert.ok(!all.includes(w), w);

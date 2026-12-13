@@ -2,9 +2,9 @@
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const pct = (a, b) => (b ? `${((a / b) * 100).toFixed(1)}%` : '—');
-const LANG = { en: 'English', hi: 'Hindi', pa: 'Punjabi', ta: 'Tamil', mixed: 'Mixed' };
+const LANG = { en: 'English', hi: 'Hindi', pa: 'Punjabi', ta: 'Tamil', kn: 'Kannada', mixed: 'Mixed' };
 const CTX = { repeat: '“What? Say again”', alarm: 'During the alarm', idle: 'Between questions', answer: 'Answering a question', sms: '“Message your contact?”', brk: '“Take a chai break?”', yn: 'Setup yes / no', start: 'Saying “start”', consent: 'Consent' };
-const READ_LANG = { en: 'en', hi: 'hi', pa: 'pa', ta: 'ta' };
+const READ_LANG = { en: 'en', hi: 'hi', pa: 'pa', ta: 'ta', kn: 'kn' };
 
 function table(node, head, rows) {
   const thead = el('thead'); const tr = el('tr');
@@ -45,3 +45,12 @@ fetch('tested.json').then((r) => r.json()).then((T) => {
   table($('evMiss'), ['Line', 'Moment', 'Expected', 'Read as'], T.missList.map((m) => [m.text, CTX[m.ctx] || m.ctx, m.expected.join(' / '), m.got]));
   $('evMethod').textContent = `Source: ${T.source}. Built ${T.date} from commit ${T.sha} by scripts/build-tested.mjs; tests/tested.test.js fails if these numbers go stale.`;
 }).catch(() => { $('evHead').textContent = 'Test results could not be loaded.'; });
+
+// scripts/voice-sim.mjs (headless Chrome): every pre-rendered line played to its end
+fetch('voice-sim.json').then((r) => r.json()).then((V) => {
+  const t = V.total;
+  const n = t.clips - t.preempted;
+  const p = $('evVoice');
+  p.textContent = `Tara finishes her sentence: ${t.full}/${n} lines in a simulated run (2-minute demo + ${V.seqsPerLang} random check-ins per language, with interruptions); ${t.overlaps} overlaps, ${t.listenEarly} early mic starts.`;
+  p.hidden = false;
+}).catch(() => {});

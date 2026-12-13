@@ -133,7 +133,7 @@ test('another PIN on the same number cannot read his facts', async () => {
   assert.deepEqual((await mem.handle({ op: 'get', token: t2 })).body.facts, {});
 });
 
-test('demo sign-in seeds Raju\'s facts once', async () => {
+test('demo sign-in seeds Ramesh\'s facts once', async () => {
   const m = fakeMem0();
   const mem = createMemory({ env: ENV, fetchImpl: m.fetchImpl });
   const r = await mem.handle({ op: 'session', body: { phone: '98765 43210', pin: '1234' }, ip: '2.2.2.2' });
@@ -181,8 +181,8 @@ test('Mem0 down -> 502 with a fixed message, no key or value in it', async () =>
   const m = fakeMem0();
   const mem = createMemory({ env: ENV, fetchImpl: m.fetchImpl });
   const token = await signIn(mem);
-  const down = createMemory({ env: ENV, fetchImpl: async () => { throw new Error(`boom ${ENV.MEM0_API_KEY} Raju`); } });
-  const r = await down.handle({ op: 'put', token, body: { slot: 'name', value: 'Raju' } });
+  const down = createMemory({ env: ENV, fetchImpl: async () => { throw new Error(`boom ${ENV.MEM0_API_KEY} Ramesh`); } });
+  const r = await down.handle({ op: 'put', token, body: { slot: 'name', value: 'Ramesh' } });
   assert.deepEqual(r, { status: 502, body: { error: 'memory service unavailable' } });
   const r2 = await createMemory({ env: ENV, fetchImpl: async () => ({ ok: false, status: 500, json: async () => ({ detail: ENV.MEM0_API_KEY }) }) }).handle({ op: 'get', token });
   assert.equal(JSON.stringify(r2).includes(ENV.MEM0_API_KEY), false);
@@ -278,7 +278,7 @@ test('client: signed in, set() returns at once and syncs in the background; refr
   };
   const mc = createMemoryClient({ storage: st, fetchImpl: clientFetch });
   assert.equal(await mc.signIn('98765 43210', '1234'), true);
-  assert.equal(mc.get('name'), 'Raju', 'demo facts pulled on sign-in');
+  assert.equal(mc.get('name'), 'Ramesh', 'demo facts pulled on sign-in');
   assert.ok(!st.m.has('jr.pin') && ![...st.m.values()].some((v) => v.includes('1234') && !v.includes('.')), 'PIN not stored');
   mc.set('chai', 'masala chai');
   await new Promise((r) => setTimeout(r, 10));
@@ -322,8 +322,8 @@ test('client: a failing Mem0 never throws into a check-in (sync get/set with rej
   const checkIn = () => { mc.set('dhaba', 'Highway King'); return mc.get('dhaba'); };
   assert.equal(checkIn(), 'Highway King');
   const broken = createMemoryClient({ storage: { getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); }, removeItem() { throw new Error('blocked'); } }, fetchImpl: async () => { throw new Error('x'); } });
-  assert.equal(broken.set('name', 'Raju'), 'Raju');
-  assert.equal(broken.get('name'), 'Raju');
+  assert.equal(broken.set('name', 'Ramesh'), 'Ramesh');
+  assert.equal(broken.get('name'), 'Ramesh');
   await new Promise((r) => setTimeout(r, 20));
   process.off('unhandledRejection', onRej);
   assert.deepEqual(unhandled, []);
@@ -347,7 +347,7 @@ test('consent copy: 4 languages, same keys, names Mem0, no banned words', () => 
   const lines = JSON.parse(readFileSync(new URL('../public/lines.json', import.meta.url), 'utf8'));
   const keys = Object.keys(lines.memory.en).sort();
   const banned = ['c2FmZQ==', 'ZHJvd3M=', 'ZmF0aWd1ZQ==', 'YWxjb2hvbA==', 'ZGl6eg==', 'c2FhdGhp', 'aHVtc2FmYXI=', 'Y28tZHJpdmVy'].map((x) => Buffer.from(x, 'base64').toString());
-  for (const l of ['en', 'hi', 'pa', 'ta']) {
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) {
     assert.deepEqual(Object.keys(lines.memory[l]).sort(), keys, l);
     assert.match(lines.memory[l].consent, /Mem0/);
     assert.ok(lines.memory[l].consent.includes(lines.memory[l].forget), `${l}: consent names the Forget button`);

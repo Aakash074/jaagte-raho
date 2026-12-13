@@ -15,7 +15,7 @@ export const SLOTS = ['hometown', 'chai', 'dhaba', 'family', 'music'];
 const ONCE = { 'home:4': 'hometown' };
 
 // Sleep / alertness words: only amber and red lines may use them (tests scan every other question).
-export const SLEEP_LEX = /\bsleep|\bsleepy|\btired|\byawn|\bdoze|eyes? (getting )?heavy|neend|nind|नींद|नीन्द|ऊँघ|झपकी|उबासी|थक|आँखें भारी|ਨੀਂਦ|ਉਬਾਸੀ|ਥੱਕ|ਅੱਖਾਂ ਭਾਰੀ|தூக்க|தூங்க|கொட்டாவி|களைப்பு|கண்ணு கனம/i;
+export const SLEEP_LEX = /\bsleep|\bsleepy|\btired|\byawn|\bdoze|eyes? (getting )?heavy|neend|nind|नींद|नीन्द|ऊँघ|झपकी|उबासी|थक|आँखें भारी|ਨੀਂਦ|ਉਬਾਸੀ|ਥੱਕ|ਅੱਖਾਂ ਭਾਰੀ|தூக்க|தூங்க|கொட்டாவி|களைப்பு|கண்ணு கனம|ನಿದ್ದೆ|ನಿದ್ರೆ|ತೂಕಡಿ|ಆಕಳಿಕೆ|ಸುಸ್ತ|ಕಣ್ಣು ಭಾರ|\bnidde|\bsustu/i;
 
 /** Topics he can be asked now. */
 export function availableTopics({ calibrating = false, level = 'steady', hasNext = false, hasPrev = false, memory = {} } = {}) {
@@ -107,7 +107,7 @@ export function prevStop(route, km, maxBack = 40) {
   return behind.length ? behind[behind.length - 1] : null;
 }
 
-const GENERIC = /^(dhaba|ढाबा|ਢਾਬਾ|தாபா|hotel|होटल|ਹੋਟਲ|ஹோட்டல்|the|da|di|ka|ki|ke)$/i;
+const GENERIC = /^(dhaba|ढाबा|ਢਾਬਾ|தாபா|ಡಾಬಾ|hotel|होटल|ਹੋਟਲ|ஹோட்டல்|ಹೋಟೆಲ್|the|da|di|ka|ki|ke)$/i;
 const norm = (s) => String(s || '').toLowerCase().normalize('NFC').replace(/[.,!?।'"“”‘’-]/g, ' ');
 
 /** Did his reply name this stop (any script)? Logged only, never scored: STT on proper nouns is noisy. */
@@ -123,9 +123,12 @@ export function namedStop(transcript, stop) {
  * nothing that is a command or a sleep word: anything unclear is never echoed back.
  */
 const STRIP = new Set(['my', 'mine', 'is', 'in', 'from', 'the', 'mera', 'meri', 'mere', 'मेरा', 'मेरी', 'मेरे', 'ਮੇਰਾ', 'ਮੇਰੀ', 'ਮੇਰੇ', 'என்', 'என்னோட',
-  'mein', 'me', 'se', 'hai', 'में', 'से', 'है', 'ਵਿੱਚ', 'ਤੋਂ', 'ਆ', 'ਹੈ', 'bhai', 'भाई', 'ji', 'जी', 'ਜੀ', 'veere', 'ਵੀਰੇ', 'அண்ணா', 'ok', 'okay', 'achha', 'अच्छा', 'हाँ', 'haan', 'ਹਾਂ']);
-const STOPWORDS = /^(radio|रेडियो|ਰੇਡੀਓ|ரேடியோ|kuch nahi|कुछ नहीं|ਕੁਝ ਨਹੀਂ|pata nahi|पता नहीं|ਪਤਾ ਨਹੀਂ|தெரியாது|ஒன்னும் இல்ல|nahi|नहीं|ਨਹੀਂ|இல்ல|no|yes|nothing|nobody|none|koi nahi|कोई नहीं|ਕੋਈ ਨਹੀਂ|don'?t know|i don'?t know|akela|अकेला|ਇਕੱਲਾ|யாரும் இல்ல|தனியா|alone|sab|सब|all|everyone|both|dono|दोनों)$/iu;
+  'mein', 'me', 'se', 'hai', 'में', 'से', 'है', 'ਵਿੱਚ', 'ਤੋਂ', 'ਆ', 'ਹੈ', 'bhai', 'भाई', 'ji', 'जी', 'ਜੀ', 'veere', 'ਵੀਰੇ', 'அண்ணா', 'ok', 'okay', 'achha', 'अच्छा', 'हाँ', 'haan', 'ਹਾਂ',
+  'ನನ್ನ', 'ನನ್', 'ನಂದು', 'ನಮ್ಮ', 'ನಮ್', 'ಊರು', 'ಅಣ್ಣ', 'ಹೌದು', 'ಸರಿ', 'nanna', 'nan', 'namma', 'ooru', 'anna', 'houdu']);
+const STOPWORDS = /^(radio|रेडियो|ਰੇਡੀਓ|ரேடியோ|kuch nahi|कुछ नहीं|ਕੁਝ ਨਹੀਂ|pata nahi|पता नहीं|ਪਤਾ ਨਹੀਂ|தெரியாது|ஒன்னும் இல்ல|nahi|नहीं|ਨਹੀਂ|இல்ல|no|yes|nothing|nobody|none|koi nahi|कोई नहीं|ਕੋਈ ਨਹੀਂ|don'?t know|i don'?t know|akela|अकेला|ਇਕੱਲਾ|யாரும் இல்ல|தனியா|alone|sab|सब|all|everyone|both|dono|दोनों|ಗೊತ್ತಿಲ್ಲ|ಏನೂ ಇಲ್ಲ|ಇಲ್ಲ|ಯಾರೂ ಇಲ್ಲ|ರೇಡಿಯೋ|ಎಲ್ಲಾ|ಎಲ್ಲರೂ|ಒಬ್ನೇ|ಒಬ್ಬನೇ|gottilla|illa|yaaru illa|ella)$/iu;
 const TA_SUFFIX = /(ல|லே|ல்ல|இல்|லிருந்து)$/u;
+// kn: "ಮಂಡ್ಯದಿಂದ" / "ಹುಬ್ಬಳ್ಳಿಯಿಂದ" -> the town; "ಮೈಸೂರಿಂದ" -> "ಮೈಸೂರು"
+const knTown = (w) => (/(?:ದಿಂದ|ನಿಂದ|ಯಿಂದ)$/u.test(w) ? w.replace(/(?:ದಿಂದ|ನಿಂದ|ಯಿಂದ)$/u, '') : w.replace(/ಿಂದ$/u, 'ು'));
 
 export function captureSlot(topic, index, transcript, { isCommand = () => false } = {}) {
   const slot = CAPTURE[`${topic}:${index}`];
@@ -133,7 +136,7 @@ export function captureSlot(topic, index, transcript, { isCommand = () => false 
   const raw = String(transcript || '').trim().replace(/[.,!?।]+$/u, '');
   if (!raw || SLEEP_LEX.test(raw) || isCommand(raw)) return null;
   let words = raw.split(/\s+/).filter((w) => !STRIP.has(w.toLowerCase()));
-  if (slot === 'hometown' && words.length === 1) words = [words[0].replace(TA_SUFFIX, '') || words[0]];
+  if (slot === 'hometown' && words.length === 1) words = [knTown(words[0]).replace(TA_SUFFIX, '') || words[0]];
   const t = words.join(' ');
   if (STOPWORDS.test(t)) return null;
   if (!words.length || words.length > 3 || t.length > 24) return null;

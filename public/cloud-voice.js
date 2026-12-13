@@ -25,8 +25,8 @@ const START_BUDGET_MS = 2500; // TTS: playback must start within this, or the br
 const STT_WAIT_MS = 2500; // STT: transcript must arrive within this after the reply ended
 const MAX_CLIP_MS = 8500;
 const MAX_CLIP_BYTES = 300 * 1024;
-const TTS_LANGS = new Set(['en-IN', 'hi-IN', 'pa-IN', 'ta-IN']);
-const STT_LANGS = new Set(['hi-IN', 'pa-IN', 'ta-IN']); // English replies stay with the browser recogniser
+const TTS_LANGS = new Set(['en-IN', 'hi-IN', 'pa-IN', 'ta-IN', 'kn-IN']);
+const STT_LANGS = new Set(['hi-IN', 'pa-IN', 'ta-IN', 'kn-IN']); // English replies stay with the browser recogniser
 const PREFETCH = ['ack', 'sayAgain', 'notUnderstood', 'yesNoAgain', 'alertSent', 'alertNotSent'];
 
 const normCode = (c) => {
@@ -73,6 +73,14 @@ export function createCloudVoice({
   let playing = null; // { finish, el }
   let gen = 0; // bumped by stop(): a line still loading is dropped
   const listeners = [];
+  // circuit breaker, TTS and STT apart: 2 failures / timeouts in a row -> Sarvam is skipped for
+  // 60 s (the line uses its clip if it has one, else the browser voice; replies use the browser
+  // transcript), then tried again. Clips are static files and never go through it.
+  const breaker = { tts: { fails: 0, openUntil: 0 }, stt: { fails: 0, openUntil: 0 } };
+  const BREAK_AFTER = 2, BREAK_MS = 60_000;
+  const isOpen = (k) => now() < breaker[k].openUntil;
+  const failed = (k) => { const b = breaker[k]; b.fails += 1; if (b.fails >= BREAK_AFTER) { b.openUntil = now() + BREAK_MS; b.fails = 0; } };
+  const worked = (k) => { breaker[k].fails = 0; breaker[k].openUntil = 0; };
   let voice = DEFAULT_VOICE;
   try { const v = storage?.getItem?.(VOICE_KEY); if (VOICES.some((x) => x.id === v)) voice = v; } catch { /* no storage */ }
   const isDefault = () => voice === DEFAULT_VOICE;
@@ -164,10 +172,23 @@ export function createCloudVoice({
   // ---------- pre-rendered clips ----------
   // clips are the default voice's: another voice speaks every line live
   const clipFiles = (text, code) => (manifest && isDefault() ? planClips(text, (k) => manifest.clips?.[keyFor(code)]?.[k]) : null);
+  // a clip is used only if its byte length matches the manifest (a partial / 206 / truncated copy
+  // would cut Tara off mid-word): on a mismatch it is fetched once more past the cache, else skipped
+  async function getClip(rel) {
+    const want = Number(manifest?.sizes?.[rel]?.[0]) || 0;
+    for (const opts of [undefined, { cache: 'reload' }]) {
+      const r = await fetchImpl(`/voice/${rel}`, opts);
+      if (!r || !r.ok || r.status === 206 || !/^audio\//.test(r.headers?.get?.('content-type') || '')) continue;
+      const blob = await r.blob();
+      if (!blob || blob.size < 44 || (want && blob.size !== want)) continue;
+      return URL.createObjectURL(blob);
+    }
+    return null;
+  }
   function fetchClip(rel) {
     const key = `clip|${rel}`;
     if (cache.has(key)) return cache.get(key);
-    const p = Promise.resolve().then(() => fetchImpl(`/voice/${rel}`)).then(toUrl).catch(() => null)
+    const p = Promise.resolve().then(() => getClip(rel)).catch(() => null)
       .then((url) => { if (!url) cache.delete(key); return url; });
     cache.set(key, p);
     return p;
@@ -249,15 +270,20 @@ export function createCloudVoice({
     if (!el) { setPath('device', code); return null; }
     let cancelled = false;
     let source = 'clip';
+    let liveTried = false;
     let queue = [];
     const started = (async () => {
       let urls = await staticUrls(text, code);
       if (!urls) {
         source = 'live';
-        if (!TTS_LANGS.has(code)) return false; // live Bulbul only for the server's languages
+        if (!TTS_LANGS.has(code) || isOpen('tts')) return false; // live Bulbul only for the server's languages, breaker closed
         const on = enabled || (await Promise.race([config, timeout(300)]));
         if (!on || cancelled) return false;
+        liveTried = true;
         const url = await fetchLine(text, code, paceFor(rate));
+        if (!url) { if (!cancelled) failed('tts'); return false; }
+        if (cancelled) return false; // answered after the 2.5 s budget: already counted as a timeout
+        worked('tts');
         urls = url ? [url] : null;
       }
       if (!urls || cancelled) return false;
@@ -274,6 +300,7 @@ export function createCloudVoice({
       return { spoken: true, endAt: now(), mode: 'sarvam', source };
     }
     if (!ok) {
+      if (liveTried && !cancelled && ok !== false) failed('tts'); // the 2.5 s budget ran out on /api/tts
       cancelled = true;
       try { el.pause(); } catch { /* not playing */ }
       setPath('device', code);
@@ -288,11 +315,26 @@ export function createCloudVoice({
       const finish = () => {
         if (done) return;
         done = true; clearTimeout(guard);
-        el.onended = null; el.onerror = null;
+        el.onended = null; el.onerror = null; el.onpause = null; el.onplaying = null;
         if (playing?.finish === finish) playing = null;
         resolve({ spoken: true, endAt: now(), mode: 'sarvam', source });
       };
       playing = { finish, el };
+      // paused by the system (Android audio focus, a call, a notification sound): not the end of
+      // the line. Resume it (every 500 ms, while the page is visible) for up to 15 s, then give up.
+      let sysPausedAt = null;
+      el.onpause = () => {
+        if (done || el.ended || playing?.finish !== finish) return;
+        sysPausedAt = now();
+        const retry = () => {
+          if (done || !el.paused || el.ended) return;
+          if (now() - sysPausedAt > 15000) return finish();
+          if (!doc || doc.visibilityState !== 'hidden') Promise.resolve(el.play()).catch(() => {});
+          setTimeout(retry, 500);
+        };
+        setTimeout(retry, 300);
+      };
+      el.onplaying = () => { sysPausedAt = null; };
       // the next clip starts the moment one ends: no inter-sentence pause (that is only for the browser voice)
       const next = () => {
         if (done) return;
@@ -307,11 +349,27 @@ export function createCloudVoice({
       const check = () => {
         const cap = (Number.isFinite(el.duration) && el.duration > 0 ? el.duration * 1000 : 20000) + 3000;
         if (!el.paused && !el.ended && now() - clipAt < cap + startBudgetMs) { guard = setTimeout(check, 500); return; }
+        if (sysPausedAt != null && !el.ended && now() - sysPausedAt <= 15000) { clipAt = now(); guard = setTimeout(check, 500); return; }
         if (queue.length && !done) { next(); guard = setTimeout(check, 1000); return; }
         finish();
       };
       guard = setTimeout(check, 1000);
     });
+  }
+
+  // the alarm pre-empts a line: fade it out (~150 ms) instead of chopping it
+  async function fadeOut(ms = 150) {
+    const p = playing;
+    if (!p) return;
+    const el = p.el;
+    const v0 = Number.isFinite(el.volume) ? el.volume : 1;
+    const steps = Math.max(1, Math.round(ms / 25));
+    for (let i = 1; i <= steps && playing === p; i++) {
+      try { el.volume = Math.max(0, v0 * (1 - i / steps)); } catch { /* read-only volume (iOS) */ }
+      await new Promise((r) => setTimeout(r, ms / steps));
+    }
+    if (playing === p) stop();
+    try { el.volume = v0; } catch { /* iOS */ }
   }
 
   function stop() {
@@ -348,16 +406,17 @@ export function createCloudVoice({
       const r = await fetchImpl(`/api/stt?lang=${encodeURIComponent(code)}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob });
       if (!r || !r.ok) return null;
       const j = await r.json();
-      return j && typeof j.transcript === 'string' && j.transcript.trim() ? j.transcript.trim() : null;
+      if (!j || typeof j.transcript !== 'string') return null;
+      return j.transcript.trim(); // '' = Sarvam answered but heard no words (not a failure)
     } catch { return null; }
   }
 
   // Wraps voice.js listen(): the browser recogniser still runs (timing, interim text, every
-  // existing signal); the same window is recorded and, for hi/pa/ta, Saaras's transcript replaces
+  // existing signal); the same window is recorded and, for hi/pa/ta/kn, Saaras's transcript replaces
   // the text if it is back within 2.5 s. speechAt / lastAt / startedAt are never touched.
   async function listen(listenDevice, opts = {}, { stream } = {}) {
     const code = normCode(opts.lang);
-    const want = enabled && !forcedOff && STT_LANGS.has(code);
+    const want = enabled && !forcedOff && STT_LANGS.has(code) && !isOpen('stt');
     const rec = want ? record(typeof stream === 'function' ? stream() : stream) : null;
     const r = await listenDevice(opts);
     const blob = rec ? await rec.stop() : null;
@@ -367,6 +426,7 @@ export function createCloudVoice({
     if (!blob || long || blob.size > MAX_CLIP_BYTES) { setPath('device', code); return { ...r, sttSource: 'device' }; }
     const t0 = now();
     const text = await Promise.race([transcribe(blob, code), timeout(sttWaitMs)]);
+    if (text == null) failed('stt'); else worked('stt');
     if (!text) { setPath('device', code); return { ...r, sttSource: 'device' }; }
     setPath('cloud', code);
     // network time is reported apart from the answer latency, which still comes from speechAt
@@ -374,7 +434,8 @@ export function createCloudVoice({
   }
 
   return {
-    speak, stop, listen, config, warmClips,
+    speak, stop, fadeOut, listen, config, warmClips,
+    breakerOpen: (k = 'tts') => isOpen(k),
     VOICES, setVoice, playSample, voice: () => voice,
     manifest: () => manifestP,
     isPlaying: () => Boolean(playing),

@@ -13,6 +13,13 @@ const PUB = new URL('../public/', import.meta.url).pathname;
 const M = JSON.parse(readFileSync(join(PUB, 'voice/manifest.json'), 'utf8'));
 const { lines: D, stops: S } = loadData();
 const has = (lang) => (k) => M.clips[lang]?.[k];
+// A language added to lines.json before its clips are rendered (Kannada, until node --env-file=.env.local
+// scripts/prerender.mjs runs) is spoken live by /api/tts; the clip checks cover the rendered languages.
+const RENDERED = LANGS.filter((l) => M.clips?.[l]);
+test('only a newly added language may be waiting for its pre-render', () => {
+  assert.ok(LANGS.filter((l) => !RENDERED.includes(l)).every((l) => l === 'kn'), LANGS.filter((l) => !RENDERED.includes(l)).join());
+  assert.ok(RENDERED.length >= 4);
+});
 // questions: a flat list or typed banks ({ route: [...], chai: [...] }); the first plain one
 const firstQ = (lang) => [D.questions[lang]].flat(Infinity).flatMap((q) => (typeof q === 'string' ? [q] : Object.values(q).flat(Infinity))).find((q) => !/\{\w+\}/.test(q));
 
@@ -36,8 +43,8 @@ test('manifest: one Tara voice for every language, every listed clip exists, no 
   assert.equal(TARA.speaker, TARA_SPEAKER, 'pre-rendered and live /api/tts use the same speaker');
   assert.equal(ttsSpeaker({}), TARA_SPEAKER);
   assert.equal(M.speaker, TARA_SPEAKER);
-  for (const lang of LANGS) {
-    assert.equal(VOICE[lang], TARA, lang);
+  for (const lang of LANGS) assert.equal(VOICE[lang], TARA, lang);
+  for (const lang of RENDERED) {
     const files = Object.values(M.clips[lang]);
     assert.ok(files.length > 100, `${lang}: ${files.length} clips`);
     for (const [k, f] of Object.entries(M.clips[lang])) {
@@ -55,7 +62,7 @@ test('manifest: one Tara voice for every language, every listed clip exists, no 
 });
 
 test('lookup: the demo driver\'s lines resolve to clips (check-in, dhaba line, alarm, red warning)', () => {
-  for (const lang of LANGS) {
+  for (const lang of RENDERED) {
     const L = D.lines[lang];
     const f = demoFills(D, S, lang);
     const hon = D.langs[lang].honorific;
@@ -100,7 +107,9 @@ const res = ({ ok = true, status = 200, type = 'application/json', json, blob } 
 const mp3 = () => res({ type: 'audio/mpeg', blob: new Blob([Buffer.alloc(400)], { type: 'audio/mpeg' }) });
 const wav = () => res({ type: 'audio/wav', blob: new Blob([Buffer.alloc(400)], { type: 'audio/wav' }) });
 
-function client({ sarvam = true, manifest = M, missing = () => false, storage = null } = {}) {
+// the fake clip files are 400 bytes: a manifest without byte sizes (the size check has its own test)
+const MS = { ...M, sizes: undefined };
+function client({ sarvam = true, manifest = MS, missing = () => false, storage = null, clip = mp3 } = {}) {
   const calls = [];
   const bodies = [];
   const fetchImpl = async (url, opts) => {
@@ -109,7 +118,7 @@ function client({ sarvam = true, manifest = M, missing = () => false, storage = 
     if (url === '/api/voice-config') return res({ json: { sarvam } });
     if (url === '/lines.json') return res({ json: D });
     if (url === '/voice/manifest.json') return manifest ? res({ json: manifest }) : res({ ok: false, status: 404 });
-    if (url.startsWith('/voice/')) return missing(url) ? res({ ok: false, status: 404 }) : mp3();
+    if (url.startsWith('/voice/')) return missing(url) ? res({ ok: false, status: 404 }) : clip(url, opts);
     if (url === '/api/tts') return sarvam ? wav() : res({ ok: false, status: 503 });
     return res({ ok: false, status: 404 });
   };
@@ -201,7 +210,7 @@ test('sw.js: manifest precached, clips cache-first on use (not precached)', () =
   const shell = JSON.parse(sw.match(/const SHELL = (\[[\s\S]*?\]);/)[1].replace(/'/g, '"').replace(/,\s*\]/, ']'));
   assert.ok(shell.includes('/voice/manifest.json'));
   assert.ok(!shell.some((u) => /^\/voice\/.+\.(mp3|wav)$/.test(u)));
-  assert.match(sw, /url\.pathname\.startsWith\('\/voice\/'\)[^\n]*cacheFirst\(req, CACHE\)/);
+  assert.match(sw, /url\.pathname\.startsWith\('\/voice\/'\)[^\n]*voiceClip\(req\)/);
 });
 
 // ---------------------------------------------------------------- Tara's voices
@@ -209,7 +218,7 @@ test('voices: client VOICES = server TARA_VOICES, default = the pre-rendered spe
   assert.deepEqual(VOICES.map((v) => v.id), TARA_VOICES.map((v) => v.id));
   assert.equal(DEFAULT_VOICE, TARA_SPEAKER);
   assert.ok(VOICES.length >= 2 && VOICES.length <= 3);
-  for (const v of VOICES) for (const lang of LANGS.filter((l) => SAMPLE_TEXT[l])) {
+  for (const v of VOICES) for (const lang of RENDERED.filter((l) => SAMPLE_TEXT[l])) {
     const rel = M.samples?.[v.id]?.[lang];
     assert.ok(rel && existsSync(join(PUB, 'voice', rel)), `${v.id} ${lang}`);
   }
@@ -258,4 +267,77 @@ test('client: playSample plays that voice\'s sample line', async () => {
   FakeAudio.last.end();
   assert.equal(await p, true);
   assert.equal(await cv.playSample('nope', 'hi-IN'), false);
+});
+
+// ---------------------------------------------------------------- Sarvam circuit breaker (bug-bash 3 P1-2)
+test('breaker: 2 TTS timeouts -> Sarvam skipped for 60 s (no 2.5 s wait), clips still play, then retried', async () => {
+  let t = 0;
+  let ttsCalls = 0;
+  let hang = true;
+  const fetchImpl = async (url, opts) => {
+    url = String(url);
+    if (url === '/api/voice-config') return res({ json: { sarvam: true } });
+    if (url === '/lines.json') return res({ json: D });
+    if (url === '/voice/manifest.json') return res({ json: MS });
+    if (url.startsWith('/voice/')) return mp3();
+    if (url === '/api/tts') { ttsCalls++; return hang ? new Promise(() => {}) : wav(); }
+    return res({ ok: false, status: 404 });
+  };
+  const cv = createCloudVoice({ fetchImpl, makeAudio: () => new FakeAudio(), startBudgetMs: 600, now: () => t });
+  await cv.config; await cv.manifest();
+  const live = (n) => fill(D.lines.en.tripStart, { name: `Zorawar${n}` }); // no clip: live only
+  // the fake clock only moves when we move it, so make the budget timer real: advance t past it
+  const say = async (text) => { const p = cv.speak(text, 'en-IN'); const tick2 = setInterval(() => { t += 20; }, 5); const r = await p; clearInterval(tick2); return r; };
+  assert.equal(await say(live(1)), null);
+  assert.equal(await say(live(2)), null);
+  assert.equal(cv.breakerOpen('tts'), true, 'open after 2 timeouts');
+  const before = ttsCalls;
+  const t0 = Date.now();
+  assert.equal(await cv.speak(live(3), 'en-IN'), null);
+  assert.ok(Date.now() - t0 < 300, 'no budget wait (600 ms) while open');
+  assert.equal(ttsCalls, before, 'open: /api/tts not called');
+  if (M.clips.en[clipKey(q0)]) { // a pre-rendered clip plays regardless
+    const p = cv.speak(q0, 'en-IN');
+    await tick(30); FakeAudio.last.end();
+    assert.equal((await p).source, 'clip');
+  }
+  t += 61_000; hang = false;
+  assert.equal(cv.breakerOpen('tts'), false, 'half-open after 60 s');
+  const p = cv.speak(live(4), 'en-IN');
+  await tick(30); FakeAudio.last.end();
+  assert.equal((await p).source, 'live');
+  assert.equal(ttsCalls, before + 1);
+});
+
+test('breaker: 2 STT failures -> replies use the browser transcript for 60 s, nothing recorded or sent', async () => {
+  let t = 0, sent = 0;
+  class Rec { static isTypeSupported() { return true; } constructor() { this.state = 'inactive'; } start() { this.state = 'recording'; } stop() { this.state = 'inactive'; this.ondataavailable({ data: new Blob([Buffer.alloc(4000)], { type: 'audio/webm' }) }); this.onstop?.(); } }
+  const fetchImpl = async (url) => {
+    url = String(url);
+    if (url === '/api/voice-config') return res({ json: { sarvam: true } });
+    if (url.startsWith('/api/stt')) { sent++; return res({ ok: false, status: 502 }); }
+    return res({ ok: false, status: 404 });
+  };
+  const cv = createCloudVoice({ fetchImpl, makeAudio: () => new FakeAudio(), Recorder: Rec, sttWaitMs: 50, now: () => t });
+  await cv.config;
+  const dev = async () => ({ status: 'speech', transcript: 'haan', startedAt: 0, speechAt: 100, lastAt: 900 });
+  for (let i = 0; i < 2; i++) assert.equal((await cv.listen(dev, { lang: 'hi-IN' }, { stream: () => ({}) })).transcript, 'haan');
+  assert.equal(sent, 2);
+  assert.equal(cv.breakerOpen('stt'), true);
+  assert.equal(cv.breakerOpen('tts'), false, 'TTS and STT trip apart');
+  assert.equal((await cv.listen(dev, { lang: 'hi-IN' }, { stream: () => ({}) })).transcript, 'haan');
+  assert.equal(sent, 2, 'open: no clip sent to Sarvam');
+  t += 61_000;
+  await cv.listen(dev, { lang: 'hi-IN' }, { stream: () => ({}) });
+  assert.equal(sent, 3, 'retried after 60 s');
+});
+
+test('breaker: an empty Sarvam transcript (no words heard) is not a failure', async () => {
+  class Rec { static isTypeSupported() { return true; } constructor() { this.state = 'inactive'; } start() { this.state = 'recording'; } stop() { this.state = 'inactive'; this.ondataavailable({ data: new Blob([Buffer.alloc(4000)], { type: 'audio/webm' }) }); this.onstop?.(); } }
+  const fetchImpl = async (url) => (String(url) === '/api/voice-config' ? res({ json: { sarvam: true } }) : String(url).startsWith('/api/stt') ? res({ json: { transcript: '  ' } }) : res({ ok: false, status: 404 }));
+  const cv = createCloudVoice({ fetchImpl, makeAudio: () => new FakeAudio(), Recorder: Rec, sttWaitMs: 50 });
+  await cv.config;
+  const dev = async () => ({ status: 'speech', transcript: 'haan', startedAt: 0, speechAt: 100, lastAt: 900 });
+  for (let i = 0; i < 3; i++) await cv.listen(dev, { lang: 'hi-IN' }, { stream: () => ({}) });
+  assert.equal(cv.breakerOpen('stt'), false);
 });

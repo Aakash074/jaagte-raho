@@ -9,11 +9,12 @@ import { createOrb } from './orb.js';
 const $ = (id) => document.getElementById(id);
 const root = document.documentElement;
 const rm = matchMedia('(prefers-reduced-motion: reduce)');
-const NAMES = { en: 'English', hi: 'हिन्दी', pa: 'ਪੰਜਾਬੀ', ta: 'தமிழ்' };
+const NAMES = { en: 'English', hi: 'हिंदी', pa: 'ਪੰਜਾਬੀ', ta: 'தமிழ்', kn: 'ಕನ್ನಡ' };
 const TXT = {
   en: { settings: 'Settings', close: 'Close', lang: 'Language', dark: 'Dark screen', log: 'Trip log and details', tara: 'Tara', end: 'End trip' },
-  hi: { settings: 'सेटिंग', close: 'बंद करो', lang: 'भाषा', dark: 'काली स्क्रीन', log: 'सफ़र की पूरी जानकारी', tara: 'तारा', end: 'सफ़र खत्म करो' },
-  pa: { settings: 'ਸੈਟਿੰਗ', close: 'ਬੰਦ ਕਰੋ', lang: 'ਭਾਸ਼ਾ', dark: 'ਕਾਲੀ ਸਕਰੀਨ', log: 'ਸਫ਼ਰ ਦੀ ਪੂਰੀ ਜਾਣਕਾਰੀ', tara: 'ਤਾਰਾ', end: 'ਸਫ਼ਰ ਖਤਮ ਕਰੋ' },
+  hi: { settings: 'विकल्प', close: 'बंद करो', lang: 'भाषा', dark: 'काली स्क्रीन', log: 'सफ़र की पूरी जानकारी', tara: 'तारा', end: 'सफ़र खत्म करो' },
+  pa: { settings: 'ਵਿਕਲਪ', close: 'ਬੰਦ ਕਰੋ', lang: 'ਭਾਸ਼ਾ', dark: 'ਕਾਲੀ ਸਕਰੀਨ', log: 'ਸਫ਼ਰ ਦੀ ਪੂਰੀ ਜਾਣਕਾਰੀ', tara: 'ਤਾਰਾ', end: 'ਸਫ਼ਰ ਖਤਮ ਕਰੋ' },
+  kn: { settings: 'ಆಯ್ಕೆಗಳು', close: 'ಮುಚ್ಚಿ', lang: 'ಭಾಷೆ', dark: 'ಕಪ್ಪು ಪರದೆ', log: 'ಪ್ರಯಾಣದ ಪೂರ್ತಿ ವಿವರ', tara: 'ತಾರಾ', end: 'ಪ್ರಯಾಣ ಮುಗಿಸಿ' },
   ta: { settings: 'அமைப்பு', close: 'மூடு', lang: 'மொழி', dark: 'இருண்ட திரை', log: 'பயண விவரம்', tara: 'தாரா', end: 'பயணத்தை முடி' },
 };
 const isDark = () => root.dataset.theme === 'night' || root.dataset.theme === 'dim';
@@ -42,7 +43,8 @@ function sync() {
   const pt = $('langPillText'); if (pt) { pt.textContent = NAMES[l] || l; pt.lang = l; }
   $('langPill')?.setAttribute('aria-label', `${t.lang}: ${NAMES[l] || l}`);
   const nm = document.querySelector('#taraAsk .tara-name'); if (nm) { nm.textContent = t.tara; nm.lang = l; }
-  const at = $('taraAskText'); if (at && asks?.[l]) { at.textContent = asks[l]; at.lang = l; }
+  const asking = document.body.classList.contains('lang-asking');
+  const at = $('taraAskText'); if (at && (U('heroSub') || asks?.[l])) { at.textContent = asking ? (U('langAskShort') || asks?.[l]) : (U('heroSub') || asks[l]); at.lang = l; }
   $('settingsTitle').textContent = U('settingsTitle') || t.settings; $('settingsClose').textContent = U('close') || t.close;
   $('ssLangLabel').textContent = U('settingsLang') || t.lang; $('ssDarkLabel').textContent = U('settingsDark') || t.dark; $('ssLog').textContent = U('settingsLog') || t.log;
   for (const id of ['settingsTitle', 'settingsClose', 'ssLangLabel', 'ssDarkLabel', 'ssLog']) $(id).lang = l;
@@ -50,11 +52,10 @@ function sync() {
   const eb = $('endTripBtn'), el = $('endTripLive');
   if (eb && el) { el.hidden = eb.hidden; const armed = eb.dataset.label && eb.textContent !== eb.dataset.label; $('endTripLiveText').textContent = armed ? eb.textContent : (U('endTripLabel') || t.end); el.classList.toggle('armed', Boolean(armed)); el.lang = l; }
   const lw = $('levelWord'); if (lw) { lw.dataset.ok = U('stateOk'); lw.dataset.firm = U('stateFirm'); }
-  const hint = $('taraHint'); if (hint) { hint.textContent = U('voiceHint'); hint.lang = l; }
+  const hint = $('taraHint'); if (hint) { hint.textContent = ''; }
   const ah = $('alarmHelp'); if (ah) { $('alarmHelpText').textContent = `${U('helpBtn') || 'Help'} · 112`; ah.lang = l; if (isDemo()) ah.removeAttribute('href'); else ah.href = 'tel:112'; }
   const ab = $('authBtn'), sa = $('ssAuth'); if (ab && sa) { sa.hidden = false; sa.textContent = ab.textContent; sa.lang = l; }
   btn?.setAttribute('aria-label', t.settings);
-  sheet.querySelectorAll('#ssLang [data-lang]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.lang === l)));
   $('themeToggle').checked = isDark();
   startOrb?.setTheme(isDark() ? 'night' : 'day'); alarmOrb?.setTheme(isDark() ? 'night' : 'day');
   const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = isDark() ? '#0B100D' : '#F7F4EE';
@@ -67,9 +68,6 @@ btn?.addEventListener('click', () => open(sheet.hidden));
 $('settingsClose').addEventListener('click', () => open(false));
 sheet.addEventListener('click', (e) => { if (e.target === sheet) open(false); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) open(false); });
-sheet.querySelectorAll('#ssLang [data-lang]').forEach((b) => b.addEventListener('click', () => {
-  document.querySelector(`#langPick [data-lang="${b.dataset.lang}"]`)?.click(); // the app's own setter
-}));
 $('themeToggle').addEventListener('change', (e) => {
   if (e.target.checked !== isDark()) $('themeBtn').click(); // the app's own toggle (day <-> night)
 });
@@ -80,8 +78,9 @@ if ($('alarm')) new MutationObserver(sync).observe($('alarm'), { attributes: tru
 if ($('authBtn')) new MutationObserver(sync).observe($('authBtn'), { childList: true, characterData: true, subtree: true });
 if ($('endTripBtn')) new MutationObserver(sync).observe($('endTripBtn'), { attributes: true, attributeFilter: ['hidden'], childList: true, characterData: true, subtree: true });
 new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-theme', 'lang'] });
+new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
-// alarm: the countdown line already says "13 सेकंड में मुन्नी को मैसेज जाएगा"; the bar shows the same number as a length
+// alarm: the countdown line already says "13 सेकंड में सुनीता को मैसेज जाएगा"; the bar shows the same number as a length
 let smsMax = 0;
 const smsLine = $('alarmSmsLine'), smsBar = $('smsBar');
 if (smsLine && smsBar) new MutationObserver(() => {

@@ -125,7 +125,7 @@
 :root[data-theme] .screen-start { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; text-align: center;
   gap: var(--s4); width: 100%; max-width: 520px; margin: 0 auto; padding: var(--s4) var(--s4) var(--s6); }
 :root[data-theme] .screen-start > * { margin: 0; }
-:root[data-theme] .screen-start .start-hero, :root[data-theme] #langPick, :root[data-theme] .hero-sub { display: none !important; }
+:root[data-theme] .screen-start .start-hero, :root[data-theme] .screen-start #langPick, :root[data-theme] .hero-sub, :root[data-theme] .judge-shelf { display: none !important; }
 :root[data-theme] .tara-hero { order: 0; width: min(54vw, 30vh, 220px); }
 :root[data-theme] .tara-ask { order: 1; margin: 0; max-width: 24ch; font-size: 22px; line-height: 1.4; font-weight: 600; color: var(--ink); }
 :root[data-theme] .tara-name { display: flex; justify-content: center; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 20px; font-weight: 700; color: var(--marigold-text); }
@@ -583,3 +583,26 @@
   /* the live answer clock sits on the ladder rail at the fill end, not floating below it */
   :root[data-theme] .screen-live > .ladder .lad-chip { top: 37px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line-strong); color: var(--ink); }
 }
+
+/* =====================================================================================================
+   LIVE FIX (start screen, 5 languages): no language row on start, voice-first pill, no sample labels anywhere
+   ===================================================================================================== */
+/* no "नमूना" / "sample" on any driver-facing visual, at any width; the judge view keeps one DEMO badge in the header */
+:root[data-theme] .nh-note, :root[data-theme] #signNote, :root[data-theme] #previewNote, :root[data-theme] .start-sample,
+:root[data-theme] .cc-tag, :root[data-theme] .screen-live .tag, :root[data-theme] .alarm .tag { display: none !important; }
+/* the language list lives in ☰ (5 languages): two columns, the active one NH green with white text (6.6:1) */
+:root[data-theme] .settings-sheet .lang-pick { display: grid !important; grid-template-columns: 1fr 1fr; gap: var(--s2); width: 100%; margin: 0; }
+:root[data-theme] .settings-sheet .lang-pick button { min-height: 60px; border-radius: 14px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--ink); font-size: 22px; font-weight: 600; box-shadow: none; }
+:root[data-theme] .settings-sheet .lang-pick button[aria-checked="true"] { background: var(--nh-green); border-color: var(--nh-green); color: #FFFFFF; }
+:root[data-theme="night"] .settings-sheet .lang-pick button[aria-checked="true"] { background: #0B6B3A; border-color: #3FBF7F; color: #FFFFFF; }
+/* pill while Tara listens for the language: marigold with a mic (ink on marigold 9.2:1) */
+:root[data-theme] body.lang-asking .lang-pill { background: var(--marigold); border-color: var(--marigold-edge); color: var(--marigold-ink); }
+:root[data-theme] body.lang-asking .lang-pill .lp-globe { visibility: hidden; }
+:root[data-theme] .lang-pill { position: relative; }
+:root[data-theme] body.lang-asking .lang-pill::before { content: ""; position: absolute; left: 18px; width: 22px; height: 22px; background: var(--marigold-ink);
+  -webkit-mask: var(--glyph-mic) center / contain no-repeat; mask: var(--glyph-mic) center / contain no-repeat; animation: m-listen 1.6s ease-in-out infinite; }
+:root[data-theme] body.lang-asking .tara-ask { color: var(--ink); }
+/* start: one big Start; the demo is a clearly visible but quieter outlined button */
+:root[data-theme] .screen-start .demo-cta { min-height: 56px; padding: 0 22px; border: 1.5px solid var(--line-strong); border-radius: var(--r-pill); background: var(--surface); text-decoration: none; font-size: 20px; font-weight: 600; color: var(--ink); }
+:root[data-theme] .tara-hint:empty { display: none !important; }
+@media (prefers-reduced-motion: reduce) { :root[data-theme] body.lang-asking .lang-pill::before { animation: none; } }

@@ -42,7 +42,7 @@ test('voice ranking: the old fallback chain is unchanged', () => {
 
 test('speaking rate: normal pace for check-ins, 1.0 for loud lines', () => {
   // finale: pa/ta voices are mostly older non-neural ones; 1.0 keeps long words clear
-  assert.deepEqual(RATES, { en: 1.05, hi: 1.08, pa: 1.0, ta: 1.0 });
+  assert.deepEqual(RATES, { en: 1.05, hi: 1.08, pa: 1.0, ta: 1.0, kn: 1.0 });
   for (const [l, code] of Object.entries(D.langs)) {
     const r = speechRate(code.code);
     assert.ok(r >= 1.0 && r <= 1.12, `${l} ${r}`);
@@ -55,14 +55,15 @@ test('speaking rate: normal pace for check-ins, 1.0 for loud lines', () => {
 });
 
 test('say() passes the per-language rate; loud lines are slower', () => {
-  assert.match(app, /V\.speak\(text, code\(\), \{ volume: loud \? 1 : 0\.9, rate: speechRate\(code\(\), \{ loud \}\) \}\)/);
+  assert.match(app, /V\.speak\(text, code\(\), \{ volume: loud \? 1 : 0\.9, rate: speechRate\(code\(\), \{ loud \}\)(?:, urgent)? \}\)/); // finale-voiceq: urgent = the alarm pre-empt
   assert.match(app, /import \{ speechRate \} from '\.\/lib\/speech\.js';/);
   assert.match(voice, /rate = speechRate\(langCode\)/); // direct speak() calls get the same pace
   assert.match(voice, /export const pickVoice = \(langCode\) => pickVoiceFrom\(voices, langCode, \{ online: online\(\) \}\);/);
 });
 
 test('never hears itself: listening stops before speaking, onend guard and read time unchanged', () => {
-  const speak = voice.slice(voice.indexOf('export async function speak'), voice.indexOf('export function cancelSpeech'));
+  // finale-voiceq: speak() queues the line (lib/voicequeue.js); speakNow() is the old body
+  const speak = voice.slice(voice.indexOf('async function speakNow'), voice.indexOf('export function cancelSpeech'));
   assert.match(speak, /^[^\n]*\n\s*await stopListening\(\);/); // the first thing speak() does
   assert.match(speak, /const readMs = Math\.min\(1500 \+ text\.length \* 55, 8000\);/);
   // finale: the backup timer runs per chunk (lib/speech.js guardTimes keeps the old formula; tests/voice-finale.test.js)
@@ -70,7 +71,8 @@ test('never hears itself: listening stops before speaking, onend guard and read 
   assert.match(speak, /guard = setTimeout\(check, firstCheck\);/);
   assert.match(speak, /if \(synth\.speaking && performance\.now\(\) - started < cap\) \{ guard = setTimeout\(check, 500\); return; \}/);
   assert.match(speak, /synth\.cancel\(\);/);
-  assert.match(voice, /export function cancelSpeech\(\) \{ if \(synth\) synth\.cancel\(\); pendingRead\?\.\(\); speaking = false; \}/); // barge-in
+  assert.match(voice, /export function cancelSpeech\(\) \{ queue\.cancel\(\); speaking = false; \}/); // barge-in: stops now and drops queued lines
+  assert.match(voice, /stopNow: \(\) => \{ if \(synth\) synth\.cancel\(\); pendingRead\?\.\(\); \}/);
   // the no-answer ladder is counted from the end of the question, so a faster voice does not move it
   assert.match(app, /(?:const|let) \{ endAt: t0 \} = await say\(question, \{ loud, re \}\);\n\s*const askedAt = Date\.now\(\);\n[\s\S]{0,600}?\/\/ No-answer ladder[^\n]*\n\s*(?:const|let) r1 = await hearAnswer\(t0 \+ t\.repeatAt\);/); // let: finale P1-6 repeat re-asks; depth: hearAnswer is hearUntil unless the demo Silence control is armed
 });
@@ -85,7 +87,7 @@ test('reworded lines keep their meaning (banned words: see the repo-wide wording
   const L = D.lines;
   assert.match(L.en.badNumber, /ten digits/);
   assert.match(L.en.askContact, /family or owner's number, one digit at a time/);
-  for (const l of ['en', 'hi', 'pa', 'ta']) {
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) {
     const t = L[l].offlinePause;
     assert.ok(t.length < 160, l);
   }

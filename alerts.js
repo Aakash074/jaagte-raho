@@ -53,7 +53,7 @@ const REASON_TEXT = {
   help: 'ne madad maangi / asked for help',
 };
 
-// \p{M} keeps Indic vowel signs and viramas (राजू, ਰਾਜੂ, ராஜு); ZWJ/ZWNJ keep conjunct shaping
+// \p{M} keeps Indic vowel signs and viramas (रमेश, ਰਮੇਸ਼, ரமேஷ்); ZWJ/ZWNJ keep conjunct shaping
 const clean = (s, n) => [...String(s || '').replace(/[^\p{L}\p{M}\p{N}\u200C\u200D ()→\-.,]/gu, '')].slice(0, n).join('');
 
 // at most 60 characters of route, cut at a word boundary with an ellipsis
@@ -79,7 +79,7 @@ export function alertText(a) {
   const d = new Date(a.time);
   const when = Number.isFinite(d.getTime()) ? d.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Kolkata' }) + ' IST' : '';
   const routeClean = cutRoute(clean(a.route, 200)).trim();
-  const route = /[\p{L}\p{N}]/u.test(routeClean) ? ` Route: ${routeClean}${Number.isFinite(a.km) ? `, approx km ${Math.round(a.km)}` : ''}.` : '';
+  const route = /[\p{L}\p{N}]/u.test(routeClean) ? ` Route: ${routeClean}${Number.isFinite(a.km) && Math.round(a.km) > 0 ? `, approx km ${Math.round(a.km)}` : ''}.` : '';
   const why = REASON_TEXT[a.reason] || REASON_TEXT['no-answer'];
   const parts = [`Jaagte Raho: ${clean(typeof a.name === 'string' ? a.name : '', 30) || 'Driver'} ${why}.`, when && `${when}.`, route.trim(), `Please call ${clean(typeof a.name === 'string' ? a.name : '', 30) || 'the driver'} now / abhi phone karein.`];
   return parts.filter(Boolean).join(' ').slice(0, 320);

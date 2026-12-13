@@ -25,7 +25,7 @@ test('P1: "1 good answer to step down" is true to the level machine', () => {
   assert.equal(stepsDown('red'), 1);
   assert.equal(applyBand(red, 'steady').level, 'amber'); // one steady-band answer steps red down
   assert.match(data.ui.en.stepDown, /One quick reply brings this down a step/);
-  for (const l of ['hi', 'pa', 'ta']) assert.ok(data.ui[l].stepDown.length > 5, l); // "the next good answer eases it" (n is always 1)
+  for (const l of ['hi', 'pa', 'ta', 'kn']) assert.ok(data.ui[l].stepDown.length > 5, l); // "the next good answer eases it" (n is always 1)
 });
 
 test('level word: baseline set until the first scored check-in, never "no change noticed" before it', () => {
@@ -36,7 +36,7 @@ test('level word: baseline set until the first scored check-in, never "no change
 });
 
 test('new strings exist in all four languages', () => {
-  for (const l of ['en', 'hi', 'pa', 'ta']) {
+  for (const l of ['en', 'hi', 'pa', 'ta', 'kn']) {
     for (const k of ['stepDown', 'baselineSet', 'baseProgress', 'now', 'breakCaption']) assert.ok(data.ui[l][k], `${l}.${k}`);
     assert.equal(data.ui[l].logCols.length, 8, l);
   }

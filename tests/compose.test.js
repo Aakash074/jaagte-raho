@@ -19,7 +19,7 @@ test('empty strings from compose are "not set": no SMS, no demo contact, nothing
   assert.deepEqual(configBody(env), { sms: 'key not set', demoContact: false });
   let n = 0;
   const svc = createAlertService({ env, fetchImpl: async () => { n++; return { ok: true, status: 201, json: async () => ({}) }; } });
-  const base = { tripId: 'c1', name: 'Raju', reason: 'no-answer', route: 'NH44', km: 3, time: Date.now() };
+  const base = { tripId: 'c1', name: 'Ramesh', reason: 'no-answer', route: 'NH44', km: 3, time: Date.now() };
   assert.equal((await svc.send({ ...base, alertId: 'c1', contact: '9812345610' })).state, 'key-not-set');
   assert.equal((await svc.send({ ...base, alertId: 'c2', tripId: 'c2', contact: '9876543210', demo: true })).state, 'demo-off');
   assert.equal(n, 0);
