@@ -39,6 +39,7 @@ const SHELL = [
   '/lib/speech.js',
   '/lib/trace.js',
   '/lib/vad.js',
+  '/lib/callpause.js',
   '/lib/smstext.js',
   '/lib/offline.js',
   '/lib/simulate.js',

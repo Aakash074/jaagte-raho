@@ -12,6 +12,7 @@ import { timings, nextCheckinAt, intervalFor, kmTravelled } from './lib/schedule
 import { matchIntent, alarmDecision, parseYesNo, parseConfirm, orientRoute, saysNotOk, isRepeatRequest, parsePhone, spellDigits, parseName, parseRoute, matchRoute, nextStop, fill } from './lib/intent.js';
 import { noiseFloor, voiceThreshold, answerOnset, answerLatency, pauseStats, peaksPerSecond, relativeLoudness, answerShape } from './lib/signals.js';
 import { assessReply, noisePolicy, noiseRobust } from './lib/vad.js';
+import { startPause, pauseStatus, probeDue, micBack } from './lib/callpause.js';
 import { mountNoiseMeter } from './noise-meter.js';
 import { smsView, contactLinks, maskPhone } from './lib/sms.js';
 import { plainBreakdown, ARROW } from './lib/plain.js';
@@ -676,6 +677,7 @@ async function driveLoop() {
       await say(L().breakOver);
       continue;
     }
+    if (await callPauseHold(now)) { await sleep(1000); continue; } // the device says the mic is busy (a call): hold new check-ins
     if (tr.calibDone >= 2 && !tr.forceAt && now >= breakDueAt()) {
       tr.lastBreakAt = now;
       const stop = nextStop(route(), tripKm(now));
@@ -1858,6 +1860,31 @@ V.onMicLost(async () => {
     try { await V.openMic(); banner('mic'); if (S.trip) event('mic-back'); return; } catch { /* keep trying */ }
   }
 });
+
+// Call pause (lib/callpause.js): ONLY the device's own busy-mic signals (V.onMicBusy) hold new
+// check-ins, offlineHold-style, from driveLoop after the alarm branch, so a running alarm, its SMS
+// countdown and the "I'm awake" button are never touched. Probe every 3 s; mic back = a check-in now;
+// after 15 min the ladder resumes anyway (no mic -> the existing no-mic / tap-type path).
+V.onMicBusy((signal) => {
+  if (!S.trip || S.phase !== 'trip' || S.typed) return;
+  const p = startPause({ signal, trip: S.trip, pause: S.callPause, now: Date.now() });
+  if (p && p !== S.callPause) { S.callPause = p; event('call-pause', { signal }); banner('call', 'warn', ...UB().callPause); }
+});
+async function callPauseHold(now) {
+  const st = pauseStatus({ pause: S.callPause, trip: S.trip, now });
+  if (st === 'run') return false;
+  if (st === 'cap') { S.callPause.capped = true; banner('call'); event('call-pause-cap'); S.trip.forceAt = now; return false; }
+  if (probeDue(S.callPause, now)) {
+    S.callPause.lastProbe = now;
+    if (await V.probeMic()) {
+      const back = micBack({ pause: S.callPause, trip: S.trip, now: Date.now() });
+      S.callPause = back.pause; banner('call'); event('call-pause-end');
+      if (back.forceAt) S.trip.forceAt = back.forceAt; // an immediate check-in
+      return false;
+    }
+  }
+  return true;
+}
 
 // ---------------------------------------------------------------- one tab only
 const TAB = Math.random().toString(36).slice(2);
