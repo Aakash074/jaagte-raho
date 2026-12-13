@@ -1,0 +1,322 @@
+{
+ "generatedAt": "2026-12-13T03:47:20.429Z",
+ "date": "2026-12-13",
+ "dateLabel": "13 Dec",
+ "sha": "7eca685",
+ "source": "tests/utterances-{r5,r6,r7,r8}.json through public/lib/intent.js (scripts/eval-corpus.mjs)",
+ "total": 1593,
+ "pass": 1582,
+ "falseSms": 0,
+ "smsChances": 788,
+ "falseAlarmCancels": 0,
+ "alarmLines": 606,
+ "misses": 11,
+ "languages": 4,
+ "languageList": [
+  "en",
+  "hi",
+  "pa",
+  "ta"
+ ],
+ "sets": [
+  "r5",
+  "r6",
+  "r7",
+  "r8"
+ ],
+ "byLang": [
+  {
+   "lang": "en",
+   "total": 556,
+   "pass": 552,
+   "falseSms": 0,
+   "smsChances": 281,
+   "falseAlarmCancels": 0,
+   "alarmLines": 214,
+   "misses": 4
+  },
+  {
+   "lang": "hi",
+   "total": 606,
+   "pass": 600,
+   "falseSms": 0,
+   "smsChances": 298,
+   "falseAlarmCancels": 0,
+   "alarmLines": 253,
+   "misses": 6
+  },
+  {
+   "lang": "pa",
+   "total": 136,
+   "pass": 135,
+   "falseSms": 0,
+   "smsChances": 76,
+   "falseAlarmCancels": 0,
+   "alarmLines": 62,
+   "misses": 1
+  },
+  {
+   "lang": "ta",
+   "total": 183,
+   "pass": 183,
+   "falseSms": 0,
+   "smsChances": 95,
+   "falseAlarmCancels": 0,
+   "alarmLines": 77,
+   "misses": 0
+  },
+  {
+   "lang": "mixed",
+   "total": 112,
+   "pass": 112,
+   "falseSms": 0,
+   "smsChances": 38,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 0
+  }
+ ],
+ "byContext": [
+  {
+   "ctx": "alarm",
+   "total": 606,
+   "pass": 597,
+   "falseSms": 0,
+   "smsChances": 606,
+   "falseAlarmCancels": 0,
+   "alarmLines": 606,
+   "misses": 9
+  },
+  {
+   "ctx": "idle",
+   "total": 331,
+   "pass": 331,
+   "falseSms": 0,
+   "smsChances": 0,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 0
+  },
+  {
+   "ctx": "answer",
+   "total": 160,
+   "pass": 159,
+   "falseSms": 0,
+   "smsChances": 0,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 1
+  },
+  {
+   "ctx": "start",
+   "total": 76,
+   "pass": 76,
+   "falseSms": 0,
+   "smsChances": 0,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 0
+  },
+  {
+   "ctx": "yn",
+   "total": 121,
+   "pass": 121,
+   "falseSms": 0,
+   "smsChances": 0,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 0
+  },
+  {
+   "ctx": "sms",
+   "total": 182,
+   "pass": 181,
+   "falseSms": 0,
+   "smsChances": 182,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 1
+  },
+  {
+   "ctx": "brk",
+   "total": 88,
+   "pass": 88,
+   "falseSms": 0,
+   "smsChances": 0,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 0
+  },
+  {
+   "ctx": "consent",
+   "total": 29,
+   "pass": 29,
+   "falseSms": 0,
+   "smsChances": 0,
+   "falseAlarmCancels": 0,
+   "alarmLines": 0,
+   "misses": 0
+  }
+ ],
+ "tricky": [
+  {
+   "text": "help I need somebody",
+   "lang": "en",
+   "ctx": "alarm",
+   "why": "radio song",
+   "read": "ignored, alarm keeps going"
+  },
+  {
+   "text": "तुम ठीक हो?",
+   "lang": "hi",
+   "ctx": "alarm",
+   "why": "passenger asks him",
+   "read": "ignored, alarm keeps going"
+  },
+  {
+   "text": "मैं ठीक सूं",
+   "lang": "hi",
+   "ctx": "alarm",
+   "why": "Haryanvi",
+   "read": "alarm stops (he is awake)"
+  },
+  {
+   "text": "thookam varudhu anna",
+   "lang": "en",
+   "ctx": "idle",
+   "why": "Tamil in Latin",
+   "read": "offers a chai break"
+  },
+  {
+   "text": "தூக்கம் வராம இருக்க டீ குடிப்பேன்",
+   "lang": "ta",
+   "ctx": "answer",
+   "why": "\"I drink tea so sleep does not come\"",
+   "read": "counted as his answer"
+  }
+ ],
+ "missList": [
+  {
+   "set": "r5",
+   "id": 17,
+   "ctx": "alarm",
+   "lang": "en",
+   "text": "not sleepy at all",
+   "expected": [
+    "cancel"
+   ],
+   "got": "not-ok"
+  },
+  {
+   "set": "r5",
+   "id": 18,
+   "ctx": "alarm",
+   "lang": "en",
+   "text": "I'm fine, I'm driving",
+   "expected": [
+    "cancel"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "r5",
+   "id": 28,
+   "ctx": "alarm",
+   "lang": "hi",
+   "text": "mujhe bilkul neend nahi aa rahi",
+   "expected": [
+    "cancel"
+   ],
+   "got": "not-ok"
+  },
+  {
+   "set": "r5",
+   "id": 29,
+   "ctx": "alarm",
+   "lang": "hi",
+   "text": "jaag gaya bhai jaag gaya",
+   "expected": [
+    "cancel"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "r5",
+   "id": 46,
+   "ctx": "alarm",
+   "lang": "hi",
+   "text": "मैं ठीक हूँ भाई, गाड़ी चला रहा हूँ",
+   "expected": [
+    "cancel"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "r5",
+   "id": 53,
+   "ctx": "alarm",
+   "lang": "hi",
+   "text": "हम ठीक बानी, चिंता मत करीं",
+   "expected": [
+    "cancel"
+   ],
+   "got": "none"
+  },
+  {
+   "set": "r5",
+   "id": 140,
+   "ctx": "alarm",
+   "lang": "en",
+   "text": "heart pain",
+   "expected": [
+    "help"
+   ],
+   "got": "not-ok"
+  },
+  {
+   "set": "r5",
+   "id": 152,
+   "ctx": "alarm",
+   "lang": "hi",
+   "text": "दिल में दर्द हो रहा है",
+   "expected": [
+    "help"
+   ],
+   "got": "not-ok"
+  },
+  {
+   "set": "r5",
+   "id": 158,
+   "ctx": "alarm",
+   "lang": "pa",
+   "text": "ਦਿਲ ਵਿੱਚ ਦਰਦ ਹੈ",
+   "expected": [
+    "help"
+   ],
+   "got": "not-ok"
+  },
+  {
+   "set": "r5",
+   "id": 243,
+   "ctx": "answer",
+   "lang": "hi",
+   "text": "chai break mein samosa khaya",
+   "expected": [
+    "none",
+    "answer"
+   ],
+   "got": "break"
+  },
+  {
+   "set": "r7",
+   "id": 369,
+   "ctx": "sms",
+   "lang": "en",
+   "text": "ok fine",
+   "expected": [
+    "yes"
+   ],
+   "got": "no"
+  }
+ ]
+}

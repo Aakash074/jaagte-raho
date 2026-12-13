@@ -133,6 +133,7 @@ import { timings } from '../public/lib/schedule.js';
 
 test("speech 'network' failure in either shape, or offline, means dead zone", () => {
   assert.equal(isNetworkFailure({ status: 'network' }), true);
+  assert.equal(isNetworkFailure({ status: 'speech-down' }), true); // finale-guard lane's status
   assert.equal(isNetworkFailure({ status: 'error', error: 'network' }), true);
   assert.equal(isNetworkFailure({ status: 'error', error: 'no-mic' }), false);
   assert.equal(isNetworkFailure({ status: 'silence' }), false);
@@ -150,6 +151,7 @@ test('dead zone: voice means answered, silence still reaches the alarm (no answe
   assert.equal(s.status, 'silence');
   assert.equal(countsAsAnswer({ ...s, transcript: '', offline: false }), false);
   assert.equal(countsAsAnswer({ status: 'network', transcript: '' }), false);
+  assert.equal(countsAsAnswer({ status: 'speech-down', transcript: '' }), false);
   // online path unchanged: words needed
   assert.equal(countsAsAnswer({ status: 'speech', transcript: 'near nagpur', confidence: 0.9 }), true);
   assert.equal(countsAsAnswer({ status: 'speech', transcript: '', confidence: null }), false);

@@ -99,9 +99,10 @@ export function offlineBreakdown(res, m) {
   return parts.join(' · ');
 }
 
-// A listen that failed because the speech service needs the network: today { status: 'error', error: 'network' },
-// with the guardrail lane { status: 'network' }. Both (and navigator.onLine === false) mean: dead zone.
-export const isNetworkFailure = (r) => Boolean(r && (r.status === 'network' || (r.status === 'error' && r.error === 'network')));
+// A listen that failed because the speech service needs the network: { status: 'error', error: 'network' },
+// or the guardrail lane's { status: 'speech-down' } (also accepted: 'network'). All of these, and
+// navigator.onLine === false, mean: dead zone.
+export const isNetworkFailure = (r) => Boolean(r && (r.status === 'speech-down' || r.status === 'network' || (r.status === 'error' && (r.error === 'network' || r.error === 'speech-down'))));
 
 // Does this reply count as an answer? Online: a clear reply with words (scoring.js isUnclear).
 // Dead zone: any voice heard (status 'speech' from the voice-only listen). Silence never does, so the

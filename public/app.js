@@ -676,14 +676,16 @@ async function runCheckinInner() {
     tr.lastEnd = Date.now(); persist();
     return;
   }
-  let reply = countsAsAnswer(r1) ? r1 : null; // dead zone: a voice heard counts as answered (lib/offline.js)
+  let reply = isUnclear(r1) ? null : r1;
+  if (!reply && r1.offline && countsAsAnswer(r1)) reply = r1; // dead zone: a voice heard counts as answered (lib/offline.js)
   let r2 = null;
   const reasked = !reply;
   if (!reply) {
     const simple = (r1.status === 'speech' ? L().sayAgain + ' ' : `${name()} ${hon()}! `) + pick(L().reask);
     await say(simple, { loud: true });
     r2 = await hearAnswer(Math.max(t0 + t.alarmAt, performance.now() + 2500));
-    if (r2.status === 'speech' && countsAsAnswer(r2)) reply = r2;
+    if (r2.status === 'speech' && !isUnclear(r2)) reply = r2;
+    else if (r2.offline && countsAsAnswer(r2)) reply = r2; // dead zone
     else if (r1.status === 'speech' && wordCount(r1.transcript)) reply = r1;
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
@@ -1772,6 +1774,10 @@ function tapSim(kind) {
 }
 function renderDepth() {
   tryIt?.render(S.sim, Boolean(S.trip && S.phase === 'trip' && simAllowed(S)));
+  if (S.tested) {
+    const t = fill(U().testedLine, { n: S.tested.total.toLocaleString('en-IN'), langs: S.tested.languages, fs: S.tested.falseSms, date: S.tested.dateLabel });
+    for (const a of document.querySelectorAll('.tested-link')) if (a.textContent !== t) { a.textContent = t; a.lang = S.lang; }
+  }
   if (S.dz && !S.banners.has('net')) dzBanner();
 }
 
@@ -1830,6 +1836,15 @@ async function finishOffline({ reply, t0, qStart, question, askedAt, calibrating
 function mountDepth() {
   answerBar = createAnswerBar($('heard'), { framesBetween: V.framesBetween, strings: U });
   tryIt = createTryIt(document.querySelector('.col-main'), { strings: U, onTap: tapSim });
+  // "Checked against N spoken answers": computed by scripts/build-tested.mjs, linked to /eval.html
+  fetch('tested.json').then((r) => r.json()).then((t) => {
+    S.tested = t;
+    for (const host of [$('startNote'), $('liveCard')]) {
+      const a = document.createElement('a'); a.className = 'tested-link'; a.href = 'eval.html'; a.lang = S.lang;
+      host.after(a);
+    }
+    renderDepth();
+  }).catch(() => {});
   setInterval(renderDepth, 500);
 }
 

@@ -33,3 +33,40 @@
 .tested-link { display: inline-block; margin-top: var(--s2); font-size: 13.5px; color: var(--text-2); text-decoration: underline; text-decoration-color: rgba(var(--glow-sodium), .5); text-underline-offset: 4px; line-height: 1.4; max-width: 46ch; text-align: center; }
 .tested-link:hover { color: var(--text-1); }
 .sheet .tested-link { text-align: left; margin: var(--s2) var(--s4) var(--s4); }
+
+/* /eval.html */
+.eval-page .bar { justify-content: space-between; }
+.eval-brand { text-decoration: none; color: inherit; display: inline-flex; align-items: center; gap: var(--s2); }
+.eval-back { display: inline-flex; align-items: center; text-decoration: none; }
+.eval-main { width: 100%; max-width: 980px; margin: 0 auto; padding: var(--s5) var(--s4) var(--s7); display: grid; gap: var(--s4); }
+.eval-kicker { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-label); letter-spacing: .12em; text-transform: uppercase; color: var(--lvl-warn); }
+.eval-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 4.4vw, 40px); line-height: 1.1; color: var(--text-1); }
+.eval-sub { margin: 0; max-width: 70ch; color: var(--text-2); }
+.eval-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: var(--s3); }
+.eval-tile { display: grid; gap: 2px; padding: var(--s3) var(--s4); border: 1px solid var(--hairline); border-radius: var(--r-md); background: var(--surface-1); }
+.eval-tile-label { font-size: 13px; color: var(--text-2); }
+.eval-tile-value { font-family: var(--font-display); font-weight: 600; font-size: 36px; line-height: 1.05; color: var(--text-1); font-variant-numeric: tabular-nums; }
+.eval-tile-sub { font-size: 12.5px; color: var(--text-3); }
+.eval-tile.ok .eval-tile-value { color: var(--lvl-ok); }
+.eval-tile.bad .eval-tile-value { color: var(--lvl-alarm-text); }
+.eval-card { padding: var(--s4); }
+.eval-card h2 { margin: 0 0 var(--s3); font-family: var(--font-display); font-weight: 600; font-size: 20px; }
+.eval-scroll { overflow-x: auto; }
+.eval-table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+.eval-table th, .eval-table td { padding: 8px 10px; border-bottom: 1px solid var(--hairline); text-align: left; vertical-align: top; }
+.eval-table thead th { font-family: var(--font-display); font-weight: 500; font-size: 13px; color: var(--text-2); letter-spacing: .04em; }
+.eval-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.eval-table tbody th { font-weight: 500; color: var(--text-1); }
+.eval-tricky { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s3); }
+.eval-tricky p { margin: 0; }
+.eval-quote { font-size: 18px; color: var(--text-1); }
+.eval-meta { font-size: 13px; color: var(--text-3); }
+.eval-read { font-size: 14.5px; color: var(--lvl-ok); }
+.eval-foot { margin: var(--s3) 0 0; font-size: 13px; color: var(--text-3); max-width: 80ch; }
+.eval-method { margin: 0; }
+.eval-card summary { cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 18px; }
+@media (max-width: 600px) { .eval-table { font-size: 13px; } .eval-table th, .eval-table td { padding: 6px; } .eval-tile-value { font-size: 30px; } }
+html:has(.eval-page) { background: var(--bg-0); }
+.eval-page { background: var(--bg-0); }
+:root[data-theme="day"] .eval-page, :root[data-theme="day"]:has(.eval-page) { background: var(--bg-1); }
+.eval-main > * { min-width: 0; }
