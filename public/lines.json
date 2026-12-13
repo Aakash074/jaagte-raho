@@ -967,7 +967,11 @@
     "reask": "Asks again, louder",
     "alarm": "Alarm",
     "sms": "SMS to contact"
-   }
+   },
+   "voiceCloud": "Sarvam · Indic",
+   "voiceDevice": "Browser voice",
+   "voiceCloudTip": "The last line or reply used Sarvam AI (Indian voice and speech-to-text).",
+   "voiceDeviceTip": "The last line or reply used the browser's own voice and speech recognition."
   },
   "hi": {
    "start": "शुरू करो",
@@ -1157,7 +1161,11 @@
     "reask": "फिर से, ज़ोर से",
     "alarm": "अलार्म",
     "sms": "संपर्क को SMS"
-   }
+   },
+   "voiceCloud": "Sarvam · Indic",
+   "voiceDevice": "ब्राउज़र आवाज़",
+   "voiceCloudTip": "पिछली लाइन या जवाब Sarvam AI से (भारतीय आवाज़ और बोली से टेक्स्ट)।",
+   "voiceDeviceTip": "पिछली लाइन या जवाब ब्राउज़र की अपनी आवाज़ और पहचान से।"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1347,7 +1355,11 @@
     "reask": "ਫਿਰ ਤੋਂ, ਉੱਚੀ",
     "alarm": "ਅਲਾਰਮ",
     "sms": "ਸੰਪਰਕ ਨੂੰ SMS"
-   }
+   },
+   "voiceCloud": "Sarvam · Indic",
+   "voiceDevice": "ਬ੍ਰਾਊਜ਼ਰ ਆਵਾਜ਼",
+   "voiceCloudTip": "ਪਿਛਲੀ ਲਾਈਨ ਜਾਂ ਜਵਾਬ Sarvam AI ਨਾਲ (ਭਾਰਤੀ ਆਵਾਜ਼ ਅਤੇ ਬੋਲੀ ਤੋਂ ਟੈਕਸਟ)।",
+   "voiceDeviceTip": "ਪਿਛਲੀ ਲਾਈਨ ਜਾਂ ਜਵਾਬ ਬ੍ਰਾਊਜ਼ਰ ਦੀ ਆਪਣੀ ਆਵਾਜ਼ ਅਤੇ ਪਛਾਣ ਨਾਲ।"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1537,7 +1549,11 @@
     "reask": "மறுபடி, சத்தமா",
     "alarm": "அலாரம்",
     "sms": "தொடர்புக்கு SMS"
-   }
+   },
+   "voiceCloud": "Sarvam · Indic",
+   "voiceDevice": "உலாவி குரல்",
+   "voiceCloudTip": "கடைசி வரி அல்லது பதில் Sarvam AI மூலம் (இந்தியக் குரல், பேச்சிலிருந்து எழுத்து).",
+   "voiceDeviceTip": "கடைசி வரி அல்லது பதில் உலாவியின் சொந்தக் குரல், அங்கீகாரம் மூலம்."
   }
  },
  "questions": {

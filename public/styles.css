@@ -109,6 +109,10 @@ button, a, select { font: inherit; color: inherit; }
 .trip-clock .d { min-width: 0.66em; text-align: center; padding: 0 2px; background: var(--surface-1); border: 1px solid var(--hairline); border-radius: 3px; line-height: 1.2; }
 .trip-clock .sep { color: var(--text-3); }
 .badge { font-family: var(--font-display); font-weight: 700; font-size: var(--t-label); letter-spacing: 0.12em; padding: 2px var(--s2); border: 1px solid var(--lvl-warn); color: var(--lvl-warn); border-radius: 4px; }
+.voice-path { font-family: var(--font-ui); font-size: 11px; letter-spacing: 0.04em; color: var(--text-3); padding: 2px var(--s2); border: 1px solid var(--hairline); border-radius: var(--r-pill); white-space: nowrap; }
+.voice-path[data-path="cloud"] { color: var(--text-2); }
+.voice-path::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; background: var(--text-3); }
+.voice-path[data-path="cloud"]::before { background: var(--lvl-ok); }
 .bar-actions { display: flex; gap: var(--s2); align-items: center; }
 .ctl {
   height: 48px; min-width: 48px; border-radius: var(--r-pill); border: 1px solid var(--hairline); background: var(--surface-1); color: var(--text-2);
@@ -828,3 +832,9 @@ body:not(.in-trip) #langSelect { display: none; } /* the start screen has its ow
   .ladder-alarm { max-width: 760px; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .lad-fill, .lad-cur { transition: none; } }
+
+/* voice-path badge on a narrow phone: just the dot (the full label is in its title) */
+@media (max-width: 420px) {
+  .voice-path { font-size: 0; padding: 4px; letter-spacing: 0; }
+  .voice-path::before { margin-right: 0; }
+}
