@@ -713,7 +713,7 @@ async function driveLoop() {
 }
 
 // Between questions the mic listens only for commands; other speech (radio, passenger) is ignored.
-async function idle(ms, allowed = ['break', 'help', 'ok', 'end']) {
+async function idle(ms, allowed = ['break', 'help', 'ok']) {
   if (S.helpAsked) return askedHelp();
   if (ms < 700) return sleep(Math.max(ms, 50));
   if (!S.trip?.pausedUntil) setCaption(''); // on a break the caption shows "Chai break · back in m:ss"
@@ -762,14 +762,14 @@ async function voiceCommand(text) {
   event('voice-command', { cmd: c.cmd, heard: text });
   if (gate === 'confirm') { // "end trip": a spoken yes first, also during the alarm
     await say(L().endConfirm);
-    if ((await askYesNo()) !== 'yes') { await say(L().endKept); return true; }
+    if ((await askYesNo()) !== 'yes') { event('end-declined', { heard: text }); await say(L().endKept); return true; }
   }
   switch (c.cmd) {
     case 'lang': if (c.lang) { setLang(c.lang); store.set('jr.langChosen', true); await say(L().langSet); } else await askLanguage(); return true;
     // TODO(prerender): when cloud-voice.js exports VOICES / setVoice / playSample, cycle VOICES via its setVoice(id) and playSample(id, S.lang)
     case 'voice': setVoice(nextVoice(VOICE_IDS(), S.voiceId || store.get('jr.voice'))); await say(L().voiceChanged); return true;
     case 'theme': chooseTheme(c.theme); await say(L().themeSet); return true;
-    case 'end': endTrip(); return true;
+    case 'end': await say(fill(L().tripEnded, { name: name() })).catch(() => {}); endTrip(); throw STOP; // the one end-trip path (voice)
     case 'start': S.tapStart = true; return true; // waitForStart picks it up
     case 'demoLogin': window.dispatchEvent(new CustomEvent('jr:demo-login')); return true; // the login lane signs in the demo driver
     case 'contact': return changeContact();
@@ -830,14 +830,6 @@ async function handleCommand(text, allowed, opts = {}) {
     } finally { showHelpCalls(false); }
   } else if (m.intent === 'ok') {
     tr.forceAt = Date.now(); // "main theek hoon" outside an alarm = an extra check-in now
-  } else if (m.intent === 'end') {
-    // "trip khatam": only between check-ins (never in the alarm), always with a spoken yes
-    await say(L().endConfirm);
-    const yn = await askConfirm('break');
-    if (yn !== 'yes') { event('end-declined', { heard: text }); await say(L().endDeclined); persist(); return true; }
-    await say(fill(L().tripEnded, { name: name() }));
-    endTrip();
-    throw STOP;
   }
   persist();
   return true;

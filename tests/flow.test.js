@@ -24,7 +24,7 @@ test('question banks: same types, sub-banks, counts and {placeholders} in all 4 
   for (const l of LANGS) assert.deepEqual(shape(D.questions[l]), ref, `${l} differs from en`);
   for (const t of ['route', 'chai', 'home', 'cargo', 'music', 'road', 'amber']) assert.ok(D.questions.en[t].length >= 10, t);
   assert.ok(D.questions.en.attention.echo.length >= 5 && D.questions.en.attention.recall.length >= 5);
-  for (const k of ['taraIntro', 'memoryConsent', 'endConfirm', 'endDeclined', 'tripEnded', 'hintAgain']) for (const l of LANGS) assert.ok(D.lines[l][k], `${l}.${k}`);
+  for (const k of ['taraIntro', 'memoryConsent', 'endConfirm', 'endKept', 'tripEnded', 'hintAgain']) for (const l of LANGS) assert.ok(D.lines[l][k], `${l}.${k}`);
 });
 
 test('every steady-topic question is short, either-or or open, and never a quiz with numbers', () => {
@@ -47,7 +47,7 @@ test('sleep / alertness words appear only in the amber bank (and red / rest line
 });
 
 test('banned words never appear in the questions or the new Tara lines', () => {
-  const text = JSON.stringify(D.questions).toLowerCase() + ['taraIntro', 'memoryConsent', 'endConfirm', 'endDeclined', 'tripEnded', 'hintAgain'].map((k) => LANGS.map((l) => D.lines[l][k]).join(' ')).join(' ').toLowerCase();
+  const text = JSON.stringify(D.questions).toLowerCase() + ['taraIntro', 'memoryConsent', 'endConfirm', 'endKept', 'tripEnded', 'hintAgain'].map((k) => LANGS.map((l) => D.lines[l][k]).join(' ')).join(' ').toLowerCase();
   // encoded so the repo never spells them out (tests/wording.test.js)
   for (const w of ['c2FmZQ==', 'Y28tZHJpdmVy', 'c2FhdGhp', 'aHVtc2FmYXI='].map((b) => Buffer.from(b, 'base64').toString())) assert.ok(!text.includes(w), 'banned word');
 });
@@ -245,18 +245,25 @@ test('the persona never delays escalation: ladder timings and the timed-from-que
   }
 });
 
-test('voice end-trip: "trip khatam" between check-ins, with a spoken yes; never an alarm cancel', () => {
-  for (const p of ['trip khatam', 'सफ़र खत्म', 'ਸਫ਼ਰ ਖ਼ਤਮ', 'பயணம் முடிஞ்சது', 'end the trip']) assert.equal(matchIntent(p, D.commands, ['break', 'help', 'ok', 'end']).intent, 'end', p);
-  for (const p of ['band karo', 'chai break', 'madad', 'theek hai']) assert.notEqual(matchIntent(p, D.commands, ['break', 'help', 'ok', 'end']).intent, 'end', p);
-  assert.match(APP, /async function idle\(ms, allowed = \['break', 'help', 'ok', 'end'\]\)/);
-  const end = APP.slice(APP.indexOf("m.intent === 'end'"), APP.indexOf('throw STOP;', APP.indexOf("m.intent === 'end'")));
-  assert.match(end, /askConfirm\(/);
+test('voice end-trip: one handler (lib/voicecmd.js), a spoken yes always; never an alarm cancel', async () => {
+  const { parseVoiceCommand, commandGate } = await import('../public/lib/voicecmd.js');
+  for (const p of ['trip khatam', 'सफ़र खत्म', 'ਸਫ਼ਰ ਖ਼ਤਮ', 'பயணம் முடிஞ்சது', 'end the trip', 'safar khatam karo', 'ட்ரிப் முடிஞ்சது', 'பயணத்த முடி']) assert.equal(parseVoiceCommand(p)?.cmd, 'end', p);
+  for (const p of ['band karo', 'chai break', 'madad', 'theek hai']) assert.notEqual(parseVoiceCommand(p)?.cmd, 'end', p);
+  assert.equal(commandGate({ cmd: 'end' }, { alarm: false, inTrip: true }), 'confirm');
+  assert.equal(commandGate({ cmd: 'end' }, { alarm: true, inTrip: true }), 'confirm');
+  // the second (flow) implementation is gone: no commands.end, no 'end' intent in handleCommand, one set of lines
+  assert.ok(!('end' in D.commands));
+  assert.doesNotMatch(APP, /m\.intent === 'end'/);
+  assert.match(APP, /async function idle\(ms, allowed = \['break', 'help', 'ok'\]\)/);
+  for (const l of LANGS) assert.ok(!('endDeclined' in D.lines[l]) && D.lines[l].endKept && D.lines[l].endConfirm, l);
+  const vc = APP.slice(APP.indexOf('async function voiceCommand'), APP.indexOf("case 'end':"));
+  assert.ok(vc.indexOf('askYesNo()') > 0 && vc.indexOf("if (gate === 'confirm')") < vc.indexOf('askYesNo()'));
   assert.notEqual(alarmDecision('trip khatam', D.commands), 'cancel', 'saying "trip khatam" in the alarm never cancels it');
 });
 
 test('"phone pe hoon" is not a command: it never pauses, cancels or relaxes amber / red', () => {
   for (const p of ['phone pe hoon', 'call pe hoon', 'फ़ोन पे हूँ', 'ਫ਼ੋਨ ਤੇ ਹਾਂ', 'போன்ல இருக்கேன்', 'on a call', "I'm on the phone"]) {
-    assert.equal(matchIntent(p, D.commands, ['break', 'help', 'ok', 'end']).intent, null, `between check-ins: ${p}`);
+    assert.equal(matchIntent(p, D.commands, ['break', 'help', 'ok']).intent, null, `between check-ins: ${p}`);
     assert.equal(matchIntent(p, D.commands, ['help', 'break'], { inAnswer: true }).intent, null, `as an answer: ${p}`);
     assert.notEqual(alarmDecision(p, D.commands), 'cancel', `in the alarm: ${p}`);
   }

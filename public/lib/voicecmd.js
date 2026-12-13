@@ -33,7 +33,8 @@ const CMDS = [
     'लाइट मोड', 'डे मोड', 'उजाला करो', 'रोशनी करो', 'दिन मोड', 'ਲਾਈਟ ਮੋਡ', 'ਡੇ ਮੋਡ', 'ਚਾਨਣ ਕਰੋ', 'லைட் மோட்', 'டே மோட்', 'வெளிச்சமா வை'])],
   ['end', P(['end trip', 'end the trip', 'stop the trip', 'stop trip', 'finish trip', 'finish the trip', 'trip over', 'trip khatam', 'trip khatam karo', 'trip khatm', 'trip band karo', 'trip end karo', 'trip end',
     'safar khatam', 'yatra khatam', 'ट्रिप खत्म', 'ट्रिप खतम', 'ट्रिप खत्म करो', 'ट्रिप बंद करो', 'सफ़र खत्म', 'सफर खत्म', 'यात्रा खत्म', 'ਟ੍ਰਿਪ ਖ਼ਤਮ', 'ਟ੍ਰਿਪ ਖਤਮ', 'ਸਫ਼ਰ ਖ਼ਤਮ', 'ਸਫਰ ਖਤਮ',
-    'ட்ரிப் முடி', 'ட்ரிப் முடிச்சுடு', 'பயணம் முடிஞ்சது', 'பயணத்தை முடி', 'trip mudi'])],
+    'ட்ரிப் முடி', 'ட்ரிப் முடிச்சுடு', 'பயணம் முடிஞ்சது', 'பயணத்தை முடி', 'trip mudi',
+    'safar khatam karo', 'ट्रिप ख़त्म', 'सफ़र ख़त्म', 'सफ़र खत्म करो', 'ட்ரிப் முடிஞ்சது', 'பயணத்த முடி'])], // incl. the old flow list (one end-trip handler)
   ['start', P(['start trip', 'start the trip', 'begin trip', 'trip start', 'trip start karo', 'trip shuru karo', 'trip shuru', 'safar shuru', 'ट्रिप शुरू करो', 'ट्रिप शुरू', 'ट्रिप स्टार्ट', 'सफ़र शुरू',
     'ਟ੍ਰਿਪ ਸ਼ੁਰੂ ਕਰੋ', 'ਟ੍ਰਿਪ ਸ਼ੁਰੂ', 'ட்ரிப் ஸ்டார்ட்', 'பயணம் ஆரம்பி'])],
   ['demoLogin', P(['demo login', 'demo log in', 'login demo', 'log in as demo', 'login as demo', 'demo driver', 'demo driver login', 'demo account', 'demo se login', 'डेमो लॉगिन', 'डेमो लॉग इन', 'डेमो ड्राइवर',
