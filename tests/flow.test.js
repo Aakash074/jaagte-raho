@@ -263,3 +263,18 @@ test('"phone pe hoon" is not a command: it never pauses, cancels or relaxes ambe
   assert.ok(!('call' in D.commands) && !('phone' in D.commands), 'no call-pause command');
   assert.ok(!/pausedUntil[^\n]*call|call[^\n]*pausedUntil/i.test(APP), 'no call pause in app.js');
 });
+
+test('amber and red: Tara gets firmer, never playful; no memory callbacks or hints at amber / red', () => {
+  assert.ok(!availableTopics({ level: 'red', memory: { chai: 'chai', hometown: 'x' } }).includes('memory'));
+  const st = { history: [], used: {} };
+  const rand = seeded(21);
+  for (let i = 0; i < 100; i++) assert.notEqual(chooseQuestion(D.questions.en, st, { level: 'red', memory: { chai: 'chai' }, stopName }, { rand }).topic, 'memory');
+  assert.match(APP, /pickQuestion\(false, \{ next: stop, km, level: 'red' \}\)/);
+  for (const l of LANGS) for (const q of D.questions[l].amber) {
+    assert.ok(!/\{\w+\}/.test(q), `${l} amber has no fills: ${q}`);
+    assert.ok(q.split(/\s+/).length <= 10, `${l} amber is short: ${q}`);
+  }
+  // the hint and Tara's intro are steady-only extras
+  const red = APP.slice(APP.indexOf("tr.level === 'red') {\n    question"), APP.indexOf("} else if (!calibrating && tr.level === 'amber')"));
+  assert.ok(!/hintAgain|taraIntro|memory/.test(red));
+});

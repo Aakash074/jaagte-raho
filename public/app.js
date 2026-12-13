@@ -757,12 +757,12 @@ function flowState() {
   if (!tr.flow) tr.flow = { history: [], used: store.get('jr.flowUsed') || {}, recallDone: false };
   return tr.flow;
 }
-function pickQuestion(calibrating = false, { next = null, km = 0 } = {}) {
+function pickQuestion(calibrating = false, { next = null, km = 0, level = 'steady' } = {}) {
   const tr = S.trip;
   const st = flowState();
   const demoStep = S.profile?.demoPreset ? tr.log.length : null; // demo: route -> chai -> attention before amber
   const q = chooseQuestion(S.data.questions[S.lang], st, {
-    calibrating, next, prev: prevStop(route(), km), memory: tara().all(), name: name(),
+    calibrating, level, next, prev: prevStop(route(), km), memory: tara().all(), name: name(),
     stopName: (x) => x.name[S.lang] || x.name.en,
   }, { demoStep });
   store.set('jr.flowUsed', st.used);
@@ -790,7 +790,7 @@ async function runCheckinInner() {
   let question = steadyNow ? pickQuestion(calibrating, { next: stop, km }) : null;
   const pre = [];
   if (!calibrating && tr.level === 'red') {
-    question = pickQuestion(false, { next: stop, km }); // red: unchanged warning first, then a question to time
+    question = pickQuestion(false, { next: stop, km, level: 'red' }); // red: unchanged warning first, then a question to time
     S.liveQ = { ...S.liveQ, topic: 'red' };
     pre.push(fill(L().redWarning, { name: name() }));
     if (stop) pre.push(fill(L().redDhaba, { km: stop.distanceKm, stop: stopName }));

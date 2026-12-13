@@ -60,7 +60,7 @@ export function pickIndex(n, used, key, rand = Math.random, skip = []) {
 export function chooseQuestion(bank, state, ctx, { demoStep = null, rand = Math.random } = {}) {
   const memory = ctx.memory || {};
   const prev = state.recallDone ? null : ctx.prev; // recall: at most once a trip (failing it should never feel like a test)
-  const avail = availableTopics({ calibrating: ctx.calibrating, level: 'steady', hasNext: Boolean(ctx.next), hasPrev: Boolean(prev), memory });
+  const avail = availableTopics({ calibrating: ctx.calibrating, level: ctx.level || 'steady', hasNext: Boolean(ctx.next), hasPrev: Boolean(prev), memory });
   const topic = pickTopic(avail, state.history, { demoStep, rand });
   state.history = [...(state.history || []), topic].slice(-6);
   state.used = state.used || {};
