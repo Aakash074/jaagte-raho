@@ -2,6 +2,7 @@
 // Only one recognition session is alive at a time, and it is always stopped
 // before the app speaks, so the app never hears itself.
 
+import { cloud } from './cloud-voice.js'; // Sarvam voice, only when the server has a key
 import { pickVoiceFrom, speechRate, speechPitch, LOUD_RATE, chunkText, guardTimes, planSpeech, langKey, FALLBACK } from './lib/speech.js';
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -38,7 +39,7 @@ if (typeof fetch === 'function' && typeof window !== 'undefined' && window.locat
 
 // true when the app can say something aloud in this language: its own voice, or the same line
 // in the fallback language (FALLBACK in lib/speech.js)
-export const hasVoice = (langCode) => Boolean(synth && (pickVoice(langCode)
+export const hasVoice = (langCode) => Boolean(cloud?.canSpeak(langCode)) || Boolean(synth && (pickVoice(langCode)
   || (FALLBACK[langKey(langCode)] || []).some((k) => voiceForKey(k))));
 export const voicesReadyNow = () => voices.length > 0;
 
@@ -46,7 +47,9 @@ let speaking = false;
 let pendingRead = null;
 const boundaryHandlers = [];
 export const onBoundary = (fn) => boundaryHandlers.push(fn);
-export const isSpeaking = () => speaking;
+// true once /api/voice-config said Sarvam is on (false with ?voice=device or no key)
+export const sarvamOn = async () => Boolean(cloud && (await cloud.config) && cloud.enabledNow());
+export const isSpeaking = () => speaking || Boolean(cloud?.isPlaying());
 
 // No voice at all for a line: a beep and the caption shown big while it is read.
 function bigCaption(on) {
@@ -67,6 +70,12 @@ function bigCaption(on) {
 export async function speak(text, langCode, { volume = 1, rate = speechRate(langCode) } = {}) {
   await stopListening();
   pendingRead?.(); // end any line still in progress (incl. one paused between chunks)
+  if (cloud) { // Sarvam voice; null -> the browser voice below. cancelSpeech() stops it via pendingRead.
+    const stopCloud = (pendingRead = () => cloud.stop());
+    const viaCloud = await cloud.speak(text, langCode, { volume, rate });
+    if (pendingRead === stopCloud) pendingRead = null;
+    if (viaCloud) return viaCloud;
+  }
   const loud = volume >= 1 && rate === LOUD_RATE;
   const key = langKey(langCode);
   const plan = synth ? planSpeech(text, key, voiceForKey, lineData) : { mode: 'caption' };
@@ -162,7 +171,8 @@ const ERRORS = {
 //  silenceMs : reply is over after this much quiet once speech started (spec: 1.5 s)
 // Returns { status: 'speech'|'silence'|'error'|'cancelled', transcript, confidence,
 //           startedAt, speechAt, lastAt, error }
-export function listen({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs = 15000, onInterim } = {}) {
+export const listen = (opts = {}) => (cloud ? cloud.listen(listenDevice, opts, { stream: () => micStream }) : listenDevice(opts));
+function listenDevice({ lang, maxWaitMs = 8000, silenceMs = 1500, maxSpeechMs = 15000, onInterim } = {}) {
   return new Promise(async (resolve) => {
     await stopListening();
     if (!SR) return resolve({ status: 'error', error: 'unsupported', transcript: '' });

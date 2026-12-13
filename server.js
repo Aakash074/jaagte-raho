@@ -7,6 +7,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createAlertService, twilioConfigured, toE164, smsEnv } from './alerts.js';
+import { createSarvam, voiceConfigBody, readRaw, writeAnswer } from './lib/sarvam.js';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const TYPES = {
@@ -52,11 +53,25 @@ function send(res, status, body, type = 'application/json; charset=utf-8') {
 
 export function createServer({ env = process.env, fetchImpl, now } = {}) {
   const alerts = createAlertService({ env, fetchImpl, now });
+  const sarvam = createSarvam({ env, fetchImpl, now });
   return http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://local');
     try {
       if (url.pathname === '/api/health') return send(res, 200, { ok: true });
       if (url.pathname === '/api/config') return send(res, 200, configBody(env));
+      if (url.pathname === '/api/voice-config') return send(res, 200, voiceConfigBody(env));
+      if (url.pathname === '/api/tts' || url.pathname === '/api/stt') {
+        if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
+        const ip = req.socket.remoteAddress || 'unknown';
+        if (url.pathname === '/api/tts') {
+          const { body, status } = await readJson(req);
+          if (status) return send(res, status === 413 ? 413 : 400, { error: status === 413 ? 'body too large' : 'invalid json' });
+          return writeAnswer(res, await sarvam.tts(body, ip));
+        }
+        const { body, status } = await readRaw(req);
+        if (status) return send(res, status === 413 ? 413 : 400, { error: status === 413 ? 'clip too long' : 'bad body' });
+        return writeAnswer(res, await sarvam.stt(body, { lang: url.searchParams.get('lang') || '', type: req.headers['content-type'] }, ip));
+      }
       if (url.pathname === '/api/alert') {
         if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
         const { body, status } = await readJson(req);
