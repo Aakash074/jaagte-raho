@@ -77,3 +77,25 @@ test('P0-2 near-misses: "not bad", "no problem", "not tired", past or someone el
   assert.equal(answer('I am dead tired'), 'notok'); // tired is still tired
   assert.notEqual(answer('dying of boredom'), 'help');
 });
+
+// ---------------------------------------------------------------- P0-3: emergency words as a check-in answer
+const HELP_ANSWER = [
+  'heart attack', 'I think I am having a heart attack', 'हार्ट अटैक', 'call ambulance', 'ambulance bulao', 'एम्बुलेंस बुलाओ', 'call police', 'police bulao', 'पुलिस बुलाओ',
+  'हेल्प', 'हेल्प करो', 'ஹெல்ப்', 'help', 'help me', 'madad', 'madad karo', 'मदद', 'मदद करो', 'ਮਦਦ ਕਰੋ', 'உதவி', 'gaadi palat gayi madad karo', 'chest pain', 'I cannot breathe',
+];
+const HELP_ANSWER_NO = [
+  'I had a heart attack last year', 'mechanic ki help', 'help mangi', 'madad li', 'help karta hai mera bhai', 'my helper is with me', 'हेल्पर ने सिखाया',
+  'no help', 'I do not need help', 'koi madad nahi chahiye', 'help is not needed', 'accident hua tha ghat pe', 'police wale ne roka tha', 'no chest pain',
+];
+test('P0-3: heart attack / call ambulance / call police / हेल्प / madad as a check-in answer take the help path', () => each(HELP_ANSWER, answer, 'help'));
+test('P0-3: the same words also work between check-ins and in the alarm', () => {
+  each(['heart attack', 'call ambulance', 'call police', 'हेल्प', 'help', 'madad', 'मदद'], idle, 'help');
+  each(['heart attack', 'call ambulance', 'call police', 'हेल्प', 'help', 'madad', 'मदद'], alarm, 'help');
+});
+test('P0-3 near-misses: past, negated, someone-else or "asked for help" answers never take the help path', () => {
+  assert.deepEqual(HELP_ANSWER_NO.filter((t) => answer(t) === 'help'), []);
+});
+test('P0-3: app.js checks the re-ask reply for help too, not only the first reply', () => {
+  const src = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  assert.match(src, /reply !== r1 && matchIntent\(reply\.transcript, S\.data\.commands, \['help', 'break'\], \{ inAnswer: true \}\)/);
+});

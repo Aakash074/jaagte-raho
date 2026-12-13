@@ -86,13 +86,13 @@ REASSURE.push(/\bthank ?you\b/gi, /\bthanks\b/gi, /\bshukriya\b/gi, /शुक�
 export const hasNegation = (transcript) => tokens(stripReassurance(transcript)).some((t) => NEGATION.has(t));
 const GUARDED = new Set(['ok', 'okAlarm', 'break', 'start', 'help']);
 // A one-word help only counts when everything else is filler: "help", "help bhai", "मुझे मदद चाहिए".
-const HELP_FILLER = new Set(['help', 'madad', 'मदद', 'bachao', 'बचाओ', 'ਮਦਦ', 'ਬਚਾਓ', 'உதவி', 'காப்பாத்துங்க', 'emergency', 'इमरजेंसी',
+const HELP_FILLER = new Set(['help', 'हेल्प', 'ஹெல்ப்', 'ਹੈਲਪ', 'madad', 'मदद', 'bachao', 'बचाओ', 'ਮਦਦ', 'ਬਚਾਓ', 'உதவி', 'காப்பாத்துங்க', 'emergency', 'इमरजेंसी',
   'please', 'plz', 'pls', 'bhai', 'भाई', 'ਵੀਰੇ', 'அண்ணா', 'yaar', 'यार', 'jaldi', 'जल्दी', 'sir', 'ji', 'जी', 'arre', 'अरे', 'oh', 'hai', 'है', 'me', 'karo', 'करो',
   'kar', 'do', 'कर', 'दो', 'mujhe', 'मुझे', 'chahiye', 'chaiye', 'चाहिए', 'ਚਾਹੀਦੀ', 'ਕਰੋ', 'வேணும்', 'பண்ணுங்க', 'செய்யுங்க', 'someone', 'somebody', 'now', 'abhi', 'अभी', 'koi', 'कोई', 'ਕੋਈ', 'யாராவது', 'हमके', 'हमको', 'mujhko', 'मुझको', 'चाहीं', 'chahi'].map(normalize));
 // Past, habit or someone-else markers: "accident ho gaya tha", "I call home every night", "news".
 const NOT_NOW = new Set(['tha', 'thi', 'the', 'था', 'थी', 'थे', 'ਸੀ', 'was', 'once', 'kal', 'कल', 'every', 'hoti', 'होती', 'bola', 'बोला', 'wala', 'वाला', 'news',
   'aage', 'आगे', 'highway', 'jaam', 'जाम', 'bolke', 'first', 'usually'].map(normalize));
-const HELP_ROOT = /^(help|madad|मदद|ਮਦਦ|உதவி|ஹெல்ப்)$/;
+const HELP_ROOT = /^(help|madad|मदद|ਮਦਦ|உதவி|ஹெல்ப்|हेल्प|ਹੈਲਪ)$/;
 
 // Words and phrases that say he is NOT fine: sleepy, dozing, tired, unwell, in pain.
 // They never cancel the alarm (the app reacts to what he says; it does not detect anything).
@@ -237,6 +237,9 @@ export function matchIntent(transcript, commands, allowed = null, { inAnswer = f
   const offerBreak = !inAnswer && (!allowed || allowed.includes('break')) && !isMedical(tt) && sleepyNow(text);
   // "call ambulance", "call my wife": a short explicit request between check-ins (the app confirms before sending)
   if (!inAnswer && (!allowed || allowed.includes('help')) && explicitHelp(tt, commands)) return { intent: 'help', score: 1, phrase: null };
+  // finale audit P0-3: "heart attack", "call ambulance", "call police" as a check-in answer: the same short explicit
+  // request that works between check-ins and in the alarm (whole reply, or ending a reply; never negated or past)
+  if (inAnswer && (!allowed || allowed.includes('help')) && explicitHelp(tt, { help: [] }, { tail: true })) return { intent: 'help', score: 1, phrase: null }; // emergency phrases only: "mechanic ki help" is an answer
   if (best.score < threshold) return offerBreak ? { intent: 'break', score: 1, phrase: null, offered: true } : none;
   if (best.intent !== 'help' && offerBreak) return { intent: 'break', score: 1, phrase: null, offered: true };
   if (GUARDED.has(best.intent) && tt.some((t) => NEGATION.has(t))) return none;

@@ -665,6 +665,12 @@ async function runCheckinInner() {
     else if (r2.status === 'speech' && wordCount(r2.transcript)) reply = r2;
   }
   if (!reply) return onMiss({ question, askedAt, calibrating, levelBefore });
+  // finale audit P0-3: help / break said after the re-ask gets the same path as a first reply
+  if (reply !== r1 && matchIntent(reply.transcript, S.data.commands, ['help', 'break'], { inAnswer: true }).intent) {
+    await handleCommand(reply.transcript, ['help', 'break'], { inAnswer: true });
+    tr.lastEnd = Date.now(); persist();
+    return;
+  }
 
   // Timing signals from the mic RMS frames.
   const firstHeard = r1.status === 'speech' && wordCount(r1.transcript) ? r1 : reply;
