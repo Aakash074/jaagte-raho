@@ -122,7 +122,12 @@ function errorText(r) {
 // demo login: Ramesh goes STRAIGHT into the 2-minute demo; the fleet demo opens the fleet view
 async function demoLogin(kind = 'driver') {
   await load();
+  // A visible demo LOGIN: the demo number is filled in, the button says it is signing in, then it does.
+  const btn = $(kind === 'driver' ? 'authDemoDriver' : 'authDemoFleet');
+  if ($('authNumber') && st.step === 'number') { try { setNumber(DEMO[kind].number, { from: 'demo' }); } catch { /* still signs in */ } }
+  if (btn) { btn.textContent = T('demoSigningIn'); btn.disabled = true; await new Promise((res) => setTimeout(res, 900)); }
   const r = await signInVia('pin', DEMO[kind].number, DEMO[kind].pin);
+  if (btn && !r?.ok) { btn.textContent = T(kind === 'driver' ? 'demoDriver' : 'demoFleet'); btn.disabled = false; }
   await done(r);
   if (r?.ok && kind === 'driver') startDemo();
   return r;

@@ -10,7 +10,7 @@ Mentors get about 3 minutes, off script. Scoring: 20% live reliability, 50% buil
 ## The 60-second path
 
 1. **Open the demo** and allow the microphone.
-2. Tap **बिना नंबर के आज़माओ** (*bina number ke aazmao*, "Try without a number"; **Demo login** in English).
+2. Tap **डेमो खाते से लॉगिन करो** (*demo khaate se login karo*, "Log in with demo account"; **Log in with demo account** in English). The demo number fills in and it signs in as Ramesh.
 3. Tap **2 मिनट में देखो कैसे चलता है** ("Watch the 2-minute demo"). Demo timers turn on and the **DEMO** badge shows.
 4. **Answer 2 questions** out loud, in 1–3 words. They set the mentor's own baseline.
 5. **Watch the dial.** Every later answer is scored against that baseline, with the reason shown under it.
@@ -38,7 +38,7 @@ Mentors get about 3 minutes, off script. Scoring: 20% live reliability, 50% buil
 
 Headless Chrome against a local `node server.js` on a random high port, driven over DevTools (typed answers go through the same intent and alarm code as speech; a fake mic for the truck-noise run):
 
-- First visit lands on the Hindi sign-in sheet; demo button text "बिना नंबर के आज़माओ"; then "2 मिनट में देखो कैसे चलता है"; DEMO badge on.
+- First visit lands on the Hindi sign-in sheet; demo button text "डेमो खाते से लॉगिन करो"; then "2 मिनट में देखो कैसे चलता है"; DEMO badge on.
 - Silence: re-ask at 8.0 s, alarm at 16.0 s, SMS event `demo-off` at 30.3 s after the question ended; preview card text "Demo: on a real trip, this SMS would go to Ramesh's contact: …".
 - "ha ha ha" during the alarm: alarm still up. "band karo": alarm cancelled, event heard "band karo", line "Okay. Still, stop at the next dhaba. Tell me one thing."
 - "chot lagi hai": `command:help`, confirm "Ramesh ji, should I message your contact now? Yes or no.", panel "Call 112 Call Sunita", 112 has no href in the demo. Help button: same panel.

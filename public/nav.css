@@ -44,3 +44,11 @@
   :root[data-theme] body:has(#screenLive:not([hidden])) header.bar :is(.top-nav, .tn-right),
   :root[data-theme] body:has(#alarm:not([hidden])) header.bar :is(.top-nav, .tn-right) { display: none; }
 }
+
+/* One type scale inside the ☰ sheet: items = body, helper text = small, group titles = small caps, title = large. */
+:root[data-theme] .settings-sheet .ss-card :is(button, a, label, span, p, li, select, summary, .ss-item, .ss-label, .ss-switch) { font-size: var(--fs-body, 16px); line-height: 1.35; font-weight: 500; }
+:root[data-theme] .settings-sheet .ss-card :is(small, .ss-hint, .fine, .trips-foot) { font-size: var(--fs-sm, 14px); font-weight: 400; }
+:root[data-theme] .settings-sheet .ss-card .ss-group-label { font-size: var(--fs-sm, 14px); font-weight: 700; }
+:root[data-theme] .settings-sheet .ss-head h2 { font-size: var(--fs-lg, 20px); font-weight: 700; }
+:root[data-theme] .settings-sheet .ss-card :is(.ss-item, .ss-switch, .lang-pick button) { min-height: 48px; }
+:lang(hi) .settings-sheet .ss-card, :lang(pa) .settings-sheet .ss-card, :lang(ta) .settings-sheet .ss-card, :lang(kn) .settings-sheet .ss-card { line-height: 1.4; }

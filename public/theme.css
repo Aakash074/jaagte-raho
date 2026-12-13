@@ -681,7 +681,7 @@
 :root[data-theme] .auth .trips-wrap { padding-left: 16px; padding-right: 16px; }
 :root[data-theme] .auth .trips-card { padding-left: 16px; padding-right: 16px; }
 
-/* login for today's mentors: "बिना नंबर के आज़माओ" is the PRIMARY filled action; number entry is secondary */
+/* login for today's mentors: "डेमो खाते से लॉगिन करो" is the PRIMARY filled action; number entry is secondary */
 :root[data-theme] .auth-demo .primary { background: var(--marigold) !important; color: var(--marigold-ink) !important; border: 0 !important; box-shadow: 0 3px 0 var(--marigold-edge) !important; min-height: 72px; }
 :root[data-theme] .auth-entry > .auth-say { background: var(--surface) !important; color: var(--ink) !important; border: 2px solid var(--ink) !important; box-shadow: none !important; }
 :root[data-theme] .trips .auth-pad .auth-key { font-size: clamp(28px, 7vw, 36px) !important; font-weight: 700; }
