@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { lookAt, TAP_LOOK_MS, tracksPointer, visualFor, nextBlinkDelay, blinkOpenness, BLINK_S, motionFor, levelFromRms, SPHERES, EYE_INK, STATES } from '../public/orb.js';
+import { faceLook, EYE_TRAVEL, HEAD_TURN_DEG, FACE_LIMIT, lookAt, TAP_LOOK_MS, tracksPointer, visualFor, nextBlinkDelay, blinkOpenness, BLINK_S, motionFor, levelFromRms, SPHERES, EYE_INK, STATES } from '../public/orb.js';
 
 const src = readFileSync(new URL('../public/orb.js', import.meta.url), 'utf8');
 
@@ -86,4 +86,27 @@ test('orb: eyes look at the pointer (eased, clamped, dead zone), only at idle an
   const h = src.slice(src.indexOf('function onPointer('), src.indexOf("addEventListener('pointerdown'"));
   assert.match(h, /document\.hidden \|\| paused \|\| reducedMotion/, 'ignored when hidden, paused or still');
   assert.match(src, /passive: true/);
+});
+
+test('orb: eyes travel ~2x toward the cursor with a faux head turn, and never leave the sphere', () => {
+  const f = new Float64Array(6);
+  assert.ok(EYE_TRAVEL[0] >= 0.24 && EYE_TRAVEL[1] >= 0.16, 'about twice the old 0.12 / 0.08 travel');
+  assert.ok(HEAD_TURN_DEG >= 6 && HEAD_TURN_DEG <= 10);
+  faceLook(0, 0, f); assert.deepEqual([...f], [0, 0, 0, 0, 1, 1], 'centred gaze: no turn');
+  faceLook(1, 0, f); assert.ok(f[0] > 0 && f[2] > 0, 'eyes and gloss move toward the cursor'); assert.ok(f[4] < 1 && f[5] === 1, 'far eye foreshortens');
+  faceLook(-1, 0, f); assert.ok(f[0] < 0 && f[2] < 0 && f[5] < 1 && f[4] === 1);
+  faceLook(0, -1, f); assert.ok(f[1] < 0 && f[3] < 0);
+  faceLook(NaN, NaN, f); assert.ok(f.every(Number.isFinite));
+  // worst case: the widest eye (alarm) at the far edge stays inside the face area of the sphere
+  const sep = 0.27, w = 0.2, h = 0.5;
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 36) for (const mag of [1, 5, 1e6]) {
+    faceLook(Math.cos(a) * mag, Math.sin(a) * mag, f);
+    for (const side of [-1, 1]) for (const [ox, oy] of [[w / 2, 0], [-w / 2, 0], [w / 2, h / 2 - w / 2], [w / 2, -(h / 2 - w / 2)]]) {
+      const x = f[0] + side * sep + ox + Math.sign(ox) * 0, y = -0.04 + f[1] + oy + Math.sign(oy) * (w / 2);
+      assert.ok(Math.hypot(x, y) < FACE_LIMIT, `eye edge at ${x.toFixed(2)},${y.toFixed(2)}`);
+    }
+    assert.ok(Math.hypot(f[2] - 0.42, f[3] - 0.46) < 0.9, 'gloss stays on the sphere');
+  }
+  const draw = src.slice(src.indexOf('function draw('), src.indexOf('function eye('));
+  assert.match(draw, /faceLook\(gx, gy, face\)/, 'drawn through the pure model, into a preallocated array');
 });
