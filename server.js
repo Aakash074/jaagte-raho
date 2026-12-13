@@ -20,6 +20,7 @@ const TYPES = {
   '.png': 'image/png',
   '.webmanifest': 'application/manifest+json',
   '.wav': 'audio/wav',
+  '.mp3': 'audio/mpeg',
 };
 
 // Reads a JSON body. Over the limit, the rest is drained (not reset) and the caller answers 413.
