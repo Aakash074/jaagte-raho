@@ -113,7 +113,8 @@ const fillT = (t) => t.replace(/\{(\w+)\}/g, (_, n) => sample[n]);
 test('fallback: every pa and ta line has a hi / en version that is spoken instead', () => {
   for (const lang of ['pa', 'ta']) {
     const strings = Object.values(D.lines[lang]).flatMap((x) => (typeof x === 'string' ? [x] : Array.isArray(x) ? x : []));
-    for (const t of [...strings, ...D.questions[lang]]) {
+    const qs = (o) => (typeof o === 'string' ? [o] : Object.values(o).flatMap(qs));
+    for (const t of [...strings, ...qs(D.questions[lang])]) {
       const p = planSpeech(fillT(t), lang, only('hi', 'en'), D);
       assert.equal(p.mode, 'fallback', `${lang}: ${t}`);
       assert.equal(p.lang, FALLBACK[lang][0]);
@@ -135,7 +136,7 @@ test('fallback: chain order, native first, caption when nothing fits', () => {
   const alarm = planSpeech(`ਗੁਰਪ੍ਰੀਤ ${D.langs.pa.honorific}! ${D.ui.pa.sayOk}`, 'pa', only('hi'), D);
   assert.equal(alarm.text, `गुरप्रीत ${D.langs.hi.honorific}! ${D.ui.hi.sayOk}`);
   // questions keep their index
-  assert.equal(planSpeech(D.questions.pa[3], 'pa', only('hi'), D).text, D.questions.hi[3]);
+  assert.equal(planSpeech(D.questions.pa.chai[3], 'pa', only('hi'), D).text, D.questions.hi.chai[3]);
   assert.deepEqual(identifyLine(fillT(D.lines.pa.chaiBreak), 'pa', D).vars, { min: '20' });
   assert.equal(transliterate('ਗੁਰਪ੍ਰੀਤ', 'pa', 'hi'), 'गुरप्रीत');
   assert.equal(transliterate('Ravi', 'pa', 'hi'), 'Ravi');
