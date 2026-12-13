@@ -29,6 +29,8 @@ const SHELL = [
   '/trips.css',
   '/auth.js',
   '/lib/auth.js',
+  '/firebase-config.js',
+  '/firebase-otp.js',
   '/lib/baseline.js',
   '/memory-client.js',
   '/lib/tripstats.js',

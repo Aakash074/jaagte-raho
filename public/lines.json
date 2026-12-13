@@ -3794,7 +3794,7 @@
    "create": "Create PIN",
    "go": "Sign in",
    "skip": "Skip",
-   "otpLater": "OTP sign-in comes later",
+   "otpLater": "SMS code sign-in comes later",
    "onPhone": "Your profile stays on this phone.",
    "demoTitle": "Demo logins",
    "demoDriver": "Demo login",
@@ -3827,7 +3827,14 @@
    "sayNumber": "Say number",
    "listening": "Tara is listening…",
    "notHeard": "Not heard. Use the keys.",
-   "enterPin": "Enter PIN"
+   "enterPin": "Enter PIN",
+   "badStart": "Mobile numbers start with 6, 7, 8 or 9",
+   "getCode": "Get code by SMS",
+   "sending": "Sending…",
+   "codeSent": "Code sent to {n}",
+   "enterCode": "Code from SMS",
+   "codeFail": "Could not send the code. Use your 4-digit PIN.",
+   "codeWrong": "Wrong code. Check the SMS"
   },
   "hi": {
    "signIn": "नंबर डालो",
@@ -3875,7 +3882,14 @@
    "sayNumber": "नंबर बोलो",
    "listening": "तारा सुन रही है…",
    "notHeard": "सुनाई नहीं दिया। बटन दबाओ।",
-   "enterPin": "कोड डालो"
+   "enterPin": "कोड डालो",
+   "badStart": "मोबाइल नंबर 6, 7, 8 या 9 से शुरू होता है",
+   "getCode": "SMS से कोड मँगाओ",
+   "sending": "भेज रहे हैं…",
+   "codeSent": "{n} पर कोड भेजा",
+   "enterCode": "SMS वाला कोड",
+   "codeFail": "कोड नहीं भेज पाए। 4 अंक वाला कोड डालो।",
+   "codeWrong": "कोड गलत है। SMS देखो"
   },
   "pa": {
    "signIn": "ਨੰਬਰ ਪਾਓ",
@@ -3923,7 +3937,14 @@
    "sayNumber": "ਨੰਬਰ ਬੋਲੋ",
    "listening": "ਤਾਰਾ ਸੁਣ ਰਹੀ ਹੈ…",
    "notHeard": "ਸੁਣਿਆ ਨਹੀਂ। ਬਟਨ ਦੱਬੋ।",
-   "enterPin": "ਕੋਡ ਪਾਓ"
+   "enterPin": "ਕੋਡ ਪਾਓ",
+   "badStart": "ਮੋਬਾਈਲ ਨੰਬਰ 6, 7, 8 ਜਾਂ 9 ਨਾਲ ਸ਼ੁਰੂ ਹੁੰਦਾ ਹੈ",
+   "getCode": "SMS ਨਾਲ ਕੋਡ ਮੰਗਾਓ",
+   "sending": "ਭੇਜ ਰਹੇ ਹਾਂ…",
+   "codeSent": "{n} 'ਤੇ ਕੋਡ ਭੇਜਿਆ",
+   "enterCode": "SMS ਵਾਲਾ ਕੋਡ",
+   "codeFail": "ਕੋਡ ਨਹੀਂ ਭੇਜ ਸਕੇ। 4 ਅੰਕਾਂ ਵਾਲਾ ਕੋਡ ਪਾਓ।",
+   "codeWrong": "ਕੋਡ ਗਲਤ ਹੈ। SMS ਦੇਖੋ"
   },
   "ta": {
    "signIn": "நம்பர் போடுங்க",
@@ -3971,7 +3992,14 @@
    "sayNumber": "நம்பர சொல்லுங்க",
    "listening": "தாரா கேக்குறா…",
    "notHeard": "கேட்கவில்லை. பொத்தானை அழுத்துங்கள்.",
-   "enterPin": "ரகசிய எண் போடுங்க"
+   "enterPin": "ரகசிய எண் போடுங்க",
+   "badStart": "மொபைல் எண் 6, 7, 8 அல்லது 9-இல் தொடங்கும்",
+   "getCode": "SMS-இல் கோடு வாங்கு",
+   "sending": "அனுப்புகிறோம்…",
+   "codeSent": "{n}-க்கு கோடு அனுப்பினோம்",
+   "enterCode": "SMS கோடு",
+   "codeFail": "கோடு அனுப்ப முடியவில்லை. 4 இலக்க PIN போடுங்கள்.",
+   "codeWrong": "கோடு தவறு. SMS பாருங்கள்"
   },
   "kn": {
    "signIn": "ನಂಬರ್ ಹಾಕಿ ಒಳಗೆ ಬನ್ನಿ",
@@ -3986,7 +4014,7 @@
    "create": "ಕೋಡ್ ಇಡಿ",
    "go": "ಒಳಗೆ ಹೋಗಿ",
    "skip": "ಬಿಟ್ಟುಬಿಡಿ",
-   "otpLater": "OTP ಆಯ್ಕೆ ಆಮೇಲೆ ಬರುತ್ತೆ",
+   "otpLater": "SMS ಕೋಡ್ ಆಯ್ಕೆ ಆಮೇಲೆ ಬರುತ್ತೆ",
    "onPhone": "ನಿಮ್ ವಿವರ ಈ ಫೋನಲ್ಲೇ ಇರುತ್ತೆ.",
    "demoTitle": "ನಂಬರ್ ಇಲ್ಲದೆ ಒಮ್ಮೆ ನೋಡಿ",
    "demoDriver": "ನಂಬರ್ ಇಲ್ಲದೆ ಒಮ್ಮೆ ನೋಡಿ",
@@ -4019,7 +4047,14 @@
    "sayNumber": "ನಂಬರ್ ಹೇಳಿ",
    "listening": "ಕೇಳ್ತಿದ್ದೀನಿ…",
    "notHeard": "ಕೇಳಿಸ್ಲಿಲ್ಲ. ಅಂಕಿ ಒತ್ತಿ.",
-   "enterPin": "ಕೋಡ್ ಹಾಕಿ"
+   "enterPin": "ಕೋಡ್ ಹಾಕಿ",
+   "badStart": "ಮೊಬೈಲ್ ನಂಬರ್ 6, 7, 8 ಅಥವಾ 9 ರಿಂದ ಶುರು ಆಗುತ್ತೆ",
+   "getCode": "SMS ನಲ್ಲಿ ಕೋಡ್ ತರಿಸಿ",
+   "sending": "ಕಳಿಸ್ತಿದ್ದೀವಿ…",
+   "codeSent": "{n} ಗೆ ಕೋಡ್ ಕಳಿಸಿದ್ದೀವಿ",
+   "enterCode": "SMS ಕೋಡ್",
+   "codeFail": "ಕೋಡ್ ಕಳಿಸೋಕೆ ಆಗ್ಲಿಲ್ಲ. 4 ಅಂಕಿಯ ಕೋಡ್ ಹಾಕಿ.",
+   "codeWrong": "ಕೋಡ್ ತಪ್ಪು. SMS ನೋಡಿ"
   }
  },
  "memory": {

@@ -2,7 +2,7 @@
 // Opens from the header "Sign in" and the start screen; "Skip" closes it. Logic in lib/auth.js,
 // copy in lines.json "auth" (en fallback). The fleet view reuses the My trips sample week.
 
-import { createAuth, normalizeMobile, formatMobile, DEMO } from './lib/auth.js';
+import { createAuth, normalizeMobile, formatMobile, cleanPhoneInput, formatPartial, phoneProblem, DEMO } from './lib/auth.js';
 import { sampleWeek, aggregate, F_MISSED } from './lib/tripstats.js';
 import { fill, parsePhone } from './lib/intent.js';
 import { memory } from './memory-client.js';
@@ -28,7 +28,7 @@ function forgetMemory() {
   refresh();
 }
 const M = (k) => st.mem?.[lang()]?.[k] ?? st.mem?.en?.[k] ?? '';
-if (typeof window !== 'undefined') window.jrAuth = { onSignedIn, onSignedOut, open: () => openSignIn(), current: () => auth.current() };
+if (typeof window !== 'undefined') window.jrAuth = { onSignedIn, onSignedOut, open: () => openSignIn(), current: () => auth.current(), fillSpoken: (a) => fillSpoken(a) };
 const st = { lines: null, demoName: null, langs: null, step: 'number', number: '', entry: '', pin1: '', error: '', listening: false, opener: null, loading: null };
 
 function load() {
@@ -61,13 +61,14 @@ function root(id, label) {
 
 // ---------------------------------------------------------------- sheet
 export async function openSignIn() {
-  await load();
+  await Promise.all([load(), fbReady]);
   st.opener = document.activeElement;
-  st.step = 'number'; st.entry = ''; st.pin1 = ''; st.error = '';
+  st.step = 'number'; st.entry = ''; st.pin1 = ''; st.error = ''; st.otp = null; st.sending = false;
   const el = root('authSheet', 'authTitle');
   renderSheet();
   el.hidden = false;
-  el.querySelector('.auth-key')?.focus();
+  // focus the field on a desktop; on a phone, the big keypad is on screen and the OS keyboard stays shut
+  if (matchMedia?.('(pointer: fine)').matches) $('authNumber')?.focus();
 }
 // Skip (for mentors): remembered on this phone, like a session
 const SKIP_KEY = 'jr.authSkip';
@@ -107,99 +108,177 @@ async function done(r) {
   if (r.session.role === 'fleet') openFleet();
 }
 
-// ---------------------------------------------------------------- big keypad (no small inputs)
-const MAXLEN = { number: 10, pin: 4, create: 4, confirm: 4 };
+// ---------------------------------------------------------------- entry: real inputs + big keypad
+// The phone field is a real <input>: paste, autofill, keyboard and Enter all work. The keypad and the
+// spoken number only write into that same input. PIN and SMS code are real inputs too (paste works).
+const PIN_STEPS = { pin: 4, create: 4, confirm: 4, otp: 6 };
+let busy = false;
+const field = () => (st.step === 'number' ? $('authNumber') : $('authCode'));
+
+// number field: keep the value clean ("98765 43210"), never wipe it on error
+function setNumber(raw, { from = 'type' } = {}) {
+  const inp = $('authNumber');
+  const d = cleanPhoneInput(raw);
+  st.entry = d;
+  if (inp) { inp.value = formatPartial(d); try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch { /* not focusable */ } }
+  // inline error once a full number is there and looks wrong (or on paste / voice of a bad number)
+  const p = phoneProblem(d);
+  st.error = p === 'start' || (p === 'short' && from !== 'type' && d.length > 0) ? T(p === 'start' ? 'badStart' : 'badNumber') : '';
+  syncNumberUI();
+}
+function syncNumberUI() {
+  const err = $('authError'); if (err) err.textContent = st.error || '';
+  const next = $('authNext'); if (next) next.disabled = phoneProblem(st.entry) !== null;
+  const otp = $('authOtp'); if (otp) otp.disabled = phoneProblem(st.entry) !== null;
+  $('authNumber')?.setAttribute('aria-invalid', st.error ? 'true' : 'false');
+}
+function setCode(raw) {
+  const inp = $('authCode');
+  const max = PIN_STEPS[st.step] || 4;
+  const d = String(raw ?? '').replace(/\D/g, '').slice(0, max);
+  st.entry = d;
+  if (inp && inp.value !== d) inp.value = d;
+  if (d.length) { st.error = ''; const err = $('authError'); if (err) err.textContent = ''; }
+  if (d.length === max) submit(); // a full PIN or code goes by itself
+}
+
 function press(k) {
   if (busy) return;
-  const max = MAXLEN[st.step];
-  if (k === 'del') st.entry = st.entry.slice(0, -1);
-  else if (/^\d$/.test(k) && st.entry.length < max) st.entry += k;
-  else return;
-  st.error = '';
-  renderSheet();
-  if (st.step !== 'number' && st.entry.length === 4) submit(); // a full PIN goes by itself
+  const cur = st.step === 'number' ? st.entry : ($('authCode')?.value || '');
+  const v = k === 'del' ? cur.slice(0, -1) : /^\d$/.test(k) ? cur + k : cur;
+  if (st.step === 'number') setNumber(v.length > 10 ? cur : v); else setCode(v);
 }
-let busy = false;
+
 async function submit() {
   if (busy) return;
   if (st.step === 'number') {
+    const p = phoneProblem(st.entry);
+    if (p) { st.error = T(p === 'start' ? 'badStart' : 'badNumber'); syncNumberUI(); $('authNumber')?.focus(); return; }
     const kind = auth.lookup(st.entry);
-    if (!kind) { st.error = T('badNumber'); renderSheet(); return; }
     st.number = normalizeMobile(st.entry); st.step = kind === 'known' ? 'pin' : 'create'; st.entry = ''; st.error = '';
-    renderSheet(); return;
+    renderSheet(); $('authCode')?.focus(); return;
   }
-  if (st.step === 'create') { st.pin1 = st.entry; st.step = 'confirm'; st.entry = ''; renderSheet(); return; }
+  if (st.step === 'create') { st.pin1 = st.entry; st.step = 'confirm'; st.entry = ''; renderSheet(); $('authCode')?.focus(); return; }
   busy = true;
-  const r = st.step === 'confirm' ? await auth.create(st.number, st.pin1, st.entry) : await auth.signIn(st.number, st.entry);
+  let r;
+  if (st.step === 'otp') {
+    r = st.otp ? await st.otp.confirm(st.entry) : { ok: false, error: 'codeFail' };
+    if (r.ok) r = auth.signInVerified(st.number, { via: 'otp', idToken: r.idToken });
+  } else {
+    r = st.step === 'confirm' ? await auth.create(st.number, st.pin1, st.entry) : await auth.signIn(st.number, st.entry);
+  }
   busy = false;
   if (!r.ok && r.error === 'noMatch') { st.step = 'create'; st.pin1 = ''; }
   st.entry = '';
   await done(r);
+  if (!r.ok) $('authCode')?.focus();
 }
 
-// say the number: one listen with the browser recogniser, parsed by setup's parsePhone
+// SMS code (Firebase, behind firebase-config.js): loaded only on this tap
+async function getOtp() {
+  if (busy || phoneProblem(st.entry)) { submit(); return; }
+  busy = true;
+  st.number = st.entry; st.error = ''; st.sending = true; renderSheet();
+  try {
+    const { sendCode } = await import('./firebase-otp.js');
+    st.otp = await sendCode(st.number, { config: fbConfig, container: $('authRecaptcha'), lang: lang() === 'en' ? 'en' : lang() });
+    st.step = 'otp'; st.entry = '';
+  } catch {
+    st.otp = null; st.step = 'number'; st.entry = st.number; st.error = T('codeFail');
+  }
+  busy = false; st.sending = false;
+  renderSheet();
+  (st.step === 'otp' ? $('authCode') : $('authNumber'))?.focus();
+}
+let fbConfig = null;
+const fbReady = import('./firebase-config.js').then((m) => { fbConfig = m.default || null; }).catch(() => { fbConfig = null; });
+
+// say the number: one listen with the browser recogniser, parsed by setup's parsePhone; fills the input
 function sayNumber() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return;
   const rec = new SR();
   rec.lang = st.langs?.[lang()]?.code || 'en-IN';
   rec.interimResults = false; rec.maxAlternatives = 3;
-  st.listening = true; st.error = ''; renderSheet();
+  const btn = $('authSay');
+  if (btn) { btn.disabled = true; btn.textContent = T('listening'); }
   let got = false;
+  const end = () => { if (btn) { btn.disabled = false; btn.textContent = T('sayNumber'); } };
   rec.onresult = (e) => {
     const alts = [...(e.results[0] || [])].map((a) => a.transcript);
-    const hit = alts.map(parsePhone).find((p) => p.ok);
     got = true;
-    if (hit) { st.entry = hit.digits; st.error = ''; } else st.error = T('notHeard');
+    fillSpoken(alts);
   };
-  rec.onerror = () => { if (!got) st.error = T('notHeard'); };
-  rec.onend = () => { st.listening = false; if (!got && !st.error) st.error = T('notHeard'); renderSheet(); };
-  try { rec.start(); } catch { st.listening = false; st.error = T('notHeard'); renderSheet(); }
+  rec.onerror = () => { if (!got) { st.error = T('notHeard'); syncNumberUI(); } };
+  rec.onend = () => { if (!got && !st.error) { st.error = T('notHeard'); syncNumberUI(); } end(); };
+  try { rec.start(); } catch { st.error = T('notHeard'); syncNumberUI(); end(); }
+}
+// transcripts -> the number field (exported for the e2e: no microphone in headless Chrome)
+export function fillSpoken(alts) {
+  const hit = alts.map(parsePhone).find((p) => p.ok);
+  if (hit) setNumber(hit.digits, { from: 'voice' }); else { st.error = T('notHeard'); syncNumberUI(); }
+  $('authNumber')?.focus();
 }
 const canSay = () => typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 
 function keypad() {
-  const key = (k, label, aria) => h('button', { class: `secondary auth-key${k === 'del' ? ' auth-key-del' : ''}`, type: 'button', 'data-key': k, 'aria-label': aria || label, text: label, onclick: () => press(k) });
+  // keys skip the Tab order: keyboard users type into the field; Tab goes field -> Continue
+  const key = (k, label, aria) => h('button', { class: `secondary auth-key${k === 'del' ? ' auth-key-del' : ''}`, type: 'button', tabindex: '-1', 'data-key': k, 'aria-label': aria || label, text: label, onclick: () => press(k) });
   return h('div', { class: 'auth-pad', role: 'group', 'aria-label': T('keypad') },
     ...'123456789'.split('').map((d) => key(d, d)),
     h('span', { 'aria-hidden': 'true' }), key('0', '0'), key('del', '⌫', T('delete')));
 }
 
-function display() {
-  if (st.step === 'number') {
-    const e = st.entry;
-    const shown = e.length > 5 ? `${e.slice(0, 5)} ${e.slice(5)}` : e;
-    return h('p', { id: 'authDisplay', class: 'auth-display', 'aria-live': 'polite' },
-      h('span', { class: 'auth-cc', text: '+91' }), h('span', { class: e ? '' : 'auth-ph', text: shown || '_____ _____' }));
-  }
-  return h('p', { id: 'authDisplay', class: 'auth-display auth-dots', 'aria-live': 'polite', 'aria-label': `${st.entry.length}/4` },
-    ...[0, 1, 2, 3].map((i) => h('span', { class: `auth-dot${i < st.entry.length ? ' on' : ''}` })));
+function numberField() {
+  const inp = h('input', { id: 'authNumber', class: 'auth-display auth-input', type: 'tel', inputmode: 'numeric', autocomplete: 'tel-national', name: 'tel-national',
+    placeholder: '98765 43210', 'aria-describedby': 'authError', 'aria-label': T('mobile'), value: formatPartial(st.entry) });
+  inp.addEventListener('paste', (e) => {
+    const text = e.clipboardData?.getData('text');
+    if (text == null) return;
+    e.preventDefault();
+    setNumber(text, { from: 'paste' });
+  });
+  inp.addEventListener('input', () => setNumber(inp.value, { from: inp.value.replace(/\D/g, '').length > st.entry.length + 1 ? 'paste' : 'type' }));
+  return h('label', { class: 'auth-row auth-field-row' }, h('span', { class: 'auth-cc auth-display', text: '+91' }), inp);
+}
+function codeField() {
+  const otp = st.step === 'otp';
+  const max = PIN_STEPS[st.step];
+  const label = { pin: T('enterPin'), create: T('newPin'), confirm: T('pinAgain'), otp: T('enterCode') }[st.step];
+  const inp = h('input', { id: 'authCode', class: 'auth-display auth-input auth-code', type: otp ? 'text' : 'password', inputmode: 'numeric', pattern: '[0-9]*',
+    autocomplete: otp ? 'one-time-code' : st.step === 'pin' ? 'current-password' : 'new-password', maxlength: String(max), 'aria-label': label, 'aria-describedby': 'authError', placeholder: '•'.repeat(max) });
+  inp.addEventListener('paste', (e) => { const t = e.clipboardData?.getData('text'); if (t == null) return; e.preventDefault(); setCode(t); });
+  inp.addEventListener('input', () => setCode(inp.value));
+  return inp;
 }
 
 function renderSheet() {
   const el = $('authSheet');
   if (!el) return;
   el.lang = lang();
-  const fk = el.contains(document.activeElement) ? document.activeElement.dataset?.key || document.activeElement.id : null;
   const step = st.step;
-  const label = { number: T('mobile'), pin: T('enterPin'), create: T('newPin'), confirm: T('pinAgain') }[step];
-  const top = step === 'number'
-    ? (canSay() ? h('button', { id: 'authSay', class: 'secondary auth-say', type: 'button', disabled: st.listening || null, text: st.listening ? T('listening') : T('sayNumber'), onclick: sayNumber }) : null)
-    : h('p', { class: 'auth-num' }, h('span', { text: `+91 ${formatMobile(st.number)}` }),
-      h('button', { class: 'link-btn', type: 'button', text: T('changeNum'), onclick: () => { st.step = 'number'; st.entry = st.number; st.error = ''; renderSheet(); } }));
-  const entry = h('section', { class: 'trips-card auth-entry' },
-    h('p', { class: 'tr-label', text: label }),
-    display(),
-    h('p', { id: 'authError', class: 'auth-error', role: 'alert', text: st.error || '' }),
+  const label = { number: T('mobile'), pin: T('enterPin'), create: T('newPin'), confirm: T('pinAgain'), otp: T('enterCode') }[step];
+  const after = step === 'number'
+    ? [h('button', { id: 'authNext', class: 'primary auth-next', type: 'submit', disabled: phoneProblem(st.entry) !== null || null, text: T('next') }),
+      fbConfig ? h('button', { id: 'authOtp', class: 'secondary auth-say', type: 'button', disabled: phoneProblem(st.entry) !== null || st.sending || null, text: st.sending ? T('sending') : T('getCode'), onclick: getOtp }) : null,
+      canSay() ? h('button', { id: 'authSay', class: 'secondary auth-say', type: 'button', text: T('sayNumber'), onclick: sayNumber }) : null]
+    : [h('button', { id: 'authGo', class: 'primary auth-next', type: 'submit', text: step === 'create' ? T('next') : step === 'confirm' ? T('create') : T('go') }),
+      h('p', { class: 'auth-num' }, h('span', { text: step === 'otp' ? fill(T('codeSent'), { n: `+91 ${formatMobile(st.number)}` }) : `+91 ${formatMobile(st.number)}` }),
+        h('button', { id: 'authChange', class: 'link-btn', type: 'button', text: T('changeNum'), onclick: () => { st.step = 'number'; st.entry = st.number; st.error = ''; st.otp = null; renderSheet(); $('authNumber')?.focus(); } }))];
+  const form = h('form', { id: 'authForm', class: 'auth-entry', novalidate: true, onsubmit: (e) => { e.preventDefault(); submit(); } },
+    h('label', { class: 'tr-label', for: step === 'number' ? 'authNumber' : 'authCode', text: label }),
+    step === 'number' ? numberField() : codeField(),
+    h('p', { id: 'authError', class: 'auth-error', role: 'alert', 'aria-live': 'assertive', text: st.error || '' }),
     keypad(),
-    step === 'number' ? h('button', { id: 'authNext', class: 'primary auth-next', type: 'button', disabled: st.entry.length !== 10 || null, text: T('next'), onclick: submit }) : null,
-    top,
-    h('p', { class: 'trips-foot', text: T('otpLater') }));
+    ...after,
+    h('div', { id: 'authRecaptcha' }),
+    fbConfig ? null : h('p', { class: 'trips-foot', text: T('otpLater') }));
+  const entry = h('section', { class: 'trips-card' }, form);
 
   const creds = (kind) => h('small', { class: 'auth-creds', lang: 'en', text: `${formatMobile(DEMO[kind].number)} · PIN ${DEMO[kind].pin}` });
   const demo = (kind) => async () => done(await auth.demo(kind));
 
-  // landing for new users: "Demo login" is as big as the keypad path; fleet demo and Skip stay quiet
+  // landing for new users: "Demo login" is as big as the number path; fleet demo and Skip stay quiet
   el.replaceChildren(
     h('div', { class: 'trips-head' },
       h('div', { class: 'th-text' }, h('p', { class: 'tr-label th-eyebrow', text: 'JAAGTE RAHO' }), h('h2', { id: 'authTitle', text: step === 'create' || step === 'confirm' ? T('createTitle') : T('title') })),
@@ -214,7 +293,6 @@ function renderSheet() {
         creds('fleet')),
       h('p', { class: 'trips-foot', text: T('onPhone') }),
       auth.storageWorks() ? null : h('p', { class: 'trips-foot', text: T('noStorage') })));
-  if (fk) (el.querySelector(`[data-key="${fk}"]`) || $(fk) || el.querySelector('.auth-key'))?.focus(); // keep focus on the key just pressed
 }
 
 // ---------------------------------------------------------------- fleet view (SAMPLE DATA)
@@ -289,18 +367,12 @@ function wire() {
   if (hb) hb.onclick = () => (auth.current() ? signOut() : openSignIn());
   window.addEventListener('jr:signin', () => openSignIn()); // from the My trips fleet card
   document.addEventListener('keydown', (e) => {
-    const sheet = $('authSheet');
-    if (sheet && !sheet.hidden && !e.metaKey && !e.ctrlKey) {
-      if (/^\d$/.test(e.key)) { e.preventDefault(); press(e.key); return; }
-      if (e.key === 'Backspace') { e.preventDefault(); press('del'); return; }
-      if (e.key === 'Enter' && st.step === 'number' && e.target?.tagName !== 'BUTTON') { e.preventDefault(); submit(); return; }
-    }
     if (e.key !== 'Escape') return;
     for (const id of ['authSheet', 'fleetView']) if ($(id) && !$(id).hidden) { e.stopPropagation(); if (id === 'authSheet') closeSheet(); else $(id).hidden = true; return; }
   }, true);
   new MutationObserver(() => {
     refresh();
-    if ($('authSheet') && !$('authSheet').hidden) renderSheet();
+    if ($('authSheet') && !$('authSheet').hidden) { const v = field()?.value; renderSheet(); if (v && field()) field().value = v; }
     if ($('fleetView') && !$('fleetView').hidden) openFleet();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   load().then(refresh);
