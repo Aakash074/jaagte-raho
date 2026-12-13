@@ -259,3 +259,76 @@ test('client: playSample plays that voice\'s sample line', async () => {
   assert.equal(await p, true);
   assert.equal(await cv.playSample('nope', 'hi-IN'), false);
 });
+
+// ---------------------------------------------------------------- Sarvam circuit breaker (bug-bash 3 P1-2)
+test('breaker: 2 TTS timeouts -> Sarvam skipped for 60 s (no 2.5 s wait), clips still play, then retried', async () => {
+  let t = 0;
+  let ttsCalls = 0;
+  let hang = true;
+  const fetchImpl = async (url, opts) => {
+    url = String(url);
+    if (url === '/api/voice-config') return res({ json: { sarvam: true } });
+    if (url === '/lines.json') return res({ json: D });
+    if (url === '/voice/manifest.json') return res({ json: M });
+    if (url.startsWith('/voice/')) return mp3();
+    if (url === '/api/tts') { ttsCalls++; return hang ? new Promise(() => {}) : wav(); }
+    return res({ ok: false, status: 404 });
+  };
+  const cv = createCloudVoice({ fetchImpl, makeAudio: () => new FakeAudio(), startBudgetMs: 60, now: () => t });
+  await cv.config; await cv.manifest();
+  const live = (n) => fill(D.lines.en.tripStart, { name: `Zorawar${n}` }); // no clip: live only
+  // the fake clock only moves when we move it, so make the budget timer real: advance t past it
+  const say = async (text) => { const p = cv.speak(text, 'en-IN'); const tick2 = setInterval(() => { t += 20; }, 5); const r = await p; clearInterval(tick2); return r; };
+  assert.equal(await say(live(1)), null);
+  assert.equal(await say(live(2)), null);
+  assert.equal(cv.breakerOpen('tts'), true, 'open after 2 timeouts');
+  const before = ttsCalls;
+  const t0 = Date.now();
+  assert.equal(await cv.speak(live(3), 'en-IN'), null);
+  assert.ok(Date.now() - t0 < 50, 'no wait while open');
+  assert.equal(ttsCalls, before, 'open: /api/tts not called');
+  if (M.clips.en[clipKey(q0)]) { // a pre-rendered clip plays regardless
+    const p = cv.speak(q0, 'en-IN');
+    await tick(30); FakeAudio.last.end();
+    assert.equal((await p).source, 'clip');
+  }
+  t += 61_000; hang = false;
+  assert.equal(cv.breakerOpen('tts'), false, 'half-open after 60 s');
+  const p = cv.speak(live(4), 'en-IN');
+  await tick(30); FakeAudio.last.end();
+  assert.equal((await p).source, 'live');
+  assert.equal(ttsCalls, before + 1);
+});
+
+test('breaker: 2 STT failures -> replies use the browser transcript for 60 s, nothing recorded or sent', async () => {
+  let t = 0, sent = 0;
+  class Rec { static isTypeSupported() { return true; } constructor() { this.state = 'inactive'; } start() { this.state = 'recording'; } stop() { this.state = 'inactive'; this.ondataavailable({ data: new Blob([Buffer.alloc(4000)], { type: 'audio/webm' }) }); this.onstop?.(); } }
+  const fetchImpl = async (url) => {
+    url = String(url);
+    if (url === '/api/voice-config') return res({ json: { sarvam: true } });
+    if (url.startsWith('/api/stt')) { sent++; return res({ ok: false, status: 502 }); }
+    return res({ ok: false, status: 404 });
+  };
+  const cv = createCloudVoice({ fetchImpl, makeAudio: () => new FakeAudio(), Recorder: Rec, sttWaitMs: 50, now: () => t });
+  await cv.config;
+  const dev = async () => ({ status: 'speech', transcript: 'haan', startedAt: 0, speechAt: 100, lastAt: 900 });
+  for (let i = 0; i < 2; i++) assert.equal((await cv.listen(dev, { lang: 'hi-IN' }, { stream: () => ({}) })).transcript, 'haan');
+  assert.equal(sent, 2);
+  assert.equal(cv.breakerOpen('stt'), true);
+  assert.equal(cv.breakerOpen('tts'), false, 'TTS and STT trip apart');
+  assert.equal((await cv.listen(dev, { lang: 'hi-IN' }, { stream: () => ({}) })).transcript, 'haan');
+  assert.equal(sent, 2, 'open: no clip sent to Sarvam');
+  t += 61_000;
+  await cv.listen(dev, { lang: 'hi-IN' }, { stream: () => ({}) });
+  assert.equal(sent, 3, 'retried after 60 s');
+});
+
+test('breaker: an empty Sarvam transcript (no words heard) is not a failure', async () => {
+  class Rec { static isTypeSupported() { return true; } constructor() { this.state = 'inactive'; } start() { this.state = 'recording'; } stop() { this.state = 'inactive'; this.ondataavailable({ data: new Blob([Buffer.alloc(4000)], { type: 'audio/webm' }) }); this.onstop?.(); } }
+  const fetchImpl = async (url) => (String(url) === '/api/voice-config' ? res({ json: { sarvam: true } }) : String(url).startsWith('/api/stt') ? res({ json: { transcript: '  ' } }) : res({ ok: false, status: 404 }));
+  const cv = createCloudVoice({ fetchImpl, makeAudio: () => new FakeAudio(), Recorder: Rec, sttWaitMs: 50 });
+  await cv.config;
+  const dev = async () => ({ status: 'speech', transcript: 'haan', startedAt: 0, speechAt: 100, lastAt: 900 });
+  for (let i = 0; i < 3; i++) await cv.listen(dev, { lang: 'hi-IN' }, { stream: () => ({}) });
+  assert.equal(cv.breakerOpen('stt'), false);
+});

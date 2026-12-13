@@ -73,6 +73,14 @@ export function createCloudVoice({
   let playing = null; // { finish, el }
   let gen = 0; // bumped by stop(): a line still loading is dropped
   const listeners = [];
+  // circuit breaker, TTS and STT apart: 2 failures / timeouts in a row -> Sarvam is skipped for
+  // 60 s (the line uses its clip if it has one, else the browser voice; replies use the browser
+  // transcript), then tried again. Clips are static files and never go through it.
+  const breaker = { tts: { fails: 0, openUntil: 0 }, stt: { fails: 0, openUntil: 0 } };
+  const BREAK_AFTER = 2, BREAK_MS = 60_000;
+  const isOpen = (k) => now() < breaker[k].openUntil;
+  const failed = (k) => { const b = breaker[k]; b.fails += 1; if (b.fails >= BREAK_AFTER) { b.openUntil = now() + BREAK_MS; b.fails = 0; } };
+  const worked = (k) => { breaker[k].fails = 0; breaker[k].openUntil = 0; };
   let voice = DEFAULT_VOICE;
   try { const v = storage?.getItem?.(VOICE_KEY); if (VOICES.some((x) => x.id === v)) voice = v; } catch { /* no storage */ }
   const isDefault = () => voice === DEFAULT_VOICE;
@@ -249,15 +257,20 @@ export function createCloudVoice({
     if (!el) { setPath('device', code); return null; }
     let cancelled = false;
     let source = 'clip';
+    let liveTried = false;
     let queue = [];
     const started = (async () => {
       let urls = await staticUrls(text, code);
       if (!urls) {
         source = 'live';
-        if (!TTS_LANGS.has(code)) return false; // live Bulbul only for the server's languages
+        if (!TTS_LANGS.has(code) || isOpen('tts')) return false; // live Bulbul only for the server's languages, breaker closed
         const on = enabled || (await Promise.race([config, timeout(300)]));
         if (!on || cancelled) return false;
+        liveTried = true;
         const url = await fetchLine(text, code, paceFor(rate));
+        if (!url) { if (!cancelled) failed('tts'); return false; }
+        if (cancelled) return false; // answered after the 2.5 s budget: already counted as a timeout
+        worked('tts');
         urls = url ? [url] : null;
       }
       if (!urls || cancelled) return false;
@@ -274,6 +287,7 @@ export function createCloudVoice({
       return { spoken: true, endAt: now(), mode: 'sarvam', source };
     }
     if (!ok) {
+      if (liveTried && !cancelled && ok !== false) failed('tts'); // the 2.5 s budget ran out on /api/tts
       cancelled = true;
       try { el.pause(); } catch { /* not playing */ }
       setPath('device', code);
@@ -348,7 +362,8 @@ export function createCloudVoice({
       const r = await fetchImpl(`/api/stt?lang=${encodeURIComponent(code)}`, { method: 'POST', headers: { 'Content-Type': blob.type || 'audio/webm' }, body: blob });
       if (!r || !r.ok) return null;
       const j = await r.json();
-      return j && typeof j.transcript === 'string' && j.transcript.trim() ? j.transcript.trim() : null;
+      if (!j || typeof j.transcript !== 'string') return null;
+      return j.transcript.trim(); // '' = Sarvam answered but heard no words (not a failure)
     } catch { return null; }
   }
 
@@ -357,7 +372,7 @@ export function createCloudVoice({
   // the text if it is back within 2.5 s. speechAt / lastAt / startedAt are never touched.
   async function listen(listenDevice, opts = {}, { stream } = {}) {
     const code = normCode(opts.lang);
-    const want = enabled && !forcedOff && STT_LANGS.has(code);
+    const want = enabled && !forcedOff && STT_LANGS.has(code) && !isOpen('stt');
     const rec = want ? record(typeof stream === 'function' ? stream() : stream) : null;
     const r = await listenDevice(opts);
     const blob = rec ? await rec.stop() : null;
@@ -367,6 +382,7 @@ export function createCloudVoice({
     if (!blob || long || blob.size > MAX_CLIP_BYTES) { setPath('device', code); return { ...r, sttSource: 'device' }; }
     const t0 = now();
     const text = await Promise.race([transcribe(blob, code), timeout(sttWaitMs)]);
+    if (text == null) failed('stt'); else worked('stt');
     if (!text) { setPath('device', code); return { ...r, sttSource: 'device' }; }
     setPath('cloud', code);
     // network time is reported apart from the answer latency, which still comes from speechAt
@@ -375,6 +391,7 @@ export function createCloudVoice({
 
   return {
     speak, stop, listen, config, warmClips,
+    breakerOpen: (k = 'tts') => isOpen(k),
     VOICES, setVoice, playSample, voice: () => voice,
     manifest: () => manifestP,
     isPlaying: () => Boolean(playing),
