@@ -56,6 +56,7 @@ const SHELL = [
   '/tryit.js',
   '/depth.css',
   '/eval.html',
+  '/mentor.html',
   '/eval.js',
   '/tested.json',
   '/voice-sim.json',
