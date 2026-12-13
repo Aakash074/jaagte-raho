@@ -120,8 +120,8 @@ async function landWhenReady(tries = 0) {
 // the cold default is the landing; the sheet opens only from its "Sign in" (or an own-trip start)
 function land() {
   showLanding({
-    // "Try Tara now" never skips the login: it opens the sign-in screen and runs the visible demo-account login there
-    onTry: async () => { hideLanding(); await openSignIn(); if (!busy) { busy = true; try { await demoLogin('driver'); } finally { busy = false; } } },
+    // "Try Tara now": a silent demo-account sign-in, straight into the demo (the sheet's demo button shows the visible fill)
+    onTry: async () => { if (busy) return; busy = true; try { await demoLogin('driver'); } finally { busy = false; } },
     onSignIn: () => { hideLanding(); openSignIn(); }, // onclick: the landing's Sign in
     onFleet: () => demoLogin('fleet'),
   });

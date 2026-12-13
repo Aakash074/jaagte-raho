@@ -183,7 +183,7 @@ test('never a wall: Skip exists, demo and own trip work without sign-in', () => 
   assert.ok(!ui.includes("id: 'authSkip'") && !/function skip\(/.test(ui), 'no Skip: no anonymous path');
   assert.ok(/if \(!auth\.current\(\)\) return;/.test(ui), 'the sheet cannot close without a session');
   const opens = ui.split('\n').filter((l) => l.includes('openSignIn(') && !l.includes('export async function'));
-  assert.ok(opens.length >= 2 && opens.every((l) => /onclick|onTry|jr:signin|jr:needsession|demoDriverBtn|open: \(\)|q === '1'|shouldLand\(/.test(l)), 'sheet opens on a tap, the login link, or the cold-visit landing');
+  assert.ok(opens.length >= 2 && opens.every((l) => /onclick|jr:signin|jr:needsession|demoDriverBtn|open: \(\)|q === '1'|shouldLand\(/.test(l)), 'sheet opens on a tap, the login link, or the cold-visit landing');
   assert.ok(!/fetch\((?!'lines\.json')/.test(ui) && !/fetch\(/.test(read('lib/auth.js')), 'nothing is sent anywhere');
 });
 
