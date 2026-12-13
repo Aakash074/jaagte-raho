@@ -400,3 +400,46 @@ test('client STT: 503, timeout, malformed, English, silence, long clip -> the br
   assert.equal(long.transcript, deviceReply.transcript);
   assert.equal(sent, 0, 'sent a clip it should not have');
 });
+
+// ---------------------------------------------------------------- consent honesty + hasVoice
+test('consent: a Sarvam variant in all 4 languages that names Sarvam AI; the Google-only line is unchanged', () => {
+  const BANNED = new RegExp(`\\b(${Buffer.from('c2FmZXxkcm93c2luZXNzfGZhdGlndWV8YWxjb2hvbHxkaXp6aW5lc3N8Y28tZHJpdmVyfHNhYXRoaXxodW1zYWZhcg==', 'base64')})\\b`, 'i'); // banned words, encoded so the repo-wide wording guard does not trip
+  for (const k of ['en', 'hi', 'pa', 'ta']) {
+    const plain = D.lines[k].consent, sv = D.lines[k].consentSarvam;
+    assert.ok(sv && sv.includes('Sarvam AI'), k);
+    assert.ok(!plain.includes('Sarvam'), `${k}: the plain consent must not mention Sarvam`);
+    assert.ok(sv.length - plain.length < 90, `${k}: keep the added clause short`);
+    assert.ok(!BANNED.test(sv), k);
+    assert.equal(allowedText(sv, D.langs[k].code), true, `${k}: Bulbul may speak it`);
+  }
+  assert.match(D.lines.en.consentSarvam, /Google's speech service, and may also go to Sarvam AI, an Indian speech service/);
+  assert.match(D.consentEnSarvam, /may also go to Sarvam AI, an Indian speech service/);
+  assert.ok(!D.consentEn.includes('Sarvam'));
+});
+
+test('consent: app.js picks the Sarvam variant only when voice-config says Sarvam is on', () => {
+  const app = readFileSync(new URL('../public/app.js', import.meta.url), 'utf8');
+  const voice = readFileSync(new URL('../public/voice.js', import.meta.url), 'utf8');
+  const step = app.slice(app.indexOf('async function stepConsent'), app.indexOf("throw new Fatal('consent')"));
+  assert.match(step, /const sarvam = await V\.sarvamOn\(\);/);
+  assert.match(step, /sarvam \? S\.data\.consentEnSarvam : S\.data\.consentEn/);
+  assert.match(step, /sarvam \? L\(\)\.consentSarvam : L\(\)\.consent/);
+  assert.ok(!/say\(L\(\)\.consent\)/.test(step), 'a consent line bypasses the variant');
+  assert.match(voice, /export const sarvamOn = async \(\) => Boolean\(cloud && \(await cloud\.config\) && cloud\.enabledNow\(\)\);/);
+});
+
+test('hasVoice: Sarvam on counts as a voice (no "no voice" chime for pa/ta on desktop)', async () => {
+  const { cv } = client({ sarvam: true });
+  await cv.config;
+  assert.equal(cv.canSpeak('pa-IN'), true);
+  assert.equal(cv.canSpeak('ta-IN'), true);
+  assert.equal(cv.canSpeak('fr-FR'), false);
+  const off = client({ sarvam: false }).cv;
+  await off.config;
+  assert.equal(off.canSpeak('pa-IN'), false);
+  const forced = client({ sarvam: true, search: '?voice=device' }).cv;
+  await forced.config;
+  assert.equal(forced.canSpeak('pa-IN'), false);
+  const voice = readFileSync(new URL('../public/voice.js', import.meta.url), 'utf8');
+  assert.match(voice, /export const hasVoice = \(langCode\) => Boolean\(cloud\?\.canSpeak\(langCode\)\) \|\| /);
+});

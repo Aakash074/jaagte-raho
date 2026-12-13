@@ -408,21 +408,24 @@ async function step({ ask, parse, bad }) {
 }
 
 async function stepConsent() {
-  $('consentEn').textContent = S.data.consentEn;
+  // with Sarvam on (the server has its key), replies may also go to Sarvam AI: the consent says so
+  const sarvam = await V.sarvamOn();
+  $('consentEn').textContent = sarvam ? S.data.consentEnSarvam : S.data.consentEn;
   $('consentEn').hidden = false;
+  const consent = () => (sarvam ? L().consentSarvam : L().consent);
   // Silence is never a "no": keep asking, gently. Only two explicit "no" answers end setup.
   let nos = 0;
-  await say(L().consent);
+  await say(consent());
   for (;;) {
     const yn = await askConfirm('consent'); // "fine" / "no problem" are a yes; only a refusal is a no; "hmm" is unsure
     if (yn === 'yes') { $('consentEn').hidden = true; return new Date().toISOString(); }
     if (yn === 'no') {
       if (++nos >= 2) break;
       await say(L().consentRetry);
-      await say(L().consent);
+      await say(consent());
     } else {
       await sleep(3000);
-      await say(L().consent);
+      await say(consent());
     }
   }
   await say(L().consentNo);

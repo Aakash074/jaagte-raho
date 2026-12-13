@@ -39,7 +39,7 @@ if (typeof fetch === 'function' && typeof window !== 'undefined' && window.locat
 
 // true when the app can say something aloud in this language: its own voice, or the same line
 // in the fallback language (FALLBACK in lib/speech.js)
-export const hasVoice = (langCode) => Boolean(synth && (pickVoice(langCode)
+export const hasVoice = (langCode) => Boolean(cloud?.canSpeak(langCode)) || Boolean(synth && (pickVoice(langCode)
   || (FALLBACK[langKey(langCode)] || []).some((k) => voiceForKey(k))));
 export const voicesReadyNow = () => voices.length > 0;
 
@@ -47,6 +47,8 @@ let speaking = false;
 let pendingRead = null;
 const boundaryHandlers = [];
 export const onBoundary = (fn) => boundaryHandlers.push(fn);
+// true once /api/voice-config said Sarvam is on (false with ?voice=device or no key)
+export const sarvamOn = async () => Boolean(cloud && (await cloud.config) && cloud.enabledNow());
 export const isSpeaking = () => speaking || Boolean(cloud?.isPlaying());
 
 // No voice at all for a line: a beep and the caption shown big while it is read.

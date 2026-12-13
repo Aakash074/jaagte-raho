@@ -901,6 +901,37 @@ body.typed-mode .screen-live .orb-zone { display: none; } /* nothing to talk to:
 .demo-cta.secondary small { display: none; }
 .screen-start .secondary.start-own, .screen-start .secondary.demo-cta { min-height: 48px; padding: 0 var(--s5); border: 1px solid var(--hairline-strong); border-radius: var(--r-sm); font-size: 16px; font-weight: 600; }
 
+/* ---------- phone header on one line (finale spec fix 2, mobile audit P2) ----------
+   48 px round controls, 8 px gaps, the mark instead of the wordmark below 400 px, DEMO badge kept,
+   and during a trip the bar holds brand · clock · DEMO · language · menu (scenery and theme wait for the stop). */
+@media (max-width: 420px) {
+  .bar { gap: var(--s2); padding-inline: max(var(--s3), env(safe-area-inset-left)) max(var(--s3), env(safe-area-inset-right)); }
+  .bar .ctl { height: 48px; min-width: 48px; }
+  .bar .icon-btn { width: 48px; }
+  .bar-actions { gap: var(--s2); }
+  .bar-meta { gap: var(--s2); }
+  .badge { display: inline-block; font-size: 13px; letter-spacing: 0.06em; padding: 1px 6px; }
+  .brand-name { white-space: nowrap; }
+  body.in-trip .bar #sceneryBtn, body.in-trip .bar #themeBtn { display: none; }
+}
+@media (max-width: 399px) {
+  .bar .brand, body.in-trip .bar .brand { display: flex; }
+  .bar .brand-name { display: none; }
+  .bar .brand-mark, body.in-trip .bar .brand-mark { display: block; width: 24px; height: 24px; }
+}
+/* the Why toggle and the answer chips never widen the page */
+.why-slot, .why, .typed-slot, .typed-box, .heard-chip { min-width: 0; max-width: min(480px, 100%); }
+.screen-live .col-main > * { max-width: 100%; }
+.why { width: 100%; overflow: hidden; }
+.why > summary { min-width: 0; }
+.why-verdict { white-space: normal; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+
+/* ---------- alarm at 360×740 (mobile audit P1): it scrolls instead of squashing ---------- */
+.alarm { overflow-y: auto; justify-content: safe center; padding-top: max(var(--s4), env(safe-area-inset-top)); padding-bottom: max(var(--s4), env(safe-area-inset-bottom)); }
+.alarm > * { flex-shrink: 0; }
+.alarm-mic { aspect-ratio: 1; }
+@media (max-height: 760px) { .alarm { justify-content: flex-start; } }
+
 /* voice-path badge on a narrow phone: just the dot (the full label is in its title) */
 @media (max-width: 420px) {
   .voice-path { font-size: 0; padding: 4px; letter-spacing: 0; }

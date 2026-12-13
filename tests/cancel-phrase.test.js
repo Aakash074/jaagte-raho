@@ -42,3 +42,19 @@ test('the 2-minute demo is the primary button on the start screen', () => {
   assert.ok(html.indexOf('id="demoDriverBtn"') < html.indexOf('id="startBtn"'));
   for (const l of ['en', 'hi', 'pa', 'ta']) for (const k of ['demoCta', 'demoSub', 'startOwn']) assert.ok(D.ui[l][k], `${l}.${k}`);
 });
+
+test('phone header fits one line: 48 px controls, mark below 400 px, DEMO badge kept, no page-widening Why row', () => {
+  const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+  const tail = css.slice(css.indexOf('phone header on one line'));
+  assert.match(tail, /\.bar \.ctl \{ height: 48px; min-width: 48px; \}/);
+  assert.match(tail, /\.badge \{ display: inline-block;/);
+  assert.match(tail, /@media \(max-width: 399px\)[\s\S]*\.bar \.brand-name \{ display: none; \}/);
+  assert.match(css, /\.why-verdict \{ white-space: normal;/);
+});
+
+test('alarm overlay scrolls on short phones instead of squashing its children', () => {
+  const css = readFileSync(new URL('../public/styles.css', import.meta.url), 'utf8');
+  const tail = css.slice(css.indexOf('alarm at 360×740'));
+  assert.match(tail, /\.alarm > \* \{ flex-shrink: 0; \}/);
+  assert.match(tail, /overflow-y: auto/);
+});
