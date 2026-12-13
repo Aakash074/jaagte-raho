@@ -1054,7 +1054,12 @@
    "testedLine": "Checked against {n} spoken answers in {langs} languages · {fs} false SMS · run {date}",
    "testedMore": "See the test results",
    "endTripFirst": "End the trip first: menu → End trip",
-   "tryWait": "Works after your first 2 answers."
+   "tryWait": "Works after your first 2 answers.",
+   "helpBtn": "Help",
+   "helpQueued": "Help: right after this question",
+   "call112": "Call 112",
+   "callContact": "Call {who}",
+   "yourContact": "your contact"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1311,7 +1316,12 @@
    "testedLine": "{n} बोले गए जवाबों पे जाँचा, {langs} भाषाएँ · {fs} गलत SMS · {date} को चलाया",
    "testedMore": "जाँच के नतीजे देखो",
    "endTripFirst": "पहले सफ़र खत्म करो: मेनू → End trip",
-   "tryWait": "आपके पहले 2 जवाबों के बाद चलेगा।"
+   "tryWait": "आपके पहले 2 जवाबों के बाद चलेगा।",
+   "helpBtn": "मदद",
+   "helpQueued": "मदद: इस सवाल के ठीक बाद",
+   "call112": "112 पर फ़ोन",
+   "callContact": "{who} को फ़ोन",
+   "yourContact": "आपके संपर्क"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1568,7 +1578,12 @@
    "testedLine": "{n} ਬੋਲੇ ਜਵਾਬਾਂ ਤੇ ਜਾਂਚਿਆ, {langs} ਭਾਸ਼ਾਵਾਂ · {fs} ਗਲਤ SMS · {date} ਨੂੰ ਚਲਾਇਆ",
    "testedMore": "ਜਾਂਚ ਦੇ ਨਤੀਜੇ ਵੇਖੋ",
    "endTripFirst": "ਪਹਿਲਾਂ ਸਫ਼ਰ ਖਤਮ ਕਰੋ: ਮੀਨੂ → End trip",
-   "tryWait": "ਤੁਹਾਡੇ ਪਹਿਲੇ 2 ਜਵਾਬਾਂ ਤੋਂ ਬਾਅਦ ਚੱਲੇਗਾ।"
+   "tryWait": "ਤੁਹਾਡੇ ਪਹਿਲੇ 2 ਜਵਾਬਾਂ ਤੋਂ ਬਾਅਦ ਚੱਲੇਗਾ।",
+   "helpBtn": "ਮਦਦ",
+   "helpQueued": "ਮਦਦ: ਇਸ ਸਵਾਲ ਤੋਂ ਠੀਕ ਬਾਅਦ",
+   "call112": "112 ਤੇ ਫ਼ੋਨ",
+   "callContact": "{who} ਨੂੰ ਫ਼ੋਨ",
+   "yourContact": "ਤੁਹਾਡੇ ਸੰਪਰਕ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1825,7 +1840,12 @@
    "testedLine": "{n} பேசிய பதில்களில் சோதிச்சது, {langs} மொழிகள் · {fs} தவறான SMS · {date} அன்று",
    "testedMore": "சோதனை முடிவுகளைப் பாருங்க",
    "endTripFirst": "முதல்ல பயணத்தை முடிங்க: மெனு → End trip",
-   "tryWait": "உங்க முதல் 2 பதிலுக்கு அப்புறம் வேலை செய்யும்."
+   "tryWait": "உங்க முதல் 2 பதிலுக்கு அப்புறம் வேலை செய்யும்.",
+   "helpBtn": "உதவி",
+   "helpQueued": "உதவி: இந்த கேள்விக்கு அப்புறம் உடனே",
+   "call112": "112-க்கு போன்",
+   "callContact": "{who}-க்கு போன்",
+   "yourContact": "உங்க தொடர்பு"
   }
  },
  "questions": {
@@ -2455,5 +2475,11 @@
    "forgotten": "சரி. தாரா இதெல்லாம் மறந்துட்டா.",
    "phoneOnly": "சைன் இன் இல்ல: இது இந்த போன்ல மட்டும் இருக்கும்."
   }
+ },
+ "demoContactName": {
+  "en": "Munni",
+  "hi": "मुन्नी",
+  "pa": "ਮੁੰਨੀ",
+  "ta": "முன்னி"
  }
 }
