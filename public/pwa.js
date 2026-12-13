@@ -94,7 +94,18 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
   const hadController = Boolean(navigator.serviceWorker.controller);
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController) showUpdateToast(); });
+  // A new release took control. Off-trip, reload once so nobody sees a stale build; during a live
+  // trip never reload (Tara is mid-check-in): show the toast and reload when the live screen closes.
+  let reloaded = false;
+  const liveOpen = () => { const l = document.getElementById('screenLive'); return Boolean(l && !l.hidden); };
+  const reloadOnce = () => { if (reloaded) return; reloaded = true; location.reload(); };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    if (!liveOpen()) { reloadOnce(); return; }
+    showUpdateToast();
+    const l = document.getElementById('screenLive');
+    new MutationObserver((_, mo) => { if (!liveOpen()) { mo.disconnect(); reloadOnce(); } }).observe(l, { attributes: true, attributeFilter: ['hidden'] });
+  });
   addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => {});
   });
