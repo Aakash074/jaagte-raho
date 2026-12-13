@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBFAF6">
+<title>Jaagte Raho: mentor card</title>
+<meta name="description" content="Three minutes with Tara, off script: what to try and what you will see.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" as="style" onload="this.onload=null;this.rel='stylesheet'" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* Mentor card: the app's day tokens (styles.css :root[data-theme="day"]), no new colours. */
+  .mc-main { width: 100%; max-width: 720px; margin: 0 auto; padding: var(--s4) var(--s4) var(--s6); display: grid; gap: var(--s3); }
+  .mc-see { font-size: 15px; line-height: 1.4; }
+  .mc-bar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); border-bottom: 1px solid var(--hairline); background: var(--surface-1); }
+  .mc-brand { display: inline-flex; align-items: center; gap: var(--s2); text-decoration: none; color: var(--text-1); font-family: var(--font-display); font-weight: 600; letter-spacing: .08em; }
+  .mc-brand svg { width: 24px; height: 24px; }
+  .mc-kicker { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--t-label); letter-spacing: .12em; text-transform: uppercase; color: var(--lvl-warn); }
+  .mc-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: clamp(26px, 6vw, 36px); line-height: 1.1; }
+  .mc-sub { margin: 0; color: var(--text-2); }
+  .mc-card { background: var(--surface-1); border: 1px solid var(--hairline); border-radius: var(--r-md); padding: var(--s4); }
+  .mc-card h2 { margin: 0 0 var(--s3); font-family: var(--font-ui); font-weight: 600; font-size: var(--t-h); }
+  .mc-steps { margin: 0; padding-left: 1.4em; display: grid; gap: var(--s2); }
+  .mc-try { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+  .mc-try li { display: grid; gap: 2px; padding: var(--s2) 0; border-top: 1px solid var(--hairline); }
+  .mc-try li:first-child { border-top: 0; padding-top: 0; }
+  .mc-do { margin: 0; font-weight: 600; }
+  .mc-see { margin: 0; color: var(--text-2); }
+  .mc-see b { color: var(--text-1); font-weight: 600; white-space: nowrap; }
+  .hi { font-family: var(--font-ui); font-weight: 600; }
+  .rom { color: var(--text-3); font-style: italic; font-weight: 400; }
+  .mc-links { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .mc-links a { min-height: 48px; display: inline-flex; align-items: center; padding: 0 var(--s4); border-radius: var(--r-pill); border: 1px solid var(--hairline); background: var(--surface-2); color: var(--text-1); text-decoration: none; font-weight: 600; }
+  .mc-links a.mc-primary { background: var(--lvl-ok); border-color: var(--lvl-ok); color: #FFFDF8; }
+  .mc-honest { margin: 0; padding: var(--s3) var(--s4); border-left: 3px solid var(--lvl-warn); background: var(--surface-2); border-radius: var(--r-sm); color: var(--text-1); }
+  .mc-fine { margin: 0; font-size: var(--t-label); color: var(--text-3); }
+  @media print { .mc-links a { border: 0; padding: 0; min-height: 0; } .mc-links a::after { content: " (" attr(href) ")"; font-weight: 400; } }
+</style>
+</head>
+<body class="mentor-page">
+<header class="mc-bar">
+  <a class="mc-brand" href="./" aria-label="Jaagte Raho: open the app">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="16" cy="16" r="4.5" fill="currentColor"/></svg>
+    <span>JAAGTE RAHO</span>
+  </a>
+  <a class="mc-brand" href="eval.html">Eval</a>
+</header>
+<main class="mc-main">
+  <p class="mc-kicker">Mentor card · 3 minutes, off script</p>
+  <h1 class="mc-title">Try to break Tara.</h1>
+  <p class="mc-sub">Tara is a voice companion for truck drivers who drive alone at night. Use Chrome. It opens in Hindi; the <b>EN</b> menu in the top bar switches to English.</p>
+
+  <nav class="mc-links" aria-label="Open">
+    <a id="mcDemo" class="mc-primary" href="./?demo=1">Open the demo</a>
+    <a id="mcEars" href="./?demo=1&amp;ears=1">Open Tara’s ears</a>
+    <a id="mcEval" href="eval.html">See the eval</a>
+  </nav>
+
+  <section class="mc-card" aria-labelledby="mcPath">
+    <h2 id="mcPath">The 60-second path</h2>
+    <ol class="mc-steps">
+      <li><b>Open the demo</b> and allow the microphone.</li>
+      <li>Tap <span class="hi" lang="hi">बिना नंबर के आज़माओ</span> <span class="rom">bina number ke aazmao</span> (“Try without a number”; <b>Demo login</b> in English).</li>
+      <li>Tap <span class="hi" lang="hi">2 मिनट में देखो कैसे चलता है</span> (“Watch the 2-minute demo”). Demo timers turn on and the <b>DEMO</b> badge shows.</li>
+      <li><b>Answer 2 questions</b> out loud, in 1–3 words. They set <i>your own</i> baseline.</li>
+      <li><b>Watch the dial.</b> Every later answer is scored against that baseline, with the reason shown under it.</li>
+    </ol>
+  </section>
+
+  <section class="mc-card" aria-labelledby="mcTry">
+    <h2 id="mcTry">Things to try, and what you’ll see</h2>
+    <ul class="mc-try">
+      <li>
+        <p class="mc-do">Stay silent after a question (or tap <b>Silence</b> / <span class="hi" lang="hi">चुप्पी</span> in the demo panel).</p>
+        <p class="mc-see"><b>8 s:</b> she asks again, louder and simpler. <b>16 s:</b> rising alarm and “Stop at the next dhaba or petrol pump and sleep for twenty minutes.” <b>30 s:</b> an SMS preview card (“Demo: on a real trip, this SMS would go to Ramesh’s contact”). Times count from the end of her question; on a real trip the SMS step is at 46 s.</p>
+      </li>
+      <li>
+        <p class="mc-do">During the alarm, say <span class="hi" lang="hi">बंद करो</span> <span class="rom">band karo</span>.</p>
+        <p class="mc-see">The alarm stops and she says “Okay. Still, stop at the next dhaba. Tell me one thing.” (in Hindi: <span lang="hi">ठीक है, पर अगले ढाबे पे रुक जाना।</span>)</p>
+      </li>
+      <li>
+        <p class="mc-do">Laugh during the alarm: <span class="hi" lang="hi">हा हा हा</span> <span class="rom">ha ha ha</span>.</p>
+        <p class="mc-see">The alarm <b>keeps going</b>. A laugh is never read as “yes” or “I’m awake”.</p>
+      </li>
+      <li>
+        <p class="mc-do">Open <b>Tara’s ears</b>, then tap <b>Try it: add truck noise</b>.</p>
+        <p class="mc-see">The panel shows the cab-noise floor as a dashed line. With the noise on it jumps (−75 to −30 dBFS in our headless run). Speak up and your voice still shows above it (“Voice +N dB above noise”). On a phone the panel is in the <b>Check-ins</b> sheet.</p>
+      </li>
+      <li>
+        <p class="mc-do">As an answer, say <span class="hi" lang="hi">चोट लगी है</span> <span class="rom">chot lagi hai</span> (“I’m hurt”).</p>
+        <p class="mc-see">The help path: <b>Call 112</b> and <b>Call Sunita</b> appear and she asks “should I message your contact now? Yes or no.” No SMS goes without a yes (during the alarm, a help request sends it at once). In the demo, 112 is never dialled.</p>
+      </li>
+      <li>
+        <p class="mc-do">Tap <span class="hi" lang="hi">मदद</span> <span class="rom">madad</span> (<b>Help</b> in English).</p>
+        <p class="mc-see">The 112 and contact buttons appear at once. If she is mid-question, the message question comes right after it (“<span lang="hi">मदद: इस सवाल के ठीक बाद</span>”). The button is hidden during the alarm; say <span lang="hi">मदद</span> there.</p>
+      </li>
+      <li>
+        <p class="mc-do">Say <span class="hi" lang="hi">तारा आवाज़ बदलो</span> <span class="rom">Tara awaaz badlo</span>, or <span class="hi" lang="hi">भाषा बदलो</span> <span class="rom">bhasha badlo</span>.</p>
+        <p class="mc-see">“<span lang="hi">ठीक है, ये मेरी दूसरी आवाज़ है।</span>” (“Okay, this is my other voice.”) For the language, she asks which one; answer “English”. Commands are ignored during an alarm.</p>
+      </li>
+      <li>
+        <p class="mc-do">Lock the screen, then compare with taking a phone call.</p>
+        <p class="mc-see"><b>Lock:</b> check-ins are not paused (an auto-lock must not buy silence). When you come back: a “Tab was hidden” banner and a check-in straight away. <b>Call</b> (the phone takes the mic while the app is on screen): “Call in progress · paused”. New check-ins wait, the mic is re-checked every 3 s, and she asks as soon as it is back. The pause lasts at most 15 minutes and never stops an alarm.</p>
+      </li>
+    </ul>
+  </section>
+
+
+  <p class="mc-honest">Prototype; not yet tested with drivers; SMS is off on this public link.</p>
+  <p class="mc-fine">Every timing and line above was checked against the running app (headless Chrome) and its code. Chrome’s speech service needs internet.</p>
+</main>
+</body>
+</html>

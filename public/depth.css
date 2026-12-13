@@ -34,6 +34,7 @@
 .tested-link { display: inline-block; margin-top: var(--s2); font-size: 14px; color: var(--text-2); text-decoration: underline; text-decoration-color: rgba(var(--glow-sodium), .5); text-underline-offset: 4px; line-height: 1.4; max-width: 46ch; text-align: center; }
 .tested-link:hover { color: var(--text-1); }
 .sheet .tested-link { text-align: left; margin: var(--s2) var(--s4) var(--s4); }
+.mentor-link { display: inline-block; margin: 0 var(--s4) var(--s4); font-size: 14px; color: var(--text-2); text-underline-offset: 4px; }
 
 /* /eval.html */
 .eval-page .bar { justify-content: space-between; }
