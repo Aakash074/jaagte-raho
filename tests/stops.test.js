@@ -71,7 +71,7 @@ test('the stop a check-in names is one he cannot pass before its alarm could end
 test('bug-bash 3 P2: the SMS text drops "approx km 0" at trip start (server and preview agree)', async () => {
   const { alertText: server } = await import('../alerts.js');
   const { alertText: preview } = await import('../public/lib/smstext.js');
-  const a = { name: 'Raju', reason: 'no-answer', route: 'Nagpur → Hyderabad', km: 0.2, time: Date.UTC(2026, 11, 12, 21, 40) };
+  const a = { name: 'Ramesh', reason: 'no-answer', route: 'Nagpur → Hyderabad', km: 0.2, time: Date.UTC(2026, 11, 12, 21, 40) };
   assert.doesNotMatch(server(a), /approx km/);
   assert.equal(server(a), preview(a));
   assert.match(server({ ...a, km: 12.6 }), /approx km 13/);
