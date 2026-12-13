@@ -23,7 +23,16 @@ onSignedOut(() => { try { memory.signOut(); } catch { /* ignore */ } });
 const CONSENT_KEY = 'jr.memConsentSeen';
 let memNote = ''; // one line under "Signed in": consent once on the first sign-in, or "forgotten"
 onSignedIn(() => { try { if (!localStorage.getItem(CONSENT_KEY)) { localStorage.setItem(CONSENT_KEY, '1'); memNote = 'consent'; } } catch { memNote = 'consent'; } });
-function forgetMemory() {
+// destructive: the first tap arms it ("tap again to delete"), a second tap within 5 s deletes
+let forgetArmed = 0;
+function forgetMemory(e) {
+  const b = e?.currentTarget;
+  if (!forgetArmed || Date.now() - forgetArmed > 5000) {
+    forgetArmed = Date.now();
+    if (b) { b.textContent = M('forgetConfirm') || M('forget'); setTimeout(() => { if (forgetArmed && Date.now() - forgetArmed >= 5000) { forgetArmed = 0; refresh(); } }, 5050); }
+    return;
+  }
+  forgetArmed = 0;
   memNote = '';
   try { dbSync.forget().catch(() => false); } catch { /* phone only */ } // his account rows: DELETE /api/db/me
   try { memory.forget().catch(() => false).then(() => { memNote = 'forgotten'; refresh(); }); } catch { memNote = 'forgotten'; }
@@ -397,6 +406,7 @@ export async function openFleet({ fromServer = false } = {}) {
 function refresh() {
   const s = auth.current();
   const hb = $('authBtn'), who = $('authWho');
+  if ($('myDataNote')) { $('myDataNote').textContent = M('forgetNote'); $('myDataTitle').textContent = M('myData') || 'My data'; }
   if (hb) hb.textContent = s ? T('signOut') : T('signIn');
   if (who) {
     let text = '';

@@ -83,3 +83,14 @@ test('End trip is on the live screen too (#endTripLive), with the same tap-twice
   const e2e = readFileSync(new URL('./e2e/typed-demo.mjs', import.meta.url), 'utf8');
   assert.match(e2e, /await tap\('#endTripLive'\); await sleep\(300\); await tap\('#endTripLive'\);/);
 });
+
+test('Forget is off the start screen: account line and forget live under My data in the menu, with a tap-twice confirm', () => {
+  const start = html.slice(html.indexOf('id="screenStart"'), html.indexOf('</section>', html.indexOf('id="screenStart"')));
+  assert.doesNotMatch(start, /authWho|memForget/);
+  const log = html.slice(html.indexOf('<aside id="log"'));
+  assert.match(log, /id="myData"[\s\S]*id="authWho"/);
+  const auth = readFileSync(new URL('../public/auth.js', import.meta.url), 'utf8');
+  assert.match(auth, /if \(!forgetArmed \|\| Date\.now\(\) - forgetArmed > 5000\) \{/);
+  assert.equal(D.memory.hi.forgetNote, 'तारा की याद, सफ़र की गिनती और खाता मिटा दें।');
+  assert.equal(D.memory.hi.myData, 'मेरा डेटा');
+});
