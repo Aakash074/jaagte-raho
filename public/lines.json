@@ -1124,7 +1124,9 @@
     "stops": "Stops taken: {n}",
     "alarms": "Alarms: {n}",
     "trips": "My trips",
-    "close": "Close"
+    "close": "Close",
+    "mins": "{m} min",
+    "hours": "{h} h {m} min"
    },
    "tripTimer": "On the road: {t}",
    "endTripTapAgain": "Tap again to end the trip"
@@ -1410,7 +1412,9 @@
     "stops": "रुके: {n} बार",
     "alarms": "अलार्म: {n}",
     "trips": "मेरे सफ़र",
-    "close": "बंद करो"
+    "close": "बंद करो",
+    "mins": "{m} मिनट",
+    "hours": "{h} घंटे {m} मिनट"
    },
    "tripTimer": "सफ़र में: {t}",
    "endTripTapAgain": "सफ़र खत्म करने के लिए फिर से दबाओ"
@@ -1696,7 +1700,9 @@
     "stops": "ਰੁਕੇ: {n} ਵਾਰ",
     "alarms": "ਅਲਾਰਮ: {n}",
     "trips": "ਮੇਰੇ ਸਫ਼ਰ",
-    "close": "ਬੰਦ ਕਰੋ"
+    "close": "ਬੰਦ ਕਰੋ",
+    "mins": "{m} ਮਿੰਟ",
+    "hours": "{h} ਘੰਟੇ {m} ਮਿੰਟ"
    },
    "tripTimer": "ਸਫ਼ਰ ਵਿੱਚ: {t}",
    "endTripTapAgain": "ਸਫ਼ਰ ਖਤਮ ਕਰਨ ਲਈ ਫਿਰ ਦਬਾਓ"
@@ -1982,7 +1988,9 @@
     "stops": "நின்னது: {n} தடவை",
     "alarms": "அலாரம்: {n}",
     "trips": "என் பயணங்கள்",
-    "close": "மூடு"
+    "close": "மூடு",
+    "mins": "{m} நிமிஷம்",
+    "hours": "{h} மணி {m} நிமிஷம்"
    },
    "tripTimer": "பயணத்துல: {t}",
    "endTripTapAgain": "பயணத்தை முடிக்க மறுபடி அழுத்துங்க"

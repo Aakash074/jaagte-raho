@@ -23,6 +23,7 @@ import { createAnswerBar } from './answerbar.js';
 import { createTryIt } from './tryit.js';
 import { inputMode, isNetworkFailure, countsAsAnswer, offlineMeasures, scoreOffline, offlineBreakdown, ALARM_RUN_MS } from './lib/offline.js';
 import { ladderNodes, ladderState, cursorText } from './lib/ladder.js';
+import { heldStopNow } from './lib/stops.js';
 import { traceRows, verdict } from './lib/trace.js';
 import { alertText } from './lib/smstext.js';
 import { createTypedInput, chipsFor, bannerKey, NO_VOICE_ERRORS, ERRORS_BEFORE_TYPED } from './typed.js';
@@ -616,11 +617,14 @@ function tripKm(now = Date.now()) {
   return kmTravelled(Math.max(0, now - tr.startedAt - paused), T());
 }
 // The stop that was spoken stays on every surface (sign, alarm plate, "nearest dhaba") until it is passed
+// (lib/stops.js heldStopNow: same stop with its km counting down; moves on only once it is reached)
 function currentStop() {
-  const km = tripKm();
-  if (S.heldStop && S.heldStop.km > km + 0.5) return S.heldStop;
-  const s = nextStop(route(), km);
-  if (S.heldStop) { S.heldStop = s; if (S.trip?.alarm) fillAlarmSign(s); }
+  const s = heldStopNow(S.heldStop, route(), tripKm());
+  if (S.heldStop) {
+    const moved = !s || s.km !== S.heldStop.km;
+    S.heldStop = s;
+    if (S.trip?.alarm && (moved || $('alarmSignKm').textContent !== `${s?.distanceKm} km`)) fillAlarmSign(s);
+  }
   return s;
 }
 const persist = () => { if (S.trip) store.set('jr.trip', { trip: S.trip, profile: S.profile }); };
@@ -1651,7 +1655,8 @@ function endTrip() {
 }
 
 // End-of-trip screen (#tripEnd): shown before My trips, with a link to it.
-const drivenText = (ms) => { const m = Math.round(ms / 60000); return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m >= 1 ? `${m} min` : mmss(ms); };
+// "2 मिनट", "1 घंटा 5 मिनट": units from lines.json (ui.tripEnd.mins / hours), never English inside a Hindi trip
+const drivenText = (ms) => { const c = U().tripEnd; const m = Math.round(ms / 60000); return m >= 60 ? fill(c.hours, { h: Math.floor(m / 60), m: m % 60 }) : m >= 1 ? fill(c.mins, { m }) : mmss(ms); };
 function showTripEnd(ended, who) {
   const c = U().tripEnd;
   $('tripEndTitle').textContent = fill(c.title, { name: who || '' }).replace(/^(\S+), \./, '$1.');

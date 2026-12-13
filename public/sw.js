@@ -46,6 +46,7 @@ const SHELL = [
   '/lib/vad.js',
   '/lib/callpause.js',
   '/lib/smstext.js',
+  '/lib/stops.js',
   '/lib/offline.js',
   '/lib/simulate.js',
   '/lib/answerbar.js',
