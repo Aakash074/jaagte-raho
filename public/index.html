@@ -9,6 +9,11 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="alternate icon" href="favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Jaagte Raho">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Jaagte Raho — With you to every stop">
 <meta property="og:description" content="A voice check-in app for solo night truck drivers, in English, Hindi, Punjabi and Tamil. It notices when answers slow down and gets the driver to stop at the next dhaba.">
@@ -90,6 +95,7 @@
     <p class="hero-en" lang="en">A voice check-in app for solo night drivers. It chats with you through the night, notices when your answers slow down, and gets you to stop at the next dhaba.</p>
     <button id="newTripBtn" class="link-btn" type="button" hidden>New trip</button>
     <p id="startNote" class="fine">Works best in Chrome (desktop or Android)</p>
+    <button id="installBtn" class="secondary install-btn" type="button" hidden>Install app</button>
   </section>
 
   <section id="screenError" class="screen screen-error" hidden>
@@ -221,6 +227,7 @@
   <p class="fine" lang="en">Measures how quickly and fluently you answer compared with your own start-of-trip baseline. A wake-up aid, not a medical device. Never a substitute for rest.</p>
 </aside>
 
+<script src="pwa.js" defer></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

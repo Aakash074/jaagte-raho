@@ -967,7 +967,10 @@
     "reask": "Asks again, louder",
     "alarm": "Alarm",
     "sms": "SMS to contact"
-   }
+   },
+   "installApp": "Install app",
+   "installIos": "Install: Share → Add to Home Screen",
+   "newVersion": "New version, tap to reload"
   },
   "hi": {
    "start": "शुरू करो",
@@ -1157,7 +1160,10 @@
     "reask": "फिर से, ज़ोर से",
     "alarm": "अलार्म",
     "sms": "संपर्क को SMS"
-   }
+   },
+   "installApp": "ऐप इंस्टॉल करें",
+   "installIos": "इंस्टॉल करें: Share → Add to Home Screen",
+   "newVersion": "नया वर्ज़न, रीलोड के लिए टैप करें"
   },
   "pa": {
    "start": "ਸ਼ੁਰੂ ਕਰੋ",
@@ -1347,7 +1353,10 @@
     "reask": "ਫਿਰ ਤੋਂ, ਉੱਚੀ",
     "alarm": "ਅਲਾਰਮ",
     "sms": "ਸੰਪਰਕ ਨੂੰ SMS"
-   }
+   },
+   "installApp": "ਐਪ ਇੰਸਟਾਲ ਕਰੋ",
+   "installIos": "ਇੰਸਟਾਲ ਕਰੋ: Share → Add to Home Screen",
+   "newVersion": "ਨਵਾਂ ਵਰਜ਼ਨ, ਰੀਲੋਡ ਲਈ ਟੈਪ ਕਰੋ"
   },
   "ta": {
    "start": "தொடங்குங்க",
@@ -1537,7 +1546,10 @@
     "reask": "மறுபடி, சத்தமா",
     "alarm": "அலாரம்",
     "sms": "தொடர்புக்கு SMS"
-   }
+   },
+   "installApp": "ஆப்பை இன்ஸ்டால் செய்",
+   "installIos": "இன்ஸ்டால் செய்ய: Share → Add to Home Screen",
+   "newVersion": "புது வெர்ஷன், ரீலோட் செய்ய தட்டவும்"
   }
  },
  "questions": {
